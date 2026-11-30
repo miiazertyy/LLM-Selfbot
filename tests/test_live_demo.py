@@ -177,11 +177,13 @@ async def _fake_generate(msg):
 
 _real_generate = _engine.generate_ai_response
 _engine.generate_ai_response = _fake_generate
+_hz.add_typo = lambda text, chance=0.03: text      # as above: a typo made it "heey mara!" (the Windows build, 2026-11-25)
 try:
     out = asyncio.run(lc.line("comment", "mara", "hi", uid="live_mara"))
     asyncio.run(lc.line("comment", "mara", "hola", uid="live_mara", live={**on, "language": "persona", "tone": "chill"}))
 finally:
     _engine.generate_ai_response = _real_generate
+    _hz.add_typo = _typo
 check("a LIVE's line never waits out a rate limit: the next model answers instead", _seen.get("retries") == 0, str(_seen))
 check("a DM still does, as before", ai._active_client().max_retries == 2)
 check("and its line is short, public, remembered by nobody", out == "hey mara!" and _seen["extra"].get("no_memory")

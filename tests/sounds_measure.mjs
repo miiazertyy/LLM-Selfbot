@@ -52,7 +52,15 @@ async function main() {
     const cmd = (method, params = {}) => new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
     await cmd("Page.enable");
     await cmd("Page.navigate", { url: "file:///" + path.join(dir, "page.html").replace(/\\/g, "/") });
-    await new Promise((r) => setTimeout(r, 800));
+    // Until the engine is there, not a set time: a busy Windows runner took longer than 800 ms and every sound
+    // came back missing (2026-11-25).
+    let ready = false;
+    for (let i = 0; i < 150 && !ready; i++) {
+      const t = await cmd("Runtime.evaluate", { expression: "typeof window.renderSound", returnByValue: true });
+      ready = t.result?.result?.value === "function";
+      if (!ready) await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!ready) return { error: "the page with the sounds did not load in 30 s" };
     const expr = `(async () => {
       const names = ["tap", "up", "tick", "on", "off", "select", "open", "menu", "ok", "info", "err", "send", "receive", "delete", "undo",
                      "wind", "slide", "rise", "done", "key", "land", "pluck", "zip", "seat", "medal", "settle", "glint", "grow", "dawn", "whoosh",
@@ -86,7 +94,10 @@ async function main() {
     })()`;
     const r = await cmd("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
     ws.close();
-    return r.result?.result?.value ?? { error: JSON.stringify(r.result?.exceptionDetails ?? r).slice(0, 400) };
+    // A throw comes back as the error's value, {} (an Error has nothing to copy): say it rather than measure nothing.
+    const thrown = r.result?.exceptionDetails;
+    if (thrown) return { error: String(thrown.exception?.description || thrown.text || "it threw").slice(0, 400) };
+    return r.result?.result?.value ?? { error: JSON.stringify(r).slice(0, 400) };
   } finally {
     chrome.kill();
     setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} }, 500);
