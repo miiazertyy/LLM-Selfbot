@@ -267,14 +267,37 @@ jobs:
           python -m pip install --upgrade pip "briefcase==0.4.5" pillow
           python mobile/stage.py --version "$APP_VERSION" --android
 
-      # The runner's own Android SDK, licences already accepted.
+      # The runner's own Android SDK, licences already accepted. Briefcase
+      # fetches much of the rest as it goes (Google's SDK tools and emulator,
+      # its template from GitHub, the app's packages), so a try that fails is
+      # made once more from a clean start, a minute later. What Briefcase said
+      # becomes an annotation either way: the log is shown only to people
+      # signed in to GitHub, and this step once failed with nothing else to
+      # read than "exit code 200" (2026-12-04; everything it needs downloaded
+      # fine an hour later).
       - name: Build the APK
         working-directory: build/mobile
         run: |
+          set -o pipefail
           export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          briefcase create android --no-input
-          briefcase build android --no-input
-          briefcase package android --no-input -p apk
+          apk() {
+            briefcase create android --no-input &&
+              briefcase build android --no-input &&
+              briefcase package android --no-input -p apk
+          }
+          tell() {   # $1 warning or error, $2 the title: Briefcase's last words
+            local said
+            said=$(sed 's/\x1b\[[0-9;]*[A-Za-z]//g' briefcase.out | tr -d '\r' | grep -v '^[[:space:]]*$' | tail -n 25) || true
+            said=${said//'%'/'%25'}
+            echo "::$1 title=$2::${said//$'\n'/'%0A'}"
+          }
+          if apk 2>&1 | tee briefcase.out; then exit 0; fi
+          tell warning "Briefcase failed once and was tried again"
+          rm -rf build dist logs      # Briefcase's own output only; stage.py's files stay
+          sleep 60
+          if apk 2>&1 | tee briefcase.out; then exit 0; fi
+          tell error "Briefcase failed twice"
+          exit 1
 
       # Android only installs a new version over the old one if both carry the
       # same signature, so releases should be signed with one key kept as a
