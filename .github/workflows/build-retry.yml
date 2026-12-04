@@ -1,0 +1,49 @@
+name: "Build: retry"
+
+# When GitHub has no Mac free, a Build job waits about fifteen minutes for one and is then cancelled with "The job was
+# not acquired by Runner of type hosted even after multiple attempts": nothing of ours ran, and the whole Build shows
+# as failed (macos-arm64 and ios, 2026-11-30, on main and on the tag both). This runs those jobs again, by themselves,
+# up to twice. A job that ran and failed is left alone: that failure is the build's own, and running it again would
+# only hide it.
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write      # to read the run's jobs and run them again
+      contents: read      # to see where the branch or tag is now
+    steps:
+      - name: Run again the jobs no machine came for
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REF: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          # Only while it is still the newest build of its branch or tag: an old run started again would cancel the
+          # newer one (Build's concurrency), and a tag taken down is not to be released.
+          now=$(gh api "repos/$GH_REPO/commits/$REF" --jq .sha 2>/dev/null || true)
+          if [ "$now" != "$SHA" ]; then
+            echo "$REF has moved on since this run, or is gone: nothing to run again."
+            exit 0
+          fi
+          # A job GitHub found no machine for has no runner; a job that failed by itself had one.
+          missed=$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs?per_page=100" --jq \
+            '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and (.runner_name // "") == "") | .name] | join(", ")')
+          if [ -z "$missed" ]; then
+            echo "Every job had a machine: what failed is the build's own, so nothing is run again."
+            exit 0
+          fi
+          echo "::notice::No machine came for $missed. Running the failed jobs again."
+          # GitHub's docs speak of failed jobs only, not cancelled ones: should it refuse, the whole Build runs again.
+          gh run rerun "$RUN" --failed || gh run rerun "$RUN"
