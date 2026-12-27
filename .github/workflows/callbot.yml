@@ -180,6 +180,7 @@ jobs:
       # A second one: only one of a cable's two speakers can be used at a time. Scream is open source, but the
       # certificate it was signed with has run out, so this machine signs it again for itself and is then thrown away.
       - name: And a second speaker
+        timeout-minutes: 5 # in case Windows asks something nobody can answer
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -187,10 +188,10 @@ jobs:
           if ((Get-FileHash scream.zip).Hash -ne $env:SCREAM_SHA256) { throw "not the Scream I know" }
           Expand-Archive scream.zip scream
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Call tests" -CertStoreLocation Cert:\LocalMachine\My
-          Export-Certificate $cert -FilePath tests.cer | Out-Null
+          Export-Certificate -Cert $cert -FilePath tests.cer | Out-Null
           foreach ($store in "Root", "TrustedPublisher") { Import-Certificate tests.cer -CertStoreLocation "Cert:\LocalMachine\$store" | Out-Null }
           $driver = "scream\Install\driver\x64"
-          Set-AuthenticodeSignature "$driver\scream.cat" $cert -HashAlgorithm SHA256 | Format-List Status, StatusMessage
+          Set-AuthenticodeSignature -FilePath "$driver\scream.cat" -Certificate $cert -HashAlgorithm SHA256 | Format-List Status, StatusMessage
           & scream\Install\helpers\devcon-x64.exe install "$driver\Scream.inf" *Scream
           Get-PnpDevice -Class MEDIA, AudioEndpoint | Format-Table -AutoSize Status, Class, FriendlyName
 
