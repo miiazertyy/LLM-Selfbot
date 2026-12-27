@@ -16,13 +16,38 @@ fn find(want: &str) -> Result<cpal::Device, String> {
     all.find(|d| name(d).as_deref() == Some(want)).ok_or_else(|| format!("can't find “{want}”. Pick another one in Sound."))
 }
 
+/// Speakers that aren't real: what their name starts or ends with, which cable they belong to, the microphone at the
+/// other end, and what they're good for. Best ones first.
+struct Cable { name: &'static str, cable: &'static str, mic: &'static str, hear: bool, talk: bool }
+const fn cable(name: &'static str, cable: &'static str, mic: &'static str, hear: bool, talk: bool) -> Cable { Cable { name, cable, mic, hear, talk } }
+const CABLES: [Cable; 12] = [
+    cable("(Steam Streaming Speakers)", "steam speakers", "", true, false),
+    cable("(Steam Streaming Microphone)", "steam microphone", "Microphone (Steam Streaming Microphone)", false, true),
+    cable("Hi-Fi Cable Input", "hi-fi", "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", true, false),
+    cable("CABLE-A Input", "a", "CABLE-A Output (VB-Audio Cable A)", true, true),
+    cable("CABLE-B Input", "b", "CABLE-B Output (VB-Audio Cable B)", true, true),
+    cable("CABLE Input", "cable", "CABLE Output (VB-Audio Virtual Cable)", true, true),
+    cable("CABLE In 16", "cable", "CABLE Output (VB-Audio Virtual Cable)", true, true), // a second way into the same cable
+    cable("Voicemeeter VAIO3 Input", "b3", "Voicemeeter Out B3 (VB-Audio Voicemeeter VAIO)", true, true),
+    cable("Voicemeeter AUX Input", "b2", "Voicemeeter Out B2 (VB-Audio Voicemeeter VAIO)", true, true),
+    cable("Voicemeeter Input", "b1", "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)", true, true),
+    cable("Voicemeeter In ", "in", "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)", true, true),
+    cable("(VB-Audio Hi-Fi Cable)", "hi-fi", "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", false, true),
+];
+fn which(output: &str) -> Option<&'static Cable> { CABLES.iter().find(|c| output.starts_with(c.name) || output.ends_with(c.name)) }
+
 /// The microphone to pick in Discord so the call hears what goes into this speaker.
-pub fn discord_side(output: &str) -> String {
-    if output.contains("Steam Streaming Microphone") { "Microphone (Steam Streaming Microphone)".into() }
-    else if output.contains("CABLE") { "CABLE Output (VB-Audio Virtual Cable)".into() }
-    else if output.contains("Voicemeeter") { "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)".into() }
-    else { format!("The microphone side of “{output}”") }
+pub fn discord_side(output: &str) -> String { which(output).filter(|c| !c.mic.is_empty()).map_or_else(|| format!("The microphone side of “{output}”"), |c| c.mic.into()) }
+
+/// Which of these speakers to listen to, and which to talk into. Never the same cable: the call would hear itself.
+pub fn pick(outputs: &[String]) -> (Option<String>, Option<String>) {
+    let best = |ok: &dyn Fn(&Cable) -> bool| CABLES.iter().filter(|c| ok(c)).find_map(|c| outputs.iter().find(|o| o.starts_with(c.name) || o.ends_with(c.name)).map(|o| (o.clone(), c.cable)));
+    let Some((mouth, used)) = best(&|c| c.talk) else { return (best(&|c| c.hear).map(|x| x.0), None) };
+    // with only one cable left to talk into, it's better heard on another one
+    let ears = best(&|c| c.hear && c.cable != used);
+    (ears.map(|x| x.0), Some(mouth))
 }
+pub const NO_CABLES: &str = "It needs two virtual audio cables. Install VB-CABLE and Hi-Fi Cable, both free on vb-audio.com/Cable, then restart the PC. Steam's two streaming devices and Voicemeeter work too.";
 
 pub fn rms(x: &[f32]) -> f32 { if x.is_empty() { 0.0 } else { (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt() } }
 
@@ -100,6 +125,18 @@ impl Player {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn picks_two_different_cables() {
+        let go = |l: &[&str]| { let (a, b) = super::pick(&l.iter().map(|x| x.to_string()).collect::<Vec<_>>()); (a.unwrap_or_default(), b.unwrap_or_default()) };
+        let is = |a: &str, b: &str| (a.to_string(), b.to_string());
+        let (hifi, vb, vb16) = ("Hi-Fi Cable Input (VB-Audio Hi-Fi Cable)", "CABLE Input (VB-Audio Virtual Cable)", "CABLE In 16ch (VB-Audio Virtual Cable)");
+        assert_eq!(go(&["Headset (Arctis)", "Speakers (Steam Streaming Microphone)", "Speakers (Steam Streaming Speakers)", vb]), is("Speakers (Steam Streaming Speakers)", "Speakers (Steam Streaming Microphone)"));
+        assert_eq!(go(&["Speakers (Realtek)", vb, vb16, hifi]), is(hifi, vb));
+        assert_eq!(go(&["Speakers (Realtek)", vb, vb16]), is("", vb)); // one cable isn't enough
+        assert_eq!(go(&[vb, "Voicemeeter Input (VB-Audio Voicemeeter VAIO)"]), is("Voicemeeter Input (VB-Audio Voicemeeter VAIO)", vb));
+        assert_eq!(go(&["Speakers (Realtek)"]), is("", ""));
+        assert_eq!(super::discord_side(vb), "CABLE Output (VB-Audio Virtual Cable)");
+    }
     #[test]
     fn slows_down_to_16k() {
         for rate in [48000, 44100] { let mut o = Vec::new(); super::Down::new(rate).push(&vec![0.5; rate as usize], &mut o); assert!((o.len() as i32 - 16000).abs() <= 1 && (o[100] - 0.5).abs() < 1e-3) }

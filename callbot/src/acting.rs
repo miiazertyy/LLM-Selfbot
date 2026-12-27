@@ -12,7 +12,7 @@ pub struct Bit { pub text: String, pub mood: Mood, pub speed: f32 }
 pub fn read(text: &str) -> (Vec<Bit>, i32) {
     let (mut out, mut volume, mut mood, mut speed) = (Vec::<Bit>::new(), 0, Mood::Normal, 1.0);
     let mut rest = text;
-    let mut say = |t: &str, mood, speed| if t.chars().any(char::is_alphanumeric) { out.push(Bit { text: t.trim().into(), mood, speed }) };
+    let mut say = |t: &str, mood, speed| { let t = words(t); if t.chars().any(char::is_alphanumeric) { out.push(Bit { text: t, mood, speed }) } };
     while let Some(a) = rest.find('[') {
         let Some(b) = rest[a..].find(']').map(|b| a + b) else { break };
         say(&rest[..a], mood, speed);
@@ -33,10 +33,16 @@ pub fn read(text: &str) -> (Vec<Bit>, i32) {
     (out, volume)
 }
 
-/// The words alone, for the chat and for voices that can't laugh.
+/// The words alone, for the chat and for the voice: no voice can do a <laugh>, it reads it out or makes a noise.
 pub fn words(text: &str) -> String {
-    let (mut out, mut depth) = (String::new(), 0);
-    for c in text.chars() { match c { '[' | '<' => depth += 1, ']' | '>' if depth > 0 => depth -= 1, c if depth == 0 => out.push(c), _ => {} } }
+    let (mut out, mut rest) = (String::new(), text);
+    while let Some(a) = rest.find(['[', '<']) {
+        let end = if rest[a..].starts_with('[') { ']' } else { '>' };
+        let tag = rest[a + 1..].find(end).filter(|n| (1..=20).contains(n) && rest[a + 1..a + 1 + n].chars().all(|c| c.is_ascii_alphabetic() || " _/-".contains(c)));
+        out.push_str(&rest[..a]);
+        match tag { Some(n) => rest = &rest[a + n + 2..], None => { out.push_str(&rest[a..a + 1]); rest = &rest[a + 1..] } } // "3 < 5" isn't one
+    }
+    out.push_str(rest);
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -132,6 +138,8 @@ mod tests {
         assert_eq!(read("[shout] AH [/shout] bref").0[1], b("bref", Mood::Normal, 1.0).clone());
         assert_eq!(read("pas fini [sho").0, [b("pas fini [sho", Mood::Normal, 1.0)]);
         assert_eq!(words("[shout] BUT ! <laugh> trop bien"), "BUT ! trop bien");
+        assert_eq!(words("3 < 5, et [sho"), "3 < 5, et [sho");
+        assert!(read("<laugh> [whisper] <sigh>").0.is_empty()); // nothing to say
     }
     #[test]
     fn whispers_and_shouts() {

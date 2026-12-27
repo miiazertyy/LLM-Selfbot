@@ -1,5 +1,5 @@
 //! Sees screen shares on the bot's Discord. Discord tells Windows (for screen readers) where each stream is,
-//! so only the stream itself gets captured: never messages, friends or servers.
+//! so only the stream itself gets captured: never messages, names or servers.
 use std::ffi::c_void;
 use windows::{
     Win32::{
@@ -15,6 +15,9 @@ use windows::{
 const TILE: &str = "Call tile, stream, ";
 const PERSON: &str = "Call tile, ";
 const FULL_CONTENT: u32 = 2; // also draws windows that are behind other ones
+/// What the button to pick up can be called, and the one next to it that has to be there too.
+const PICK_UP: [&str; 7] = ["Join Call", "Answer", "Answer Call", "Accept", "Accept Call", "Accept Voice Call", "Join Voice Call"];
+const REFUSE: [&str; 6] = ["Dismiss", "Decline", "Decline Call", "Ignore", "Reject", "Dismiss Call"];
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Stream { pub who: String, pub watched: bool, window: isize, left: i32, top: i32, width: i32, height: i32 }
@@ -33,7 +36,7 @@ pub struct Tile { pub who: String, window: isize, x: i32, y: i32, w: i32, h: i32
 /// A finished picture: the file for the model, and small pixels for the window.
 pub struct Picture { pub who: String, pub jpeg: Vec<u8>, pub width: usize, pub height: usize, pub rgba: Vec<u8> }
 
-pub struct Eyes { ui: IUIAutomation, buttons: IUIAutomationCondition, cache: IUIAutomationCacheRequest }
+pub struct Eyes { ui: IUIAutomation, buttons: IUIAutomationCondition, words: IUIAutomationCondition, cache: IUIAutomationCacheRequest }
 
 struct Button { name: String, r: RECT, el: IUIAutomationElement }
 
@@ -44,17 +47,19 @@ impl Eyes {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
             let ui: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)?;
             let buttons = ui.CreatePropertyCondition(UIA_ControlTypePropertyId, &UIA_ButtonControlTypeId.0.into())?;
+            let words = ui.CreatePropertyCondition(UIA_ControlTypePropertyId, &UIA_TextControlTypeId.0.into())?;
             let cache = ui.CreateCacheRequest()?;
             cache.AddProperty(UIA_NamePropertyId)?;
             cache.AddProperty(UIA_BoundingRectanglePropertyId)?;
-            Ok(Self { ui, buttons, cache })
+            Ok(Self { ui, buttons, words, cache })
         }
     }
 
-    fn list(&self, w: HWND) -> Vec<Button> {
+    fn list(&self, w: HWND) -> Vec<Button> { self.find(w, &self.buttons) }
+    fn find(&self, w: HWND, what: &IUIAutomationCondition) -> Vec<Button> {
         let mut out = Vec::new();
         unsafe {
-            let Ok(all) = self.ui.ElementFromHandle(w).and_then(|root| root.FindAllBuildCache(TreeScope_Descendants, &self.buttons, &self.cache)) else { return out };
+            let Ok(all) = self.ui.ElementFromHandle(w).and_then(|root| root.FindAllBuildCache(TreeScope_Descendants, what, &self.cache)) else { return out };
             for i in 0..all.Length().unwrap_or(0) {
                 let Ok(el) = all.GetElement(i) else { continue };
                 if let (Ok(name), Ok(r)) = (el.CachedName(), el.CachedBoundingRectangle()) { out.push(Button { name: name.to_string(), r, el }) }
@@ -96,10 +101,30 @@ impl Eyes {
             let all = self.list(w);
             let Some(tile) = all.iter().find(|b| b.name.strip_prefix(TILE).is_some_and(|n| n.trim() == who)) else { return false };
             let hit = all.iter().find(|b| if on { b.name == "Watch Stream" && inside(&tile.r, &b.r) } else { b.name == "Stop Watching" });
-            hit.is_some_and(|b| unsafe { b.el.GetCurrentPattern(UIA_InvokePatternId).and_then(|p| p.cast::<IUIAutomationInvokePattern>()).and_then(|p| p.Invoke()).is_ok() })
+            hit.is_some_and(press)
         })
     }
+
+    /// Someone's calling the bot: what's written around the button to pick up, closest first. Their name is in there.
+    pub fn ringing(&self, app: &str) -> Option<Vec<String>> {
+        windows_of(app).into_iter().find_map(|w| {
+            let all = self.list(w);
+            let b = pick_up_button(&all)?;
+            let mut words: Vec<(i32, String)> = self.find(w, &self.words).into_iter().filter(|t| !t.name.trim().is_empty()).map(|t| (far(&t.r, &b.r), t.name.trim().to_string())).filter(|t| t.0 < 500).collect();
+            words.sort_by_key(|t| t.0);
+            Some(words.into_iter().map(|t| t.1).filter(|t| !t.to_lowercase().contains("incoming")).take(8).collect())
+        })
+    }
+    pub fn pick_up(&self, app: &str) -> bool { windows_of(app).into_iter().any(|w| pick_up_button(&self.list(w)).is_some_and(press)) }
+    pub fn hang_up(&self, app: &str) -> bool { windows_of(app).into_iter().any(|w| self.list(w).iter().find(|b| b.name == "Disconnect").is_some_and(press)) }
+    /// Every button's name, to find out what a new one is called.
+    pub fn names(&self, app: &str) -> Vec<String> { windows_of(app).into_iter().flat_map(|w| self.list(w)).map(|b| b.name).filter(|n| !n.trim().is_empty()).collect() }
 }
+
+fn press(b: &Button) -> bool { unsafe { b.el.GetCurrentPattern(UIA_InvokePatternId).and_then(|p| p.cast::<IUIAutomationInvokePattern>()).and_then(|p| p.Invoke()).is_ok() } }
+fn far(a: &RECT, b: &RECT) -> i32 { ((a.left + a.right - b.left - b.right) / 2).abs().max(((a.top + a.bottom - b.top - b.bottom) / 2).abs()) }
+/// "Join Call" alone can also be a call that's already going on, so the button to refuse has to be right next to it.
+fn pick_up_button(all: &[Button]) -> Option<&Button> { all.iter().filter(|b| PICK_UP.contains(&b.name.trim())).find(|b| all.iter().any(|r| REFUSE.contains(&r.name.trim()) && far(&r.r, &b.r) < 400)) }
 
 fn inside(a: &RECT, b: &RECT) -> bool {
     let (x, y) = ((b.left + b.right) / 2, (b.top + b.bottom) / 2);

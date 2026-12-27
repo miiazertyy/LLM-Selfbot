@@ -19,11 +19,20 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sherpa-onnx = "=1.13.8" # the last version that can speak: 2.x dropped the text-to-sounds part
 ureq = { version = "3.6.1", default-features = false, features = ["native-tls"] }
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security", "Win32_System_SystemInformation", "Win32_System_JobObjects", "Win32_Security_Cryptography"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Security", "Win32_System_SystemInformation", "Win32_System_JobObjects", "Win32_Security_Cryptography", "Win32_UI_Shell"] }
 windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_System_Com", "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_ProcessStatus"] }
 
 [build-dependencies]
 winresource = "0.1"
+
+# The call tests: nearly as fast as a release, and built in a fraction of the time
+[profile.tests]
+inherits = "release"
+lto = false
+codegen-units = 16
 
 [profile.release]
 opt-level = 3

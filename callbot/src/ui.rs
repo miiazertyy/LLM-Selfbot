@@ -1,6 +1,6 @@
 //! The window: a face that shows what the bot is up to, a menu, and one page per thing you can change.
-//! Blue is always your friends, orange is always the bot.
-use crate::{audio, brain::Model, commands::{self, Around}, engine::{Engine, Event, Kind, State, Tab, Trial}, people::{self, Person}, screen::Picture, settings::{Chatty, DISCORDS, PRESETS, SUPER, Settings, VOICES, Voice}};
+//! Blue is always the people in the call, orange is always the bot.
+use crate::{audio, brain::Model, calls::Answer, commands::{self, Around}, credits::{self, CREDITS}, engine::{Engine, Event, Fix, Kind, State, Tab, Trial}, people::{self, Person}, screen::Picture, settings::{Chatty, DISCORDS, PRESETS, SUPER, Settings, VOICES, Voice}};
 use eframe::egui::{self, Align, Align2, Button, Color32, CornerRadius, CursorIcon, FontFamily, FontId, Frame, Id, Label, Layout, Margin, Painter, Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Slider, Stroke, TextEdit, Ui, UiBuilder, pos2, vec2};
 use std::{collections::VecDeque, sync::{Arc, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
@@ -31,6 +31,7 @@ const EYE: &str = "\u{e7b3}";
 const SOUND: &str = "\u{e767}";
 const PLAY: &str = "\u{e768}";
 const CHECK: &str = "\u{e73e}";
+const INFO: &str = "\u{e946}";
 
 fn head(size: f32) -> FontId { FontId::new(size, FontFamily::Name("head".into())) }
 fn icon(size: f32) -> FontId { FontId::new(size, FontFamily::Name("icon".into())) }
@@ -81,6 +82,11 @@ pub fn find_spot(ctx: &egui::Context, name: &str) -> Option<Rect> { ctx.data(|d|
 fn link(ui: &mut Ui, t: &str) -> Response {
     let r = ui.add(Label::new(txt(t, body(13.0), DIM).underline()).sense(Sense::click()).selectable(false)).on_hover_cursor(CursorIcon::PointingHand);
     spot(ui, r, t)
+}
+fn web(ui: &mut Ui, t: &str, url: &str) {
+    if !link(ui, t).clicked() { return }
+    let wide: Vec<u16> = url.encode_utf16().chain([0]).collect();
+    unsafe { windows_sys::Win32::UI::Shell::ShellExecuteW(std::ptr::null_mut(), std::ptr::null(), wide.as_ptr(), std::ptr::null(), std::ptr::null(), 1) };
 }
 fn btn(t: &str) -> Button<'static> { Button::new(txt(t, head(14.0), INK)) }
 fn press(ui: &mut Ui, b: Button<'static>, name: &str, enabled: bool) -> Response { let r = ui.add_enabled(enabled, b); spot(ui, r, name) }
@@ -141,7 +147,7 @@ fn slider<N: egui::emath::Numeric>(ui: &mut Ui, v: &mut N, range: std::ops::Rang
 }
 
 fn brand(p: &str) -> &str { match p { "openai" => "OpenAI", "deepseek" => "DeepSeek", "groq" => "Groq", "nvidia" => "NVIDIA", "opencode" => "OpenCode", "claude-agent" => "Claude", "anthropic" => "Anthropic", "refuseless" => "Refuseless", p => p } }
-/// Each friend keeps their own colour. All cool ones, so nobody looks like the bot.
+/// Everyone keeps their own colour. All cool ones, so nobody looks like the bot.
 fn person_colour(list: &[Person], who: &str) -> Color32 {
     const C: [Color32; 6] = [c(0xa3d4e6), c(0xc8b8f7), c(0x9fe0c8), c(0xf2aed2), c(0xd5dc93), c(0x92b7f7)];
     list.iter().position(|p| p.name() == who).map_or(DIM, |i| C[i % C.len()])
@@ -185,7 +191,7 @@ pub struct App {
     pick: Option<usize>, // the suggestion you moved to with the arrows
     search: String,
     seers: bool,
-    outputs: Vec<String>,
+    scanned: Instant, // last time it looked for speakers
     bars: VecDeque<(f32, f32)>,
     last_bar: Instant,
     title: String,
@@ -201,7 +207,7 @@ impl App {
         e.on_change(move || ctx.request_repaint());
         e.load_models(false);
         if e.settings().autostart { e.start() }
-        Self { draft: e.settings(), dirty: None, saved: None, undo: None, page: Tab::Call, ask: false, line: String::new(), pick: None, search: String::new(), seers: false, outputs: audio::outputs(), bars: VecDeque::new(), last_bar: Instant::now(), title: String::new(), hotkey, shown: None, born: Instant::now(), e }
+        Self { draft: e.settings(), dirty: None, saved: None, undo: None, page: Tab::Call, ask: false, line: String::new(), pick: None, search: String::new(), seers: false, scanned: Instant::now(), bars: VecDeque::new(), last_bar: Instant::now(), title: String::new(), hotkey, shown: None, born: Instant::now(), e }
     }
 
     fn save(&mut self) {
@@ -237,9 +243,9 @@ impl App {
         });
         ui.add_space(if small { 8.0 } else { 14.0 });
         ui.spacing_mut().item_spacing.y = 3.0;
-        for (t, i, name) in [(Tab::Call, CHAT, "Call"), (Tab::People, PEOPLE, "People"), (Tab::Model, BRAIN, "Model"), (Tab::Personality, SMILE, "Personality"), (Tab::Voice, MIC, "Voice"), (Tab::Screen, TV, "Screen"), (Tab::Setup, GEAR, "Setup")] {
+        for (t, i, name) in [(Tab::Call, CHAT, "Call"), (Tab::People, PEOPLE, "People"), (Tab::Model, BRAIN, "Model"), (Tab::Personality, SMILE, "Personality"), (Tab::Voice, MIC, "Voice"), (Tab::Screen, TV, "Screen"), (Tab::Setup, GEAR, "Setup"), (Tab::About, INFO, "About")] {
             let here = self.page == t;
-            let (r, a) = ui.allocate_exact_size(vec2(ui.available_width(), if small { 34.0 } else { 38.0 }), Sense::click());
+            let (r, a) = ui.allocate_exact_size(vec2(ui.available_width(), if small { 31.0 } else { 37.0 }), Sense::click());
             a.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, here, name));
             if here || a.hovered() { ui.painter().rect_filled(r, 9, if here { RAISE } else { RAISE.gamma_multiply(0.5) }); }
             if a.has_focus() { ui.painter().rect_stroke(r, 9, Stroke::new(1.0, INK), egui::StrokeKind::Inside); }
@@ -248,7 +254,7 @@ impl App {
             ui.painter().text(r.left_center() + vec2(42.0, 0.0), Align2::LEFT_CENTER, name, head(15.0), col);
             let dot = match t { Tab::Screen if live => Some(LIVE), Tab::Setup if state == State::Error => Some(BAD), _ => None };
             if let Some(d) = dot { ui.painter().circle_filled(r.right_center() - vec2(16.0, 0.0), 4.0, d); }
-            if spot(ui, a.on_hover_cursor(CursorIcon::PointingHand), name).clicked() { self.page = t; if t == Tab::Setup { self.outputs = audio::outputs() } }
+            if spot(ui, a.on_hover_cursor(CursorIcon::PointingHand), name).clicked() { self.page = t; if t == Tab::Setup { self.scan() } }
         }
         ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.y = 8.0;
@@ -282,7 +288,7 @@ impl App {
         let (mid, step) = (r.center().y, 6.0);
         let mut name: String = self.draft.name.chars().take(9).collect();
         if self.draft.name.chars().count() > 9 { name.push('…') }
-        p.text(pos2(r.min.x + 14.0, mid - 14.0), Align2::LEFT_CENTER, "Friends", head(13.0), CALL);
+        p.text(pos2(r.min.x + 14.0, mid - 14.0), Align2::LEFT_CENTER, "The call", head(13.0), CALL);
         p.text(pos2(r.min.x + 14.0, mid + 14.0), Align2::LEFT_CENTER, name, head(13.0), BOT);
         p.hline(area.x_range(), mid, Stroke::new(1.0, LINE));
         let size = |v: f32| (v.sqrt() * 2.1).min(1.0) * (r.height() / 2.0 - 7.0);
@@ -315,10 +321,13 @@ impl App {
         let people = self.e.people().list.clone();
         let e = self.e.clone();
         ScrollArea::vertical().id_salt("feed").auto_shrink(false).stick_to_bottom(true).show(ui, |ui| {
-            if events.is_empty() {
+            if events.is_empty() && !self.draft.ready {
+                ui.add_space(10.0);
+                card(ui, |ui| self.steps(ui));
+            } else if events.is_empty() {
                 ui.add_space(36.0);
                 ui.vertical_centered(|ui| {
-                    ui.label(txt(if on { "Listening for your friends" } else { "It's off" }, head(20.0), INK));
+                    ui.label(txt(if on { "Listening to the call" } else { "It's off" }, head(20.0), INK));
                     ui.label(txt(if on { "What they say shows up here, with its answers." } else { "Turn it on once the bot's Discord is in the call." }, body(14.5), DIM));
                 });
             }
@@ -503,11 +512,12 @@ impl App {
             },
             ("act", "") => { self.page = Tab::Personality; return }
             ("act", q) => {
-                let preset = PRESETS.iter().find(|p| p.0.eq_ignore_ascii_case(q));
-                let old = std::mem::replace(&mut self.draft.persona, preset.map_or(q, |p| p.1).into());
-                if !PRESETS.iter().any(|p| p.1 == old) { self.undo = Some(old) }
+                let preset = PRESETS.iter().find(|p| p.name.eq_ignore_ascii_case(q));
+                let old = self.draft.persona.clone();
+                match preset { Some(p) => self.draft.act_like(p), None => self.draft.persona = q.into() }
+                if !PRESETS.iter().any(|p| p.text == old) { self.undo = Some(old) }
                 self.save();
-                format!("Acts like: {}", preset.map_or(q, |p| p.0))
+                format!("Acts like: {}", preset.map_or(q, |p| p.name))
             }
             ("name", "") => "Type a name after /name".into(),
             ("name", q) => { self.draft.name = q.chars().take(40).collect(); self.save(); format!("It's called {} now", self.draft.name) }
@@ -685,10 +695,11 @@ impl App {
                 label(ui, "How it acts");
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                    for (n, text) in PRESETS {
-                        if chip(ui, n, me.draft.persona == text) && me.draft.persona != text {
-                            let old = std::mem::replace(&mut me.draft.persona, text.into());
-                            me.undo = (!PRESETS.iter().any(|p| p.1 == old)).then_some(old);
+                    for p in &PRESETS {
+                        if chip(ui, p.name, me.draft.persona == p.text) && me.draft.persona != p.text {
+                            let old = me.draft.persona.clone();
+                            me.draft.act_like(p);
+                            me.undo = (!PRESETS.iter().any(|p| p.text == old)).then_some(old);
                             me.save();
                         }
                     }
@@ -699,9 +710,13 @@ impl App {
                 }
             });
             card(ui, |ui| {
+                if tick(ui, &mut me.draft.whole_call, "Remembers the whole call").changed() { me.save() }
+                help(ui, "For notes and summaries. Otherwise it only knows the last few minutes. It uses your model more, and is still never saved.");
+            });
+            card(ui, |ui| {
                 if tick(ui, &mut me.draft.greet, "Says hi when it turns on").changed() { me.save() }
                 if me.draft.greet { me.field(ui, |d| &mut d.greeting, 1) }
-                help(ui, "It's how your friends know it can hear them.");
+                help(ui, "It's how people know it's there and can hear them.");
             });
         });
     }
@@ -782,7 +797,7 @@ impl App {
         self.scroll(ui, "screen", |me, ui| {
             card(ui, |ui| {
                 if tick(ui, &mut me.draft.look, "Let it see screen shares").changed() { me.save() }
-                help(ui, "It takes a picture when it answers. Only the stream goes to the model, never your messages, friends or servers.");
+                help(ui, "It takes a picture when it answers. Only the stream goes to the model, never messages, names or servers.");
             });
             if !me.draft.look { return }
             card(ui, |ui| me.stream_view(ui, false));
@@ -841,6 +856,7 @@ impl App {
     fn setup_page(&mut self, ui: &mut Ui) {
         title(ui, "Setup", "Do this once and forget about it.");
         self.scroll(ui, "setup", |me, ui| {
+            card(ui, |ui| me.steps(ui));
             card(ui, |ui| {
                 ui.label(txt("In the bot's Discord", head(17.0), INK));
                 ui.horizontal(|ui| {
@@ -854,24 +870,109 @@ impl App {
                     help(ui, "Noise suppression"); ui.label("Off"); ui.end_row();
                     help(ui, "Automatic gain control"); ui.label("Off"); ui.end_row();
                 });
-                if press(ui, btn("Say a test line in the call"), "test line", true).clicked() { me.e.say("Test, un, deux, trois.") }
+                if press(ui, btn("Say a test line in the call"), "test line", true).clicked() { let t = me.test_line(); me.e.say(&t) }
             });
             card(ui, |ui| {
                 ui.label(txt("On this PC", head(17.0), INK));
+                let outputs = me.e.shared().outputs.clone();
                 for (name, ears) in [("Listens to", true), ("Talks into", false)] {
                     help(ui, name);
                     let cur = if ears { me.draft.ears.clone() } else { me.draft.mouth.clone() };
                     let mut new = cur.clone();
-                    let shown = if me.outputs.contains(&cur) { cur.clone() } else { format!("{cur} (missing)") };
-                    egui::ComboBox::from_id_salt(name).selected_text(shown).width(ui.available_width().min(480.0)).truncate().show_ui(ui, |ui| for o in &me.outputs { ui.selectable_value(&mut new, o.clone(), o); });
+                    let shown = if outputs.contains(&cur) { cur.clone() } else { format!("{cur} (missing)") };
+                    egui::ComboBox::from_id_salt(name).selected_text(shown).width(ui.available_width().min(480.0)).truncate().show_ui(ui, |ui| for o in &outputs { ui.selectable_value(&mut new, o.clone(), o); });
                     if new != cur { if ears { me.draft.ears = new } else { me.draft.mouth = new } me.save() }
                 }
-                if link(ui, "Look for new devices").clicked() { me.outputs = audio::outputs() }
+                if link(ui, "Look for new devices").clicked() { me.scan() }
             });
+            card(ui, |ui| me.calls(ui));
             card(ui, |ui| {
                 ui.label(txt("The app", head(17.0), INK));
                 if tick(ui, &mut me.draft.autostart, "Turn on as soon as the app opens").changed() { me.save() }
                 help(ui, if me.hotkey.load(Ordering::Relaxed) { "Ctrl+Alt+M mutes it from inside a game." } else { "Ctrl+Alt+M is taken by another app, so the mute shortcut is off." });
+            });
+        });
+    }
+}
+
+impl App {
+    /// Looks for speakers without holding up the window.
+    fn scan(&mut self) { self.scanned = Instant::now(); let e = self.e.clone(); std::thread::spawn(move || e.find_devices()); }
+
+    /// What has to work before it can be in a call, ticked live.
+    fn steps(&mut self, ui: &mut Ui) {
+        let steps = self.e.steps();
+        let left = steps.iter().filter(|s| !s.ok).count();
+        ui.label(txt(if left == 0 { "Everything works" } else { "Getting it into the call" }, head(17.0), if left == 0 { LIVE } else { INK }));
+        if left == 0 && !self.draft.ready { self.draft.ready = true; self.save() }
+        if !steps[1].ok && self.scanned.elapsed() > Duration::from_secs(5) { self.scan() }
+        let next = steps.iter().position(|s| !s.ok);
+        for (i, s) in steps.iter().enumerate() {
+            ui.horizontal(|ui| {
+                let (r, _) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::hover());
+                if s.ok { ui.painter().circle_filled(r.center(), 9.0, LIVE); ui.painter().text(r.center(), Align2::CENTER_CENTER, CHECK, icon(11.0), BG); }
+                else { ui.painter().circle_stroke(r.center(), 8.5, Stroke::new(1.5, if next == Some(i) { BOT } else { LINE })); }
+                ui.label(txt(s.name, head(14.5), if s.ok || next == Some(i) { INK } else { DIM }));
+                let (name, go) = match s.fix { Fix::None => return, Fix::Open(t) if t == self.page => return, Fix::Open(Tab::Model) => ("Open Model", s.fix), Fix::Open(_) => ("Open Setup", s.fix), Fix::TryModel => ("Try it", s.fix), Fix::TurnOn => ("Turn it on", s.fix), Fix::TestLine => ("Say a line in the call", s.fix) };
+                if link(ui, name).clicked() { match go {
+                    Fix::Open(t) => { self.page = t; if t == Tab::Setup { self.scan() } }
+                    Fix::TryModel => self.e.try_model(self.e.settings().model),
+                    Fix::TurnOn => self.e.start(),
+                    _ => self.e.say(&self.test_line()),
+                } }
+            });
+            if next == Some(i) && !s.help.is_empty() { ui.horizontal(|ui| { ui.add_space(30.0); ui.vertical(|ui| { ui.set_max_width(ui.available_width().min(620.0)); help(ui, &s.help) }) }); }
+        }
+    }
+    fn test_line(&self) -> String { if crate::engine::is_french(&self.draft.greeting) { "Test, un, deux, trois." } else { "Testing, one, two, three." }.into() }
+
+    /// Picking up when someone calls the bot's account.
+    fn calls(&mut self, ui: &mut Ui) {
+        ui.label(txt("When someone calls the bot", head(17.0), INK));
+        if let Some(a) = choice(ui, self.draft.calls.answer, false, &[(Answer::Nobody, "Let it ring"), (Answer::Known, "Pick up for people it knows"), (Answer::Anyone, "Pick up for anyone")]) { self.draft.calls.answer = a; self.save() }
+        if self.draft.calls.answer == Answer::Nobody { return }
+        let mut c = self.draft.calls.clone();
+        let mut done = false;
+        egui::Grid::new("calls").num_columns(2).spacing(vec2(18.0, 8.0)).show(ui, |ui| {
+            let mut num = |ui: &mut Ui, v: &mut u32, to: u32, unit: &str| { let r = ui.add(egui::DragValue::new(v).range(1..=to).suffix(format!(" {unit}"))); done |= r.drag_stopped() || r.lost_focus(); };
+            help(ui, "Hangs up after"); num(ui, &mut c.max_minutes, 600, "minutes"); ui.end_row();
+            help(ui, "At most"); num(ui, &mut c.per_day, 200, "a day"); ui.end_row();
+            help(ui, "Rings for");
+            ui.horizontal(|ui| for i in 0..2 {
+                let r = ui.add(egui::DragValue::new(&mut c.ring_seconds[i]).range(0.0..=25.0).max_decimals(1).suffix(" s"));
+                done |= r.drag_stopped() || r.lost_focus();
+                if i == 0 { help(ui, "to") }
+            });
+            ui.end_row();
+            help(ui, "Never between");
+            let r = ui.add(TextEdit::singleline(&mut c.quiet_hours).hint_text(txt("23-7", body(14.5), DIM)).desired_width(90.0).margin(Margin::symmetric(12, 8)).char_limit(5));
+            done |= r.lost_focus();
+            ui.end_row();
+        });
+        if c != self.draft.calls { self.draft.calls = c; self.typed() }
+        if done && self.dirty.is_some() { self.save() }
+        help(ui, "People it knows are the ones it has heard before. Keep the window of the bot's Discord open, it can stay behind others.");
+        let rang = self.e.shared().rang.clone();
+        if !rang.is_empty() { ui.label(txt(format!("Something rang, but it didn't find the button to pick up. New buttons at that moment: {}. If one of them is it, report its name so it can be added.", rang.join(", ")), body(13.0), BAD)); }
+    }
+
+    fn about_page(&mut self, ui: &mut Ui) {
+        title(ui, "About", "");
+        self.scroll(ui, "about", |_, ui| {
+            card(ui, |ui| {
+                ui.label(txt(format!("Call Bot {}", credits::version()), head(17.0), INK));
+                ui.label("An AI that hears a Discord call and talks back. If someone in the call seriously asks, it says it's an AI.");
+                ui.label("Part of LLM-Selfbot. Free software under the GNU GPL, version 3, with no warranty.");
+                ui.horizontal(|ui| { web(ui, "Source code", credits::HOME); web(ui, "Report a problem", "https://github.com/miiazertyy/LLM-Selfbot/issues") });
+            });
+            card(ui, |ui| {
+                ui.label(txt("What it's made of", head(17.0), INK));
+                egui::Grid::new("credits").num_columns(3).spacing(vec2(18.0, 6.0)).show(ui, |ui| for c in &CREDITS {
+                    web(ui, c.name, c.url);
+                    ui.add(Label::new(txt(format!("{}, by {}", c.does, c.by), body(13.5), INK)).wrap());
+                    help(ui, c.licence);
+                    ui.end_row();
+                });
             });
         });
     }
@@ -903,7 +1004,9 @@ impl eframe::App for App {
         let trying = self.e.shared().trials.values().any(|t| matches!(t, Trial::Trying(_)));
         if self.title != self.draft.name && self.dirty.is_none() { self.title = self.draft.name.clone(); ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!("{} · Call Bot", self.title))) }
         if self.dirty.is_some_and(|t| t.elapsed() > Duration::from_millis(900)) { self.save() }
-        let watching = matches!(self.page, Tab::Call | Tab::Screen) && self.draft.look && ctx.input(|i| i.focused);
+        if self.dirty.is_none() { self.draft = self.e.settings() } // it can change some by itself, like its volume
+        let list = self.page == Tab::Setup || (self.page == Tab::Call && !self.draft.ready); // the first-start list is on screen
+        let watching = (list || (matches!(self.page, Tab::Call | Tab::Screen) && self.draft.look)) && ctx.input(|i| i.focused);
         if watching { self.e.peek() } // no previews while you're in a game
 
         Panel::left("rail").exact_size(228.0).resizable(false).show_separator_line(false).frame(Frame::new().fill(RAIL).inner_margin(Margin { left: 16, right: 16, top: 14, bottom: 18 })).show(ui, |ui| self.rail(ui));
@@ -915,6 +1018,7 @@ impl eframe::App for App {
             Tab::Voice => self.voice_page(ui),
             Tab::Screen => self.screen_page(ui),
             Tab::Setup => self.setup_page(ui),
+            Tab::About => self.about_page(ui),
         });
         if let Some(t) = self.saved {
             if t.elapsed() < Duration::from_millis(1300) {

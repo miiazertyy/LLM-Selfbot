@@ -63,7 +63,7 @@ pub fn suggest(line: &str, a: &Around) -> Vec<Hint> {
         "effort" => simple(std::iter::once("auto".to_string()).chain(a.efforts.iter().cloned()).map(|e| (e, String::new())).collect()),
         "voice" => some(find(&VOICES, arg, |v| format!("{} {} {}", v.name, v.about, v.lang)).into_iter().map(|v| (v.name.to_string(), v.name.to_string(), format!("{}, {}", v.lang, v.about))).collect()),
         "talk" => simple(TALK.iter().map(|t| (t.0.into(), t.1.into())).collect()),
-        "act" => { let hit = find(&PRESETS, arg, |p| p.0.into()); some(hit.into_iter().map(|p| (p.0.to_string(), p.0.to_string(), String::new())).collect()) }
+        "act" => { let hit = find(&PRESETS, arg, |p| p.name.into()); some(hit.into_iter().map(|p| (p.name.to_string(), p.name.to_string(), String::new())).collect()) }
         "watch" => simple(a.streams.iter().map(|s| (s.clone(), "is sharing".into())).collect()),
         "call" if !arg.contains('=') => find(&a.people, arg, |p| p.clone()).into_iter().map(|p| Hint { fill: format!("/call {p} = "), show: p.clone(), about: "then what to call them".into(), ready: false }).collect(),
         _ => vec![],

@@ -19,8 +19,11 @@ fn main() {
     walk(&root, &root, &mut out);
     out.push_str("];\n");
     fs::write(PathBuf::from(env::var("OUT_DIR").expect("out")).join("speech.rs"), out).expect("write");
-    println!("cargo:rerun-if-changed=icon.ico");
+    // CALLBOT_ICON=face is the bot's own face instead of Discord's logo, which is a trademark: for builds that get published
+    let icon = if env::var("CALLBOT_ICON").as_deref() == Ok("face") { "icon-face" } else { "icon" };
+    println!("cargo:rerun-if-env-changed=CALLBOT_ICON\ncargo:rerun-if-changed={icon}.ico\ncargo:rerun-if-changed={icon}.png");
+    fs::copy(format!("{icon}.png"), PathBuf::from(env::var("OUT_DIR").expect("out")).join("icon.png")).expect("icon");
     let mut r = winresource::WindowsResource::new();
-    r.set_icon("icon.ico").set("ProductName", "Call Bot").set("FileDescription", "Call Bot");
+    r.set_icon(&format!("{icon}.ico")).set("ProductName", "Call Bot").set("FileDescription", "Call Bot");
     r.compile().expect("icon");
 }

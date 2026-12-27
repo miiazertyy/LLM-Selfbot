@@ -1,14 +1,22 @@
 //! Everything you can change, saved to settings.json. What people say is never saved.
+use crate::calls;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::Path};
 
-pub const PRESETS: [(&str, &str); 5] = [
-    ("Funny friend", "You're one of the friends in this call. Short, direct and funny. You can tease people, but no hate and no threats."),
-    ("Roaster", "You roast everyone, yourself included. One quick comeback at a time. Never about someone's origin, religion, body or family, and no threats."),
-    ("Chill", "You're calm and easygoing. You talk little, you listen, and you say something nice or dry when it fits."),
-    ("Hype", "You hype everyone up like it's a final. Big energy, short lines, you celebrate every small win."),
-    ("Helper", "You're here to help. You answer questions clearly in one or two sentences, and you say so when you don't know."),
+/// A way to act. Some only make sense if it also talks more or less, or remembers more of the call.
+pub struct Preset { pub name: &'static str, pub text: &'static str, talks: Option<Chatty>, whole_call: bool }
+const fn p(name: &'static str, text: &'static str) -> Preset { Preset { name, text, talks: None, whole_call: false } }
+pub const PRESETS: [Preset; 7] = [
+    p("Funny", "You're one of the people in this call, and the funny one. Short, direct and quick. You can tease people, but no hate and no threats."),
+    p("Roaster", "You roast everyone, yourself included. One quick comeback at a time. Never about someone's origin, religion, body or family, and no threats."),
+    p("Chill", "You're calm and easygoing. You talk little, you listen, and you say something nice or dry when it fits."),
+    p("Hype", "You hype everyone up like it's a final. Big energy, short lines, you celebrate every small win."),
+    p("Assistant", "You're an assistant. You answer questions clearly and correctly, you say so when you don't know, and you stay out of it when nobody needs you."),
+    Preset { talks: Some(Chatty::Named), whole_call: true, ..p("Meeting notes", "You take the notes in this meeting. You listen and stay quiet. When someone asks for the notes or a summary, say what was decided, who does what and by when, and what is still open, with their names. You can use up to six sentences for that. Only what was really said, never a guess.") },
+    Preset { talks: Some(Chatty::Lots), ..p("Translator", "You're the interpreter in this call, between French and English. Each time someone speaks one of them, say the same thing in the other one, as if you were them. Leave nothing out, add nothing, never answer for them and never comment.") },
 ];
+const OLD_FUNNY: &str = "You're one of the friends in this call. Short, direct and funny. You can tease people, but no hate and no threats.";
+const OLD_HELPER: &str = "You're here to help. You answer questions clearly in one or two sentences, and you say so when you don't know.";
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -37,6 +45,9 @@ pub struct Settings {
     pub react: bool,
     pub people: bool, // tell people apart
     pub discord: String, // which Discord the bot's account is on
+    pub whole_call: bool, // keeps the whole call in mind, not only the last few minutes
+    pub calls: calls::Rules,
+    pub ready: bool, // everything on the first-start list worked once
     pub version: u32,
 }
 
@@ -45,7 +56,7 @@ impl Default for Settings {
         Self {
             name: "ChatGPT".into(),
             aliases: "GPT".into(),
-            persona: PRESETS[0].1.into(),
+            persona: PRESETS[0].text.into(),
             model: "openai/gpt-6.2-sol-fast".into(),
             chatty: Chatty::Normal,
             voice: "super#1".into(),
@@ -63,7 +74,10 @@ impl Default for Settings {
             react: false,
             people: true,
             discord: "Discord".into(),
-            version: 2,
+            whole_call: false,
+            calls: calls::Rules::default(),
+            ready: false,
+            version: 3,
         }
     }
 }
@@ -93,11 +107,22 @@ impl Settings {
         self.name = self.name.trim().chars().take(40).collect();
         if self.name.is_empty() { self.name = Self::default().name }
         self.volume = self.volume.min(100);
-        self.version = 2;
+        self.version = 3;
+        self.calls = self.calls.tidy();
+        if self.persona == OLD_FUNNY { self.persona = PRESETS[0].text.into() }
+        if self.persona == OLD_HELPER { self.persona = PRESETS[4].text.into() }
         if !DISCORDS.iter().any(|d| d.0 == self.discord) { self.discord = DISCORDS[0].0.into() }
         if !VOICES.iter().any(|v| v.id == self.voice) { self.voice = Self::default().voice }
         self.speed = if self.speed.is_finite() { self.speed.clamp(0.6, 1.6) } else { 1.0 };
         self
+    }
+
+    pub fn act_like(&mut self, new: &Preset) {
+        let old = PRESETS.iter().find(|x| x.text == self.persona);
+        if old.is_some_and(|o| o.talks == Some(self.chatty)) { self.chatty = Chatty::Normal } // the last one had set that
+        if let Some(t) = new.talks { self.chatty = t }
+        self.whole_call = new.whole_call;
+        self.persona = new.text.into();
     }
 
     /// How hard this model thinks: empty means the model decides.
@@ -158,11 +183,12 @@ pub fn plain(text: &str) -> String {
 }
 
 pub const DISCORDS: [(&str, &str); 3] = [("Discord", "Discord"), ("DiscordCanary", "Canary"), ("DiscordPTB", "PTB")];
+pub fn discord_name(id: &str) -> &'static str { match DISCORDS.iter().find(|d| d.0 == id) { Some(d) if d.1 != "Discord" => if d.1 == "PTB" { "Discord PTB" } else { "Discord Canary" }, _ => "Discord" } }
 pub const SUPER: &str = "supertonic3"; // the natural voices share one download
 
 pub struct Voice { pub id: &'static str, pub file: &'static str, pub speaker: i32, pub name: &'static str, pub lang: &'static str, pub about: &'static str }
 const fn v(id: &'static str, file: &'static str, speaker: i32, name: &'static str, lang: &'static str, about: &'static str) -> Voice { Voice { id, file, speaker, name, lang, about } }
-pub const VOICES: [Voice; 20] = [
+pub const VOICES: [Voice; 17] = [
     v("super#0", SUPER, 0, "Léa", "Natural", "woman, medium"),
     v("super#1", SUPER, 1, "Jade", "Natural", "girl, lively"),
     v("super#2", SUPER, 2, "Nora", "Natural", "woman, low"),
@@ -177,12 +203,9 @@ pub const VOICES: [Voice; 20] = [
     v("fr_FR-upmc-medium#jessica", "fr_FR-upmc-medium", 0, "Jessica", "French", "woman"),
     v("fr_FR-upmc-medium#pierre", "fr_FR-upmc-medium", 1, "Pierre", "French", "man"),
     v("fr_FR-tom-medium", "fr_FR-tom-medium", 0, "Tom", "French", "man"),
-    v("fr_FR-gilles-low", "fr_FR-gilles-low", 0, "Gilles", "French", "man"),
-    v("en_US-hfc_female-medium", "en_US-hfc_female-medium", 0, "Hazel", "English", "woman, American"),
-    v("en_US-hfc_male-medium", "en_US-hfc_male-medium", 0, "Hank", "English", "man, American"),
-    v("en_US-ryan-high", "en_US-ryan-high", 0, "Ryan", "English", "man, American"),
-    v("en_GB-jenny_dioco-medium", "en_GB-jenny_dioco-medium", 0, "Jenny", "English", "woman, British"),
-    v("en_GB-alan-medium", "en_GB-alan-medium", 0, "Alan", "English", "man, British"),
+    v("fr_FR-gilles-medium", "fr_FR-gilles-medium", 0, "Gilles", "French", "man, reads like a book"),
+    v("en_US-kristin-medium", "en_US-kristin-medium", 0, "Kristin", "English", "woman, American"),
+    v("en_US-norman-medium", "en_US-norman-medium", 0, "Norman", "English", "man, American"),
 ];
 pub fn voice(id: &str) -> &'static Voice { VOICES.iter().find(|v| v.id == id).unwrap_or(&VOICES[0]) }
 
@@ -195,6 +218,22 @@ mod tests {
         for t in ["Eh chat GPT, ça va ?", "ChatGPT !", "Claude, réponds", "hé Chat-GPT", "Cha Jepe, c'est quoi la capitale", "Chagipet, tu m'entends?", "Chat j'ai pété, t'es là", "Tchat gépété", "Chadjipiti what's up"] { assert!(s.named(t), "{t}") }
         for t in ["on mange quoi", "j'ai pété un câble", "", "le chat dort", "change pas de place", "je cherche un truc", "ça coûte cent euros", "la clé de la maison", "il a chargé son téléphone", "chez papa", "j'ai acheté du pain", "j'échappe à la police"] { assert!(!s.named(t), "{t}") }
     }
+    #[test]
+    fn acting_like_someone_else() {
+        let mut s = Settings::default();
+        let pick = |n: &str| PRESETS.iter().find(|p| p.name == n).unwrap();
+        s.act_like(pick("Meeting notes"));
+        assert!(s.chatty == Chatty::Named && s.whole_call);
+        s.act_like(pick("Chill")); // back to how it was
+        assert!(s.chatty == Chatty::Normal && !s.whole_call);
+        s.chatty = Chatty::Lots; // your own choice stays
+        s.act_like(pick("Funny"));
+        assert_eq!(s.chatty, Chatty::Lots);
+        assert_eq!(Settings { persona: OLD_FUNNY.into(), ..Default::default() }.tidy().persona, PRESETS[0].text);
+        assert!(!PRESETS.iter().any(|p| p.text.contains("friend")));
+    }
+    #[test]
+    fn voices_have_a_download() { assert!(VOICES.iter().all(|v| v.file == SUPER || crate::piper::url(v.file).is_some())) }
     #[test]
     fn broken_file_gives_defaults() {
         let p = std::env::temp_dir().join("callbot-broken-test.json");

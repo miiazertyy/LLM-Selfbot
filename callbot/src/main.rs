@@ -40,7 +40,7 @@ fn main() {
 
     let mut view = egui::ViewportBuilder::default().with_title("Call Bot").with_inner_size([1200.0, 780.0]).with_min_inner_size([960.0, 640.0]);
     if testing { view = view.with_position([-4000.0, 200.0]).with_active(false).with_taskbar(false) }
-    if let Ok(i) = eframe::icon_data::from_png_bytes(include_bytes!("../icon.png")) { view = view.with_icon(i) }
+    if let Ok(i) = eframe::icon_data::from_png_bytes(include_bytes!(concat!(env!("OUT_DIR"), "/icon.png"))) { view = view.with_icon(i) }
     let options = eframe::NativeOptions { viewport: view, centered: !testing, persist_window: false, ..Default::default() };
     if let Err(e) = eframe::run_native("Call Bot", options, Box::new(|cc| Ok(Box::new(ui::App::new(cc, engine, hotkey))))) { oops(&format!("The window couldn't open:\n\n{e}")) }
 }

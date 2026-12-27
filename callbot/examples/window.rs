@@ -1,4 +1,5 @@
 //! Opens the real window off-screen, clicks through it and saves pictures. Args: app folder, picture folder.
+mod help;
 use callbot::{engine::{Engine, Kind, State, Trial}, screen::{Found, Picture}, settings::Settings, ui};
 use eframe::egui::{self, Event, Pos2};
 use std::{path::PathBuf, sync::{Arc, atomic::AtomicBool}, time::{Duration, Instant}};
@@ -18,15 +19,15 @@ impl eframe::App for Drive {
         if waited < Duration::from_millis(60) { return }
         let Some(step) = self.steps.get(self.at).cloned() else { println!("frames drawn: {} in {:.0}s", self.frames, self.t0.elapsed().as_secs_f32()); ctx.send_viewport_cmd(egui::ViewportCommand::Close); return };
         match step {
-            Do::Click(n) => { let Some(p) = ui::find_spot(ctx, n).map(|r| r.center()) else { println!("FAIL no button called {n}"); self.at += 1; return }; raw.events.push(Event::PointerMoved(p)); raw.events.push(Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }); self.up = Some(p) }
+            Do::Click(n) => { let Some(p) = ui::find_spot(ctx, n).map(|r| r.center()) else { help::check(false, "no button called", n); self.at += 1; return }; raw.events.push(Event::PointerMoved(p)); raw.events.push(Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() }); self.up = Some(p) }
             Do::Hover(n) => if let Some(r) = ui::find_spot(ctx, n) { raw.events.push(Event::PointerMoved(r.center())) },
             Do::Type(t) => raw.events.push(Event::Text(t.into())),
             Do::Key(k) => for pressed in [true, false] { raw.events.push(Event::Key { key: k, physical_key: None, pressed, repeat: false, modifiers: Default::default() }) },
             Do::Wait(ms) => if waited < Duration::from_millis(ms) { return },
-            Do::Until(f) => if !f(&self.e) { if waited > Duration::from_secs(45) { println!("FAIL step {} never happened", self.at) } else { return } },
+            Do::Until(f) => if !f(&self.e) { if waited > Duration::from_secs(45) { help::check(false, "never happened: step", self.at); } else { return } },
             Do::Call(f) => f(&self.e),
             Do::Size(w, h) => ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(w, h))),
-            Do::Check(what, f) => println!("{} {what}", if f(&self.e) { "PASS" } else { "FAIL" }),
+            Do::Check(what, f) => { help::check(f(&self.e), what, ""); },
             Do::Shot(n) => {
                 let file = self.dir.join(format!("{n}.png"));
                 if !self.asked {
@@ -38,7 +39,7 @@ impl eframe::App for Drive {
                     })));
                     return
                 }
-                if !file.exists() { if waited < Duration::from_secs(9) { return } println!("FAIL no picture {n}") }
+                if !file.exists() { if waited < Duration::from_secs(9) { return } help::check(false, "no picture", n); }
                 self.asked = false;
             }
         }
@@ -49,12 +50,11 @@ impl eframe::App for Drive {
 
 fn main() {
     let a: Vec<PathBuf> = std::env::args().skip(1).map(PathBuf::from).collect();
-    let file = std::env::temp_dir().join("callbot-window.json");
-    Settings { ears: "Voicemeeter In 5 (VB-Audio Voicemeeter VAIO)".into(), mouth: "Voicemeeter In 4 (VB-Audio Voicemeeter VAIO)".into(), autostart: false, greet: true, look: true, open_streams: false, discord: "DiscordPTB".into(), ..Default::default() }.save(&file).unwrap();
-    let perf = a.get(2).is_some(); // just sit there for a minute, so its cost can be measured
-    if perf { let mut s = Settings::load(&file); s.autostart = true; s.greet = false; s.chatty = callbot::settings::Chatty::Named; s.save(&file).unwrap(); std::thread::spawn(|| { std::thread::sleep(Duration::from_secs(60)); std::process::exit(0) }); }
+    let ((_, file), (ears, mouth)) = (help::folders("window"), help::devices());
+    std::fs::create_dir_all(&a[1]).unwrap();
+    Settings { ears, mouth, autostart: false, greet: true, look: true, open_streams: false, discord: "DiscordPTB".into(), ..Default::default() }.save(&file).unwrap();
     let e = Engine::new(&a[0], file).unwrap();
-    // Stands in for a friend's stream, so the pictures never show anyone's real screen.
+    // Stands in for someone's stream, so the pictures never show anyone's real screen.
     fn fake(e: &Arc<Engine>) {
         let (w, h) = (640, 360);
         let rgba = (0..w * h).flat_map(|i| { let (x, y) = (i % w, i / w); let g = y > 250; let box_ = (x as i32 - 300).abs() < 40 && (170..250).contains(&y); if box_ { [240, 140, 70, 255] } else if g { [70, 130, 80, 255] } else { [110, 170, (200 + y / 8) as u8, 255] } }).collect();
@@ -96,7 +96,7 @@ fn main() {
         Do::Click("Voice"), Do::Wait(300), Do::Shot("6-voice"), Do::Click("super#3"), Do::Wait(300), Do::Check("Pick a voice", |e| e.settings().voice == "super#3"), Do::Click("play super#5"), Do::Wait(300),
         Do::Click("Screen"), Do::Wait(300), Do::Call(fake), Do::Shot("7-screen"),
         Do::Click("Comment on the stream when nobody's talking"), Do::Wait(300), Do::Check("Comment on the stream", |e| e.settings().react),
-        Do::Click("Setup"), Do::Wait(300), Do::Shot("8-setup"),
+        Do::Click("Setup"), Do::Wait(300), Do::Shot("8-setup"), Do::Click("About"), Do::Wait(300), Do::Shot("8b-about"),
         Do::Size(960.0, 640.0), Do::Wait(500), Do::Click("Call"), Do::Wait(300), Do::Call(fake), Do::Shot("9-small-call"),
         Do::Call(|e| e.try_model("openai/nope".into())), Do::Until(|e| !e.shared().trials.values().any(|t| matches!(t, Trial::Trying(_)))), Do::Click("Model"), Do::Wait(300), Do::Shot("10-small-model"),
         Do::Click("Voice"), Do::Wait(300), Do::Shot("11-small-voice"),
@@ -105,6 +105,6 @@ fn main() {
     let view = egui::ViewportBuilder::default().with_inner_size([1200.0, 780.0]).with_position([-4000.0, 200.0]).with_active(false).with_taskbar(false);
     let o = eframe::NativeOptions { viewport: view, persist_window: false, ..Default::default() };
     let dir = a[1].clone();
-    if perf { return eframe::run_native("callbot test", o, Box::new(move |cc| Ok(Box::new(ui::App::new(cc, e, Arc::new(AtomicBool::new(false))))))).unwrap() }
     eframe::run_native("callbot test", o, Box::new(move |cc| Ok(Box::new(Drive { app: ui::App::new(cc, e.clone(), Arc::new(AtomicBool::new(true))), e, dir, steps, at: 0, since: Instant::now(), up: None, asked: false, frames: 0, t0: Instant::now() })))).unwrap();
+    help::done()
 }

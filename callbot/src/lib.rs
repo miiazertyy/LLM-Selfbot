@@ -1,9 +1,12 @@
 pub mod acting;
 pub mod audio;
 pub mod brain;
+pub mod calls;
 pub mod commands;
+pub mod credits;
 pub mod engine;
 pub mod people;
+pub mod piper;
 pub mod screen;
 pub mod settings;
 pub mod ui;

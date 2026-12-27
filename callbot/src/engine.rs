@@ -1,5 +1,5 @@
 //! Hears the call, asks the model, talks back.
-use crate::{acting, audio, brain::{self, Brain, Model, Question}, people::{self, Look, People}, screen::{self, Eyes, Found, Picture}, settings::{Chatty, SUPER, Settings, plain, voice}};
+use crate::{acting, audio, brain::{self, Brain, Model, Question}, calls::{self, Answer}, people::{self, Look, People}, piper, screen::{self, Eyes, Found, Picture}, settings::{Chatty, SUPER, Settings, plain, voice}};
 use sherpa_onnx::{GenerationConfig, OfflineRecognizer, OfflineRecognizerConfig, OfflineTts, OfflineTtsConfig, SpeakerEmbeddingExtractor, SpeakerEmbeddingExtractorConfig, VadModelConfig, VoiceActivityDetector};
 use std::{
     collections::{HashMap, HashSet, VecDeque}, fs, io::{Read, Write}, path::{Path, PathBuf},
@@ -18,13 +18,18 @@ include!(concat!(env!("OUT_DIR"), "/speech.rs")); // how French and English word
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum State { Off, Loading, On, Error }
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Tab { Call, People, Model, Personality, Voice, Screen, Setup }
+pub enum Tab { Call, People, Model, Personality, Voice, Screen, Setup, About }
 #[derive(Clone, PartialEq, Debug)]
 pub enum Kind { Heard { who: String }, Said { by_you: bool, secs: f32, saw: Option<String> }, Asked, Quiet, Note { go: Option<Tab> } }
 #[derive(Clone, Debug)]
 pub struct Event { pub id: u64, pub time: String, pub kind: Kind, pub text: String }
 #[derive(Clone, PartialEq, Debug)]
 pub enum Trial { Trying(Instant), Failed(String) }
+
+/// One line of the first-start list, ticked by itself when it's true.
+pub struct Step { pub name: &'static str, pub ok: bool, pub help: String, pub fix: Fix }
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Fix { None, Open(Tab), TryModel, TurnOn, TestLine }
 
 pub struct Shared {
     pub state: State,
@@ -33,6 +38,10 @@ pub struct Shared {
     pub thinking: bool,
     pub talking: bool,
     pub heard_any: bool,
+    pub heard_once: bool, // since the app opened, even if it was turned off since
+    pub talked_once: bool,
+    pub outputs: Vec<String>, // every speaker on this PC
+    pub rang: Vec<String>, // buttons that showed up when something rang and it didn't know which one picks up
     pub on_since: Instant,
     pub events: VecDeque<Event>,
     pub models: Option<Result<Vec<Model>, String>>,
@@ -49,8 +58,10 @@ pub struct Shared {
 }
 
 struct Line { who: String, text: String, force: bool, react: bool }
-enum Eye { Watch(String), Unwatch(String), Snap(Sender<Option<Picture>>) }
-enum Mouth { Say { text: String, cut: u64, id: u64 }, Preview(&'static str), Warm, Rest }
+enum Eye { Watch(String), Unwatch(String), Snap(Sender<Option<Picture>>), Look, Sound }
+enum Mouth { Say { text: String, cut: u64, id: u64 }, Preview(&'static str), Warm, Rest, Nap }
+/// A call it picked up by itself, so it also has to end it.
+struct Call { since: Instant, said_bye: bool, alone: Option<Instant> }
 
 pub struct Engine {
     home: PathBuf,
@@ -70,6 +81,9 @@ pub struct Engine {
     people: Mutex<People>,
     looks: Mutex<VecDeque<Look>>, // whose ring was lit lately
     rings_work: AtomicBool,
+    rings_at: OnceLock<std::thread::Thread>,
+    sound_at: AtomicU64, // any sound in the call, not only voices
+    pub nap_after: AtomicU64, // ms without a voice before it lets go of the memory it hears and talks with
     inbox: Sender<Line>,
     mouth: Sender<Mouth>,
     wake: OnceLock<Box<dyn Fn() + Send + Sync>>, // asks the window to redraw
@@ -83,6 +97,7 @@ impl Engine {
     pub fn new(home: &Path, settings_path: PathBuf) -> std::io::Result<Arc<Self>> {
         let people = People::load(settings_path.with_file_name("people.json"));
         now();
+        let first = !settings_path.exists();
         for (file, bytes) in SPEECH {
             let to = home.join("speech").join(file);
             if fs::metadata(&to).is_ok_and(|m| m.len() == bytes.len() as u64) { continue }
@@ -92,13 +107,15 @@ impl Engine {
         let (inbox, lines) = channel();
         let (mouth, jobs) = channel();
         let (eyes, asks) = channel();
+        let mut settings = Settings::load(&settings_path);
+        if first && !french_pc() { settings.greeting = "Hi, it's {name}. I can hear the call, talk to me.".into() }
         let me = Arc::new(Self {
-            home: home.into(), settings: Mutex::new(Settings::load(&settings_path)), settings_path, brain: Arc::new(Brain::new(home)?),
+            home: home.into(), settings: Mutex::new(settings), settings_path, brain: Arc::new(Brain::new(home)?),
             shared: Mutex::new(Shared {
-                state: State::Off, detail: String::new(), muted: false, thinking: false, talking: false, heard_any: false, on_since: Instant::now(),
+                state: State::Off, detail: String::new(), muted: false, thinking: false, talking: false, heard_any: false, heard_once: false, talked_once: false, outputs: vec![], rang: vec![], on_since: Instant::now(),
                 events: VecDeque::new(), models: None, trials: HashMap::new(), downloads: HashMap::new(), saying: String::new(), saying_id: 0, reloading: false, reloaded: String::new(), screen: Found::default(), preview: None, history: VecDeque::new(), next_id: 0,
             }),
-            run: 0.into(), cut: 0.into(), level_call: 0.into(), level_bot: 0.into(), last_loud: 0.into(), called_at: 0.into(), spoke_at: 0.into(), peeking: 0.into(), eyes, people: Mutex::new(people), looks: Default::default(), rings_work: false.into(),
+            run: 0.into(), cut: 0.into(), level_call: 0.into(), level_bot: 0.into(), last_loud: 0.into(), called_at: 0.into(), spoke_at: 0.into(), peeking: 0.into(), eyes, people: Mutex::new(people), looks: Default::default(), rings_work: false.into(), rings_at: OnceLock::new(), sound_at: 0.into(), nap_after: 300_000.into(),
             inbox, mouth, wake: OnceLock::new(),
         });
         let (a, b, c, d) = (me.clone(), me.clone(), me.clone(), me.clone());
@@ -145,7 +162,7 @@ impl Engine {
     /// A small line in the middle of the chat.
     pub fn tell(&self, text: impl Into<String>) { self.post(Kind::Quiet, text.into()) }
     fn note(&self, text: String, go: Option<Tab>) { self.post(Kind::Note { go }, text) }
-    fn remember(&self, line: String) { let mut s = self.shared(); s.history.push_back(line); if s.history.len() > 30 { s.history.pop_front(); } }
+    fn remember(&self, line: String) { let keep = if self.settings().whole_call { 5000 } else { 30 }; let mut s = self.shared(); s.history.push_back(line); while s.history.len() > keep { s.history.pop_front(); } }
     pub fn clear(&self) { let mut s = self.shared(); s.events.clear(); s.history.clear() }
 
     // ---------- on / off ----------
@@ -170,6 +187,7 @@ impl Engine {
         { let mut s = self.shared(); s.state = state; s.detail = detail; }
         self.hush();
         let _ = self.mouth.send(Mouth::Rest);
+        let _ = self.eyes.send(Eye::Look);
         self.changed();
     }
     fn current(&self, run: u64) -> bool { self.run.load(SeqCst) == run }
@@ -177,6 +195,48 @@ impl Engine {
     pub fn toggle_mute(&self) { let m = self.shared().muted; self.mute(!m) }
     /// Stops what it's saying or thinking about.
     pub fn hush(&self) { self.cut.fetch_add(1, SeqCst); self.shared().saying.clear() }
+
+    // ---------- first start ----------
+    /// Which speakers there are. If the two it uses are gone, picks two that exist.
+    pub fn find_devices(&self) {
+        let all = audio::outputs();
+        let s = self.settings();
+        if !(all.contains(&s.ears) && all.contains(&s.mouth)) && let (Some(ears), Some(mouth)) = audio::pick(&all) {
+            { let mut s = lock(&self.settings); (s.ears, s.mouth) = (ears.clone(), mouth.clone()); let _ = s.save(&self.settings_path); }
+            self.tell(format!("It listens to {ears} and talks into {mouth} now"));
+        }
+        self.shared().outputs = all;
+        self.changed();
+    }
+
+    /// What has to work before it can be in a call. Ticks itself off as things start working.
+    pub fn steps(&self) -> [Step; 6] {
+        let s = self.settings();
+        let x = self.shared();
+        let app = crate::settings::discord_name(&s.discord);
+        let step = |name, ok, help: String, fix| Step { name, ok, help: if ok { String::new() } else { help }, fix: if ok { Fix::None } else { fix } };
+        let ai = match &x.models {
+            _ if s.latency.contains_key(&s.speed_key(&s.model)) => (true, String::new(), Fix::None),
+            None => (false, "Getting your models from OpenCode…".into(), Fix::None),
+            Some(Err(e)) => (false, e.clone(), Fix::Open(Tab::Model)),
+            Some(Ok(l)) => match (l.iter().find(|m| m.id == s.model), x.trials.get(&s.model)) {
+                (_, Some(Trial::Trying(_))) => (false, "Trying it…".into(), Fix::None),
+                (_, Some(Trial::Failed(e))) => (false, format!("It didn't answer: {e}"), Fix::Open(Tab::Model)),
+                (Some(m), _) => (false, format!("{} hasn't been tried yet.", m.name), Fix::TryModel),
+                _ => (false, "Pick the AI that does the thinking.".into(), Fix::Open(Tab::Model)),
+            },
+        };
+        let devices = x.outputs.contains(&s.ears) && x.outputs.contains(&s.mouth);
+        let on = x.state == State::On;
+        [
+            step("The AI is ready", ai.0, ai.1, ai.2),
+            step("Audio devices found", devices, audio::NO_CABLES.into(), Fix::Open(Tab::Setup)),
+            step("The bot's Discord is open", x.screen.open, format!("Open {app} with the bot's account. It has to be in English."), Fix::Open(Tab::Setup)),
+            step("It's in the call", x.screen.in_call, if x.screen.minimised { format!("{app} is minimised. Open its window, it can stay behind others.") } else { format!("Join the call in {app}.") }, Fix::None),
+            step("It hears the call", x.heard_once, if on { format!("Say something in the call. In {app}, the output device has to be {}.", s.ears) } else { "Turn it on first.".into() }, if on || x.state == State::Loading { Fix::None } else { Fix::TurnOn }),
+            step("It can talk", x.talked_once, format!("In {app}, the input device has to be {}.", audio::discord_side(&s.mouth)), Fix::TestLine),
+        ]
+    }
 
     // ---------- ears ----------
     fn load_ears(&self, run: u64) -> Result<OfflineRecognizer, String> {
@@ -205,7 +265,8 @@ impl Engine {
     }
 
     fn hear(self: &Arc<Self>, run: u64) -> Result<(), String> {
-        let ears = self.load_ears(run)?;
+        self.find_devices();
+        let mut ears = Some(self.load_ears(run)?);
         let file = voice(&self.settings().voice).file;
         if !self.has_voice(file) {
             self.fetch_voice(file, |p| {
@@ -215,7 +276,7 @@ impl Engine {
             })?;
         }
         if !self.current(run) { return Ok(()) }
-        transcribe(&ears, 16000, &[0.0; 8000]); // the first one is slow, so get it out of the way
+        if let Some(e) = &ears { transcribe(e, 16000, &[0.0; 8000]); } // the first one is slow, so get it out of the way
         let _ = self.mouth.send(Mouth::Warm);
         let mut c = VadModelConfig::default();
         c.silero_vad.model = Some(self.home.join("speech/vad.onnx").to_string_lossy().into_owned());
@@ -236,6 +297,7 @@ impl Engine {
         let s = self.settings();
         if s.greet && !s.greeting.trim().is_empty() && !self.shared().muted { self.speak(s.greeting.replace("{name}", &s.name), false, 0.0, None) }
         self.changed();
+        let _ = self.eyes.send(Eye::Look);
 
         let mut knows = None;
         self.load_people(&mut knows);
@@ -243,10 +305,22 @@ impl Engine {
         // Cuts the call into sentences. Only voices count, so games and music in a stream don't keep it waiting.
         let sec = |n: usize| n as f32 / 16000.0;
         let (mut down, mut wait, mut buf, mut before, mut quiet) = (audio::Down::new(rate), Vec::<f32>::new(), Vec::<f32>::new(), VecDeque::<f32>::new(), 0.0);
+        let (mut voice_at, mut told) = (now(), 0);
         while self.current(run) {
             if broken.load(SeqCst) { return Err("its speaker was unplugged or changed. Turn it back on.".into()) }
-            match rx.recv_timeout(Duration::from_millis(100)) {
-                Ok(x) => down.push(&x, &mut wait),
+            if buf.is_empty() && ears.is_some() && now() - voice_at > self.nap_after.load(SeqCst) { // nobody's there: gives back about 1 GB
+                (ears, knows) = (None, None);
+                let _ = self.mouth.send(Mouth::Nap);
+            }
+            match rx.recv_timeout(Duration::from_millis(if buf.is_empty() { 1000 } else { 100 })) {
+                Ok(x) if buf.is_empty() && x.iter().all(|v| *v == 0.0) => { before.clear(); wait.clear(); continue } // an open but silent call
+                Ok(x) => {
+                    if audio::rms(&x) > 0.001 {
+                        self.sound_at.store(now(), SeqCst);
+                        if now() - told > 2000 { told = now(); let _ = self.eyes.send(Eye::Sound); }
+                    }
+                    down.push(&x, &mut wait)
+                }
                 Err(RecvTimeoutError::Timeout) => quiet += 0.1,
                 Err(RecvTimeoutError::Disconnected) => return Err("its speaker stopped. Turn it back on.".into()),
             }
@@ -256,9 +330,10 @@ impl Engine {
                 while !vad.is_empty() { vad.pop() } // sentences are cut below, this is only the detector
                 if vad.detected() {
                     if buf.is_empty() { buf.extend(before.drain(..)) }
-                    quiet = 0.0;
+                    (quiet, voice_at) = (0.0, now());
                     peak(&self.level_call, audio::rms(x));
                     if now() - self.last_loud.swap(now(), SeqCst) > 40 { self.changed() }
+                    self.look_at_rings();
                 } else { quiet += sec(512) }
                 if !buf.is_empty() { buf.extend_from_slice(x) } else {
                     before.extend(x);
@@ -267,10 +342,15 @@ impl Engine {
                 }
             }
             wait.drain(..whole);
+            if !buf.is_empty() && ears.is_none() { // back from a nap. What's said meanwhile waits in line.
+                let _ = self.mouth.send(Mouth::Warm);
+                ears = Some(self.load_ears(run)?);
+            }
             if !buf.is_empty() && (quiet >= 0.35 || sec(buf.len()) >= 20.0) {
                 self.load_people(&mut knows);
                 for (who, x) in self.split(std::mem::take(&mut buf), now(), knows.as_ref()) {
-                    let text = transcribe(&ears, 16000, &x);
+                    let Some(ears) = &ears else { break };
+                    let text = transcribe(ears, 16000, &x);
                     if plain(&text).len() > 1 && self.current(run) { self.heard(who, text) }
                 }
             }
@@ -280,7 +360,7 @@ impl Engine {
 
     pub fn heard(&self, who: Option<String>, text: String) {
         let who = who.unwrap_or_default();
-        let busy = { let mut s = self.shared(); s.heard_any = true; s.thinking || !s.saying.is_empty() };
+        let busy = { let mut s = self.shared(); (s.heard_any, s.heard_once) = (true, true); s.thinking || !s.saying.is_empty() };
         self.post(Kind::Heard { who: who.clone() }, text.clone());
         if busy && wants_quiet(&text, self.settings().named(&text)) { // no need to ask the model
             self.hush();
@@ -308,12 +388,14 @@ impl Engine {
         } else if !self.shared().downloads.contains_key(people::MODEL) { self.get_voice(people::MODEL) } // names from the ring already work meanwhile
     }
 
-    /// Watches Discord's rings while someone's talking.
+    fn look_at_rings(&self) { if let Some(t) = self.rings_at.get() { t.unpark() } }
+    /// Watches Discord's rings while someone's talking, and sleeps the rest of the time.
     fn rings(&self) {
+        let _ = self.rings_at.set(std::thread::current());
         let mut mine = HashMap::<String, i32>::new(); // the bot's own ring lights up when it talks
         loop {
             let (tiles, bot) = { let s = self.shared(); (if s.state == State::On { s.screen.people.clone() } else { vec![] }, s.talking) };
-            if tiles.is_empty() || !(bot || self.quiet_for() < 400) || !self.settings().people { std::thread::sleep(Duration::from_millis(70)); continue }
+            if tiles.is_empty() || !(bot || self.quiet_for() < 400) || !self.settings().people { std::thread::park(); continue }
             if let Some(mut lit) = screen::talking(&tiles) {
                 for w in &lit { let v = mine.entry(w.clone()).or_default(); *v = (*v + if bot { 1 } else { -1 }).clamp(-8, 40) }
                 lit.retain(|w| mine.get(w).is_none_or(|v| *v < 6));
@@ -389,11 +471,11 @@ impl Engine {
 
     fn reply(&self, s: &Settings, text: String, force: bool) {
         let mut past = self.shared().history.iter().cloned().collect::<Vec<_>>().join("\n");
-        if let Some((i, _)) = past.char_indices().rev().nth(6000) { past = past[i..].into() }
+        if let Some((i, _)) = past.char_indices().rev().nth(if s.whole_call { 60_000 } else { 6000 }) { past = past[i..].into() }
         let how = if force { "Reply to this one, never PASS." } else { match s.chatty {
             Chatty::Named => "They are talking to you, or following up on what you said. Reply, unless it clearly isn't for you, then PASS.",
             Chatty::Normal => "If they are talking among themselves and you have nothing useful or funny to add, reply exactly PASS.",
-            Chatty::Lots => "Join in often, like a friend who loves to talk. PASS only for noise.",
+            Chatty::Lots => "Join in often. PASS only for noise.",
         } };
         let saying = self.shared().saying.clone();
         let still = if saying.is_empty() { String::new() } else { format!("\n\nYou are still talking, saying this out loud: “{saying}”") };
@@ -496,16 +578,20 @@ impl Engine {
     // ---------- eyes ----------
     pub fn watch(&self, who: &str, on: bool) { let _ = self.eyes.send(if on { Eye::Watch(who.into()) } else { Eye::Unwatch(who.into()) }); }
     /// The window is showing what it sees, so keep that fresh.
-    pub fn peek(&self) { self.peeking.store(now(), SeqCst) }
+    pub fn peek(&self) { if now() - self.peeking.swap(now(), SeqCst) > 4000 { let _ = self.eyes.send(Eye::Look); } }
 
     fn see(&self, asks: Receiver<Eye>) {
         let Ok(eyes) = Eyes::new() else { return };
-        let (mut skip, mut was, mut next) = (HashSet::<String>::new(), None::<String>, Instant::now());
+        let (mut skip, mut was, mut next) = (HashSet::<String>::new(), None::<String>, None::<Instant>);
         let (mut reacted, mut last): (u64, Vec<u8>) = (0, Vec::new());
+        let (mut call, mut buttons, mut let_ring) = (None::<Call>, None::<HashSet<String>>, None::<(String, Instant)>);
         loop {
-            let ask = asks.recv_timeout(next.saturating_duration_since(Instant::now()));
+            // with nothing to watch it sleeps until it's asked something, or a sound comes in
+            let ask = match next { Some(t) => asks.recv_timeout(t.saturating_duration_since(Instant::now())), None => asks.recv().map_err(|_| RecvTimeoutError::Disconnected) };
             let s = self.settings();
             let app = s.discord.as_str();
+            let (on, muted, in_call) = { let x = self.shared(); (x.state == State::On, x.muted, x.screen.in_call) };
+            let answers = s.calls.answer != Answer::Nobody;
             match ask {
                 Ok(Eye::Snap(tx)) => { // the layout may have moved since the last look
                     let f = eyes.look(app);
@@ -514,17 +600,22 @@ impl Engine {
                 }
                 Ok(Eye::Watch(who)) => { skip.remove(&who); eyes.watch(app, &who, true); std::thread::sleep(Duration::from_millis(1500)) }
                 Ok(Eye::Unwatch(who)) => { eyes.watch(app, &who, false); skip.insert(who); std::thread::sleep(Duration::from_millis(700)) }
-                Err(RecvTimeoutError::Timeout) => {}
+                Ok(Eye::Sound) if on && answers && !in_call && call.is_none() => call = self.ringing(&eyes, &s, buttons.get_or_insert_default(), &mut let_ring),
+                Ok(Eye::Sound) => { // wakes it up if it was looking less often
+                    let t = Instant::now();
+                    if next.is_some_and(|n| n > t + Duration::from_secs(5)) { next = Some(t + Duration::from_secs(1)) }
+                    continue
+                }
+                Ok(Eye::Look) | Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => return,
             }
-            let (on, muted) = { let x = self.shared(); (x.state == State::On, x.muted) };
             let peeking = now() - self.peeking.load(SeqCst) < 4000;
-            if !(s.look && (on || peeking) || s.people && on) {
-                let mut x = self.shared();
-                (x.screen, x.preview) = (Found::default(), None);
-                next = Instant::now() + Duration::from_secs(2);
+            if !(peeking || on && (s.look || s.people || answers)) {
+                { let mut x = self.shared(); (x.screen, x.preview) = (Found::default(), None); }
+                (next, call, buttons) = (None, None, None);
                 continue
             }
+            if on && answers && buttons.is_none() { buttons = Some(call_words(eyes.names(app)).collect()) }
             let mut f = eyes.look(app);
             if !s.look { f.streams.clear() }
             let mut watching = f.streams.iter().find(|x| x.watched).cloned();
@@ -544,10 +635,56 @@ impl Engine {
                 (reacted, last) = (now(), p.rgba.clone());
                 let _ = self.inbox.send(Line { who: String::new(), text: String::new(), force: false, react: true });
             }
+            if let Some(c) = &mut call && self.should_hang_up(c, &f, s.calls.max_minutes) {
+                if f.in_call { eyes.hang_up(app); f.in_call = false }
+                call = None;
+            }
             { let mut x = self.shared(); x.screen = f; x.preview = if peeking { shot.map(Arc::new) } else { None }; }
             self.changed();
-            next = Instant::now() + Duration::from_millis(if peeking { 2500 } else { 5000 });
+            let asleep = call.is_none() && !(s.react && watching.is_some()) && now() - self.sound_at.load(SeqCst) > 60_000;
+            next = Some(Instant::now() + Duration::from_millis(if peeking { 2500 } else if asleep { 30_000 } else { 5000 }));
         }
+    }
+
+    // ---------- calls ----------
+    /// Something rang. If it's a call it may take, lets it ring a little and picks up.
+    fn ringing(&self, eyes: &Eyes, s: &Settings, buttons: &mut HashSet<String>, let_ring: &mut Option<(String, Instant)>) -> Option<Call> {
+        let app = s.discord.as_str();
+        let Some(words) = eyes.ringing(app) else {
+            let new: Vec<String> = call_words(eyes.names(app)).filter(|n| !buttons.contains(n)).collect();
+            if !new.is_empty() { buttons.extend(new.iter().cloned()); self.shared().rang = new; self.changed() }
+            return None
+        };
+        let known = { let p = self.people(); words.iter().find(|w| p.list.iter().any(|x| x.heard > 0 && x.discord.eq_ignore_ascii_case(w))).cloned() };
+        let who = known.clone().or_else(|| words.first().cloned()).unwrap_or_else(|| "Someone".into());
+        let file = self.settings_path.with_file_name("calls-today.txt");
+        let (day, hour) = today();
+        if let Some(why) = s.calls.refuse(known.is_some(), calls::today(&file, &day), hour) {
+            if let_ring.as_ref().is_none_or(|(w, t)| *w != who || t.elapsed() > Duration::from_secs(60)) { self.tell(format!("{who} is calling. It lets it ring: {why}.")) }
+            *let_ring = Some((who, Instant::now()));
+            return None
+        }
+        let chance = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.5, |d| d.subsec_micros() as f32 / 1e6);
+        std::thread::sleep(Duration::from_secs_f32(s.calls.ring_for(chance)));
+        if !eyes.pick_up(app) { self.tell(format!("{who} stopped calling")); return None }
+        calls::count(&file, &day);
+        self.tell(format!("Picked up, {who} is calling"));
+        std::thread::sleep(Duration::from_millis(1500));
+        if s.greet && !s.greeting.trim().is_empty() && !self.shared().muted { self.speak(s.greeting.replace("{name}", &s.name), false, 0.0, None) }
+        Some(Call { since: Instant::now(), said_bye: false, alone: None })
+    }
+
+    /// Too long, or everyone left. Says goodbye first when time is nearly up.
+    fn should_hang_up(&self, c: &mut Call, f: &Found, minutes: u32) -> bool {
+        let (left, age) = ((minutes as f32 * 60.0) - c.since.elapsed().as_secs_f32(), c.since.elapsed());
+        if age < Duration::from_secs(8) || f.minimised { return left <= 0.0 }
+        if !f.in_call { self.tell("The call ended"); return true }
+        if left <= 0.0 { self.tell(format!("Hung up after {minutes} minutes")); return true }
+        if left < 22.0 && !c.said_bye { c.said_bye = true; self.answer("Note to you", "This call has to end in 20 seconds. Say goodbye in one short sentence.") }
+        if f.streams.is_empty() && f.people.len() == 1 { c.alone.get_or_insert_with(Instant::now); } else { c.alone = None }
+        let left_alone = c.alone.is_some_and(|t| t.elapsed() > Duration::from_secs(20));
+        if left_alone { self.tell("Everyone left, so it hung up") }
+        left_alone
     }
 
     // ---------- voice ----------
@@ -563,12 +700,12 @@ impl Engine {
         if bits.is_empty() { return }
         let words = acting::words(&text);
         let id = { let mut s = self.shared(); s.saying = words.clone(); s.saying_id += 1; s.saying_id };
-        self.post(Kind::Said { by_you, secs, saw }, if words.is_empty() { "(laughs)".into() } else { words });
+        self.post(Kind::Said { by_you, secs, saw }, words);
         let _ = self.mouth.send(Mouth::Say { text, cut: self.cut.load(SeqCst), id });
     }
     pub fn say(&self, text: &str) { let t = text.trim(); if !t.is_empty() { self.speak(t.chars().take(600).collect(), true, 0.0, None) } }
     pub fn preview(&self, id: &'static str) { let _ = self.mouth.send(Mouth::Preview(id)); }
-    pub fn has_voice(&self, file: &str) -> bool { if file == people::MODEL { return self.home.join("models/people.onnx").exists() } self.home.join("voices").join(file).join(if file == SUPER { "voice.bin" } else { "tokens.txt" }).exists() }
+    pub fn has_voice(&self, file: &str) -> bool { if file == people::MODEL { return self.home.join("models/people.onnx").exists() } self.home.join("voices").join(file).join(if file == SUPER { "voice.bin" } else { "voice.json" }).exists() }
 
     pub fn get_voice(self: &Arc<Self>, file: &'static str) {
         self.shared().downloads.insert(file.into(), Ok(0));
@@ -583,15 +720,16 @@ impl Engine {
     fn fetch_voice(&self, file: &str, progress: impl Fn(u32) -> bool) -> Result<(), String> {
         if file == people::MODEL { return fetch(PEOPLE_URL, &self.home.join("models/people.onnx"), progress) }
         let dir = self.home.join("voices").join(file);
-        let base = format!("https://huggingface.co/csukuangfj/vits-piper-{file}/resolve/main/");
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         if file == SUPER {
             let mut from = 0;
             for (f, to) in SUPER_FILES { fetch(&format!("{SUPER_URL}{f}"), &dir.join(f), |p| progress(from + (to - from) * p / 100))?; from = to }
             return Ok(())
         }
-        fetch(&format!("{base}{file}.onnx"), &dir.join("model.onnx"), progress)?;
-        fetch(&format!("{base}tokens.txt"), &dir.join("tokens.txt"), |_| true) // last, so a half download doesn't count
+        let from = piper::url(file).ok_or("there's no voice like that")?;
+        fetch(&format!("{from}.onnx.json"), &dir.join("raw.json"), |_| true)?;
+        fetch(&format!("{from}.onnx"), &dir.join("raw.onnx"), progress)?;
+        piper::settle(&dir)
     }
 
     fn load_voice(&self, file: &str) -> Result<OfflineTts, String> {
@@ -610,6 +748,7 @@ impl Engine {
         c.model.vits.model = at(voices.join(file).join("model.onnx"));
         c.model.vits.tokens = at(voices.join(file).join("tokens.txt"));
         c.model.vits.data_dir = at(self.home.join("speech"));
+        if let Some(f) = piper::feel(&voices.join(file)) { (c.model.vits.noise_scale, c.model.vits.noise_scale_w) = f }
         c.model.num_threads = 2;
         OfflineTts::create(&c).ok_or_else(|| "that voice's files look damaged".into())
     }
@@ -620,6 +759,7 @@ impl Engine {
             let here = matches!(job, Mouth::Preview(_));
             let done = match job {
                 Mouth::Rest => { if self.shared().state != State::On { loaded = None } Ok(()) }
+                Mouth::Nap => { loaded = None; Ok(()) }
                 Mouth::Warm => self.voice_for(&mut loaded, &self.settings().voice).map(|_| ()),
                 Mouth::Preview(id) => {
                     let line = if !id.starts_with("en") { "Salut ! Si tu m'entends, c'est que ça marche." } else { "Hey! If you can hear me, it works." };
@@ -669,7 +809,7 @@ impl Engine {
         let bot = Arc::new(AtomicU32::new(0));
         let lv = bot.clone();
         let p = audio::Player::start(&sound.0, sound.1, cut.map(|_| s.mouth.as_str()), if cut.is_some() { s.gain() } else { 0.6 }, move |v| peak(&lv, v))?;
-        if cut.is_some() { self.shared().talking = true; self.changed() }
+        if cut.is_some() { { let mut s = self.shared(); (s.talking, s.talked_once) = (true, true) } self.look_at_rings(); self.changed() }
         // It starts talking after the first sentence and makes the next ones meanwhile.
         std::thread::scope(|scope| {
             let (tx, rx) = channel();
@@ -782,10 +922,18 @@ fn fetch(url: &str, to: &Path, progress: impl Fn(u32) -> bool) -> Result<(), Str
     fs::rename(part, to).map_err(|e| e.to_string())
 }
 
+/// The names that could have to do with a call, so nothing else on the bot's Discord gets shown.
+fn call_words(names: Vec<String>) -> impl Iterator<Item = String> { names.into_iter().filter(|n| n.len() < 32 && { let n = n.to_lowercase(); ["call", "answer", "accept", "join", "decline", "ignore", "dismiss", "reject", "pick up"].iter().any(|w| n.contains(w)) }) }
+
+fn french_pc() -> bool { let l = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }; l & 0x3ff == 0x0c }
+
+fn local() -> windows_sys::Win32::Foundation::SYSTEMTIME { let mut t = unsafe { std::mem::zeroed() }; unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t) }; t }
+/// The day, and the hour.
+fn today() -> (String, u32) { let t = local(); (format!("{}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay), t.wHour as u32) }
+
 fn clock() -> String {
     // local time without pulling in a whole date library
-    let mut t = unsafe { std::mem::zeroed() };
-    unsafe { windows_sys::Win32::System::SystemInformation::GetLocalTime(&mut t) };
+    let t = local();
     if t.wYear == 0 { return format!("{}", SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)) }
     format!("{:02}:{:02}", t.wHour, t.wMinute)
 }
