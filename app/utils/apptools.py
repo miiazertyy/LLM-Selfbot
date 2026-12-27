@@ -547,8 +547,9 @@ def _before_state(key: str, persona: str) -> dict:
     from app.utils.helpers import load_base_config_copy
     if persona and not personas.is_global_only(key):
         own = personas.overridden(persona, key)
+        # Kept flat, and a table can be its own only in part: what it runs with is what was there, whole.
         return {"scope_persona": persona, "had": own,
-                "raw": configstore.get_nested(personas.overrides(persona), key) if own else None}
+                "raw": configstore.get_nested(configstore.effective(persona), key) if own else None}
     node = load_base_config_copy()
     for part in key.split("."):
         if not isinstance(node, dict) or part not in node:
@@ -685,8 +686,10 @@ async def _recent_changes(args: dict, ctx: dict) -> dict:
 def _list_personas_now() -> list:
     from app.utils import personas
     out = []
+    secrets = _secrets()
     for p in personas.list_all():
-        text = personas.read_text(p["id"])
+        # A key in it is taken out before the line is made: that drops characters, and the key would not be known by then.
+        text = _scrub(personas.read_text(p["id"]), secrets)
         out.append({"id": p["id"], "name": p["name"], "about": personas.vibe(text), "words": personas.words(text),
                     "accounts": len(personas.accounts_of(p["id"])), "is_default": p["is_default"]})
     return out
@@ -739,7 +742,9 @@ async def _save_persona_text(pid: str, text: str, ctx: dict) -> dict:
     live.push(ctx["request"], "instructions_update", {}, persona=pid, platforms=("discord",))
     entry = await asyncio.to_thread(
         lambda: _record(kind="persona_text", who=ctx["who"], label=f"{name}'s text", scope=name, persona=pid,
-                        text_before=before, text_after=text, before="", after=""))
+                        text_before=before,
+                        # As it reads from now on: with Windows line ends it is not what was sent.
+                        text_after=personas.read_text(pid), before="", after=""))
     return {"changed": True, "change_id": entry["id"], "label": entry["label"], "for": name, "from": "", "to": ""}
 
 

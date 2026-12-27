@@ -63,6 +63,7 @@ def make_data() -> None:
     (look / "font.woff2").write_bytes(b"wOF2 not a real one")
     (look / "background.webp").write_bytes(b"RIFF not a real one either")
     make_accounts(DATA_DIR)
+    make_pictures(DATA_DIR / "config")
 
 
 def make_usage():
@@ -107,6 +108,35 @@ def make_accounts(data):
         keep(cfg / f"{folder}-profile" / "Cookies", {})
     keep(cfg / "tiktok-made.up.tt-cookies.json", [])
     keep(cfg / "personas.json", {"accounts": {"tiktok_1": "zoe", "x_1": "gone", "nothing_1": "zoe", "discord_2": "max"}})
+
+
+def make_pictures(cfg):
+    """Zoé's: one that a phone held sideways took, one lying down, and what is no picture at all."""
+    from PIL import Image
+    d = cfg / "personas" / "zoe" / "pictures"
+    d.mkdir(exist_ok=True)
+
+    def quarters(w, h):
+        im = Image.new("RGB", (w, h))
+        for i, colour in enumerate(((224, 32, 32), (32, 192, 32), (32, 32, 224), (224, 224, 32))):
+            im.paste(colour, (i % 2 * w // 2, i // 2 * h // 2, w, h))
+        return im
+    turned = Image.Exif()
+    turned[0x0112] = 6
+    quarters(400, 400).save(d / "turned.jpg", quality=95, exif=turned)
+    quarters(900, 300).save(d / "wide.PNG")
+    (d / "not one.gif").write_bytes(b"GIF says so")
+    (d / "notes.txt").write_text("not a picture")
+    originals = cfg / "pictures_originals"
+    originals.mkdir()
+    for name, age in (("kept.jpg", 9999), ("hers.jpg", 9999), ("nobody.jpg", 9999), ("just-now.jpg", 0)):
+        (originals / name).write_bytes(b"x")
+        os.utime(originals / name, (float(os.environ["LLMSELFBOT_NOW"]) - age,) * 2)
+    from app.utils import db, personas
+    db.ensure_persona_schema()
+    with db._connect() as conn:
+        for persona, name, original in ((personas.DEFAULT, "a.jpg", "kept.jpg"), ("zoe", "turned.jpg", "hers.jpg"), ("zoe", "wide.PNG", "")):
+            conn.execute("INSERT INTO pictures (persona, filename, description, original) VALUES (?,?,?,?)", (persona, name, "é", original))
 
 
 def make_messages(data):
@@ -157,6 +187,27 @@ def post(path, send, **k):
 
 def delete(path, **k):
     return {"method": "DELETE", "path": path, **k}
+
+
+def patch(path, send, **k):
+    return {"method": "PATCH", "path": path, "send": send, **k}
+
+
+def tool(name, args=None, who=None, **k):
+    """One tool, as the program an AI app starts sends it."""
+    return post("/api/apptools/call", {"tool": name, **({"args": args} if args is not None else {}), **({"who": who} if who else {})}, headers=PANEL, settled=True, **k)
+
+
+def change(key, value, **more):
+    return tool("change_setting", {"key": key, "value": value, **more})
+
+
+def asked(text, **more):
+    """A question in the Ask box, and what came of it."""
+    return [post("/api/apptools/ask", {"text": text, **more}, headers=PANEL, settled=True, keep={"job": "id"}), get("/api/apptools/ask/<job>", headers=PANEL, settled=True, until="done")]
+
+
+PANEL = {"X-LLMSelfbot": "1"}
 
 
 # A settings file someone passed around: what is the same, what differs, the wrong kinds, what isn't a setting here, and what
@@ -396,5 +447,74 @@ GROUPS = {
         post("/api/env/keys/snapchat/1", {"value": ""}), post("/api/env/keys/snapchat/4", {"value": "x"}),
         delete("/api/env/keys/groq/1"),
         get("/api/env/keys/groq"), get("/api/env/keys/discord"), get("/api/env/keys/snapchat"),
+    ]},
+    "personas": {"files": ["config/personas.json", "config/instructions.txt", "config/pictures_originals/*", "backups/instructions*", "config/personas/*", "config/personas/*/*", "config/personas/*/pictures/*",
+                           *[f"config/personas/{i}/{f}" for i in ("default", "max", "new-persona", "new-persona-2", "unicode-2", "default-2", "zoe-2", "zoe-3") for f in ("persona.yaml", "settings.yaml", "instructions.txt")]], "cases": [
+        get("/api/personas", settled=True), *[get(f"/api/personas/{i}", settled=True) for i in ("default", "zoe", "max", "nobody", "Zoe", "..")],
+        *[post("/api/personas", x, settled=True) for x in (
+            {}, {"name": "  \n ", "color": "#ABCDEF", "color2": "nope"}, {"name": " Üni  cödé №2 ", "color": "#12345", "color2": "#aabbcc"}, {"name": "Default", "color": 5}, {"name": "x" * 60}, {"name": "日本"},
+            {"name": "Zoé", "copy_from": "zoe"}, {"name": "zoe", "copy_from": "zoe", "copy_memory": True, "color": "#ff0000"}, {"name": "x", "copy_from": "nobody"}, {"name": "x", "copy_from": "../zoe"}, {"name": "From the start", "copy_from": "default", "copy_memory": 1})],
+        get("/api/people/123456789012345008?persona=zoe-2", changes=["fetched_at"]), get("/api/people/123456789012345008?persona=zoe-3", changes=["fetched_at"]),
+        *[patch(f"/api/personas/{i}", x, settled=True) for i, x in (
+            ("zoe", {}), ("zoe", {"name": " Zo\té "}), ("zoe", {"name": " "}), ("zoe", {"color": "#111111", "color2": "#222222"}), ("zoe", {"color": "#333333"}), ("zoe", {"color2": "#444444"}), ("zoe", {"color": "red"}),
+            ("default", {"name": "Me"}), ("default", {"color": "#00ff00"}), ("nobody", {"name": "x"}), ("max", {"name": "y" * 50}))],
+        get("/api/personas/zoe/text"), get("/api/personas/nobody/text"),
+        *[post(f"/api/personas/{i}/text", x) for i, x in (
+            ("zoe", {"text": "# Zoé\r\n\r\n[A note\nover two lines]\nYou are **Zoé**, 22.\r\nmore"}), ("zoe", {"text": 5}), ("zoe", {}), ("nobody", {"text": "x"}), ("max", {"text": ""}), ("default", {"text": "Your name is Mia. " * 9}), ("default", {"text": "You are Mia.\n"}))],
+        get("/api/personas/zoe/text"), get("/api/personas/zoe", settled=True), get("/api/personas/default", settled=True),
+        *[post(f"/api/personas/{i}/assign", x) for i, x in (
+            ("zoe", {"account": "tiktok_1"}), ("zoe", {"account": "discord_1"}), ("default", {"account": "tiktok_1"}), ("default", {"account": "x_1"}), ("max", {"account": "telegram_12"}), ("max", {"account": "discord_01"}), ("max", {}), ("nobody", {"account": "discord_1"}))],
+        get("/api/personas/zoe/avatar"), get("/api/personas/nobody/avatar"),
+        *[post("/api/personas/zoe/avatar", x, settled=True) for x in ({"picture": "wide.PNG"}, {}, {"picture": "../persona.yaml"}, {"picture": ".x"}, {"picture": "gone.jpg"}, {"picture": "notes.txt"})],
+        get("/api/personas/zoe/avatar", body="picture", heads=["cache-control"]), post("/api/personas/zoe/avatar", {"picture": "turned.jpg"}, settled=True), get("/api/personas/zoe/avatar", body="picture"),
+        post("/api/personas/zoe/avatar", ("file", "x.png", "not a picture")), post("/api/personas/zoe/avatar", ("other", "x.png", "not a picture")), post("/api/personas/zoe/avatar", ("file", "x.png", "")), post("/api/personas/nobody/avatar", ("file", "x.png", "x")),
+        post("/api/personas/nobody/avatar", {"picture": "wide.PNG"}), post("/api/personas", {"name": "With a face", "copy_from": "zoe"}, settled=True), get("/api/personas/with-a-face/avatar", body="picture"),
+        delete("/api/personas/zoe/avatar"), delete("/api/personas/zoe/avatar"), delete("/api/personas/nobody/avatar"), get("/api/personas/zoe/avatar"),
+        *[delete(f"/api/personas/zoe/settings/{k}") for k in ("bot.trigger", "bot.trigger", "bot.reactions", "bot", "nothing")], delete("/api/personas/nobody/settings/bot"), get("/api/personas/zoe", settled=True),
+        delete("/api/personas/default"), delete("/api/personas/nobody"), delete("/api/personas/zoe"), delete("/api/personas/zoe"), delete("/api/personas/zoe-2"), get("/api/personas", settled=True), get("/api/people/123456789012345008?persona=zoe", changes=["fetched_at"]),
+    ]},
+    "tools": {"files": ["config/config.yaml", "config/ai_changes.json", "config/personas/zoe/settings.yaml", "config/personas/zoe/instructions.txt", "config/personas/*"], "cases": [
+        post("/api/config/field", {"key": "bot.priority_prefix", "value": "zoé, zo", "persona": "zoe"}), post("/api/config/field", {"key": "bot.refusal.extra_phrases", "value": ["no way"], "persona": "zoe"}), post("/api/config/field", {"key": "bot.ignore_chance", "value": 0.75, "persona": "zoe"}),
+        post("/api/apptools/call", {"tool": "list_personas"}), post("/api/apptools/call", {"tool": "list_personas"}, headers={"X-LLMSelfbot": "2"}), get("/api/apptools/changes"), post("/api/apptools/undo", {}), post("/api/apptools/ask", {"text": "x"}), get("/api/apptools/ask/x"),
+        tool("nothing"), tool(""), tool("search_settings"), tool("search_settings", {"query": " "}), tool("search_settings", {"query": "zzzz"}), tool("search_settings", {"query": "?!"}), tool("search_settings", {"query": "typing speed", "persona": "nobody"}),
+        *[tool("search_settings", {"query": q, **more}) for q, more in (
+            ("typing speed", {}), ("Quiet hours", {"persona": "zoe"}), ("how often it reacts", {"limit": "3"}), ("token key password", {"limit": 99}), ("reddit", {}), ("careful mode", {"limit": 2.9}), ("model", {"limit": 0}), ("emoji voice story", {"limit": -5}), ("the", {"limit": "x"}))],
+        *[tool("get_setting", {"key": k, **more}) for k, more in (
+            ("bot.priority_prefix", {}), ("bot.priority_prefix", {"persona": "Zoé"}), ("bot.refusal.extra_phrases", {"persona": "zoe"}), ("bot.owner_id", {}), ("bot.local.api_key", {}), ("bot.conservative.enabled", {}), ("bot.message_style.mode", {}), ("tiktok.posting.enabled", {}), ("services.webui.port", {}),
+            ("mine.table", {}), ("mine.text", {}), ("reddit.enabled", {}), ("nope", {}), ("", {}), ("bot.typing", {}))],
+        *[change(k, v) for k, v in (
+            ("bot.priority_prefix", "hey, mia"), ("bot.priority_prefix", "hey, mia"), ("bot.priority_prefix", ""), ("bot.priority_prefix", ["a"]), ("bot.priority_prefix", None), ("bot.priority_prefix", "é" * 20001), ("bot.typing.wpm_min", "55"), ("bot.typing.wpm_min", 55.5), ("bot.typing.wpm_min", "fast"), ("bot.typing.wpm_min", -1),
+            ("bot.typing.wpm_min", 10 ** 9), ("bot.typing.wpm_min", True), ("bot.ignore_chance", "0.25"), ("bot.ignore_chance", 2), ("bot.web.enabled", "off"), ("bot.web.enabled", "perhaps"), ("bot.message_style.mode", "nothing like it"), ("bot.refusal.extra_phrases", '["02-07"]'),
+            ("bot.refusal.extra_phrases", "02-07"), ("bot.refusal.extra_phrases", {"a": 1}), ("bot.refusal.extra_phrases", "[1, 2]"), ("bot.owner_id", "5"), ("bot.local.base_url", "http://x"), ("bot.local.api_key", "x"), ("telegram.enabled", True), ("bot.conservative.enabled", True), ("bot.conservative.enabled", False),
+            ("bot.allow_dm", False), ("bot.allow_dm", True), ("tiktok.posting.enabled", True), ("tiktok.posting.per_day", 1), ("telegram.dry_run", False), ("mine.octal", "8"), ("mine.time", 90.5), ("mine.table", {"enabled": False}), ("mine.empty", "x"), ("reddit.enabled", True), ("nope", 1))],
+        tool("change_setting", {"key": "bot.priority_prefix"}), tool("change_setting"),
+        change("bot.ignore_chance", 0.5, persona="zoe"), change("bot.ignore_chance", 0.25, persona="zoe"), change("bot.prefix", "!", persona="Zoé"), change("bot.prefix", "?", persona="max"), change("bot.prefix", "?", persona="nobody"), change("services.webui.bind", "0.0.0.0", persona="zoe"),
+        tool("undo_change", {"id": "nope"}), tool("undo_change"), tool("undo_change", {}), tool("recent_changes", {}), post("/api/apptools/undo", {}, headers=PANEL, settled=True), get("/api/config/schema?persona=zoe"),
+        tool("change_setting", {"key": "bot.priority_prefix", "value": "one"}, keep={"one": "result.change_id"}), change("bot.priority_prefix", "two"), tool("undo_change", {"id": "<one>"}), post("/api/apptools/undo", {"id": "<one>"}, headers=PANEL), tool("undo_change"), post("/api/apptools/undo", {"id": "<one>"}, headers=PANEL, settled=True),
+        post("/api/apptools/undo", {"id": "<one>"}, headers=PANEL), get("/api/apptools/changes", headers=PANEL, settled=True),
+        tool("list_personas"), tool("read_persona", {"id": "zoe"}), tool("read_persona", {"id": "ZOÉ"}), tool("read_persona", {"id": "nobody"}), tool("read_persona"),
+        *[tool("write_persona", x, who="  An   app with a very long name that goes on and on and on ") for x in ({"id": "zoe"}, {"id": "zoe", "text": " \n"}, {"id": "zoe", "text": "x" * 60001}, {"id": "nobody", "text": "x"}, {"id": "zoe", "text": "You are Zoé. Key: gsk_made_up_key_one_0001, and short, éé.\r\nTwo two."})],
+        tool("write_persona", {"id": "zoe", "text": "You are Zoé. Key: gsk_made_up_key_one_0001, and short, éé.\nTwo two."}), tool("read_persona", {"id": "zoe"}),
+        *[tool("edit_persona", {"id": "zoe", "edits": x}) for x in (None, [], "x", [{}], [{"find": "", "replace": "x"}], [{"find": "Zoé", "replace": None}], [{"find": "not there" * 9, "replace": "x"}], [{"find": "wo", "replace": "x"}], [{"find": "Two two.", "replace": "One."}, {"find": "nope", "replace": ""}],
+                                                                    [{"find": "Two two.", "replace": "One."}, {"find": "One.", "replace": "Three."}], [{"find": "Three.", "replace": "Three."}])],
+        tool("read_persona", {"id": "zoe"}), tool("undo_change", {}, who=" "), tool("undo_change"), tool("undo_change"), tool("read_persona", {"id": "zoe"}),
+        tool("create_persona"), tool("create_persona", {"name": " "}), tool("create_persona", {"name": "Nora"}, keep={"nora": "result.change_id"}), post("/api/personas/nora/assign", {"account": "discord_1"}), tool("undo_change", {"id": "<nora>"}),
+        post("/api/personas/default/assign", {"account": "discord_1"}), tool("undo_change", {"id": "<nora>"}), tool("undo_change", {"id": "<nora>"}), tool("list_personas"), get("/api/apptools/changes", headers=PANEL, settled=True),
+        post("/api/config/field", {"key": "bot.disabled_socials", "value": 1}), get("/api/config"),
+    ]},
+    "ask": {"web": True, "files": ["config/ai_changes.json", "config/personas/zoe/settings.yaml"], "cases": [
+        *[post("/api/apptools/ask", x, headers=PANEL) for x in ({}, {"text": " "}, {"text": "x" * 2001})], get("/api/apptools/ask/nope", headers=PANEL),
+        delete("/api/env/keys/groq/1"), delete("/api/env/keys/groq/1"), post("/api/providers/openai/key", {"key": "sk-made-up-0001"}), post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-well"}]}),
+        *asked('do: search_settings {"query": "typing speed"} | change_setting {"key": "bot.typing.wpm_min", "value": "44"} | say Done, it types faster.'),
+        *asked("do: say Which one?", history=[{"role": "user", "text": "é" * 3000}, {"role": "assistant", "text": "Yes?"}, {"role": "system", "text": "no"}, {"role": "user", "text": 5}, "x"]),
+        *asked("do: say Later.", history=[{"role": "user", "text": f"{i}"} for i in range(12)]),
+        *asked('do: change_setting {"key": "bot.prefix", "value": "%"} && get_setting {"key": "bot.prefix"} && change_setting {"key": "bot.owner_id", "value": "1"} && nothing {} && list_personas && recent_changes && list_personas {} | undo_change | say Undone.', persona="zoe"),
+        *asked('do: get_setting {"key": "bot.priority_prefix"} && get_setting {not json} && get_setting [5] | raw {"tool": "read_persona", "args": {"id": "max"}} | raw   Just words. '),
+        *asked("do: list_personas"), *asked("hello", persona="nobody"), get("/api/apptools/changes", headers=PANEL, settled=True),
+        post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-without"}]}),
+        *asked('do: change_setting {"key": "bot.typing.wpm_min", "value": "45"} | say Slower.', persona="zoe", history=[{"role": "assistant", "text": "Hé"}, {"role": "user", "text": "hi"}]),
+        post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-shy"}]}), *asked('do: create_persona {"name": "Ann"} | say Made her.'),
+        post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-thinks"}]}), *asked("do: say I thought about it."),
+        post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-mute"}]}), *asked("do: say nothing"),
     ]},
 }

@@ -142,6 +142,22 @@ try:
     [t.start() for t in ts], [t.join() for t in ts]
     check("480 questions, 12 at a time, each with its own answer", not wrong, str(wrong[:3]))
 
+    # What is sent is read before the answer, even where nothing uses it: Windows drops the answer when some is left unread.
+    # Only then can a second question follow on the same connection.
+    with socket.create_connection(("127.0.0.1", port), 5) as line:
+        line.settimeout(5)
+        host = f"Host: 127.0.0.1:{port}\r\n"
+        line.sendall(f"POST /api/services/webui/stop HTTP/1.1\r\n{host}Content-Type: application/json\r\nContent-Length: 2\r\n\r\n".encode())
+        time.sleep(0.2)
+        try:
+            line.sendall(f"{{}}GET /api/prefs HTTP/1.1\r\n{host}Connection: close\r\n\r\n".encode())
+            heard = b""
+            while more := line.recv(65536):
+                heard += more
+        except OSError as e:
+            heard = str(e).encode()
+    check("a body that comes late is read before the answer", heard.count(b"HTTP/1.1 ") == 2 and b"HTTP/1.1 200" in heard, str(heard[:300]))
+
     from websockets.sync.client import connect
     with connect(f"ws://127.0.0.1:{port}/api/_echo/ws", proxy=None) as ws:
         ws.send("hé")

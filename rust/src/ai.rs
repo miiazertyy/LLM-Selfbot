@@ -291,6 +291,8 @@ impl Ai {
                 Ask::Chat { messages, most, extra } => {
                     let mut b = Map::from_iter([("model".into(), e.model.as_str().into())]);
                     if let Some(n) = most { b.insert(if newer { "max_completion_tokens" } else { "max_tokens" }.into(), (*n).into()); }
+                    // The tools always go: without them it would say it did what it can't have done.
+                    b.extend(extra.iter().filter(|(k, _)| k.starts_with("tool")).map(|(k, v)| (k.clone(), v.clone())));
                     let had = b.len();
                     if !plain { b.extend(extra.clone()); b.extend(sampling) }
                     let more = b.len() > had;
@@ -302,7 +304,8 @@ impl Ai {
             let fail = match self.once(k, f, p, e, key, (path, body)).await { Ok(v) => return Ok(v), Err(x) => x };
             if let Fail::Refused { status, raw, .. } = &fail {
                 if !newer && raw.contains("max_completion_tokens") && matches!(ask, Ask::Chat { most: Some(_), .. }) { self.learnt().newer.insert(who(e)); continue }
-                if more && too_large(raw).is_none() && picky(*status, raw) {
+                let tools = matches!(ask, Ask::Chat { extra, .. } if extra.contains_key("tools")) && raw.to_lowercase().contains("tool");
+                if more && !tools && too_large(raw).is_none() && picky(*status, raw) {
                     self.learnt().plain.insert(who(e));
                     if f.job == "replies" { self.say(f, &format!("{} does not take those sampling settings; sending without them", k.label(e))) }
                     continue;

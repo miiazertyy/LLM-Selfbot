@@ -2,7 +2,7 @@
 //! a moving one, as they come, are turned away as "invalid image data".
 use crate::{ai::{Ai, Fail, For}, http};
 use base64::{Engine, prelude::BASE64_STANDARD};
-use image::{DynamicImage, ImageReader, Limits, Rgb, RgbImage, codecs::jpeg::JpegEncoder, imageops::FilterType};
+use image::{DynamicImage, ImageDecoder, ImageReader, Limits, Rgb, RgbImage, codecs::jpeg::JpegEncoder, imageops::FilterType};
 use serde_json::{Map, Value, json};
 use std::{io::Cursor, time::Duration};
 use tokio::task::spawn_blocking;
@@ -35,6 +35,22 @@ pub fn still(data: &[u8]) -> Result<Vec<u8>, String> {
         if out.len() <= MOST { return Ok(out) }
         if quality > 40 { quality -= 15 } else { p = p.resize_exact((p.width() / 2).max(1), (p.height() / 2).max(1), FilterType::Triangle) }
     }
+}
+
+/// A square of it for a persona's face, a little above the middle, which is where a face is.
+pub fn face(data: &[u8]) -> Result<Vec<u8>, String> {
+    let why = |e: image::ImageError| e.to_string();
+    let mut d = ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?.into_decoder().map_err(why)?;
+    if d.total_bytes() > ROOM { return Err("it is too big".into()) }
+    let turned = d.orientation().map_err(why)?;
+    let mut p = DynamicImage::from_decoder(d).map_err(why)?;
+    p.apply_orientation(turned);
+    let (w, h) = (p.width(), p.height());
+    let side = w.min(h);
+    let p = p.crop_imm((w - side) / 2, ((h - side) as f64 * 0.3) as u32, side, side).resize_exact(256, 256, FilterType::Lanczos3).into_rgb8();
+    let mut out = Vec::new();
+    JpegEncoder::new_with_quality(&mut out, 88).encode_image(&p).map_err(why)?;
+    Ok(out)
 }
 
 /// On white: a sticker's cutout would be a black block.

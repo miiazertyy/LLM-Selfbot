@@ -127,6 +127,26 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
         c.close()
 
 
+def picture(raw: bytes) -> dict:
+    """What a picture is, whoever packed it: its size, and roughly the colour of each quarter."""
+    import io
+
+    from PIL import Image
+    with Image.open(io.BytesIO(raw)) as im:
+        w, h = im.size
+        return {"kind": im.format, "size": [w, h], "quarters": [[round(c / 32) * 32 for c in im.convert("RGB").getpixel((x, y))] for y in (h // 4, h * 3 // 4) for x in (w // 4, w * 3 // 4)]}
+
+
+# Made up on the spot: a change's number, a question's, when something was made, and the time in the address of a face.
+ON_THE_SPOT = (re.compile(r'(\\*"(?:change_)?id\\*": ?\\*")[0-9a-f]{10}(?:[0-9a-f]{2})?(?=\\*")'), re.compile(r'("(?:ts|started|created)": ?)[1-9][\d.]*'), re.compile(r"(avatar\?v=)[1-9]\d*"))
+
+
+def settled(text: str) -> str:
+    for made_up in ON_THE_SPOT:
+        text = made_up.sub(r'\1*' if "avatar" in made_up.pattern or "change_" in made_up.pattern else r'\1"*"', text)
+    return text
+
+
 def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     """An answer as it is kept."""
     kind = (got["head"].get("content-type") or "").split(";")[0]
@@ -138,10 +158,12 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
     if kind == "application/json":
-        value = json.loads(text)
+        value = json.loads(settled(text) if case.get("settled") else text)
         for path in case.get("changes", ()):
             blank(value, path.split("."))
         out["json"] = value
+    elif case.get("body") == "picture":
+        out["picture"] = picture(got["raw"])
     elif case.get("body") != "length":
         out["text"] = text
     else:
@@ -168,15 +190,18 @@ def files(data: Path, names, web: str = "\0") -> dict:
     out = {}
     for n in names:
         if "*" in n:
-            out[n] = sorted(p.relative_to(data).as_posix() for p in data.glob(n))
+            out[n] = sorted(re.sub(r"-\d{10}(?=\.)", "-*", p.relative_to(data).as_posix()) for p in data.glob(n))
             continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None
         # Made up on the spot.
         text = text and re.sub(r"(IMESSAGE_RELAY_\d+=)[\w-]{32}(?![\w-])", r"\1*", text).replace(web, "{WEB}")
         text = text and re.sub(r'"at": [\d.]+', '"at": "*"', text)
+        text = settled(text) if text and n.endswith("ai_changes.json") else text
         # The two write YAML with their own line breaks and quotes: what it says is what counts.
         out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text
+        if n.endswith("persona.yaml") and out[n] and out[n].get("created"):
+            out[n]["created"] = "*"
     return out
 
 
@@ -189,13 +214,30 @@ def tell(group: str, rust: str = "") -> tuple:
                         str(HERE), str(ROOT)], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
         on = Running(data, rust, web.at)
         try:
-            out = []
+            out, kept = [], {"{WEB}": web.at}
+
+            def filled(text):
+                for name, value in kept.items():
+                    text = text.replace(name, value)
+                return text
             for c in GROUPS[group]["cases"]:
                 sent = c.get("send")
                 if isinstance(sent, dict):
-                    sent = json.loads(json.dumps(sent).replace("{WEB}", web.at))
+                    sent = json.loads(filled(json.dumps(sent)))
                 try:
-                    got = ask(on.url, c.get("method", "GET"), c["path"], sent, c.get("headers"))
+                    got = ask(on.url, c.get("method", "GET"), filled(c["path"]), sent, c.get("headers"))
+                    until = time.monotonic() + 20
+                    while "until" in c and got["status"] == 200 and not json.loads(got["raw"])[c["until"]] and time.monotonic() < until:
+                        time.sleep(0.03)
+                        got = ask(on.url, c.get("method", "GET"), filled(c["path"]), sent, c.get("headers"))
+                    # What a later question needs: {name: where it is in this answer}.
+                    for name, path in c.get("keep", {}).items():
+                        value = json.loads(got["raw"])
+                        for k in path.split("."):
+                            if not isinstance(value, dict) or k not in value:
+                                raise SystemExit(f"{group}: {c['path']} has no {path}: {got['raw'][:300]}")
+                            value = value[k]
+                        kept[f"<{name}>"] = value
                 except OSError as e:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
                 out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": c["send"]} if "send" in c else {}),

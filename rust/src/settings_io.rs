@@ -11,7 +11,7 @@ static FIELDS: LazyLock<HashMap<&str, &Value>> = LazyLock::new(|| TABLES.schema.
 static SHIPPED: LazyLock<Value> = LazyLock::new(|| yaml::parse(include_str!("../../resources/config.yaml")).unwrap_or_default());
 
 /// Yours, not a preference. Anything added later that is a secret by its name is too.
-fn personal(key: &str) -> bool {
+pub fn personal(key: &str) -> bool {
     let last = key.rsplit('.').next().unwrap_or("").to_lowercase();
     TABLES.personal.contains_key(key) || ["token", "secret", "password", "webhook", "apikey", "api_key"].iter().any(|w| last.contains(w))
 }
@@ -56,7 +56,7 @@ fn kind(v: &Value) -> &'static str {
 fn inside(v: &Value) -> Vec<&Value> { match v { Value::Array(a) => a.iter().collect(), Value::Object(m) => m.values().collect(), _ => Vec::new() } }
 
 /// What to write for a setting, or why not. `here` is what it holds now, `base` what the app ships with.
-fn check(key: &str, v: &Value, here: Option<&Value>, base: Option<&Value>) -> Result<Value, &'static str> {
+pub fn check(key: &str, v: &Value, here: Option<&Value>, base: Option<&Value>) -> Result<Value, &'static str> {
     let field = FIELDS.get(key);
     let default = field.and_then(|f| f.get("default"));
     let known: Vec<&Value> = [here, base, default].into_iter().flatten().filter(|v| !v.is_null()).collect();

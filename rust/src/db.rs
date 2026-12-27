@@ -38,6 +38,27 @@ impl Db {
 /// Forgets every profile that was looked up, and says how many there were.
 pub fn forget_profiles(p: &Paths) -> rusqlite::Result<usize> { open(p).0.map_or(Ok(0), |c| c.execute("DELETE FROM user_profiles", ())) }
 
+/// What a persona has in here, given to a copy of it.
+pub fn copy_persona(p: &Paths, from: &str, to: &str, memory: bool) -> rusqlite::Result<()> {
+    let d = open(p);
+    for (table, columns) in [("pictures", "filename, description, look, strength, original"), ("user_memory", "user_id, key, value, learned_at"), ("user_summaries", "user_key, summary, generated_at, message_count, settings_sig, source, recent")] {
+        if table != "pictures" && !memory || !d.has_column(table, "persona") { continue }
+        // Those an older table doesn't have yet are left out.
+        let columns = columns.split(", ").filter(|c| d.has_column(table, c)).collect::<Vec<_>>().join(", ");
+        d.try_run(&format!("INSERT OR REPLACE INTO {table} (persona, {columns}) SELECT ?, {columns} FROM {table} WHERE persona = ?"), (to, from))?;
+    }
+    Ok(())
+}
+
+pub fn forget_persona(p: &Paths, id: &str) { let d = open(p); for t in ["pictures", "user_memory", "user_summaries"] { d.run(&format!("DELETE FROM {t} WHERE persona = ?"), [id]) } }
+
+/// The originals the personas' pictures were made from, or nothing when that can't be told: then none may be thrown away.
+pub fn originals(p: &Paths) -> Option<Vec<String>> {
+    let d = open(p);
+    if !d.has_column("pictures", "original") { return None }
+    d.try_rows("SELECT DISTINCT original FROM pictures WHERE original != ''", (), |r| r.get(0)).ok()
+}
+
 /// Replies stay with the account that sent them when one is taken out and the ones after it move up a number. Its own are
 /// nobody's from then on: in the totals, on no card.
 pub fn account_gone(p: &Paths, table: &str, gone: u32) {

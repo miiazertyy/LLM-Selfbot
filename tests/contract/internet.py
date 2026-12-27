@@ -1,6 +1,7 @@
 """A made-up internet for contract.py: every https:// address both apps ask becomes a path on this server, the name of the
 site first (rust/src/http.rs, panel.py). What it answers depends on the key and the model it is sent, and it keeps what it
 was asked, so the two halves have to ask for the same things in the same way."""
+import hashlib
 import json
 import re
 import threading
@@ -101,8 +102,14 @@ class Internet:
 
     def told(self) -> list:
         """What it was asked, in an order that is always the same: some are asked side by side."""
+        def tidy(a):
+            if "messages" not in (a.get("sent") or {}):
+                return a
+            # Which of its fields comes first says nothing, the tools are the same each time, and a change's number never is.
+            sent = {k: f"{len(v)} of them, {hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()[:12]}" if k == "tools" else v for k, v in sorted(a["sent"].items())}
+            return {**a, "sent": json.loads(re.sub(r'(id\\*": \\*")[0-9a-f]{10}(?=\\*")', r"\1*", re.sub(r'(ts\\*": )[\d.]+', r"\1*", json.dumps(sent))))}
         with self._lock:
-            return sorted(self.asked, key=lambda a: json.dumps(a, sort_keys=True))
+            return sorted(map(tidy, self.asked), key=lambda a: json.dumps(a, sort_keys=True))
 
     @staticmethod
     def site(host, path, sent, key, agent):
@@ -133,6 +140,8 @@ class Internet:
             return 404, {"error": {"message": "no such page"}}, {}
         if path.endswith("chat/completions"):
             model = sent["model"]
+            if model.startswith("works-"):
+                return works(model[6:], sent, more)
             if model.startswith("talk-"):
                 return talk(model[5:], sent, more)
             if model == "missing":
@@ -174,6 +183,35 @@ SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", 
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
         ("Long one", "```markdown\n# Me\n\n- one\n```"))
+
+
+def works(how: str, sent: dict, more: dict):
+    """A model that uses tools, as someone's own words tell it to: "do: a {...} && b {...} | say Done." is two tools at once,
+    then an answer. `how` says how well it takes them."""
+    native, all_ = "tools" in sent, sent["messages"]
+    if how == "without" and native:
+        return 400, {"error": {"message": "This model does not support tools", "type": "invalid_request_error"}}, more
+    at = max((i for i, m in enumerate(all_) if m["role"] == "user" and m["content"].startswith("do:")), default=len(all_) - 1)
+    steps = [s.strip() for s in all_[at]["content"][3:].split("|")]
+    step = steps[min(sum(m["role"] == "assistant" for m in all_[at:]), len(steps) - 1)]
+    m, end = {"role": "assistant", "content": step.removeprefix("say ")}, "stop"
+    if how == "mute" or how == "shy" and native:
+        m["content"] = ""
+    elif how == "thinks" and sent.get("max_tokens", 0) <= 2000:
+        m["content"], end = "<think>hm", "length"
+    elif not step.startswith(("say ", "raw ")):
+        calls = [(c.split(" ", 1) + ["{}"])[:2] for c in step.split(" && ")]
+        if native:
+            m["content"], end = None, "tool_calls"
+            m["tool_calls"] = [{"id": f"call_{i}", "type": "function", "function": {"name": name, "arguments": args}} for i, (name, args) in enumerate(calls)]
+        else:
+            m["content"] = "Sure:\n```json\n" + json.dumps({"do": [{"tool": name, "args": json.loads(args)} for name, args in calls]}) + "\n```"
+    elif step.startswith("raw "):
+        m["content"] = step[4:]
+    elif not native:
+        m["content"] = json.dumps({"say": m["content"]})
+    return 200, {"id": "x", "object": "chat.completion", "created": 1, "model": how, "choices": [{"index": 0, "message": m, "finish_reason": end}],
+                 "usage": {"prompt_tokens": 100, "completion_tokens": 7}}, more
 
 
 def talk(how: str, sent: dict, more: dict):

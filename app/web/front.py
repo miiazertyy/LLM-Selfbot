@@ -216,5 +216,5 @@ async def changed(request: Request):
             config_routes._apply_socials(request)
     elif body.get("what") == "instructions":
         from app.web import live
-        live.push(request, "instructions_update", {}, persona="default", platforms=("discord",))
+        live.push(request, "instructions_update", {}, persona=body.get("persona") or "default", platforms=("discord",))
     return {"ok": True}

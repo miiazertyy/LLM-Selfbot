@@ -5,11 +5,11 @@ says so to it (app/web/live.py), or restarts it when it is given another persona
 as long as it runs.
 """
 import asyncio
-import re
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
+from app.platforms import registry
 from app.utils import configstore, db, personas
 from app.web import live
 
@@ -173,7 +173,7 @@ async def assign_persona(request: Request, pid: str):
     _need(pid)
     body = await request.json()
     account = str(body.get("account") or "")
-    if not re.fullmatch(r"(discord|snapchat)_[1-9][0-9]{0,2}", account):
+    if not registry.ACCOUNT_ID.match(account):
         raise HTTPException(status_code=400, detail="That is not an account.")
     if personas.persona_of(account) == pid:
         return {"ok": True, "changed": False, "restarted": []}

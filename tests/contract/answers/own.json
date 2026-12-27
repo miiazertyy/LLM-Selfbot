@@ -3192,14 +3192,14 @@
      "x-mine": "k-good"
     },
     "sent": {
-     "model": "mine-chat",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "mine-chat"
     }
    }
   ]

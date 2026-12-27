@@ -1,16 +1,18 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, left, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
-use axum::{Router, body::to_bytes, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, cards, cast, clock, config, env, ipc, keys, left, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
+use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
 use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinError, JoinSet, spawn_blocking}, time::{sleep, timeout}};
 
 pub struct App { pub paths: Paths, pub backend: Backend, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers> }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub asked: Arc<Asked> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
+/// What is sent with nearly every question fits in this.
+const SMALL: u64 = 64 << 10;
 
 /// `ready` is called once the port is ours.
 pub async fn serve(app: App, bind: IpAddr, port: u16, ready: impl FnOnce()) -> io::Result<()> {
@@ -32,7 +34,14 @@ pub fn router(app: Arc<App>) -> Router { Router::new().fallback(route).with_stat
 /// One question, and how its answer goes out.
 struct Ask { app: Arc<App>, small: bool }
 
-async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<SocketAddr>, r: Request) -> Response {
+async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<SocketAddr>, mut r: Request) -> Response {
+    // Read before anything is answered, by a route that has no use for it as well: with some of it still on its way when the
+    // connection closes, Windows throws the answer away.
+    if r.body().size_hint().upper().is_some_and(|n| (1..=SMALL).contains(&n)) {
+        let (head, body) = r.into_parts();
+        let Ok(body) = to_bytes(body, SMALL as usize).await else { return StatusCode::BAD_REQUEST.into_response() };
+        r = Request::from_parts(head, body.into());
+    }
     let (m, path) = (r.method().clone(), r.uri().path().to_string());
     let Some(api) = path.strip_prefix("/api/") else {
         if m == Method::GET || m == Method::HEAD { return ui::serve(&path, r.headers()) }
@@ -123,6 +132,28 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             spawn_blocking(move || cards::file(&app.paths, &id, &kind)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
         }
         ["accounts", id, what @ ("start" | "stop" | "restart")] if post && (account(id).is_some() || id == "telegram") => ask.done(own.act(id, what).await),
+        ["personas"] if get => ask.run(|a| cast::list(&a.paths)).await,
+        ["personas"] if post => ask.body(r, |a, b| cast::create(&a.paths, b)).await,
+        ["personas", id] if get => { let id = id.to_string(); ask.run(move |a| cast::one(&a.paths, &id)).await }
+        ["personas", id] if r.method() == Method::PATCH => { let id = id.to_string(); ask.body(r, move |a, b| cast::update(&a.paths, &id, b)).await }
+        ["personas", id] if r.method() == Method::DELETE => ask.finish(Ok(cast::delete(&app.paths, &w, id).await)).await,
+        ["personas", id, "assign"] if post => match sent(r).await { Ok(b) => ask.finish(Ok(cast::assign(&app.paths, &w, id, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["personas", id, "text"] if get => { let id = id.to_string(); ask.run(move |a| cast::text(&a.paths, &id)).await }
+        ["personas", id, "text"] if post && app.backend.can_tell() => { let id = id.to_string(); ask.body(r, move |a, b| cast::set_text(&a.paths, &w, &id, b)).await }
+        ["personas", id, "avatar"] if get => { let (app, id) = (app.clone(), id.to_string()); spawn_blocking(move || cast::face(&app.paths, &id)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()) }
+        ["personas", id, "avatar"] if post => cast::set_face(app, from, id, r).await,
+        ["personas", id, "avatar"] if r.method() == Method::DELETE => { let id = id.to_string(); ask.run(move |a| cast::remove_face(&a.paths, &id)).await }
+        ["personas", id, "settings", ref key @ ..] if r.method() == Method::DELETE && !key.is_empty() && app.backend.can_tell() => {
+            let (id, key) = (id.to_string(), unescape(&key.join("/").replace('+', "%2B")));
+            ask.run(move |a| cast::reset(&a.paths, &id, &key)).await
+        }
+        // Another website's page can make a browser ask, and not with this on it.
+        ["apptools", "call" | "changes" | "undo" | "ask", ..] if app.backend.can_tell() && r.headers().get("x-llmselfbot").is_none_or(|v| v != "1") => reply::answer(no(403, "Only the panel itself can do that."), false),
+        ["apptools", "call"] if post && app.backend.can_tell() => ask.body(r, ask::call).await,
+        ["apptools", "changes"] if get => ask.run(|a| Ok(json!({ "changes": apptools::recent(&a.paths, 40) }).into())).await,
+        ["apptools", "undo"] if post && app.backend.can_tell() => ask.body(r, ask::undo).await,
+        ["apptools", "ask"] if post && app.backend.can_tell() => match sent(r).await { Ok(b) => ask.finish(Ok(ask::start(app, &own.asked, &own.ai, &b))).await, Err(e) => reply::answer(Err(e), false) },
+        ["apptools", "ask", id] if get => ask.finish(Ok(own.asked.how(id))).await,
         ["services", id, what] if post && id != "kill_switch" => match what {
             "stop" if id == "webui" => ask.done(json!({ "ok": false, "reason": "cannot stop the server you are connected to" })),
             "start" | "stop" | "restart" => ask.done(own.act(id, what).await),
@@ -203,7 +234,7 @@ async fn follow(mut ws: WebSocket, logs: Arc<Logs>) {
 }
 
 /// What came with a question: an object, as every page sends.
-async fn sent(r: Request) -> Result<Value, No> {
+pub async fn sent(r: Request) -> Result<Value, No> {
     let Ok(raw) = to_bytes(r.into_body(), BODY).await else { return no(413, "That is too big.") };
     match serde_json::from_slice::<Value>(&raw) { Ok(b) if b.is_object() => Ok(b), Ok(_) => no(400, "That has to be an object."), Err(_) => no(400, "That is not valid JSON.") }
 }

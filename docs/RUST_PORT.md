@@ -105,8 +105,8 @@ The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` wi
 ### The Rust half in front of the Python app
 
 The first piece (`rust/`): the page itself, the app's preferences, keys and `.env`, the settings, everyone's and each
-persona's, what the dashboard and the account cards count, the log, the accounts' processes, and the Models page. What it
-doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
+persona's, what the dashboard and the account cards count, the log, the accounts' processes, the Models page, the personas,
+and the Ask box with its tools. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -122,6 +122,9 @@ doesn't have yet goes on to Python behind it. Linux, 300 questions each, the sam
 | The log's last 500 lines | 0.6 ms | 0.2 ms |
 | The Models page, 32 providers | 7.9 ms | 0.6 ms |
 | What each model was used for | 1.4 ms | 0.6 ms |
+| The Personas page, three of them | 3.1 ms | 0.9 ms |
+| The Ask box finding a setting | 5.4 ms | 2.5 ms |
+| The Ask box changing one | 19 ms | 4.1 ms |
 | A reply, on top of the model's own time | 6.5 ms, 7.6 ms of processor | 0.6 ms, 1.1 ms of processor |
 | The first one after starting | 460 ms | 3 ms |
 | Memory for writing replies alone | 82 MB | 8 MB |
@@ -129,7 +132,7 @@ doesn't have yet goes on to Python behind it. Linux, 300 questions each, the sam
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
 
-It is one file of 10.2 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
+It is one file of 12.0 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
 is needed for, and takes 4.5 MB of memory from then on.
 
 It costs nothing while nobody asks. Until the accounts move too it comes on top of the Python app, so it is off unless
@@ -261,9 +264,10 @@ Personas, memory, moods, timing, typing, the web. 7,798 lines today.
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | engine | plain Rust | `core/engine.py`, `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | not started |
-| personas, memory | plain Rust, same files and tables | `utils/personas.py`, `utils/memory.py`, `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/persona_routes.py`, `web/routes/fromchats_routes.py` | not started |
+| personas | same files: `src/personas.rs`, their pages `src/cast.rs` | `utils/personas.py`, `web/routes/persona_routes.py` | same answers and the same files, but for a face made from a picture Rust can't read (a phone's HEIC), which goes on to Python |
+| memory, a persona from chats | plain Rust, same tables | `utils/memory.py`, `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | not started; what is remembered is copied and forgotten along with a persona |
 | the web | the HTTP client, an HTML reader (`scraper`), Chrome only when a page needs it | `utils/web/__init__.py`, `utils/web/agent.py`, `utils/web/browser.py`, `utils/web/freetime.py`, `utils/web/guard.py`, `utils/web/journal.py`, `utils/web/links.py`, `utils/web/lookup.py`, `utils/web/page.py`, `utils/web/search.py`, `web/routes/web_routes.py` | not started |
-| Ask box, MCP | plain Rust | `utils/apptools.py`, `utils/appchat.py`, `utils/mcpserver.py`, `web/routes/apptools_routes.py` | not started |
+| Ask box, MCP | the ten tools: `src/apptools.rs`. The box: `src/ask.rs`. What the tools say of themselves, what is locked and how the box is told to use them come from the Python app's lists (`src/tools.json`) | `utils/apptools.py`, `utils/appchat.py`, `utils/mcpserver.py`, `web/routes/apptools_routes.py` | same answers, the same settings written and the same questions to the models, with ones that take tools and ones that don't. The program an AI app starts, `utils/mcpserver.py`, is still Python and asks these |
 
 ### 4. Discord, voice channels included
 

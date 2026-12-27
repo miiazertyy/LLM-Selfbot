@@ -230,6 +230,11 @@ check("it goes to that persona", done["changed"] and done["for"] == "Testy" and 
 check("everyone's stays", base("bot.typo_chance") == before_base)
 undone = call("undo_change", id=done["change_id"])
 check("undo takes its own value away again", undone["undone"] and not personas.overridden(pid, "bot.typo_chance"))
+configstore.set_value("bot.typo_chance", 0.35, pid)
+done = call("change_setting", key="bot.typo_chance", value="0.5", persona=pid)
+call("undo_change", id=done["change_id"])
+check("undo puts back the value it had of its own", personas.overrides(pid).get("bot.typo_chance") == 0.35, str(personas.overrides(pid)))
+personas.clear_override(pid, "bot.typo_chance")
 check("an unknown persona is refused", "no persona" in refused("change_setting", key="bot.typo_chance", value="0.5", persona="nobody"))
 
 print("\n== undo ==")

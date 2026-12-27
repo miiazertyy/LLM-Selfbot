@@ -5230,14 +5230,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "claude-made-up-1",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "claude-made-up-1"
     }
    },
    {
@@ -5249,14 +5249,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "claude-made-up-1",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "claude-made-up-1"
     }
    },
    {
@@ -5266,14 +5266,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "says-nothing",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "says-nothing"
     }
    },
    {
@@ -5283,14 +5283,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "says-nothing",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "says-nothing"
     }
    },
    {
@@ -5300,14 +5300,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-120b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-120b"
     }
    },
    {
@@ -5317,14 +5317,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-120b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-120b"
     }
    },
    {
@@ -5334,14 +5334,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-120b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-120b"
     }
    },
    {
@@ -5351,14 +5351,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-120b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-120b"
     }
    },
    {
@@ -5368,14 +5368,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-20b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-20b"
     }
    },
    {
@@ -5385,14 +5385,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-20b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-20b"
     }
    },
    {
@@ -5402,14 +5402,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-20b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-20b"
     }
    },
    {
@@ -5419,14 +5419,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-20b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-20b"
     }
    },
    {
@@ -5436,14 +5436,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "qwen/qwen3.8-27b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "qwen/qwen3.8-27b"
     }
    },
    {
@@ -5453,14 +5453,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "qwen/qwen3.8-27b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "qwen/qwen3.8-27b"
     }
    },
    {
@@ -5470,14 +5470,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "qwen/qwen3.8-27b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "qwen/qwen3.8-27b"
     }
    },
    {
@@ -5487,14 +5487,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "qwen/qwen3.8-27b",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "qwen/qwen3.8-27b"
     }
    },
    {
@@ -5504,14 +5504,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "thinks",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "thinks"
     }
    },
    {
@@ -5521,14 +5521,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "thinks",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "thinks"
     }
    },
    {
@@ -5538,14 +5538,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "newest",
      "max_completion_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "newest"
     }
    },
    {
@@ -5555,14 +5555,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "newest",
      "max_completion_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "newest"
     }
    },
    {
@@ -5572,14 +5572,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "newest",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "newest"
     }
    },
    {
@@ -5589,14 +5589,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "newest",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "newest"
     }
    },
    {
@@ -5606,14 +5606,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "x"
     }
    },
    {
@@ -5623,14 +5623,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "x"
     }
    },
    {
@@ -5640,14 +5640,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "x"
     }
    },
    {
@@ -5657,14 +5657,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 1,
      "messages": [
       {
        "role": "user",
        "content": "hi"
       }
-     ]
+     ],
+     "model": "x"
     }
    }
   ]

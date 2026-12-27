@@ -45,6 +45,8 @@ def _urlopen(req, *a, **k):
 
 urllib.request.urlopen = _urlopen
 requests.get = lambda url, **k: _get(_there(url), **k)
+if _web:
+    import elsewhere  # noqa: E402,F401
 from app import cli  # noqa: E402
 
 cli.bootstrap()
@@ -62,7 +64,7 @@ freetime.loop = _nothing
 server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
 from app.web.supervisor import Supervisor  # noqa: E402
 app = server.create_app(Supervisor(port=int(sys.argv[1]), no_web=True))
-from app.utils import configstore, providers  # noqa: E402
+from app.utils import appchat, configstore, providers  # noqa: E402
 from app.web import live  # noqa: E402
 from app.web.routes import config_routes  # noqa: E402
 from app.web.routes import people_routes  # noqa: E402
@@ -74,7 +76,8 @@ async def _nobody(_uid):
 people_routes._fetch_profile = _nobody
 # What the running accounts would have been told, for tests/test_front.py.
 told = []
-live.push = lambda _request, what, data, persona=None, platforms=(): told.append([what, data, persona])
+live.push = lambda _request, what, data, persona=None, platforms=(): told.append([what, data, persona]) or []
+appchat.PAUSE = 0.05
 config_routes._apply_socials = lambda _request, before=None: told.append(["socials"])
 
 

@@ -28,7 +28,7 @@ pub static TABLES: LazyLock<Tables> = LazyLock::new(|| {
 });
 
 /// Reading, changing and writing is one step.
-fn hold() -> MutexGuard<'static, ()> {
+pub fn hold() -> MutexGuard<'static, ()> {
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -128,7 +128,7 @@ pub fn change_for(p: &Paths, id: &str, keys: &[String], with: impl FnOnce(&mut V
     with(&mut new);
     if id.is_empty() { return write(p, &new) }
     for k in keys {
-        let done = match get(&new, k).filter(|v| !v.is_null()) { Some(v) => personas::set_override(p, id, k, v, &base), None => personas::clear_override(p, id, k) };
+        let done = match get(&new, k).filter(|v| !v.is_null()) { Some(v) => personas::set_override(p, id, k, v, &base), None => personas::clear_override(p, id, k).map(|_| ()) };
         if let Err(e) = done { return no(500, e.to_string()) }
     }
     Ok(())
@@ -157,6 +157,15 @@ pub fn change(p: &Paths, with: impl FnOnce(&Value) -> Result<(Value, Value), No>
     if new.get("bot").is_none() { return no(400, "config is missing the required 'bot' section") }
     write(p, &new)?;
     Ok(Done(answer, Some(json!({ "what": "config", "socials": socials(&new) != socials(&was) }))))
+}
+
+/// Takes a setting back out of config.yaml, for one that was not written there.
+pub fn unset(p: &Paths, key: &str) -> Result<(), No> {
+    let _one = hold();
+    let mut new = (*base(p)?).clone();
+    let (path, last) = key.rsplit_once('.').unwrap_or(("", key));
+    let table = path.split('.').filter(|k| !k.is_empty()).try_fold(&mut new, |v, k| v.get_mut(k)).and_then(Value::as_object_mut);
+    if table.and_then(|t| t.shift_remove(last)).is_some() { write(p, &new) } else { Ok(()) }
 }
 
 /// JSON sent as text, so that the page has not rounded an ID in it.

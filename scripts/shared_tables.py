@@ -1,6 +1,6 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json, providers.json and settings.json
+    python scripts/shared_tables.py          write rust/src/families.json, providers.json, settings.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
 import json
@@ -25,7 +25,7 @@ def one_a_line(value) -> str:
 
 
 def tables() -> dict:
-    from app.utils import credentials, groqmodels, personas, providers, socials, whatsleft
+    from app.utils import appchat, apptools, credentials, groqmodels, personas, providers, socials, stealth, whatsleft
     from app.voice import speech
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
@@ -65,6 +65,19 @@ def tables() -> dict:
             "personal": settings_io.PERSONAL,
             "careful": settings_io.CAREFUL,
             "names": settings_io._NAMES}),
+        "tools.json": one_a_line({
+            "tools": apptools.TOOLS,
+            "why": {name: getattr(apptools, name) for name in ("SECRET", "WHERE", "SERVICE", "CAREFUL", "PUBLIC", "REACH", "DRY_RUN")},
+            "like": {"public": apptools._PUBLIC_KEYS.pattern, "where": apptools._WHERE_KEYS.pattern, "narrowing": apptools._NARROWING.pattern},
+            "public_parts": list(stealth.PUBLIC_PARTS),
+            "reach": sorted(apptools._REACH_KEYS),
+            "switches": sorted(socials.SWITCHES),
+            # What the Ask box is told, with real tools and without, and what comes after either on a persona's own page.
+            "ask": {"native": appchat.instructions(), "written": appchat.instructions(native=False),
+                    "persona": appchat.instructions("{NAME}").removeprefix(appchat.instructions()),
+                    "nudge": appchat.NUDGE, "too_long": appchat.TOO_LONG},
+            "palette": personas.PALETTE,
+            "themes": personas.THEMES}),
     }
 
 

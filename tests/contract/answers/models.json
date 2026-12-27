@@ -3089,14 +3089,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "claude-made-up-1",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "claude-made-up-1"
     }
    },
    {
@@ -3106,14 +3106,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "x"
     }
    },
    {
@@ -3123,14 +3123,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "x"
     }
    },
    {
@@ -3140,14 +3140,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "openai/gpt-oss-120b",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "openai/gpt-oss-120b"
     }
    },
    {
@@ -3157,14 +3157,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "x"
     }
    },
    {
@@ -3174,14 +3174,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "missing",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "missing"
     }
    },
    {
@@ -3191,14 +3191,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "not-json",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "not-json"
     }
    },
    {
@@ -3208,14 +3208,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "says-nothing",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "says-nothing"
     }
    },
    {
@@ -3225,14 +3225,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "thinks",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "thinks"
     }
    },
    {
@@ -3242,14 +3242,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "too-big",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "too-big"
     }
    },
    {
@@ -3259,14 +3259,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "wont-load",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "wont-load"
     }
    },
    {
@@ -3276,14 +3276,14 @@
      "content-type": "application/json"
     },
     "sent": {
-     "model": "x",
      "max_tokens": 320,
      "messages": [
       {
        "role": "user",
        "content": "Reply with just the word: ok"
       }
-     ]
+     ],
+     "model": "x"
     }
    }
   ]

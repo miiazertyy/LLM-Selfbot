@@ -1,5 +1,7 @@
 //! What Python does with values and files, where an answer or a file depends on it.
-use serde_json::Value;
+use serde::Serialize;
+use serde_json::{Value, ser::{Formatter, Serializer}};
+use std::io;
 
 /// `str(value)`.
 pub fn text(v: &Value) -> String {
@@ -34,6 +36,25 @@ pub fn capitalize(s: &str) -> String {
     c.next().map_or(String::new(), |f| f.to_uppercase().chain(c.as_str().to_lowercase().chars()).collect())
 }
 
+/// `json.dumps(value, ensure_ascii=False)`, with its spaces: what a model reads, and what is written down for undoing.
+pub fn line(v: &Value) -> String {
+    struct Spaced;
+    impl Formatter for Spaced {
+        fn begin_array_value<W: ?Sized + io::Write>(&mut self, w: &mut W, first: bool) -> io::Result<()> { if first { Ok(()) } else { w.write_all(b", ") } }
+        fn begin_object_key<W: ?Sized + io::Write>(&mut self, w: &mut W, first: bool) -> io::Result<()> { if first { Ok(()) } else { w.write_all(b", ") } }
+        fn begin_object_value<W: ?Sized + io::Write>(&mut self, w: &mut W) -> io::Result<()> { w.write_all(b": ") }
+    }
+    let mut out = Vec::new();
+    let _ = v.serialize(&mut Serializer::with_formatter(&mut out, Spaced));
+    String::from_utf8(out).unwrap_or_default()
+}
+
+/// `s[:n]`.
+pub fn cut(s: &str, n: usize) -> &str { s.char_indices().nth(n).map_or(s, |(i, _)| &s[..i]) }
+
+/// `re.sub(r"\s+", " ", s).strip()`.
+pub fn one_spaced(s: &str) -> String { s.split_whitespace().collect::<Vec<_>>().join(" ") }
+
 /// `json.dumps(value, indent=2)`: anything past ASCII as \u, so a file stays the same whichever app wrote it.
 pub fn json(v: &Value) -> String {
     let mut out = String::new();
@@ -60,6 +81,11 @@ mod tests {
         assert!(!same(&json!("1"), &json!(1)) && !same(&json!(null), &json!(0)));
         assert_eq!((capitalize("max DM words"), capitalize("")), ("Max dm words".into(), String::new()));
         assert_eq!((text(&json!(true)), text_or_empty(&json!(null)), text_or_empty(&json!(0))), ("True".into(), String::new(), String::new()));
+    }
+    #[test]
+    fn in_a_line() {
+        assert_eq!(line(&json!({ "b": "é\"", "a": [1, 0.5, null, []], "c": {} })), r#"{"b": "é\"", "a": [1, 0.5, null, []], "c": {}}"#);
+        assert_eq!((cut("é🙂a", 2), cut("é", 2), one_spaced(" a \n b ")), ("é🙂", "é", "a b".into()));
     }
     #[test]
     fn dumps() {
