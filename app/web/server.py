@@ -1,5 +1,6 @@
 import asyncio
 import json
+import mimetypes
 import time
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -18,6 +19,11 @@ from app.web.routes import (account_routes, appearance_routes, apptools_routes, 
                             prefs_routes, telegram_routes, tiktok_routes, instagram_routes, x_routes,
                             reddit_routes, whatsapp_routes, minecraft_routes, call_routes, callapp_routes,
                             relay_routes, web_routes)
+
+# Windows takes these from its registry, where some are missing and any program can have changed the others.
+for _kind, _end in (("image/webp", ".webp"), ("text/javascript", ".js"), ("text/css", ".css"), ("image/svg+xml", ".svg"),
+                    ("font/woff2", ".woff2")):
+    mimetypes.add_type(_kind, _end)
 
 
 # ── Stall watchdog ── every page is served from one event loop, so one handler doing slow work on it freezes the whole panel, including fetching the code for the next tab, which is what "the app freezes when loading things" looked like. From the outside that is indistinguishable from the app hanging, so this notices it happening and says which requests were being answered at the time, in the log, so the next one names itself instead of needing to be hunted down.

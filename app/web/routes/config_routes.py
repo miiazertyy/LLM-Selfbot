@@ -441,7 +441,8 @@ def _save_instructions(text: str) -> None:
     backups.mkdir(parents=True, exist_ok=True)
     if INSTRUCTIONS_PATH.exists():
         shutil.copyfile(INSTRUCTIONS_PATH, backups / f"instructions-{int(time.time())}.txt")
-    INSTRUCTIONS_PATH.write_text(text, encoding="utf-8")
+    # Windows ends the lines itself: one that already ends its way would end twice, an empty line after each.
+    INSTRUCTIONS_PATH.write_text(text.replace("\r\n", "\n"), encoding="utf-8")
 
 
 @router.post("/api/instructions")

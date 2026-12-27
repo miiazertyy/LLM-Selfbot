@@ -26,6 +26,8 @@ from pathlib import Path
 def write_text_atomic(path, text: str, *, tries: int = 20) -> None:
     """Replace `path` with `text` in one step: a reader sees the old file or the new one, never half of either."""
     path = Path(path)
+    # Windows ends the lines itself: one that already ends its way would end twice, an empty line after each.
+    text = text.replace("\r\n", "\n")
     pause = 0.02
     for attempt in range(tries):
         # A new one each try: the last may still be held, by a virus scanner looking at a file just written, say.
