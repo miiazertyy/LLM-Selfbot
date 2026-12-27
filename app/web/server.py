@@ -15,7 +15,7 @@ from app.web.routes import (account_routes, appearance_routes, apptools_routes, 
                             livedemo_routes, local_routes, media_routes, models_routes, people_routes,
                             persona_routes, stats_routes, status_routes, system_routes,
                             prefs_routes, telegram_routes, tiktok_routes, instagram_routes, x_routes,
-                            reddit_routes, whatsapp_routes, minecraft_routes, call_routes,
+                            reddit_routes, whatsapp_routes, minecraft_routes, call_routes, callapp_routes,
                             relay_routes, web_routes)
 
 
@@ -145,6 +145,7 @@ def create_app(supervisor=None):
     app.include_router(reddit_routes.router)
     app.include_router(whatsapp_routes.router)
     app.include_router(call_routes.router)
+    app.include_router(callapp_routes.router)
     app.include_router(minecraft_routes.router)
     app.include_router(media_routes.router)
     app.include_router(stats_routes.router)
@@ -195,6 +196,13 @@ def create_app(supervisor=None):
         # Its free time: a few times a day, each persona with an account running browses on its own.
         from app.utils.web import freetime
         asyncio.create_task(freetime.loop(app.state.supervisor))
+        from app.voice.discordapp import APP
+        APP.attach(asyncio.get_running_loop())
+
+    @app.on_event("shutdown")
+    async def _close_calls():
+        from app.voice.discordapp import APP
+        await asyncio.to_thread(APP.quit)
 
     _mount_spa(app)
     return app

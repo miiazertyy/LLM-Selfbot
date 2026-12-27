@@ -47,6 +47,7 @@ DEFAULTS = {
     "you_can_dial": True,
     "vc": False,                    # Discord: join the picked voice channel and talk there
     "reply_ring": True,             # Discord: text back, in character, when a DM call rings
+    "through_app": [],              # Discord accounts whose calls go through the Discord app (app/voice/discordapp.py)
 }
 SILENCE_CHECK_S = 25.0       # this long without a word from them, it checks they are still there
 SILENCE_HANG_UP_S = 15.0     # ...and this long after asking, it hangs up

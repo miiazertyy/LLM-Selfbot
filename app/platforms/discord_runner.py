@@ -3216,6 +3216,10 @@ async def _tg_ipc_loop():
                     except Exception as _e:
                         _write_result(cmd_id, {"ok": False, "reason": str(_e)})
 
+                # ── call_people ───────────────────────────────────────────────
+                elif cmd == "call_people":
+                    _write_result(cmd_id, _call_people())
+
                 # ── call_hangup ───────────────────────────────────────────────
                 elif cmd == "call_hangup":
                     _sess = _VC.get("session")
@@ -5186,6 +5190,48 @@ def _emit_call(channel) -> None:
     emit_chat_event({"t": "call", "uid": uid, "call": info})
 
 
+def _through_app() -> bool:
+    """This account's calls go through the Discord app on this PC, signed in to it (app/voice/discordapp.py): the
+    panel picks up and talks there, and this connection stays out of voice."""
+    from app.voice.discordapp import through
+    return through(f"discord_{ACCOUNT_INDEX}", config)
+
+
+def _call_people() -> dict:
+    """Who is in the call this account is in, wherever it joined from: {"people": [...], "dm": uid or "", "me"}."""
+    me = getattr(bot, "selfbot_id", None) or getattr(bot.user, "id", None)
+    found, dm = [], ""
+    for ch in list(getattr(bot, "private_channels", None) or []):
+        call = getattr(ch, "call", None)
+        if call is not None and me in {u.id for u in call.members}:
+            found = [u for u in call.members if u.id != me]
+            other = getattr(ch, "recipient", None)
+            dm = str(other.id) if other is not None else ""
+            break
+    else:
+        for guild in bot.guilds:
+            mine = guild._voice_state_for(me)
+            if mine is not None and mine.channel is not None:
+                found = [guild.get_member(uid) or bot.get_user(uid) for uid in mine.channel.voice_states if uid != me]
+                break
+    return {"me": getattr(bot.user, "display_name", None) or getattr(bot.user, "name", "") or "", "dm": dm,
+            "people": [{"id": str(u.id), "name": getattr(u, "display_name", None) or u.name,
+                        "avatar": str(getattr(getattr(u, "display_avatar", None), "url", "") or ""),
+                        "known": _is_friend(u) or _vc_known(str(u.id))} for u in found[:40] if u is not None]}
+
+
+_ROOM_SEEN: dict = {"ids": None}
+
+
+def _emit_room() -> None:
+    """Tell the panel who is in the call now, when somebody came or left."""
+    room = _call_people()
+    ids = sorted(p["id"] for p in room["people"])
+    if ids != _ROOM_SEEN["ids"]:
+        _ROOM_SEEN["ids"] = ids
+        emit_chat_event({"t": "call_room", "dm": room["dm"], "people": room["people"]})
+
+
 @bot.event
 async def on_call_create(call):
     _emit_call(getattr(call, "channel", None))
@@ -5213,6 +5259,8 @@ async def on_voice_state_update(member, before, after):
         for ch in {getattr(before, "channel", None), getattr(after, "channel", None)}:
             if isinstance(ch, discord.DMChannel):
                 _emit_call(ch)
+        if _through_app():
+            _emit_room()
     except Exception:
         pass
     # The account itself was moved out of its voice channel (or kicked): the call ends with it.
@@ -5406,6 +5454,8 @@ async def _voice_sync(reason: str = "") -> None:
     from app.utils.stealth import quiet as _careful_quiet
     if on and _careful_quiet():
         on = False
+    if on and _through_app():
+        on = False
     cfg = config["bot"].get("autojoin_channel") or {}
     want = on and bool(cfg) and not in_quiet_hours(calls.get("quiet_hours", ""))
     vc = _VC.get("vc")
@@ -5535,6 +5585,9 @@ async def _maybe_answer_vc(who) -> None:
         log_error("Voice calls", f"could not answer: {type(e).__name__}: {e}")
 
 
+_RANG_APP: dict = {}
+
+
 def _ring_note(call) -> None:
     """A call is ringing in a DM. She cannot pick it up - Discord's DM calls are WebRTC, outside the gateway -
     so she says so in her own words: once per ring, never more than every few hours, and only within her hours."""
@@ -5543,6 +5596,15 @@ def _ring_note(call) -> None:
         other = getattr(channel, "recipient", None)
         info = _dm_call(call)
         if channel is None or other is None or not info or info.get("state") != "ringing":
+            return
+        if _through_app():
+            # The panel decides, by the same rules, and answers it for real. Said once a ring.
+            uid = str(other.id)
+            since = (_CALLS_SEEN.get(uid) or {}).get("since")
+            if _RANG_APP.get(uid) != since:
+                _RANG_APP[uid] = since
+                emit_chat_event({"t": "ring", "uid": uid, "name": info.get("name") or other.name,
+                                 "known": _is_friend(other) or _vc_known(uid)})
             return
         calls = calls_cfg(config)
         if not calls.get("enabled") or not calls.get("reply_ring", True):

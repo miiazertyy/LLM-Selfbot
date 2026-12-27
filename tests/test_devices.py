@@ -111,12 +111,14 @@ check("every one of those names is what the workflow publishes", not missing, ",
 check("the workflow builds Linux on ARM64 on an ARM runner", "ubuntu-24.04-arm" in wf and "LLMSelfbot-linux-aarch64" in wf)
 
 print("\n== what does not work where ==")
-for name in ("windows-x64", "macos-arm64", "linux-x64"):
+# Calls through the Discord app are Windows only, and say so on every other device.
+for name, gone in (("windows-x64", set()), ("macos-arm64", {"discord_app"}), ("linux-x64", {"discord_app"})):
     with env(**{**CLEAN, "LLMSELFBOT_DEVICE": name}):
         rep = compat.report()
-    check(f"{name}: nothing to say", not rep["missing"], json.dumps(rep["missing"])[:160])
+    check(f"{name}: nothing else to say", set(rep["missing"]) == gone, json.dumps(rep["missing"])[:160])
 with env(**{**CLEAN, "LLMSELFBOT_DEVICE": "linux-arm64"}):
     arm = compat.report()["missing"]
+arm.pop("discord_app")
 BROWSER_PLATFORMS = {"snapchat", "tiktok", "instagram", "x", "reddit"}
 check("Linux on ARM: every browser platform needs Chromium, with the command to get it",
       set(arm) == BROWSER_PLATFORMS

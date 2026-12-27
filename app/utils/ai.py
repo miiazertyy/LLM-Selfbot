@@ -1254,6 +1254,30 @@ async def generate_response_image(prompt, instructions, image_url, history=None)
         raise
 
 
+async def answer_to_picture(prompt, instructions, image_url):
+    """A reply to something said about a picture, written by the model that looks at it: one request, for a call, where
+    describing it first and answering after (generate_response_image) is a wait everyone hears. Without a model that
+    can see, or when it fails, the words alone are answered."""
+    if not _initialised:
+        init_ai()
+    try:
+        model_id = load_config()["bot"].get("groq_image_model", "meta-llama/llama-4-scout-17b-16e-instruct")
+        response = await _create_image_completion(model_id, messages=[
+            {"role": "system", "content": instructions},
+            {"role": "user", "content": [
+                {"type": "text", "text": prompt},
+                {"type": "image_url", "image_url": {"url": await _prepare_image_url(image_url)}},
+            ]},
+        ])
+        _show_thinking(response)
+        answer = _answer_of(response)
+        if answer.strip():
+            return answer
+    except Exception as e:
+        log_system(f"The picture could not be looked at ({type(e).__name__}); answering without it")
+    return await generate_response(prompt, instructions)
+
+
 async def extract_memory(user_message: str, assistant_reply: str, existing_memory: dict = None) -> dict:
     """Ask the LLM to decide what's worth remembering, free-form key/value."""
     if not _initialised:

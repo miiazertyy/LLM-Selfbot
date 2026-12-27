@@ -116,6 +116,10 @@ bot:
     # gets a text back instead, pointing at the voice channel when there is one.
     vc: false
     reply_ring: true
+    # Windows: Discord accounts whose calls go through the Discord app they are
+    # signed in to on this PC, like [discord_1]. Those do pick up DM calls, see
+    # screen shares, and are run from the Calls page.
+    through_app: []
 
   # Pictures / selfies: when someone asks for a photo, the bot sends one from
   # config/pictures (upload with ,image / Telegram). Used by Discord + Snapchat.

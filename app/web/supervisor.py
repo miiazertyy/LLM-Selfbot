@@ -251,6 +251,13 @@ class Supervisor:
             return
         evt["target"] = child.child_id
         try:
+            # Someone ringing an account whose calls go through the Discord app, and who is in its call.
+            from app.voice.discordapp import APP
+            if APP.heard_from(child.child_id, evt):
+                return
+        except Exception:
+            pass
+        try:
             from app.web.routes.chat_routes import apply_chat_event
             apply_chat_event(child.child_id, evt)
         except Exception:
@@ -380,10 +387,10 @@ class Supervisor:
     def stop_all(self):
         """Stop every worker at once. Asking each in turn would serialise the log-out grace period, so shutting down three accounts would take three times as long; they are independent processes, so they can all be told at the same time."""
         self._running = False
+        from app.voice.discordapp import APP
         ids = list(self.children)
-        if not ids:
-            return
-        threads = []
+        threads = [threading.Thread(target=APP.quit, daemon=True, name="stop-callbot")]
+        threads[0].start()
         for child_id in ids:
             t = threading.Thread(target=self._stop_quietly, args=(child_id,),
                                  daemon=True, name=f"stop-{child_id}")

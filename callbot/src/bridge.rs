@@ -14,7 +14,7 @@
 //!   preview {voice, settings}, get_voice {file}, drop_voice {id}, bring {path}, put_back, export {what, id}
 //!
 //! From it: hello, state, settings, people, models, event, level, ringed, picture, ask, never_mind, open, file, brought, error.
-use crate::{acting::FX, brain::{Ask, Model, RULES, base64}, commands, engine::{Engine, Event, Fix, Kind, Tab, Trial}, own::{self, Act}, people::Person, screen::Picture, settings::{DISCORDS, Settings, VOICES}};
+use crate::{acting::FX, brain::{Ask, Model, RULES, base64}, commands, credits, engine::{Engine, Event, Fix, Kind, Tab, Trial}, own::{self, Act}, people::Person, screen::Picture, settings::{DISCORDS, Settings, VOICES}};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, io::{BufRead, Write}, path::Path, sync::{Arc, atomic::{AtomicBool, AtomicU8, Ordering::SeqCst}, mpsc::{RecvTimeoutError, Sender, channel}}, time::{Duration, Instant}};
 
@@ -76,6 +76,7 @@ fn hello() -> Value {
         "commands": commands::LIST.iter().map(|(name, arg, about)| json!({ "name": name, "arg": arg, "about": about })).collect::<Vec<_>>(),
         "talk": commands::TALK, "discords": DISCORDS, "effects": FX.iter().map(|f| json!([f.0, f.1])).collect::<Vec<_>>(),
         "acts": Settings::default().every_act(),
+        "credits": credits::CREDITS.iter().map(|c| json!([c.name, c.does, c.by, c.licence, c.url])).collect::<Vec<_>>(),
         "voices": VOICES.iter().map(|v| json!({ "id": v.id, "file": v.file, "name": v.name, "lang": v.lang, "about": v.about, "speaker": v.speaker })).collect::<Vec<_>>() })
 }
 

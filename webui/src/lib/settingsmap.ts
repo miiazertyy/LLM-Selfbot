@@ -388,6 +388,7 @@ const DEFINED: Tab[] = [
           "bot.calls.you_can_dial",
           "bot.calls.vc",
           "bot.calls.reply_ring",
+          "bot.calls.through_app",
         ],
       },
       { id: "rest", name: "Everything else", rest: true },

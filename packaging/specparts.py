@@ -197,4 +197,12 @@ def build_parts(root, gui=True):
         (str(root / "app" / "platforms" / "minecraft" / "proxy_connect.mjs"), "app/platforms/minecraft"),
     ]
 
+    # Call Bot (callbot/), the program behind calls through the Discord app: Windows only, built by cargo before this
+    # runs. A build without it works, and says why that one thing is missing (app/voice/discordapp.py).
+    callbot = root / "callbot" / "target" / "release" / "callbot.exe"
+    if gui and callbot.is_file():
+        datas.append((str(callbot), "callbot"))
+    elif gui:
+        print("[spec] no callbot.exe: this build has no calls through the Discord app", file=sys.stderr)
+
     return datas, binaries, hiddenimports, excludes

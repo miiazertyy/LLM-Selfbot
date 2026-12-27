@@ -107,6 +107,9 @@ GLOBAL_ONLY = (
     "bot.profile_cache", "bot.memory_summary", "bot.per_account_persona",
 )
 
+# Settings that are lists of accounts ("discord_2"): they follow an account when one before it is removed.
+ACCOUNT_LISTS = ("bot.pictures.touches.accounts", "bot.calls.through_app")
+
 _lock = threading.RLock()
 _scope: contextvars.ContextVar = contextvars.ContextVar("llmselfbot_persona", default=None)
 _pinned: dict = {}
@@ -575,7 +578,7 @@ def renumber_ids(ids_list, platform: str, removed: int) -> list:
 
 def renumber(platform: str, removed: int) -> None:
     """An account was removed: its entry goes, and the ones after it follow their account down a number. The same
-    for the accounts a persona lets the AI add touches on (bot.pictures.touches.accounts)."""
+    for the settings that name accounts (ACCOUNT_LISTS)."""
     with _lock:
         accounts = {}
         for acct, pid in assignments().items():
@@ -590,11 +593,9 @@ def renumber(platform: str, removed: int) -> None:
         _write_assignments(accounts)
         for pid in ids():
             ov = overrides(pid)
-            key = "bot.pictures.touches.accounts"
-            if isinstance(ov.get(key), list):
-                ov = dict(ov)
-                ov[key] = renumber_ids(ov[key], platform, removed)
-                set_overrides(pid, ov)
+            listed = [k for k in ACCOUNT_LISTS if isinstance(ov.get(k), list)]
+            if listed:
+                set_overrides(pid, {**ov, **{k: renumber_ids(ov[k], platform, removed) for k in listed}})
 
 
 # ── Which persona this code is ────────────────────────────────────────────────

@@ -84,6 +84,25 @@ def call_instructions(uid: str, name: str, platform: str = "", *, language: str 
     return out
 
 
+def room_instructions(people: list, platform: str = "") -> str:
+    """The persona, for a call with whoever is in it (app/voice/discordapp.py): what call_instructions says for one
+    person, or for several, with what it remembers of each it knows. `people`: [{"id", "name"}]."""
+    if len(people) == 1:
+        return call_instructions(people[0]["id"], people[0]["name"], platform)
+    names = ", ".join(p["name"] for p in people[:12])
+    out = call_instructions("", f"several people ({names})" if names else "whoever is in it", platform)
+    from app.utils.memory import format_memory_for_prompt, get_memory
+    for p in people[:6]:
+        try:
+            memory = {k: v for k, v in (get_memory(p["id"]) or {}).items() if k != "__persona__"}
+        except Exception:
+            continue
+        said = format_memory_for_prompt(dict(list(memory.items())[:12]))
+        if said:
+            out += f"\n\n[{p['name'].upper()} IS IN THE CALL.{said}\nOnly {p['name']} knows this, so don't bring it up in front of the others.]"
+    return out
+
+
 def direction(kind: str, name: str = "") -> str:
     return {"greet": GREETING, "dial": DIALING, "check": CHECK_IN, "wrap": WRAP_UP}[kind].format(
         name=name or "them")

@@ -223,6 +223,7 @@ Which platforms run where is in the [Platforms](#platforms) table. The rest:
 | A proxy for each account | yes | yes | yes | yes | yes |
 | Voice messages | yes | with ffmpeg | with ffmpeg | no | no |
 | Try a call | yes | yes | yes | yes | yes |
+| Calls through the Discord app | yes | no | no | no | no |
 | A voice that runs on your computer | yes | yes | 64-bit only | no | no |
 | Picking files (pictures, exports, backups) | yes | yes | yes | yes | yes |
 | Starting local AI servers | yes | yes | yes | no, use one on your network | no, use one on your network |
@@ -232,6 +233,17 @@ If something can't work on your device, the app says so next to it, and **System
 that aren't on screen, so keep the app open while it replies.
 
 </details>
+
+## Calls through the Discord app
+
+On Windows, **Calls** puts it in a call in the real Discord app: it hears everyone, talks back, knows who is who by their
+voice, and can look at a stream. It uses your models, its persona and what it remembers of people. The page walks you
+through the first start: a second Discord for the account, and two sound devices you don't listen to (the ones Steam
+installs work).
+
+Pick its voice, mix two into a new one, change its pitch, bring your own, choose how it acts, and save all of it to a file
+to share. If someone in the call seriously asks, it says it's an AI. Voices it learns stay on your PC, and one button
+forgets them.
 
 ## Running the AI on your own computer
 

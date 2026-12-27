@@ -13,6 +13,7 @@
    */
   import { onDestroy, onMount } from "svelte";
   import { api } from "../api";
+  import { deviceInfo, notHere } from "../device";
   import { play } from "../uisound";
   import { settingsSection, toast } from "../stores";
   import { loadModels, loadProviders, providerById, providersLoaded, shortModel, type Entry } from "../providers";
@@ -466,6 +467,19 @@
       </div>
     {/if}
   </section>
+
+  {#if $deviceInfo && !$notHere("discord_app")}
+    <section class="cl-hero">
+      <div class="cl-hero-main">
+        <span class="cl-mark" aria-hidden="true"><Icon name="monitor" size={18} /></span>
+        <div class="min-w-0 flex-1">
+          <div class="cl-name">Through the Discord app</div>
+          <p class="cl-sub">In the real Discord on this PC: it hears the call, talks and sees streams.</p>
+        </div>
+        <Button size="sm" kind="ghost" onclick={() => (location.hash = "/calls")}>Open Calls</Button>
+      </div>
+    </section>
+  {/if}
 
   <div class="cl-block">
     <div class="cl-label">How it talks</div>

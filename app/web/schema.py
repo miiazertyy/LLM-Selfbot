@@ -219,6 +219,8 @@ CONFIG_SCHEMA = [
      "default": False},
     {"key": "bot.calls.reply_ring", "type": "bool", "label": "Text back when a call rings", "section": "Calls",
      "default": True},
+    {"key": "bot.calls.through_app", "type": "json", "label": "Through the Discord app", "section": "Calls",
+     "default": []},
     {"key": "bot.late_reply.enabled", "type": "bool", "label": "Late reply openers",
      "section": "Conversation", "requires_restart": True},
     {"key": "bot.late_reply.threshold", "type": "int", "label": "Late reply threshold (s)",

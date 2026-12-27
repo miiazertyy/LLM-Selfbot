@@ -1097,11 +1097,12 @@ def _renumber_account_data(platform: str, index: int, total: int) -> None:
         personas.renumber(platform, index)
         # Only with a config file to change: with none, reading it ends the process (SystemExit gets past except).
         if configstore.config_path().is_file():
-            touches = configstore.get_nested(load_base_config() or {}, "bot.pictures.touches.accounts")
-            if isinstance(touches, list) and touches:
-                moved = personas.renumber_ids(touches, platform, index)
-                if moved != touches:
-                    configstore.set_value("bot.pictures.touches.accounts", moved)
+            for key in personas.ACCOUNT_LISTS:
+                listed = configstore.get_nested(load_base_config() or {}, key)
+                if isinstance(listed, list) and listed:
+                    moved = personas.renumber_ids(listed, platform, index)
+                    if moved != listed:
+                        configstore.set_value(key, moved)
     except Exception:
         pass
     from app.utils.paths import DATA_DIR

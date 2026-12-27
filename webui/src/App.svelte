@@ -29,7 +29,7 @@
   import { checkDescribeOnce } from "./lib/pictures";
   import { waitForBridge, isDesktop, minimize, closeWindow, startResize, setSize,
            openExternal, openUrl } from "./lib/window";
-  import { loadDevice, inPhoneApp } from "./lib/device";
+  import { deviceInfo, loadDevice, inPhoneApp, notHere } from "./lib/device";
   import CommandPalette from "./lib/components/CommandPalette.svelte";
   import GlobalMenu from "./lib/components/GlobalMenu.svelte";
   import AskHost from "./lib/components/AskHost.svelte";
@@ -153,6 +153,8 @@
     profiles:  { title: "Profiles",  icon: "layers",    load: () => import("./pages/Profiles.svelte"),  section: "Run" },
     accounts:  { title: "Accounts",  icon: "accounts",  load: () => import("./pages/Accounts.svelte"),  section: "Run" },
     chats:     { title: "Chats",     icon: "chats",     load: () => import("./pages/Chats.svelte"),     section: "Run" },
+    // Calls through the real Discord app on this PC. Not in the list where that can't work (callsHere).
+    calls:     { title: "Calls",     icon: "phone",     load: () => import("./pages/Calls.svelte"),     section: "Run" },
     persona:   { title: "Persona",   icon: "persona",   load: () => import("./pages/Persona.svelte"),   section: "Brain" },
     memory:    { title: "Memory",    icon: "memory",    load: () => import("./pages/Memory.svelte"),    section: "Brain" },
     pictures:  { title: "Pictures",  icon: "pictures",  load: () => import("./pages/Pictures.svelte"),  section: "Brain" },
@@ -174,6 +176,8 @@
     life: 16,
     delay: -(i * 16) / RIPPLE_RINGS,
   }));
+
+  const callsHere = $derived(!!$deviceInfo && !$notHere("discord_app"));
 
   let route = $state("dashboard");
   /** What the pages scroll in. It stays as the pages change, and kept the last page's place: another page opens at its top. */
@@ -341,6 +345,10 @@
       subtree: true,
     });
 
+    // An item coming in late (Calls, once the device is known) moves the ones after it.
+    const items = new MutationObserver(queueMeasure);
+    items.observe(navEl, { childList: true });
+
     // Collapsing to the rail moves every item, but it only changes classes,
     // not `data-active`, so the observer above never saw it and the indicator
     // stayed put until the next click. The sidebar animates between 212px and
@@ -353,6 +361,7 @@
     measure();
     return () => {
       observer.disconnect();
+      items.disconnect();
       resize.disconnect();
     };
   });
@@ -740,7 +749,7 @@
             {section}
           </div>
         {/if}
-        {#each Object.entries(routes).filter(([, r]) => r.section === section) as [key, r]}
+        {#each Object.entries(routes).filter(([k, r]) => r.section === section && (k !== "calls" || callsHere)) as [key, r]}
           <!-- Work still running on a page you have left. The page you are on
                shows its own loading state, so this is for the others. -->
           {@const bg = route !== key && !!$busyRoutes[key]}

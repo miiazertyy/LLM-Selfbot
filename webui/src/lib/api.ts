@@ -327,6 +327,15 @@ export const api = {
   callLocal: () => request("/api/calls/local"),
   callLocalGet: (model: string) => request("/api/calls/local/get", { method: "POST", body: JSON.stringify({ model }) }),
   callLocalRemove: (model: string) => request("/api/calls/local/remove", { method: "POST", body: JSON.stringify({ model }) }),
+  // ── Calls through the Discord app (app/web/routes/callapp_routes.py): the Calls page ──
+  callapp: () => request("/api/callapp") as Promise<{ why_not: string; running: boolean; state: string; account: string; picked: string[] }>,
+  callappExport: (what: "setup" | "voice" | "act", id = "") =>
+    request("/api/callapp/export", { method: "POST", body: JSON.stringify({ what, id }) }) as Promise<{ name: string; text: string }>,
+  callappBring: (files: File[]) => {
+    const fd = new FormData();
+    for (const f of files) fd.append("files", f);
+    return request("/api/callapp/bring", { method: "POST", body: fd }) as Promise<{ ok: boolean; text: string }>;
+  },
   callTryUrl: (params: Record<string, string>) => {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null));
     return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/calls/try?${q}`;

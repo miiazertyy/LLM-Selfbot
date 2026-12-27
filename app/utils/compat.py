@@ -38,6 +38,7 @@ FEATURES = {
     "local_start": "Starting AI servers",
     "voice_messages": "Voice messages",
     "voice_calls": "Voice calls",
+    "discord_app": "Calls through the Discord app",
     "local_voice": "Voice on this computer",
     "heic": "iPhone photos (HEIC)",
     "files_save": "Saving files",
@@ -165,6 +166,16 @@ def check(feature: str, name: str | None = None) -> dict | None:
         if not pretend and not (_has("davey") and _has("nacl")):
             return {"why": "Needs davey and PyNaCl.", "tag": "Needs davey",
                     "fix": {"command": "pip install davey pynacl"}}
+        return None
+
+    if feature == "discord_app":
+        # Call Bot (callbot/) hears, sees and talks through Windows itself.
+        if family != "windows":
+            return {"why": "Needs Windows, with the Discord app.", "tag": "Windows only"}
+        if not pretend:
+            from app.voice.discordapp import program
+            if program() is None:
+                return {"why": "This copy came without its call program."}
         return None
 
     if feature == "local_voice":

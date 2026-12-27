@@ -84,6 +84,24 @@ measured again there.
 numbers: `"s"` saves 2.0 MB, but a look at a 1440p stream then takes 96 ms of processor instead of 65. So it stays at 3,
 with full LTO, one codegen unit and no symbols.
 
+### Call Bot inside LLM-Selfbot
+
+`callbot.exe --bridge` is Call Bot without its window. LLM-Selfbot starts it when the Calls page opens or an account that
+picks up through it rings, and closes it 90 seconds after nobody needs it. They talk in lines of JSON, on its input and
+output:
+
+| Part | Where |
+| --- | --- |
+| Call Bot's side | `callbot/src/bridge.rs` |
+| LLM-Selfbot's side: its models, persona and memory answer, its call settings decide on a ring | `app/voice/discordapp.py` |
+| The page's connection, and files in and out | `app/web/routes/callapp_routes.py` |
+| The page | `webui/src/pages/Calls.svelte`, `webui/src/lib/calls/` |
+| Which accounts pick up through it | `bot.calls.through_app` in config.yaml |
+
+The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` with a stand-in for it anywhere,
+`tests/test_callapp_real.py` with the real one in the Windows build, and a whole call on virtual speakers in
+`callbot/examples/bridge.rs`.
+
 ## How it is built
 
 - **One program, async tasks.** `tokio` with two worker threads. An account is a task, not a process: a crash in one is
@@ -163,7 +181,7 @@ All of them fit GPL-3.
 ## Order
 
 1. Call Bot's leftovers, then calls through the Discord app inside the Python app (Windows only, picked per account, next to
-   the current way).
+   the current way). Built; still to try on a real call, and Call Bot's own window goes after that.
 2. The stages below, one at a time.
 
 ## Every module
@@ -209,7 +227,7 @@ See the choices above. 11,027 lines today.
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | discord | see the choices | `platforms/discord_runner.py`, `cogs/management.py`, `cogs/general.py`, `cogs/error_handler.py`, `utils/session.py`, `utils/discord_browser_login.py`, `utils/voice_send.py`, `utils/voicepeople.py`, `platforms/snapchat/discord_token.js` | not started |
-| calls | `songbird`'s voice driver alone (no bot framework needed), with `davey` for DAVE; Call Bot for the Discord app | `voice/__init__.py`, `voice/discord.py`, `voice/session.py`, `voice/persona.py`, `voice/fake.py`, `voice/engines/__init__.py`, `voice/engines/base.py`, `voice/engines/cascade.py`, `voice/engines/realtime.py`, `web/routes/call_routes.py` | not started |
+| calls | `songbird`'s voice driver alone (no bot framework needed), with `davey` for DAVE; Call Bot for the Discord app | `voice/__init__.py`, `voice/discord.py`, `voice/session.py`, `voice/persona.py`, `voice/fake.py`, `voice/engines/__init__.py`, `voice/engines/base.py`, `voice/engines/cascade.py`, `voice/engines/realtime.py`, `web/routes/call_routes.py`, `voice/discordapp.py`, `web/routes/callapp_routes.py` | Call Bot done, the rest not started |
 
 ### 5. Telegram, then WhatsApp
 
