@@ -1,6 +1,7 @@
 //! LLM-Selfbot in Rust, as far as it is (docs/RUST_PORT.md). It stands in front of the Python app: what is here answers,
 //! and everything else goes to Python as it came.
 pub mod accounts;
+pub mod address;
 pub mod appearance;
 pub mod cards;
 pub mod clock;
@@ -18,8 +19,13 @@ pub mod personas;
 pub mod proxy;
 pub mod py;
 pub mod reply;
+pub mod settings_io;
+pub mod slots;
 pub mod stats;
 pub mod ui;
 pub mod web;
 pub mod workers;
 pub mod yaml;
+
+/// A release's number is put in when it is built; without one this is honestly a development build (app/version.py).
+pub const VERSION: &str = match option_env!("LLMSELFBOT_VERSION") { Some(v) => v, None => "0.0.0-dev" };

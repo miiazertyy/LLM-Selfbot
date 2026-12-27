@@ -112,6 +112,8 @@ def answer(got: dict, data: Path, case: dict) -> dict:
     for h in case.get("heads", ()):
         out.setdefault("heads", {})[h] = got["head"].get(h)
     text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}")
+    # The seconds a story has been running for.
+    text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     if kind == "application/json":
         value = json.loads(text)
         for path in case.get("changes", ()):
@@ -142,8 +144,13 @@ def files(data: Path, names) -> dict:
     """What a story left in the data folder. A file that is not there is None."""
     out = {}
     for n in names:
+        if "*" in n:
+            out[n] = sorted(p.relative_to(data).as_posix() for p in data.glob(n))
+            continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None
+        # Made up on the spot.
+        text = text and re.sub(r"(IMESSAGE_RELAY_\d+=)[\w-]{32}\b", r"\1*", text)
         # The two write YAML with their own line breaks and quotes: what it says is what counts.
         out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text
     return out

@@ -6,7 +6,7 @@ use regex_lite::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
 
-static LISTS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("families.json")).expect("families.json"));
+pub static LISTS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("families.json")).expect("families.json"));
 static EXAMPLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^(your[_-].*|.*[_-]goes[_-]here|.*[_-]here|changeme|xxx+|<.*>)$").unwrap());
 
 struct Slot { value: String, extras: Vec<(&'static str, String)> }

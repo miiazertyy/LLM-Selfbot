@@ -50,5 +50,17 @@
   "fish": {"prefix": "FISH_API_KEY", "label": "Fish Audio API key", "secret": true, "extras": [], "provider": true},
   "rime": {"prefix": "RIME_API_KEY", "label": "Rime API key", "secret": true, "extras": [], "provider": true},
   "minimax": {"prefix": "MINIMAX_API_KEY", "label": "MiniMax API key", "secret": true, "extras": [], "provider": true}
+},
+"slots": {
+  "discord": {"fields": {"token": "DISCORD_TOKEN", "proxy": "DISCORD_PROXY"}, "secret": ["token"], "required": "token"},
+  "snapchat": {"fields": {"username": "SNAP_USERNAME", "password": "SNAP_PASSWORD", "proxy": "SNAP_PROXY"}, "secret": ["password"], "required": "username"},
+  "tiktok": {"fields": {"username": "TIKTOK_USERNAME", "proxy": "TIKTOK_PROXY"}, "secret": [], "required": "username"},
+  "instagram": {"fields": {"username": "INSTAGRAM_USERNAME", "password": "INSTAGRAM_PASSWORD", "totp": "INSTAGRAM_TOTP", "proxy": "INSTAGRAM_PROXY"}, "secret": ["password", "totp"], "required": "username"},
+  "x": {"fields": {"username": "X_USERNAME", "password": "X_PASSWORD", "totp": "X_TOTP", "email": "X_EMAIL", "proxy": "X_PROXY"}, "secret": ["password", "totp"], "required": "username"},
+  "reddit": {"fields": {"username": "REDDIT_USERNAME", "password": "REDDIT_PASSWORD", "totp": "REDDIT_TOTP", "proxy": "REDDIT_PROXY"}, "secret": ["password", "totp"], "required": "username"},
+  "whatsapp": {"fields": {"username": "WHATSAPP_NUMBER", "proxy": "WHATSAPP_PROXY"}, "secret": [], "required": "username"},
+  "minecraft": {"fields": {"username": "MINECRAFT_USERNAME", "host": "MINECRAFT_HOST", "port": "MINECRAFT_PORT", "auth": "MINECRAFT_AUTH", "proxy": "MINECRAFT_PROXY"}, "secret": [], "required": "username"},
+  "telegram": {"fields": {"session": "TELEGRAM_SESSION", "api_id": "TELEGRAM_API_ID", "api_hash": "TELEGRAM_API_HASH", "phone": "TELEGRAM_PHONE", "proxy": "TELEGRAM_PROXY"}, "secret": ["session", "api_hash"], "required": "session"},
+  "imessage": {"fields": {"server": "IMESSAGE_SERVER", "password": "IMESSAGE_PASSWORD", "relay": "IMESSAGE_RELAY"}, "secret": ["password"], "required": "server"}
 }
 }

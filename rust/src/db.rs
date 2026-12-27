@@ -29,6 +29,18 @@ impl Db {
     pub fn has_column(&self, table: &str, column: &str) -> bool { !self.rows("SELECT 1 FROM pragma_table_info(?) WHERE name = ?", (table, column), |_| Ok(())).is_empty() }
 }
 
+/// Replies stay with the account that sent them when one is taken out and the ones after it move up a number. Its own are
+/// nobody's from then on: in the totals, on no card.
+pub fn account_gone(p: &Paths, table: &str, gone: u32) {
+    let Some(mut c) = open(p).0 else { return };
+    let _ = (|| {
+        let t = c.transaction()?;
+        t.execute(&format!("UPDATE message_log{table} SET account = 0 WHERE account = ?"), [gone])?;
+        t.execute(&format!("UPDATE message_log{table} SET account = account - 1 WHERE account > ?"), [gone])?;
+        t.commit()
+    })();
+}
+
 /// A person's id as text: Discord's are numbers in the database, and too long for a number in a page.
 pub fn text(r: &Row, i: usize) -> rusqlite::Result<String> {
     Ok(match r.get_ref(i)? { ValueRef::Integer(n) => n.to_string(), ValueRef::Real(f) => f.to_string(), ValueRef::Text(t) => String::from_utf8_lossy(t).into_owned(), _ => String::new() })

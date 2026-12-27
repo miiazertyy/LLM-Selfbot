@@ -1,5 +1,5 @@
 //! The personas, as far as the settings need them (app/utils/personas.py): which there are, and what each has of its own.
-use crate::{accounts::account, config::TABLES, paths::Paths, py, yaml};
+use crate::{accounts::account, config::TABLES, paths::{Paths, write_whole}, py, yaml};
 use serde_json::{Map, Value};
 use std::{collections::HashMap, fs, io, path::PathBuf, sync::Arc};
 
@@ -98,6 +98,37 @@ pub fn set_override(p: &Paths, id: &str, key: &str, value: &Value, base: &Value)
     let path = settings(p, id);
     if own.is_empty() { return match fs::remove_file(path) { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
     yaml::write(&path, &own.into(), true)
+}
+
+/// The settings that name accounts.
+pub const LISTS: [&str; 2] = ["bot.pictures.touches.accounts", "bot.calls.through_app"];
+
+/// What an account is called after another of its platform was taken out. None: it is that one.
+fn after(id: &str, platform: &str, gone: u32) -> Option<String> {
+    match account(id) { Some((p, n)) if p.id == platform && n >= gone => (n > gone).then(|| format!("{platform}_{}", n - 1)), _ => Some(id.into()) }
+}
+
+/// A list of accounts after one was taken out, or None when that changes nothing.
+pub fn renumbered(list: &Value, platform: &str, gone: u32) -> Option<Value> {
+    let new: Value = list.as_array()?.iter().filter_map(|v| match v.as_str() { Some(id) => after(id, platform, gone).map(Value::from), None => Some(v.clone()) }).collect();
+    (new != *list).then_some(new)
+}
+
+/// An account was taken out: the ones after it keep their personas, and stay in the lists that name them.
+pub fn account_gone(p: &Paths, platform: &str, gone: u32) {
+    let path = p.config("personas.json");
+    let kept = crate::people::written(&path);
+    let mut all: Vec<(String, Value)> = kept["accounts"].as_object().into_iter().flatten().map(|(a, id)| (a, py::text(id))).filter(|(a, id)| account(a).is_some() && valid(id))
+        .filter_map(|(a, id)| Some((after(a, platform, gone)?, id.into()))).collect();
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    if path.exists() { let _ = write_whole(&path, &serde_json::to_string_pretty(&serde_json::json!({ "accounts": all.into_iter().collect::<Map<_, _>>() })).unwrap_or_default()); }
+    for id in fs::read_dir(p.config("personas")).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|id| exists(p, id)) {
+        let mut own = overrides(p, &id);
+        let new: Vec<_> = LISTS.iter().filter_map(|k| Some((*k, renumbered(own.get(*k)?, platform, gone)?))).collect();
+        if new.is_empty() { continue }
+        for (k, v) in new { own.insert(k.into(), v); }
+        let _ = yaml::write(&settings(p, &id), &own.into(), true);
+    }
 }
 
 #[cfg(test)]

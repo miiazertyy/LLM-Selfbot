@@ -11,6 +11,10 @@ import time  # noqa: E402
 # The clock contract.py sets, going on from there (rust/src/clock.rs).
 _began, _set = time.monotonic(), float(os.environ["LLMSELFBOT_NOW"])
 time.time = lambda: _set + time.monotonic() - _began
+_gmtime, _localtime, _strftime = time.gmtime, time.localtime, time.strftime
+time.gmtime = lambda at=None: _gmtime(time.time() if at is None else at)
+time.localtime = lambda at=None: _localtime(time.time() if at is None else at)
+time.strftime = lambda how, at=None: _strftime(how, time.localtime() if at is None else at)
 
 
 class _Date(datetime.date):

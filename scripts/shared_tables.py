@@ -26,7 +26,8 @@ def one_a_line(value) -> str:
 
 def tables() -> dict:
     from app.utils import credentials, personas, providers, socials
-    from app.web import descriptions as d
+    from app.web import descriptions as d, settings_io
+    from app.web.routes.account_routes import PLATFORMS
     from app.web.routes.env_routes import KEY_FAMILIES
     from app.web.schema import CONFIG_SCHEMA
     own = {p["env"] for p in providers.PROVIDERS if p["env"]}
@@ -35,7 +36,8 @@ def tables() -> dict:
             "examples": sorted(credentials._KNOWN),
             "families": {name: {"prefix": f["prefix"], "label": f["label"], "secret": f.get("secret", True),
                                 "extras": f.get("extras", []), "provider": f["prefix"] in own}
-                         for name, f in KEY_FAMILIES.items()}}),
+                         for name, f in KEY_FAMILIES.items()},
+            "slots": PLATFORMS}),
         "settings.json": one_a_line({
             "schema": CONFIG_SCHEMA,
             "descriptions": d.DESCRIPTIONS,
@@ -47,7 +49,11 @@ def tables() -> dict:
             "hidden": sorted(d.HIDDEN),
             "generic": sorted(d._GENERIC_LEAVES),
             "global_only": list(personas.GLOBAL_ONLY),
-            "socials": {name: socials._SERVICE.get(name, name) for name in socials.SOCIALS}}),
+            "socials": {name: socials._SERVICE.get(name, name) for name in socials.SOCIALS},
+            "whole": sorted(settings_io.TABLES),
+            "personal": settings_io.PERSONAL,
+            "careful": settings_io.CAREFUL,
+            "names": settings_io._NAMES}),
     }
 
 

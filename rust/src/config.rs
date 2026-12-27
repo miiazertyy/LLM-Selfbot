@@ -5,8 +5,10 @@ use serde_json::{Map, Value, json};
 use std::{collections::HashSet, fs, sync::{Arc, LazyLock, Mutex, MutexGuard}};
 
 pub struct Tables {
-    schema: Vec<Value>, descriptions: Map<String, Value>, labels: Map<String, Value>, units: Map<String, Value>, sections: Vec<(String, String)>,
-    common: HashSet<String>, restart: HashSet<String>, hidden: Vec<String>, generic: HashSet<String>, pub global_only: Vec<String>, socials: Vec<(String, String)>,
+    pub schema: Vec<Value>, descriptions: Map<String, Value>, labels: Map<String, Value>, units: Map<String, Value>, sections: Vec<(String, String)>,
+    common: HashSet<String>, pub restart: HashSet<String>, hidden: Vec<String>, generic: HashSet<String>, pub global_only: Vec<String>, socials: Vec<(String, String)>,
+    /// For a file of settings (settings_io.rs): the tables that move whole, the ones that are yours or say where things go, and names.
+    pub whole: Vec<String>, pub personal: Map<String, Value>, pub careful: Map<String, Value>, pub names: Map<String, Value>,
 }
 
 pub static TABLES: LazyLock<Tables> = LazyLock::new(|| {
@@ -21,6 +23,7 @@ pub static TABLES: LazyLock<Tables> = LazyLock::new(|| {
         common: list(take("common")).into_iter().collect(), restart: list(take("restart")).into_iter().collect(), hidden: list(take("hidden")),
         generic: list(take("generic")).into_iter().collect(), global_only: list(take("global_only")),
         socials: table(take("socials")).into_iter().map(|(k, v)| (k, py::text(&v))).collect(),
+        whole: list(take("whole")), personal: table(take("personal")), careful: table(take("careful")), names: table(take("names")),
     }
 });
 
@@ -53,7 +56,7 @@ fn of(p: &Paths, persona: &str) -> Result<Arc<Value>, No> {
 pub fn get<'a>(v: &'a Value, key: &str) -> Option<&'a Value> { key.split('.').try_fold(v, |v, k| v.as_object()?.get(k)) }
 
 /// `over`: what is in the way and not a table is replaced by one. Otherwise its name comes back.
-fn put(v: &mut Value, key: &str, new: Value, over: bool) -> Result<(), String> {
+pub fn put(v: &mut Value, key: &str, new: Value, over: bool) -> Result<(), String> {
     let (path, last) = key.rsplit_once('.').unwrap_or(("", key));
     let mut at = v;
     for k in path.split('.').filter(|_| !path.is_empty()) {
@@ -93,6 +96,16 @@ pub fn socials_on(p: &Paths) -> Vec<&'static str> {
     TABLES.socials.iter().zip(on).filter(|(_, on)| *on).map(|((n, _), _)| n.as_str()).collect()
 }
 
+/// The ones that are off, which are shown nowhere.
+pub fn socials_off(p: &Paths) -> Vec<&'static str> { let on = socials_on(p); TABLES.socials.iter().map(|(n, _)| n.as_str()).filter(|n| !on.contains(n)).collect() }
+
+/// The settings that name accounts, after one was taken out.
+pub fn account_gone(p: &Paths, platform: &str, gone: u32) {
+    let moved = |v: &Value| -> Vec<(&str, Value)> { personas::LISTS.iter().filter_map(|k| Some((*k, personas::renumbered(get(v, k)?, platform, gone)?))).collect() };
+    if base(p).is_ok_and(|v| moved(&v).is_empty()) { return }
+    let _ = change(p, |now| { let mut new = now.clone(); for (k, v) in moved(now) { put(&mut new, k, v, false).ok(); } Ok((new, Value::Null)) });
+}
+
 pub fn socials_answer(p: &Paths) -> Answer {
     let on = socials_on(p);
     Ok(json!({ "on": TABLES.socials.iter().map(|(n, _)| (n.clone(), on.contains(&n.as_str()).into())).collect::<Map<_, _>>() }).into())
@@ -119,11 +132,24 @@ fn replace(p: &Paths, new: &Value) -> Answer {
     Ok(Done(json!({ "ok": true }), Some(json!({ "what": "config", "socials": socials(new) != before }))))
 }
 
-pub fn set_raw(p: &Paths, body: &Value) -> Answer {
+/// Everyone's settings read, changed and written, with nobody else in between.
+pub fn change(p: &Paths, with: impl FnOnce(&Value) -> Result<(Value, Value), No>) -> Answer {
+    let _one = hold();
+    let was = base(p)?;
+    let (new, answer) = with(&was)?;
+    if new.get("bot").is_none() { return no(400, "config is missing the required 'bot' section") }
+    write(p, &new)?;
+    Ok(Done(answer, Some(json!({ "what": "config", "socials": socials(&new) != socials(&was) }))))
+}
+
+/// JSON sent as text, so that the page has not rounded an ID in it.
+pub fn parsed(body: &Value) -> Result<Value, No> {
     let Some(text) = body["text"].as_str().filter(|t| !t.trim().is_empty()) else { return no(400, "The file is empty.") };
     if text.len() > 2_000_000 && text.chars().count() > 2_000_000 { return no(400, "That file is too big to be a settings file.") }
-    match serde_json::from_str(text) { Ok(v) => replace(p, &v), Err(e) => no(400, format!("That is not valid JSON: {e}")) }
+    serde_json::from_str(text).or_else(|e| no(400, format!("That is not valid JSON: {e}")))
 }
+
+pub fn set_raw(p: &Paths, body: &Value) -> Answer { replace(p, &parsed(body)?) }
 
 pub fn set_all(p: &Paths, body: &Value) -> Answer { replace(p, &body["config"]) }
 
@@ -184,7 +210,9 @@ pub fn add_refusal(p: &Paths, body: &Value) -> Answer {
 
 fn hidden(key: &str) -> bool { TABLES.hidden.iter().any(|h| key == h || key.strip_prefix(h.as_str()).is_some_and(|r| r.starts_with('.'))) }
 
-fn label(key: &str) -> Value {
+pub fn section(key: &str) -> &'static str { TABLES.sections.iter().find(|(s, _)| key == s || key.strip_prefix(s.as_str()).is_some_and(|r| r.starts_with('.'))).map_or("General", |(_, n)| n) }
+
+pub fn label(key: &str) -> Value {
     if let Some(l) = TABLES.labels.get(key) { return l.clone() }
     let parts: Vec<&str> = key.split('.').collect();
     let leaf = parts[parts.len() - 1];
@@ -201,7 +229,7 @@ fn leaves<'a>(v: &'a Value, prefix: &str, out: &mut Vec<(String, &'a Value)>) {
 }
 
 /// A value a page can hold: it rounds a whole number past 2^53, so that goes as text.
-fn page_safe(v: &Value) -> Value {
+pub fn page_safe(v: &Value) -> Value {
     match v {
         Value::Number(n) if n.as_i64().map_or(n.is_u64(), |n| n.unsigned_abs() > (1 << 53) - 1) => n.to_string().into(),
         Value::Array(a) => a.iter().map(page_safe).collect(),
@@ -245,12 +273,11 @@ pub fn schema(p: &Paths, id: &str) -> Answer {
     for (key, v) in &rest {
         if seen.contains(key.as_str()) || hidden(key) { continue }
         let kind = match v { Value::Bool(_) => "bool", Value::Number(n) if n.is_f64() => "float", Value::Number(_) => "int", Value::Array(_) => "json", _ => "str" };
-        let section = t.sections.iter().find(|(s, _)| key == s || key.strip_prefix(s.as_str()).is_some_and(|r| r.starts_with('.'))).map_or("General", |(_, n)| n);
         let mut f = Map::new();
         f.insert("key".into(), key.as_str().into());
         f.insert("type".into(), kind.into());
         f.insert("label".into(), label(key));
-        f.insert("section".into(), section.into());
+        f.insert("section".into(), section(key).into());
         about(&mut f, key);
         f.insert("current".into(), (*v).clone());
         out.push(f);

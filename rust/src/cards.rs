@@ -5,12 +5,9 @@ use axum::{http::{StatusCode, header}, response::{IntoResponse, Response}};
 use serde_json::{Map, Value, json};
 use std::{collections::{HashMap, HashSet}, fs, path::PathBuf, time::UNIX_EPOCH};
 
-/// What the files about who it is begin with. Discord was there before the others.
-fn stem(p: &Platform) -> String { match p.id { "discord" => "identity".into(), "snapchat" => "identity_snap".into(), id => format!("identity_{id}") } }
-
 /// A picture its runner saved, and when: only ever a file of its own.
 fn picture(p: &Paths, on: &Platform, n: u32, key: &str) -> Option<(PathBuf, u64)> {
-    let stem = format!("{}_{n}", stem(on));
+    let stem = format!("{}_{n}", on.stem());
     let kept = written(&p.config(&format!("{stem}.json")));
     let name = py::text_or_empty(&kept[key]);
     let rest = name.strip_prefix(&stem)?;
@@ -22,7 +19,7 @@ fn picture(p: &Paths, on: &Platform, n: u32, key: &str) -> Option<(PathBuf, u64)
 
 /// Its name and its face, as its runner found them once signed in: from a file, so a stopped account has them too.
 fn identity(p: &Paths, on: &Platform, n: u32) -> Map<String, Value> {
-    let kept = written(&p.config(&format!("{}_{n}.json", stem(on))));
+    let kept = written(&p.config(&format!("{}_{n}.json", on.stem())));
     let Some(who) = kept.as_object() else { return Map::new() };
     let or_empty = |k: &str| who.get(k).cloned().unwrap_or("".into());
     let out = if on.id == "discord" {

@@ -30,6 +30,8 @@ def mask(value: str) -> str:
 
 # Every secrets, env and account endpoint calls read_env(), and several call it more than once per request, so the file was re-read and re-parsed constantly. Keyed on mtime+size, the same way helpers.load_config() caches config.yaml.
 _env_cache = {"key": None, "value": {}}
+# Every key the file has had while this ran: what reload_into_process may take out of the environment again.
+_seen: set = set()
 
 
 def _parse_env(text: str) -> dict:
@@ -57,6 +59,7 @@ def read_env() -> dict:
         try:
             _env_cache["value"] = _parse_env(ENV_PATH.read_text(encoding="utf-8"))
             _env_cache["key"] = key
+            _seen.update(_env_cache["value"])
         except OSError:
             return {}
     return dict(_env_cache["value"])
@@ -88,9 +91,9 @@ def write_env(values: dict):
 
 
 def reload_into_process(values: dict | None = None):
-    """Make .env changes visible to this process immediately. The account counters read os.environ, so without this a token added from the UI would not appear until the supervisor was restarted. Keys that were deleted from the file are removed from the environment too."""
+    """Make .env changes visible to this process immediately. The account counters read os.environ, so without this a token added from the UI would not appear until the supervisor was restarted. Keys that were deleted from the file are removed from the environment too: a TikTok account taken out went on being counted until a restart, its name still there."""
     values = read_env() if values is None else values
-    managed = {k for k in os.environ if SECRET_KEYS.match(k)
+    managed = {k for k in os.environ if k in _seen or SECRET_KEYS.match(k)
                or k.startswith(("DISCORD_TOKEN", "DISCORD_PROXY",
                                 "SNAP_USERNAME", "SNAP_PASSWORD"))}
     for key in managed - set(values):

@@ -252,6 +252,20 @@ def story(rust: str):
         check("and the control bot starts again, to count them", until(lambda: a.child("telegram")["pid"] not in (before, None)))
         check("the settings are as they were", yaml.safe_load((a.data / "config" / "config.yaml").read_text(encoding="utf-8"))["tiktok"]["enabled"] is True)
 
+        print("  -- an account with a new name")
+        old, folder = a.child("tiktok_1")["pid"], a.data / "config" / "tiktok-made.up.tok-profile"
+        folder.mkdir()
+        (folder / "Cookies").write_text("signed in")
+        got = a.ask("POST", "/api/accounts/slots/tiktok/1", {"username": "@New.Tok"})
+        check("its sign-in goes along", got[0] == 200 and (folder.parent / "tiktok-new.tok-profile" / "Cookies").read_text() == "signed in" and not folder.exists(), got)
+        check("it was stopped for that, and runs again", not alive(old) and until(lambda: a.child("tiktok_1")["state"] in ("starting", "running") and a.child("tiktok_1")["pid"] != old), a.child("tiktok_1"))
+        folder.mkdir()
+        old = a.child("tiktok_1")["pid"]
+        got = a.ask("POST", "/api/accounts/slots/tiktok/1", {"username": "made.up.tok"})
+        check("one that is taken is said no to, and it runs on as before", got == (409, {"detail": "There is already a TikTok profile for @made.up.tok, so neither was touched."})
+              and until(lambda: a.child("tiktok_1")["state"] in ("starting", "running") and a.child("tiktok_1")["pid"] != old) and [r["username"] for r in a.ask("GET", "/api/accounts/slots")[1]["slots"]
+                                                                                                                              if r["platform"] == "tiktok"] == ["new.tok"], got)
+
         print("  -- an account taken out")
         a.ask("DELETE", "/api/accounts/slots/discord/2")
         check("it stops", until(lambda: a.child("discord_2")["state"] == "stopped"))

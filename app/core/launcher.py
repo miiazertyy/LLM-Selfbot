@@ -50,6 +50,8 @@ def spawn_role(role, account=None, capture=True, extra_env=None) -> subprocess.P
     env = {**os.environ, "LLMSELFBOT_CHILD": "1", **(extra_env or {})}
     proc = subprocess.Popen(
         role_argv(role, account), env=env, cwd=str(APP_DIR),
+        # Nobody types to it. On Windows one that shares an input the app itself is reading never gets past its start.
+        stdin=subprocess.DEVNULL if capture else None,
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.STDOUT if capture else None,
         text=True, bufsize=1, encoding="utf-8", errors="replace",

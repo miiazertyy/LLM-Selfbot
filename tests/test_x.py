@@ -232,7 +232,7 @@ check("the panel can sign one in, watch it, answer a code and stop it",
       {f"/api/accounts/x/sign-in/{p}" for p in ("start", "status", "code", "cancel")} <= paths)
 acc = read("app/web/routes/account_routes.py")
 check("a removed account's profile and identity go with it",
-      "_drop_x_profile" in acc and '_renumber_web_identity(cfg, "identity_x"' in acc)
+      "_drop_x_profile" in acc and 'else f"identity_{platform}", index, total)' in acc)
 
 print("\n== a refused login is never tried again by itself ==")
 from app.web import supervisor  # noqa: E402

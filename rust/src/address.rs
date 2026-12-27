@@ -1,0 +1,71 @@
+//! Addresses people type or paste: an account's proxy (app/utils/proxies.py) and a BlueBubbles server (app/utils/bluebubbles.py).
+
+struct Url<'a> { scheme: String, user: &'a str, host: String, port: Option<u16>, path: &'a str }
+
+/// As Python's urlsplit takes it apart. None: it is no address, or its port is no port.
+fn split(s: &str) -> Option<Url<'_>> {
+    let (scheme, rest) = s.split_once("://")?;
+    if !scheme.starts_with(|c: char| c.is_ascii_alphabetic()) || !scheme.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'-' | b'.')) { return None }
+    let (at, rest) = rest.split_at(rest.find(['/', '?', '#']).unwrap_or(rest.len()));
+    let path = &rest[..rest.find(['?', '#']).unwrap_or(rest.len())];
+    let (user, at) = at.rsplit_once('@').unwrap_or(("", at));
+    let (host, port) = match at.split_once('[') {
+        Some((_, inside)) => { let (host, after) = inside.split_once(']')?; host.parse::<std::net::Ipv6Addr>().ok()?; (host, after.split_once(':').map_or("", |(_, p)| p)) }
+        None => at.split_once(':').unwrap_or((at, "")),
+    };
+    let port = match port { "" => None, p if p.bytes().all(|c| c.is_ascii_digit()) => Some(p.parse().ok()?), _ => return None };
+    Some(Url { scheme: scheme.to_lowercase(), user: user.split(':').next().unwrap_or(""), host: host.to_lowercase(), port, path })
+}
+
+/// Why an account can't go out through this one. Nothing at all is fine: no proxy.
+pub fn proxy_problem(given: &str, platform: &str) -> Option<&'static str> {
+    let t = given.trim();
+    if t.is_empty() { return None }
+    let whole = if t.contains("://") { t.to_string() } else { format!("http://{t}") };
+    let Some(u) = split(&whole).filter(|u| matches!(u.scheme.as_str(), "http" | "https" | "socks5" | "socks5h" | "socks4") && !u.host.is_empty() && u.port.is_some_and(|p| p > 0)) else {
+        return Some("That is not a proxy. Write it like http://user:pass@host:port or socks5://host:port.");
+    };
+    // What runs in a Chrome of its own: that takes a password for an http proxy, and has no way to take one for SOCKS.
+    let chrome = matches!(platform, "snapchat" | "tiktok" | "instagram" | "x" | "reddit");
+    (chrome && u.scheme.starts_with("socks") && !u.user.is_empty()).then_some("Chrome cannot use a password on a SOCKS proxy. Use an http:// one, or a SOCKS one with no password.")
+}
+
+/// A BlueBubbles address as its runner reads it: scheme, host and port. Typed bare, one on the network gets BlueBubbles'
+/// own port and a domain gets https, as tunnels serve it (bluebubbles.js serverUrl()).
+pub fn bluebubbles(given: &str) -> Option<String> {
+    let s = given.trim();
+    if s.is_empty() || s.contains(char::is_whitespace) { return None }
+    let bare = s.split_once("://").is_none_or(|(p, _)| !p.starts_with(|c: char| c.is_ascii_alphabetic()) || !p.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'-' | b'.')));
+    let whole = if bare { format!("http://{s}") } else { s.to_string() };
+    let u = split(&whole)?;
+    let six = u.host.contains(':');
+    if !matches!(u.scheme.as_str(), "http" | "https") || u.host.is_empty() || !six && (u.host.len() > 253 || !u.host.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-'))) { return None }
+    let (mut scheme, mut port) = (u.scheme.as_str(), u.port.filter(|p| *p > 0));
+    if bare && port.is_none() {
+        let four = u.host.split('.').count() == 4 && u.host.split('.').all(|n| matches!(n.len(), 1..=3) && n.bytes().all(|c| c.is_ascii_digit()));
+        if four || six || u.host.ends_with(".local") || !u.host.contains('.') { port = Some(1234) } else { scheme = "https" }
+    }
+    // The address of its API, copied whole.
+    let path = u.path.to_ascii_lowercase().find("/api/v1").map_or(u.path, |i| &u.path[..i]).trim_end_matches('/');
+    let host = if six { format!("[{}]", u.host) } else { u.host };
+    Some(format!("{scheme}://{host}{}{path}", port.map_or(String::new(), |p| format!(":{p}"))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_proxy() {
+        for ok in ["", " ", "host:1", "http://u:p@h:80", "socks5://h:1080", "SOCKS5H://h:1", "u:p@1.2.3.4:8", "[::1]:80"] { assert!(proxy_problem(ok, "x").is_none(), "{ok}") }
+        for no in ["host", "http://h", "ftp://h:1", "h:0", "h:99999", "h:80x", "://h:1", "http://:80", "a:b:c", "http://[::1:80"] { assert!(proxy_problem(no, "x").unwrap().starts_with("That is not"), "{no}") }
+        assert!(proxy_problem("socks5://u:p@h:1", "x").unwrap().starts_with("Chrome"));
+        assert!(proxy_problem("socks5://u:p@h:1", "discord").is_none());
+    }
+    #[test]
+    fn a_mac() {
+        let b = |s| bluebubbles(s).unwrap_or_default();
+        assert_eq!([b("192.168.1.20"), b("mac:99"), b("Mac.local/"), b("abc.trycloudflare.com/")], ["http://192.168.1.20:1234", "http://mac:99", "http://mac.local:1234", "https://abc.trycloudflare.com"]);
+        assert_eq!([b("https://a.b/x/API/v1/ping?q=1"), b("http://a.b:0/"), b("http://[::1]"), b("http://u:p@a.b:8/c//")], ["https://a.b/x", "http://a.b", "http://[::1]", "http://a.b:8/c"]);
+        for no in ["", "a b", "ftp://a", "http://", "a_b", "a:b", "http://a:70000"] { assert_eq!(b(no), "", "{no}") }
+    }
+}

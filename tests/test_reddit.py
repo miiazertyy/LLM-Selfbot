@@ -279,7 +279,7 @@ check("and a code goes to a running account's own runner",
 acc = read("app/web/routes/account_routes.py")
 check("a renamed account takes its signed-in profile with it",
       "_move_reddit_profile" in acc and "_drop_reddit_profile" in acc
-      and '_renumber_web_identity(cfg, "identity_reddit"' in acc)
+      and 'else f"identity_{platform}", index, total)' in acc)
 check("the window is TikTok's machinery, not a fourth copy of it",
       "from app.utils.browser_signin import Flow" in read("app/utils/reddit_signin.py"))
 check("and X and Instagram sign in the same way now, rather than typing a password into a page",

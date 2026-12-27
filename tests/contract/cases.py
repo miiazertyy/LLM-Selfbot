@@ -83,6 +83,9 @@ def make_accounts(data):
     keep(ipc / "tiktok_state_2.json", {"account": 2, "state": "signing_in", "at": now + 400.5, "game": {"on": True}})
     keep(ipc / "tiktok_state_old.json", {"account": 2, "state": "ready", "at": now - 9000})
     (ipc / "x_state.json").write_text("{ half", encoding="utf-8")
+    for folder in ("tiktok-made.up.tt", "tiktok-made.up.tt2", "x-made_up_x", "reddit-switched_off", "reddit-taken"):
+        keep(cfg / f"{folder}-profile" / "Cookies", {})
+    keep(cfg / "tiktok-made.up.tt-cookies.json", [])
     keep(cfg / "personas.json", {"accounts": {"tiktok_1": "zoe", "x_1": "gone", "nothing_1": "zoe", "discord_2": "max"}})
 
 
@@ -127,6 +130,23 @@ def post(path, send, **k):
 
 def delete(path, **k):
     return {"method": "DELETE", "path": path, **k}
+
+
+# A settings file someone passed around: what is the same, what differs, the wrong kinds, what isn't a setting here, and what
+# is only taken when it is ticked.
+SHARED = {"app": "LLMSelfbot", "kind": "settings", "format": 1, "version": "1.8.1", "settings": {
+    "bot": {"owner_id": 999999999999999999, "trigger": "hey", "prefix": 5, "quiet_hours": ["01-02", 3], "nothing": {"here": 1},
+            "typing_speed": "fast", "mood": {"moods": {"new": "very new", "é": "x"}, "enabled": "yes"},
+            "late_reply": {"openers": {"en": ["hi"], "fr": "salut"}}, "reactions": {"chance": 1, "emojis": ["👍"]},
+            "local": {"api_key": "someone-s", "base_url": "http://192.0.2.1:1", "my_token": "x"}, "refusal": {"enabled": None, "extra_phrases": []},
+            "groq_models": [], "providers": [{"id": "p"}]},
+    "services": {"webui": {"port": 9000.0, "bind": "0.0.0.0"}, "discord": {"enabled": 1}},
+    "notifications": {"error_webhook": "http://192.0.2.1/x"},
+    "mine": {"on_off": True, "octal": 7.5, "time": 91.0, "text": None, "empty": "full", "table": {"enabled": False, "some_thing": ["a", True]}}}}
+
+
+def shared(**changes) -> str:
+    return json.dumps({**SHARED, **changes})
 
 
 GROUPS = {
@@ -182,6 +202,18 @@ GROUPS = {
         post("/api/config/refusal-phrase", {"phrase": "  I’m  just an AI "}), post("/api/config/refusal-phrase", {"phrase": "i'm just AN ai"}),
         post("/api/config/refusal-phrase", {"phrase": "no"}), post("/api/config/refusal-phrase", {}),
     ]},
+    "file": {"files": ["config/config.yaml"], "cases": [
+        get("/api/config/export"), get("/api/config/export?personal=true"), get("/api/config/export?personal=No"), get("/api/config/export?personal=maybe"),
+        post("/api/config/import/preview", {"text": shared()}), post("/api/config/import/preview", {"text": shared(kind="other")}),
+        post("/api/config/import/preview", {"text": shared(kind="other", app="other")}), post("/api/config/import/preview", {"text": "[]"}),
+        post("/api/config/import/preview", {"text": "{\"bot\": {\"trigger\": \"plain\", \"owner_id\": 123456789012345678}}"}),
+        post("/api/config/import/preview", {"text": "{\"bot\": 1}"}), post("/api/config/import/preview", {"text": ""}), post("/api/config/import/preview", {}),
+        post("/api/config/import/preview", {"text": shared(settings={"bot": {"trigger": "x" * 20001}})}),
+        post("/api/config/import", {"text": shared()}), post("/api/config/import", {"text": shared(), "keys": []}),
+        post("/api/config/import", {"text": shared(), "keys": ["bot.prefix", "bot.nothing.here"]}), post("/api/config/import", {"text": "{}", "keys": ["bot.trigger"]}),
+        post("/api/config/import", {"text": shared(), "keys": ["bot.trigger", "bot.mood.moods", "bot.reactions.chance", "services.webui.port", "mine.time", "bot.owner_id"]}),
+        post("/api/config/import/preview", {"text": shared()}), get("/api/config/raw"),
+    ]},
     "schema": {"cases": [
         get("/api/config/schema"), get("/api/config/schema?persona=zoe"), get("/api/config/schema?persona=default"),
         get("/api/config/schema?persona=nobody"),
@@ -210,6 +242,41 @@ GROUPS = {
         get("/api/accounts/tiktok_9/details"), post("/api/accounts/discord_1/dance", {}), post("/api/accounts/nobody_1/start", {}),
         post("/api/services/webui/stop", {}), post("/api/services/nothing/start", {}), post("/api/services/telegram/dance", {}),
         post("/api/config/field", {"key": "tiktok.enabled", "value": False}), post("/api/config/field", {"key": "discord.enabled", "value": False}), get("/api/accounts"),
+    ]},
+    "slots": {"files": ["config/.env", "config/.env.bak", "config/personas.json", "config/config.yaml", "config/personas/zoe/settings.yaml", "config/*-profile/*", "config/*cookies.json",
+                        "config/identity_*", "config/identity_tiktok_1.json", "config/identity_1.json"], "cases": [
+        get("/api/accounts/slots"),
+        post("/api/accounts/slots/discord", {"token": " made-up-token-number-three ", "proxy": "http://127.0.0.1:7"}), post("/api/accounts/slots/discord", {"token": " "}),
+        post("/api/accounts/slots/discord", {"token": "x", "proxy": "127.0.0.1"}), post("/api/accounts/slots/snapchat", {"username": "two", "password": 12, "other": 1}),
+        post("/api/accounts/slots/tiktok", {"username": "../x"}), post("/api/accounts/slots/tiktok", {"username": "@New.One"}), post("/api/accounts/slots/tiktok", {}),
+        post("/api/accounts/slots/instagram", {"username": "@Some.One", "password": "p w", "totp": "g54m e4e3 t37w 6ixh"}),
+        post("/api/accounts/slots/instagram", {"username": "é"}), post("/api/accounts/slots/instagram", {"username": "ok", "totp": "123456"}),
+        post("/api/accounts/slots/x", {"username": "https://x.com/Second_One/status/1", "email": "made.up@example.com", "proxy": "socks5://u:p@h:1"}),
+        post("/api/accounts/slots/x", {"username": "https://x.com/Second_One/status/1", "email": "made.up@example.com", "proxy": "socks5://h:1"}),
+        post("/api/accounts/slots/x", {"username": "much_too_long_for_this"}), post("/api/accounts/slots/x", {"username": "ok", "totp": "no"}),
+        post("/api/accounts/slots/reddit", {"username": "/u/Off-Too"}), post("/api/accounts/slots/reddit", {"username": "no"}), post("/api/accounts/slots/reddit", {"username": "fine", "totp": "é"}),
+        post("/api/accounts/slots/whatsapp", {"username": "+1 (202) 555-0100"}), post("/api/accounts/slots/whatsapp", {"username": "12"}),
+        post("/api/accounts/slots/minecraft", {"username": "Made_Up", "host": "minecraft://play.example.net:25570/", "auth": " Microsoft"}),
+        post("/api/accounts/slots/minecraft", {"username": "made_up"}), post("/api/accounts/slots/minecraft", {"username": "made up"}),
+        *[post("/api/accounts/slots/minecraft", {"username": "Other", **more}) for more in ({"port": 70000}, {"port": "0"}, {"host": "a_b"}, {"host": "::1"}, {"auth": "other"}, {"host": "h:x"})],
+        post("/api/accounts/slots/minecraft", {"host": "h"}), post("/api/accounts/slots/minecraft", {"username": "Other", "port": "0080", "auth": None}),
+        post("/api/accounts/slots/imessage", {"server": "Phone", "password": "x", "relay": "mine"}, changes=["slots.*.relay"]),
+        post("/api/accounts/slots/imessage", {"server": "192.168.1.9", "password": "p"}, changes=["slots.*.relay"]), post("/api/accounts/slots/imessage", {"server": "ftp://x"}),
+        post("/api/accounts/slots/telegram", {"session": "x"}), post("/api/accounts/slots/nothing", {}),
+        # Changing one.
+        post("/api/accounts/slots/discord/1", {"proxy": ""}, changes=["slots.*.relay"]), post("/api/accounts/slots/discord/1", {"token": "", "proxy": "h"}),
+        post("/api/accounts/slots/discord/2", {"token": "made-up-token-number-two-b"}, changes=["slots.*.relay"]), post("/api/accounts/slots/discord/9", {"token": "x"}),
+        post("/api/accounts/slots/discord/0", {"token": "x"}), post("/api/accounts/slots/discord/x", {}), post("/api/accounts/slots/nothing/1", {}),
+        post("/api/accounts/slots/tiktok/1", {"username": "@Renamed"}, changes=["slots.*.relay"]), post("/api/accounts/slots/tiktok/1", {"username": "made.up.tt2"}),
+        post("/api/accounts/slots/tiktok/1", {"username": "/"}), post("/api/accounts/slots/reddit/1", {"username": "taken"}), post("/api/accounts/slots/reddit/2", {"username": "moved", "password": "p"}, changes=["slots.*.relay"]),
+        post("/api/accounts/slots/minecraft/1", {"username": "MADE_UP", "port": ""}, changes=["slots.*.relay"]), post("/api/accounts/slots/minecraft/2", {"username": "made_up"}),
+        post("/api/accounts/slots/imessage/1", {"server": "phone", "password": "y"}, changes=["slots.*.relay"]), post("/api/accounts/slots/imessage/2", {"server": "phone", "renew_relay": True}, changes=["slots.*.relay"]),
+        post("/api/accounts/slots/snapchat/1", {"username": "", "password": "", "proxy": "h:9"}, changes=["slots.*.relay"]),
+        # Taking one out.
+        post("/api/config/field", {"key": "bot.calls.through_app", "value": ["discord_1", "discord_3", "x_1", "nobody"]}),
+        post("/api/config/field", {"key": "bot.pictures.touches.accounts", "value": ["tiktok_1", "tiktok_2", "discord_2"], "persona": "zoe"}),
+        *[delete(f"/api/accounts/slots/{x}", changes=["slots.*.relay"]) for x in ("discord/1", "tiktok/1", "x/1", "reddit/1", "snapchat/2", "minecraft/2", "discord/9", "discord/x", "nothing/1", "discord/2", "discord/1", "discord/1")],
+        get("/api/accounts/slots", changes=["slots.*.relay"]), get("/api/accounts"), get("/api/accounts/activity", changes=["generated_at"]),
     ]},
     "looks": {"files": ["config/appearance/font.woff2"], "cases": [
         get("/api/appearance"), get("/api/appearance/font", heads=["cache-control"]), get("/api/appearance/background", heads=["cache-control"]),

@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, logs::Logs, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_number, takes}, stats, ui, workers::Workers};
+use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, logs::Logs, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, workers::Workers};
 use axum::{Router, body::to_bytes, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -66,6 +66,8 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["config", "schema"] if get => { let who = asked(&r, "persona"); ask.run(move |a| config::schema(&a.paths, &who)).await }
         ["config", "field"] if post && told => ask.body(r, |a, b| config::set_field(&a.paths, b)).await,
         ["config", "refusal-phrase"] if post && told => ask.body(r, |a, b| config::add_refusal(&a.paths, b)).await,
+        ["config", "export"] if get => match flag(&r, "personal") { Ok(all) => ask.run(move |a| settings_io::export(&a.paths, all)).await, Err(e) => reply::answer(Err(e), false) },
+        ["config", "import", "preview"] if post => ask.body(r, |a, b| settings_io::preview(&a.paths, b)).await,
         ["instructions"] if get => ask.run(|a| config::instructions(&a.paths)).await,
         ["instructions"] if post && told => ask.body(r, |a, b| config::set_instructions(&a.paths, b)).await,
         ["secrets"] if get => ask.run(|a| config::secrets(&a.paths)).await,
@@ -93,6 +95,13 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
     match *parts {
         ["status"] if get => { let up = (clock::now() - app.began).round_ties_even() as u64; ask.run(move |a| cards::status(&a.paths, &w, up, a.port)).await }
         ["accounts"] if get => ask.run(move |a| cards::all(&a.paths, &w, &logs)).await,
+        ["accounts", "slots"] if get => ask.run(|a| slots::list(&a.paths)).await,
+        ["accounts", "slots", platform] if post && app.backend.can_tell() => { let on = platform.to_string(); ask.body(r, move |a, b| slots::add(&a.paths, &on, b)).await }
+        ["accounts", "slots", platform, i] if (post || r.method() == Method::DELETE) && app.backend.can_tell() => {
+            let Ok(i) = i.parse::<i64>() else { return reply::answer(Err(not_a_number("path", "index", i)), false) };
+            let on = platform.to_string();
+            if post { ask.body(r, move |a, b| slots::change(&a.paths, &w, &on, i, b)).await } else { ask.run(move |a| slots::remove(&a.paths, &w, &on, i)).await }
+        }
         ["accounts", id, kind @ ("picture" | "banner")] if get && account(id).is_some() => {
             let (app, id, kind) = (app.clone(), id.to_string(), kind.to_string());
             spawn_blocking(move || cards::file(&app.paths, &id, &kind)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
@@ -120,6 +129,11 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
                 _ => json!({ "live": false, "reason": "the account is not running" }),
             })
         }
+        ["config", "import"] if post && app.backend.can_tell() => ask.body(r, move |a, b| {
+            let done = settings_io::import(&a.paths, b)?;
+            logs.add("system", &settings_io::said(&done), Some("system"));
+            Ok(done)
+        }).await,
         ["logs"] if get => {
             let n = match number(&r, "n", 200) { Ok(n) => n, Err(e) => return reply::answer(Err(e), false) };
             let source = asked(&r, "source");
@@ -173,6 +187,13 @@ fn number(r: &Request, name: &str, none: i64) -> Result<i64, No> {
     let t = v.trim();
     let whole = t.split_once('.').filter(|(_, z)| z.bytes().all(|c| c == b'0')).map_or(t, |(n, _)| n);
     whole.parse().map_err(|_| not_a_number("query", name, &v))
+}
+
+/// A yes or a no after the ? of an address: no when it isn't there.
+fn flag(r: &Request, name: &str) -> Result<bool, No> {
+    if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(false) }
+    let v = asked(r, name);
+    match v.trim().to_lowercase().as_str() { "1" | "true" | "t" | "yes" | "y" | "on" => Ok(true), "0" | "false" | "f" | "no" | "n" | "off" => Ok(false), _ => Err(not_a_flag("query", name, &v)) }
 }
 
 /// A value after the ? of an address. The last one counts, as it does in the Python app.

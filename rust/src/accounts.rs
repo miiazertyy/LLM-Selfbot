@@ -24,6 +24,9 @@ pub const PLATFORMS: [Platform; 10] = [
 impl Platform {
     /// What its command files call an account: "2", "snap", "snap2".
     pub fn target(&self, n: u32) -> String { if n == 1 && !self.target.is_empty() { self.target.into() } else { format!("{}{n}", self.target) } }
+
+    /// What the files about who an account is begin with. Discord was there before the others.
+    pub fn stem(&self) -> String { match self.id { "discord" => "identity".into(), "snapchat" => "identity_snap".into(), id => format!("identity_{id}") } }
 }
 
 /// "tiktok_12" is TikTok's twelfth.

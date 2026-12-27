@@ -1107,28 +1107,8 @@ def _renumber_account_data(platform: str, index: int, total: int) -> None:
         pass
     from app.utils.paths import DATA_DIR
     cfg = DATA_DIR / "config"
-    if platform == "snapchat":
-        _renumber_snap_identity(cfg, index, total)
-        return
-    if platform == "tiktok":
-        _renumber_web_identity(cfg, "identity_tiktok", index, total)
-        return
-    if platform == "instagram":
-        _renumber_web_identity(cfg, "identity_instagram", index, total)
-        return
-    if platform == "x":
-        _renumber_web_identity(cfg, "identity_x", index, total)
-        return
-    if platform == "reddit":
-        _renumber_web_identity(cfg, "identity_reddit", index, total)
-        return
-    if platform == "whatsapp":
-        _renumber_web_identity(cfg, "identity_whatsapp", index, total)
-        return
-    if platform == "imessage":
-        _renumber_web_identity(cfg, "identity_imessage", index, total)
-        return
     if platform != "discord":
+        _renumber_web_identity(cfg, "identity_snap" if platform == "snapchat" else f"identity_{platform}", index, total)
         return
     try:
         (cfg / f"identity_{index}.json").unlink(missing_ok=True)
@@ -1138,11 +1118,6 @@ def _renumber_account_data(platform: str, index: int, total: int) -> None:
                 src.replace(cfg / f"identity_{i - 1}.json")
     except OSError:
         pass
-
-
-def _renumber_snap_identity(cfg, index: int, total: int) -> None:
-    """A Snapchat account's name and pictures (identity_snap_N.json, its Bitmoji and background beside it) moved along with the renumbering, the file names inside the json with them."""
-    _renumber_web_identity(cfg, "identity_snap", index, total)
 
 
 def _renumber_web_identity(cfg, stem: str, index: int, total: int) -> None:

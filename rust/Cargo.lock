@@ -510,6 +510,7 @@ dependencies = [
  "brotli",
  "chrono",
  "flate2",
+ "getrandom",
  "hyper",
  "hyper-util",
  "indexmap",

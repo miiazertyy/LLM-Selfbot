@@ -1589,5 +1589,28 @@
   "minecraft": "minecraft",
   "imessage": "imessage",
   "telegram": "telegram_accounts"
+},
+"whole": [
+  "bot.late_reply.openers",
+  "bot.mood.moods"
+],
+"personal": {
+  "bot.owner_id": "Who owns the bot and can use its owner commands",
+  "notifications.error_webhook": "Where error alerts are posted",
+  "bot.local.api_key": "The key for the model server on this computer"
+},
+"careful": {
+  "bot.local.base_url": "Where requests for this computer's models go",
+  "bot.providers": "Providers someone added: where messages go when one of them answers",
+  "services.webui.bind": "Who can reach this panel",
+  "services.webui.port": "The port this panel listens on",
+  "services.webui.enabled": "Whether this panel runs"
+},
+"names": {
+  "bot.mood.moods": "Moods",
+  "bot.late_reply.openers": "Late reply openers",
+  "bot.groq_models": "Reply models",
+  "bot.providers": "Your own providers",
+  "bot.reactions.emojis": "Reaction emojis"
 }
 }
