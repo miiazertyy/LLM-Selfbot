@@ -1,0 +1,68 @@
+name: Measure
+
+# What the app costs on Windows: the last release (the Python app), as people run it. The numbers go in
+# docs/RUST_PORT.md. The Rust app is measured here the same way once there is one.
+on:
+  push:
+    branches: [rust]
+    paths:
+      - "scripts/measure.py"
+      - ".github/workflows/measure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE: v1.8.1
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  python-app:
+    name: ${{ matrix.build }}${{ matrix.window && ' with its window' || '' }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [portable, installed]
+        window: ["", "--window"]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: The release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --quiet psutil pyyaml
+          mkdir app-under-test && cd app-under-test
+          if [ "${{ matrix.build }}" = portable ]; then
+            gh release download "$RELEASE" -R "$GITHUB_REPOSITORY" -p LLMSelfbot-portable.exe
+            echo "APP=$(cygpath -m "$PWD/LLMSelfbot-portable.exe")" >> "$GITHUB_ENV"
+          else
+            gh release download "$RELEASE" -R "$GITHUB_REPOSITORY" -p LLMSelfbotSetup.exe
+            dir=$(cygpath -w "$PWD/installed")
+            powershell -Command "Start-Process -Wait -FilePath .\LLMSelfbotSetup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR=\"$dir\"'"
+            echo "installed: $(du -sm installed | cut -f1) MB on disk" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "APP=$(cygpath -m "$PWD/installed/LLMSelfbot.exe")" >> "$GITHUB_ENV"
+          fi
+
+      - name: Measure, twice
+        run: |
+          for n in 1 2; do
+            python scripts/measure.py ${{ matrix.window }} --out "$n.json" -- "$APP"
+            { echo '```json'; cat "$n.json"; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
