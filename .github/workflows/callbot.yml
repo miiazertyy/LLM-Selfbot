@@ -1,0 +1,85 @@
+name: Call Bot
+
+# Only the rust branch, and only when Call Bot changed. The full build for every platform is build-exe.yml,
+# which runs on main and on tags.
+on:
+  push:
+    branches: [rust]
+    paths:
+      - "callbot/**"
+      - ".github/workflows/callbot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: callbot-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  # The speech library, already built by its authors. 1.13.8 is the last version that can use the older voices.
+  SHERPA_FILE: sherpa-onnx-v1.13.8-win-x64-static-MT-Release-lib.tar.bz2
+  SHERPA_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8
+  SHERPA_SHA256: 56ffcf3c454c1f14f7bc9887286cc8143e7e542dc632804e1c447d5f8d534eaf
+
+jobs:
+  # Side by side, so the .exe doesn't wait for the tests. Both have to pass for the run to be green.
+  callbot:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: tests
+            run: cargo test --locked --lib
+          - name: exe
+            run: cargo build --locked --release
+    defaults:
+      run:
+        shell: bash
+        working-directory: callbot
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable && rustc --version
+
+      - name: Speech library
+        run: |
+          mkdir -p "$RUNNER_TEMP/sherpa" && cd "$RUNNER_TEMP/sherpa"
+          curl -fsSL --retry 5 --retry-all-errors -O "$SHERPA_URL/$SHERPA_FILE"
+          echo "$SHERPA_SHA256  $SHERPA_FILE" | sha256sum -c -
+          echo "SHERPA_ONNX_ARCHIVE_DIR=$(cygpath -w "$PWD")" >> "$GITHUB_ENV"
+
+      - name: Keep what was compiled
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            callbot/target
+          key: callbot-${{ matrix.name }}-${{ hashFiles('callbot/Cargo.lock', 'callbot/Cargo.toml') }}
+
+      - name: ${{ matrix.run }}
+        run: ${{ matrix.run }}
+
+      - name: Name it
+        if: matrix.name == 'exe'
+        run: |
+          mkdir out
+          cp target/release/callbot.exe "out/Call Bot.exe"
+          echo "Call Bot.exe: $(stat -c %s "out/Call Bot.exe") bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum "out/Call Bot.exe"
+
+      - name: Upload
+        if: matrix.name == 'exe'
+        uses: actions/upload-artifact@v6
+        with:
+          name: CallBot-windows-x64
+          path: callbot/out/Call Bot.exe
+          if-no-files-found: error

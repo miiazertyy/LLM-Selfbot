@@ -34,6 +34,10 @@
 webui/dist/
 build/
 dist/
+/callbot/target/
+/callbot/out/
+# The speech library build.bat uses, 120 MB. The workflow downloads its own.
+/callbot/build-libs/
 # Covers the PyInstaller binaries and the Inno Setup installer, which
 # installer.iss writes to the repo root.
 *.exe

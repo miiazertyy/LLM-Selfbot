@@ -1,0 +1,3 @@
+# Read byte for byte by the speech library: Git on Windows must not change their line endings.
+speech/** -text
+*.onnx binary
