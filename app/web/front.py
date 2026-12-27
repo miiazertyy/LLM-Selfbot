@@ -197,6 +197,15 @@ async def changed(request: Request):
         if body.get("keys"):
             from app.utils import providers
             providers.forget(body["keys"])
+    elif body.get("what") == "providers":
+        from app.utils import providers
+        from app.utils.helpers import invalidate_config_cache, load_base_config
+        from app.web import live
+        reload_into_process()
+        invalidate_config_cache()
+        load_base_config()
+        providers.forget(body.get("id"))
+        live.push(request, "config_update", {"key": "bot.providers"}, platforms=("discord",))
     elif body.get("what") == "config":
         from app.utils.helpers import invalidate_config_cache
         from app.web.routes import config_routes

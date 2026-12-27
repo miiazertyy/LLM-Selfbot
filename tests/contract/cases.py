@@ -57,11 +57,27 @@ def make_data() -> None:
     configstore.set_value("bot.quiet_hours", ["01-06"], zoe)
     assert zoe == "zoe"
     make_messages(DATA_DIR)
+    make_usage()
     look = DATA_DIR / "config" / "appearance"
     look.mkdir(parents=True)
     (look / "font.woff2").write_bytes(b"wOF2 not a real one")
     (look / "background.webp").write_bytes(b"RIFF not a real one either")
     make_accounts(DATA_DIR)
+
+
+def make_usage():
+    """What models have been used for, as the runners count it (app/utils/usage.py)."""
+    from app.utils import usage
+    now = float(os.environ["LLMSELFBOT_NOW"])
+    limits = [{"what": "requests", "window": "day", "limit": 1000, "remaining": 400, "reset_at": now + 900}, {"what": "tokens", "window": "minute", "limit": 8000, "remaining": 10, "reset_at": now - 5}]
+    for i, (provider, model, job, days, key, more) in enumerate((
+            ("groq", "openai/gpt-oss-120b", "replies", 0, "GROQ_API_KEY_1", {"limits": limits}), ("groq", "openai/gpt-oss-120b", "small", 0, "GROQ_API_KEY_3", {"limits": limits[:1]}),
+            ("groq", "openai/gpt-oss-120b", "replies", 0, "GROQ_API_KEY_9", {"limits": [{"what": "tokens", "window": "hour", "remaining": 3}, {"what": "requests", "window": "second", "limit": 5}]}),
+            ("groq", "whisper-large-v3-turbo", "stt", 1, "", {"ok": False, "status": 500}), ("groq", "openai/gpt-oss-120b", "replies", 3, "", {"ok": False, "limited": True}),
+            ("openrouter", "a/first", "replies", 6, "", {}), ("openrouter", "?", "other", 0, "", {}), ("mistral", "voxtral-small", "stt", 0, "", {"in": 0, "out": 0}), ("mistral", "thinks", "small", 2, "", {}),
+            ("local", "é model", "replies", 0, "", {"reasoning": 40}), ("local", "é model", "vision", 40, "", {}), ("cerebras", "says-nothing", "web", 5, "", {}))):
+        usage.save({"provider": provider, "model": model, "job": job, "ok": True, "limited": False, "status": 200, "in": 1000 + i, "out": 50 + i, "reasoning": 0, "ms": 700 + i, "key": key,
+                    "limits": [], "at": now - days * 86400 - 60 * i, **more})
 
 
 def make_accounts(data):
@@ -305,6 +321,70 @@ GROUPS = {
             "mcs_play", "tg_1", "tgg_5", "im_p33612345678", "im_12345", "im_made_2e_up_40_example_2e_com", "im_h0123456789abcdef01234567", "img_5")],
         delete("/api/people/cache"), delete("/api/people/cache"), get("/api/people/settings"), get("/api/people/123456789012345008"),
         post("/api/config/field", {"key": "bot.profile_cache.enabled", "value": False}), get("/api/people/settings"), get("/api/people/123456789012345008"),
+    ]},
+    "models": {"web": True, "files": ["config/.env", "config/groq_models.json"], "cases": [
+        get("/api/providers"), get("/api/providers?persona=zoe"), get("/api/providers?persona=nobody"),
+        get("/api/providers/groq/models"), get("/api/providers/groq/models"), get("/api/providers/groq/models?refresh=yes"), get("/api/providers/groq/models?refresh=x"),
+        get("/api/providers/openai/models"), get("/api/providers/nothing/models"),
+        *[post(f"/api/providers/{p}/key", {"key": k}) for p, k in (
+            ("openai", " k-openai "), ("openai", "k-openai"), ("openai", "k two"), ("anthropic", "k-refused"), ("anthropic", "k-anthropic"), ("gemini", "k-gemini"), ("openrouter", "k-second"), ("mistral", "k-limited"),
+            ("deepseek", "k-forbidden"), ("xai", "k-blocked"), ("together", "k-together"), ("cerebras", "k-cerebras"), ("cohere", "k-cohere"), ("deepinfra", "k-deepinfra"), ("fireworks", "k-broke"),
+            ("elevenlabs", "k-eleven"), ("deepgram", "k-deepgram"), ("minimax", "k-minimax"), ("local", "x"), ("nothing", "x"), ("huggingface", ""), ("venice", None))],
+        *[get(f"/api/providers/{p}/models") for p in ("openai", "anthropic", "anthropic", "gemini", "openrouter", "mistral", "deepseek", "xai", "together", "cerebras", "cohere", "deepinfra", "fireworks", "elevenlabs",
+                                                      "deepgram", "minimax", "venice")],
+        post("/api/providers/elevenlabs/key", {"key": ""}), get("/api/providers/elevenlabs/models"), post("/api/providers/elevenlabs/key", {"key": "refused"}), get("/api/providers/elevenlabs/models"),
+        *[post(f"/api/providers/{p}/try", {"model": m}, changes=["ms"]) for p, m in (
+            ("groq", "openai/gpt-oss-120b"), ("openai", "missing"), ("openai", "too-big"), ("openai", "wont-load"), ("openai", "thinks"), ("openai", " says-nothing "), ("openai", "not-json"),
+            ("anthropic", "claude-made-up-1"), ("mistral", "x"), ("deepseek", "x"), ("xai", "x"), ("fireworks", "x"), ("venice", "x"), ("openai", ""), ("nothing", "x"))],
+        post("/api/providers/groq/try", {}),
+        # The keys someone took out, and the ones that rest.
+        post("/api/providers/openrouter/key", {"key": ""}), post("/api/providers/anthropic/key", {"key": "k-third"}), get("/api/providers"), get("/api/env/keys/openrouter"),
+    ]},
+    "plan": {"files": ["config/config.yaml", "config/personas/zoe/settings.yaml"], "cases": [
+        *[post("/api/models/plan", x) for x in (
+            {}, {"replies": "groq"}, {"replies": [{"provider": "nothing", "model": "x"}]}, {"replies": [{"provider": "groq"}]}, {"replies": [{"provider": "", "model": ""}, 5, None]}, {"replies": [{"provider": "deepgram", "model": "x"}]},
+            {"replies": [{"provider": "groq", "model": "a"}], "vision": {"provider": "deepseek", "model": "x"}}, {"replies": [{"provider": "groq", "model": "a"}], "tts": [{"provider": "groq", "model": ""}]})],
+        post("/api/models/plan", {"replies": [{"provider": " anthropic ", "model": "claude-made-up-1"}, {"provider": "groq", "model": "openai/gpt-oss-120b"}, {"provider": "groq", "model": "openai/gpt-oss-120b", "voice": "x"},
+                                              {"provider": "local", "model": "é:8b"}, {"provider": "local", "model": "second"}],
+                                  "small": {"provider": "groq", "model": "openai/gpt-oss-20b"}, "vision": [{"provider": "local", "model": "sees"}, {"provider": "gemini", "model": "gemini-3.8-flash"}],
+                                  "stt": [], "tts": {"provider": "groq", "model": "canopylabs/orpheus-v1-english", "voice": " troy "}, "web": [{"provider": "groq", "model": "a"}, None, {"provider": "groq", "model": "a"}], "other": 1}),
+        get("/api/providers"), get("/api/config?persona=default"),
+        post("/api/models/plan", {"replies": [{"provider": "openai", "model": "gpt-5.5"}], "tts": [{"provider": "local", "model": "speaks", "voice": "v"}, {"provider": "openai", "model": "tts-1"}], "vision": None}),
+        post("/api/models/plan?persona=zoe", {"replies": [{"provider": "local", "model": "hers"}], "stt": {"provider": "local", "model": "hears"}}), get("/api/providers?persona=zoe"), get("/api/providers"),
+        post("/api/models/plan?persona=zoe", {"replies": []}), post("/api/models/plan?persona=nobody", {"replies": []}), get("/api/providers?persona=zoe"),
+        post("/api/models/plan", {"replies": []}), get("/api/providers"),
+        *[post("/api/config/field", {"key": k, "value": v}) for k, v in (
+            ("bot.local", {"enabled": True, "model": " old ", "vision": 1, "tts_voice": "x", "base_url": "localhost:1234/", "context_length": "100"}), ("bot.groq_models", "one, two ,"), ("bot.models", {"stt": {"provider": "openai", "model": 5}}))],
+        get("/api/providers"), post("/api/config/field", {"key": "bot.local", "value": None}), post("/api/config/field", {"key": "bot.groq_small_model", "value": ""}), get("/api/providers"),
+    ]},
+    "own": {"web": True, "files": ["config/config.yaml", "config/.env"], "cases": [
+        *[post("/api/providers/own", x) for x in (
+            {}, {"name": "x"}, {"name": "x", "jobs": ["chat"]}, *[{"name": "x", "jobs": ["chat"], "base_url": u} for u in ("a b", "ftp://x", "https://", "http://u:p@h", "http://h:port", "http://[::1")],
+            {"name": "x", "jobs": ["chat"], "base_url": "https://h", "key_header": "a b"}, {"name": "x", "jobs": ["chat"], "base_url": "https://h", "key_header": "Host"}, {"name": "x", "jobs": ["chat"], "base_url": "https://h", "key": "a b"},
+            {"name": "x", "jobs": ["chat"], "base_url": "https://h", "headers": {"a b": "c"}}, {"name": "x", "jobs": ["chat"], "base_url": "https://h", "headers": {"Content-Type": "c"}}, {"name": "x", "jobs": ["chat"], "base_url": "https://h", "headers": {"x": "é"}},
+            {"name": "oPENai", "jobs": ["chat"], "base_url": "https://h"}, {"id": "groq", "name": "x"}, {"id": "own-nothing", "name": "x"})],
+        # The front page pasted, and found under /v1; its key in a header of its own; none that answers; a page; one that hangs up.
+        post("/api/providers/own", {"name": "  My   Server é ", "jobs": ["stt", "chat", "x"], "base_url": "{WEB}/mine.example/v1/chat/completions?x=1", "key": "k-mine", "headers": {"X-Other": "yes", "X-Gone": ""}, "color": "#7c9cff", "models": "typed one, mine-chat\n typed one"}),
+        post("/api/providers/own", {"name": "My server", "jobs": ["chat", "vision", "tts"], "base_url": "http://{WEB}/mine.example/", "key": "k-refused", "key_header": "X-Mine"}),
+        post("/api/providers/own", {"name": "Page", "jobs": ["chat"], "base_url": "https://page.example", "no_key": True}),
+        post("/api/providers/own", {"name": "Quiet", "jobs": ["chat"], "base_url": "https://quiet.example/v1beta", "key_header": "authorization", "key": "k-quiet", "color": "red"}),
+        post("/api/providers/own", {"name": "Down", "jobs": ["tts"], "base_url": "http://{WEB}/down.example/v2"}, changes=["error"]),
+        post("/api/providers/own", {"name": "quiet", "jobs": ["chat"], "base_url": "https://quiet.example"}),
+        get("/api/providers"), *[get(f"/api/providers/{p}/models") for p in ("own-my-server", "own-my-server-x2", "own-page", "own-quiet", "own-down")],
+        post("/api/providers/own", {"id": "own-my-server", "name": "Renamed", "jobs": ["chat"], "base_url": "http://{WEB}/mine.example/v1", "key": "k-mine-2", "headers": {"X-Other": "", "X-New": "1"}}),
+        post("/api/providers/own", {"id": "own-my-server-x2", "name": "My server", "jobs": ["chat"], "base_url": "http://{WEB}/mine.example", "key": "k-good", "key_header": "X-Mine", "models": ["  a  b ", "", "a b"]}),
+        *[get(f"/api/providers/{p}/models") for p in ("own-my-server", "own-my-server-x2")], post("/api/providers/own-my-server-x2/try", {"model": "mine-chat"}, changes=["ms"]),
+        post("/api/models/plan", {"replies": [{"provider": "own-my-server", "model": "mine-chat"}], "vision": {"provider": "own-my-server", "model": "x"}}),
+        post("/api/models/plan", {"replies": [{"provider": "own-my-server", "model": "mine-chat"}]}),
+        delete("/api/providers/own/own-my-server"), delete("/api/providers/own/own-my-server"), delete("/api/providers/own/groq"), get("/api/providers"), get("/api/providers/own-my-server/models"),
+        post("/api/providers/own-page/key", {"key": "now it has"}), post("/api/providers/own-page/key", {"key": "k-page"}),
+    ]},
+    "used": {"web": True, "files": [], "cases": [
+        *[get(f"/api/models/usage{q}") for q in ("", "?days=1", "?days=60", "?days=0", "?days=x")],
+        *[post(f"/api/providers/{p}/key", {"key": k}) for p, k in (("openai", "k-openai"), ("anthropic", "k-anthropic"), ("gemini", "k-gemini"), ("mistral", "k-mistral"), ("deepseek", "k-deepseek"), ("xai", "k-refused"), ("together", "k-broke"),
+                                                                ("cerebras", "k-cerebras"), ("elevenlabs", "k-eleven"), ("deepgram", "k-deepgram"), ("cohere", "k-cohere"))],
+        post("/api/models/plan", {"replies": [{"provider": "openai", "model": "newest"}, {"provider": "openai", "model": "tts-1"}, {"provider": "anthropic", "model": "claude-made-up-1"}, {"provider": "xai", "model": "x"}, {"provider": "together", "model": "x"}]}),
+        get("/api/models/left", changes=["at", "providers.*.at"]), get("/api/models/left", changes=["at", "providers.*.at"]), get("/api/models/left?refresh=1", changes=["at", "providers.*.at"]), get("/api/models/usage"),
     ]},
     "keys": {"files": ["config/.env"], "cases": [
         get("/api/env/keys/groq"), get("/api/env/keys/discord"), get("/api/env/keys/snapchat"), get("/api/env/keys/tiktok"),

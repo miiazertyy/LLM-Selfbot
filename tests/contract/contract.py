@@ -30,6 +30,7 @@ ROOT = HERE.parent.parent
 ANSWERS = HERE / "answers"
 sys.path.insert(0, str(HERE))
 from cases import GROUPS, make_data  # noqa: E402
+from internet import Internet  # noqa: E402
 
 
 _given, _giving = set(), threading.Lock()
@@ -47,14 +48,14 @@ def free_port() -> int:
                 return port
 
 
-def environment(data: Path) -> dict:
-    """The same on every computer: one made-up device, no keys of whoever runs this."""
+def environment(data: Path, web: str = "") -> dict:
+    """The same on every computer: one made-up device, no keys of whoever runs this. `web`: where the internet is."""
     keep = {k: v for k, v in os.environ.items()
             if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "COMSPEC", "PATHEXT", "LANG")}
     return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
             "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret",
             # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
-            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5",
+            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
             # Never a real account.
             "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")])}
 
@@ -62,10 +63,10 @@ def environment(data: Path) -> dict:
 class Running:
     """A panel on a data folder: Python's, or Rust's with Python's behind it."""
 
-    def __init__(self, data: Path, rust: str = ""):
+    def __init__(self, data: Path, rust: str = "", web: str = ""):
         self.data, self.procs, self.logs = data, [], []
         port = free_port()
-        env = environment(data)
+        env = environment(data, web)
         self._start([sys.executable, str(HERE / "panel.py"), str(port)], env, port)
         if rust:
             front = free_port()
@@ -126,15 +127,16 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
         c.close()
 
 
-def answer(got: dict, data: Path, case: dict) -> dict:
+def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     """An answer as it is kept."""
     kind = (got["head"].get("content-type") or "").split(";")[0]
     out = {"status": got["status"], "type": kind}
     for h in case.get("heads", ()):
         out.setdefault("heads", {})[h] = got["head"].get(h)
-    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}")
+    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(web, "{WEB}")
     # The seconds a story has been running for.
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
+    text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
     if kind == "application/json":
         value = json.loads(text)
         for path in case.get("changes", ()):
@@ -161,7 +163,7 @@ def blank(value, path) -> None:
                 value[k] = "*"
 
 
-def files(data: Path, names) -> dict:
+def files(data: Path, names, web: str = "\0") -> dict:
     """What a story left in the data folder. A file that is not there is None."""
     out = {}
     for n in names:
@@ -171,34 +173,42 @@ def files(data: Path, names) -> dict:
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None
         # Made up on the spot.
-        text = text and re.sub(r"(IMESSAGE_RELAY_\d+=)[\w-]{32}\b", r"\1*", text)
+        text = text and re.sub(r"(IMESSAGE_RELAY_\d+=)[\w-]{32}(?![\w-])", r"\1*", text).replace(web, "{WEB}")
+        text = text and re.sub(r'"at": [\d.]+', '"at": "*"', text)
         # The two write YAML with their own line breaks and quotes: what it says is what counts.
         out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text
     return out
 
 
-def tell(group: str, rust: str = "") -> list:
-    """One group's story, start to end."""
+def tell(group: str, rust: str = "") -> tuple:
+    """One group's story, start to end, and which of it the Rust app left to Python."""
     box = Path(tempfile.mkdtemp(prefix=f"contract-{group}-"))
-    data = box / "data"
+    data, web = box / "data", Internet()
     try:
         subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data()",
                         str(HERE), str(ROOT)], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
-        on = Running(data, rust)
+        on = Running(data, rust, web.at)
         try:
             out = []
             for c in GROUPS[group]["cases"]:
+                sent = c.get("send")
+                if isinstance(sent, dict):
+                    sent = json.loads(json.dumps(sent).replace("{WEB}", web.at))
                 try:
-                    got = ask(on.url, c.get("method", "GET"), c["path"], c.get("send"), c.get("headers"))
+                    got = ask(on.url, c.get("method", "GET"), c["path"], sent, c.get("headers"))
                 except OSError as e:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
                 out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": c["send"]} if "send" in c else {}),
-                            **answer(got, data, c)})
+                            **answer(got, data, c, web.at)})
         finally:
             on.stop()
-        out.append({"ask": "files", "files": files(data, GROUPS[group].get("files", ()))})
-        return out
+        left = re.findall(r"^asked: (.+)$", on.logs[0].read_text(encoding="utf-8", errors="replace"), re.M) if rust else []
+        out.append({"ask": "files", "files": files(data, GROUPS[group].get("files", ()), web.at)})
+        if GROUPS[group].get("web"):
+            out.append({"ask": "the internet", "asked": web.told()})
+        return out, left
     finally:
+        web.stop()
         shutil.rmtree(box, ignore_errors=True)
 
 
@@ -229,7 +239,7 @@ def main() -> int:
     names = a.groups or list(GROUPS)
     bad = 0
     with ThreadPoolExecutor(4) as pool:
-        for name, got in zip(names, pool.map(lambda n: tell(n, a.rust and str(Path(a.rust).resolve())), names)):
+        for name, (got, left) in zip(names, pool.map(lambda n: tell(n, a.rust and str(Path(a.rust).resolve())), names)):
             if a.what == "record":
                 (ANSWERS / f"{name}.json").write_text(json.dumps(got, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
                                                       newline="\n")
@@ -237,7 +247,8 @@ def main() -> int:
                 continue
             wrong = compare(name, got)
             bad += len(wrong)
-            print(f"  {'FAIL' if wrong else 'PASS'}  {name}: {len(got) - 1} answers" + (f", {len(wrong)} not the same" if wrong else ""))
+            print(f"  {'FAIL' if wrong else 'PASS'}  {name}: {len(got) - 1} answers" + (f", {len(wrong)} not the same" if wrong else "")
+                  + (f", {len(left)} by Python: {', '.join(sorted(set(left)))}" if left else ""))
             for w in wrong:
                 print("    " + w)
     return 1 if bad else 0

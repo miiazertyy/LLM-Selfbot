@@ -1,0 +1,3291 @@
+[
+ {
+  "ask": "GET /api/providers",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "providers": [
+    {
+     "id": "groq",
+     "name": "Groq",
+     "site": "https://console.groq.com/keys",
+     "blurb": "Fast, with a free tier.",
+     "cost": "free",
+     "cost_note": "Free tier with rate limits. A paid plan raises them.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "GROQ_API_KEY",
+     "keys": 2,
+     "ready": true,
+     "base_url": "https://api.groq.com/openai/v1",
+     "stored": true
+    },
+    {
+     "id": "openai",
+     "name": "OpenAI",
+     "site": "https://platform.openai.com/api-keys",
+     "blurb": "GPT models, Whisper and speech.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "OPENAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.openai.com/v1",
+     "stored": false
+    },
+    {
+     "id": "anthropic",
+     "name": "Anthropic",
+     "site": "https://console.anthropic.com/settings/keys",
+     "blurb": "Claude models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "ANTHROPIC_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.anthropic.com/v1",
+     "stored": false
+    },
+    {
+     "id": "gemini",
+     "name": "Google Gemini",
+     "site": "https://aistudio.google.com/apikey",
+     "blurb": "Gemini models, with a free tier.",
+     "cost": "free",
+     "cost_note": "Free tier in Google AI Studio, with rate limits.",
+     "jobs": [
+      "chat",
+      "vision",
+      "tts"
+     ],
+     "env": "GEMINI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+     "stored": false
+    },
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "site": "https://openrouter.ai/keys",
+     "blurb": "Hundreds of models, one key. Some free.",
+     "cost": "some",
+     "cost_note": "Some models are free (their names end in :free), the rest are pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "OPENROUTER_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://openrouter.ai/api/v1",
+     "stored": true
+    },
+    {
+     "id": "mistral",
+     "name": "Mistral",
+     "site": "https://console.mistral.ai/api-keys",
+     "blurb": "Mistral and Pixtral models.",
+     "cost": "free",
+     "cost_note": "Free Experiment plan with rate limits.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "MISTRAL_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.mistral.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "deepseek",
+     "name": "DeepSeek",
+     "site": "https://platform.deepseek.com/api_keys",
+     "blurb": "Chat and reasoning models. Cheap.",
+     "cost": "paid",
+     "cost_note": "Pay per use, and cheap. The account needs credit.",
+     "jobs": [
+      "chat"
+     ],
+     "env": "DEEPSEEK_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.deepseek.com/v1",
+     "stored": false
+    },
+    {
+     "id": "xai",
+     "name": "xAI",
+     "site": "https://console.x.ai",
+     "blurb": "Grok models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "tts"
+     ],
+     "env": "XAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.x.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "together",
+     "name": "Together AI",
+     "site": "https://api.together.ai/settings/api-keys",
+     "blurb": "Open models, hosted.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt"
+     ],
+     "env": "TOGETHER_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.together.xyz/v1",
+     "stored": false
+    },
+    {
+     "id": "cerebras",
+     "name": "Cerebras",
+     "site": "https://cloud.cerebras.ai",
+     "blurb": "Very fast open models.",
+     "cost": "free",
+     "cost_note": "Free tier with rate limits.",
+     "jobs": [
+      "chat"
+     ],
+     "env": "CEREBRAS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cerebras.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "nvidia",
+     "name": "NVIDIA",
+     "site": "https://build.nvidia.com",
+     "blurb": "Lots of open models, free to try.",
+     "cost": "free",
+     "cost_note": "Free to try, with rate limits. Meant for testing, not for a business.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NVIDIA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "stored": false
+    },
+    {
+     "id": "sambanova",
+     "name": "SambaNova",
+     "site": "https://cloud.sambanova.ai/apis",
+     "blurb": "Very fast open models.",
+     "cost": "free",
+     "cost_note": "Free with small daily limits. A card on the account raises them.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "SAMBANOVA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.sambanova.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "zai",
+     "name": "Z.ai",
+     "site": "https://z.ai/manage-apikey/apikey-list",
+     "blurb": "GLM models. The Flash ones are cheap or free.",
+     "cost": "some",
+     "cost_note": "A few Flash models are free, the rest are pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "ZAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.z.ai/api/paas/v4",
+     "stored": false
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen",
+     "site": "https://modelstudio.console.alibabacloud.com",
+     "blurb": "Alibaba's Qwen models.",
+     "cost": "some",
+     "cost_note": "New accounts get a free allowance for a while, then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "DASHSCOPE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "stored": false
+    },
+    {
+     "id": "moonshot",
+     "name": "Moonshot",
+     "site": "https://platform.moonshot.ai/console/api-keys",
+     "blurb": "Kimi models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "MOONSHOT_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.moonshot.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "cohere",
+     "name": "Cohere",
+     "site": "https://dashboard.cohere.com/api-keys",
+     "blurb": "Command models, good at many languages.",
+     "cost": "some",
+     "cost_note": "A free trial key with a monthly limit, not for a business. Then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "COHERE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cohere.ai/compatibility/v1",
+     "stored": false
+    },
+    {
+     "id": "fireworks",
+     "name": "Fireworks",
+     "site": "https://app.fireworks.ai/settings/users/api-keys",
+     "blurb": "Fast open models.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "FIREWORKS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "stored": false
+    },
+    {
+     "id": "deepinfra",
+     "name": "DeepInfra",
+     "site": "https://deepinfra.com/dash/api_keys",
+     "blurb": "Open models, cheap. Hears and speaks too.",
+     "cost": "paid",
+     "cost_note": "Pay per use, and cheap.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "DEEPINFRA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "stored": false
+    },
+    {
+     "id": "huggingface",
+     "name": "Hugging Face",
+     "site": "https://huggingface.co/settings/tokens",
+     "blurb": "Open models from many hosts, one key.",
+     "cost": "paid",
+     "cost_note": "Pay per use. Its Pro plan has some credit each month.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "HUGGINGFACE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://router.huggingface.co/v1",
+     "stored": false
+    },
+    {
+     "id": "nebius",
+     "name": "Nebius",
+     "site": "https://tokenfactory.nebius.com",
+     "blurb": "Open models, hosted in Europe.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NEBIUS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.tokenfactory.nebius.com/v1",
+     "stored": false
+    },
+    {
+     "id": "novita",
+     "name": "Novita",
+     "site": "https://novita.ai/settings/key-management",
+     "blurb": "Open models, cheap.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NOVITA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.novita.ai/openai/v1",
+     "stored": false
+    },
+    {
+     "id": "vercel",
+     "name": "Vercel AI Gateway",
+     "site": "https://vercel.com/ai-gateway",
+     "blurb": "Hundreds of models from every big name, one key.",
+     "cost": "some",
+     "cost_note": "A small free credit each month for some models, then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "AI_GATEWAY_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "stored": false
+    },
+    {
+     "id": "venice",
+     "name": "Venice",
+     "site": "https://venice.ai/settings/api",
+     "blurb": "Open and big-name models, with privacy first.",
+     "cost": "paid",
+     "cost_note": "Pay per use, or with its plan.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "VENICE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.venice.ai/api/v1",
+     "stored": false
+    },
+    {
+     "id": "opencode",
+     "name": "OpenCode Zen",
+     "site": "https://opencode.ai/zen",
+     "blurb": "Models OpenCode picked and tested.",
+     "cost": "paid",
+     "cost_note": "Pay per use. Its free models only work inside OpenCode itself.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "OPENCODE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://opencode.ai/zen/v1",
+     "stored": false
+    },
+    {
+     "id": "elevenlabs",
+     "name": "ElevenLabs",
+     "site": "https://elevenlabs.io/app/settings/api-keys",
+     "blurb": "Natural voices, and custom ones.",
+     "cost": "some",
+     "cost_note": "A small free allowance each month, then paid.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "ELEVENLABS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.elevenlabs.io/v1",
+     "stored": false
+    },
+    {
+     "id": "deepgram",
+     "name": "Deepgram",
+     "site": "https://console.deepgram.com",
+     "blurb": "Fast speech in and out, for calls.",
+     "cost": "some",
+     "cost_note": "Free credit to start, then pay per use.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "DEEPGRAM_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.deepgram.com/v1",
+     "stored": false
+    },
+    {
+     "id": "cartesia",
+     "name": "Cartesia",
+     "site": "https://play.cartesia.ai",
+     "blurb": "Fast voices.",
+     "cost": "some",
+     "cost_note": "A free plan with a monthly allowance, then paid.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "CARTESIA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cartesia.ai",
+     "stored": false
+    },
+    {
+     "id": "fish",
+     "name": "Fish Audio",
+     "site": "https://fish.audio",
+     "blurb": "Thousands of voices, or your own.",
+     "cost": "some",
+     "cost_note": "A free tier, then pay per use.",
+     "jobs": [
+      "tts"
+     ],
+     "env": "FISH_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.fish.audio",
+     "stored": false
+    },
+    {
+     "id": "rime",
+     "name": "Rime",
+     "site": "https://app.rime.ai",
+     "blurb": "Natural voices.",
+     "cost": "paid",
+     "cost_note": "Paid. Its site has the current plans.",
+     "jobs": [
+      "tts"
+     ],
+     "env": "RIME_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://coda.api.rime.ai",
+     "stored": false
+    },
+    {
+     "id": "minimax",
+     "name": "MiniMax",
+     "site": "https://platform.minimax.io",
+     "blurb": "Expressive voices in many languages, and its own chat models.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "tts"
+     ],
+     "env": "MINIMAX_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.minimax.io/v1",
+     "stored": false
+    },
+    {
+     "id": "local",
+     "name": "This computer",
+     "site": "https://ollama.com/download",
+     "blurb": "Ollama, LM Studio or any local server. Nothing leaves this computer.",
+     "cost": "free",
+     "cost_note": "Runs on your own computer, so it costs nothing to use.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "",
+     "keys": 0,
+     "ready": true,
+     "base_url": "http://127.0.0.1:11434/v1",
+     "stored": false
+    }
+   ],
+   "plan": {
+    "replies": [
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-20b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   },
+   "defaults": {
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    }
+   },
+   "explicit": false,
+   "max_reply_tokens": 320
+  }
+ },
+ {
+  "ask": "GET /api/providers?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "providers": [
+    {
+     "id": "groq",
+     "name": "Groq",
+     "site": "https://console.groq.com/keys",
+     "blurb": "Fast, with a free tier.",
+     "cost": "free",
+     "cost_note": "Free tier with rate limits. A paid plan raises them.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "GROQ_API_KEY",
+     "keys": 2,
+     "ready": true,
+     "base_url": "https://api.groq.com/openai/v1",
+     "stored": true
+    },
+    {
+     "id": "openai",
+     "name": "OpenAI",
+     "site": "https://platform.openai.com/api-keys",
+     "blurb": "GPT models, Whisper and speech.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "OPENAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.openai.com/v1",
+     "stored": false
+    },
+    {
+     "id": "anthropic",
+     "name": "Anthropic",
+     "site": "https://console.anthropic.com/settings/keys",
+     "blurb": "Claude models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "ANTHROPIC_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.anthropic.com/v1",
+     "stored": false
+    },
+    {
+     "id": "gemini",
+     "name": "Google Gemini",
+     "site": "https://aistudio.google.com/apikey",
+     "blurb": "Gemini models, with a free tier.",
+     "cost": "free",
+     "cost_note": "Free tier in Google AI Studio, with rate limits.",
+     "jobs": [
+      "chat",
+      "vision",
+      "tts"
+     ],
+     "env": "GEMINI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+     "stored": false
+    },
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "site": "https://openrouter.ai/keys",
+     "blurb": "Hundreds of models, one key. Some free.",
+     "cost": "some",
+     "cost_note": "Some models are free (their names end in :free), the rest are pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "OPENROUTER_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://openrouter.ai/api/v1",
+     "stored": true
+    },
+    {
+     "id": "mistral",
+     "name": "Mistral",
+     "site": "https://console.mistral.ai/api-keys",
+     "blurb": "Mistral and Pixtral models.",
+     "cost": "free",
+     "cost_note": "Free Experiment plan with rate limits.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "MISTRAL_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.mistral.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "deepseek",
+     "name": "DeepSeek",
+     "site": "https://platform.deepseek.com/api_keys",
+     "blurb": "Chat and reasoning models. Cheap.",
+     "cost": "paid",
+     "cost_note": "Pay per use, and cheap. The account needs credit.",
+     "jobs": [
+      "chat"
+     ],
+     "env": "DEEPSEEK_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.deepseek.com/v1",
+     "stored": false
+    },
+    {
+     "id": "xai",
+     "name": "xAI",
+     "site": "https://console.x.ai",
+     "blurb": "Grok models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "tts"
+     ],
+     "env": "XAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.x.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "together",
+     "name": "Together AI",
+     "site": "https://api.together.ai/settings/api-keys",
+     "blurb": "Open models, hosted.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt"
+     ],
+     "env": "TOGETHER_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.together.xyz/v1",
+     "stored": false
+    },
+    {
+     "id": "cerebras",
+     "name": "Cerebras",
+     "site": "https://cloud.cerebras.ai",
+     "blurb": "Very fast open models.",
+     "cost": "free",
+     "cost_note": "Free tier with rate limits.",
+     "jobs": [
+      "chat"
+     ],
+     "env": "CEREBRAS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cerebras.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "nvidia",
+     "name": "NVIDIA",
+     "site": "https://build.nvidia.com",
+     "blurb": "Lots of open models, free to try.",
+     "cost": "free",
+     "cost_note": "Free to try, with rate limits. Meant for testing, not for a business.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NVIDIA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "stored": false
+    },
+    {
+     "id": "sambanova",
+     "name": "SambaNova",
+     "site": "https://cloud.sambanova.ai/apis",
+     "blurb": "Very fast open models.",
+     "cost": "free",
+     "cost_note": "Free with small daily limits. A card on the account raises them.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "SAMBANOVA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.sambanova.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "zai",
+     "name": "Z.ai",
+     "site": "https://z.ai/manage-apikey/apikey-list",
+     "blurb": "GLM models. The Flash ones are cheap or free.",
+     "cost": "some",
+     "cost_note": "A few Flash models are free, the rest are pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "ZAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.z.ai/api/paas/v4",
+     "stored": false
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen",
+     "site": "https://modelstudio.console.alibabacloud.com",
+     "blurb": "Alibaba's Qwen models.",
+     "cost": "some",
+     "cost_note": "New accounts get a free allowance for a while, then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "DASHSCOPE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "stored": false
+    },
+    {
+     "id": "moonshot",
+     "name": "Moonshot",
+     "site": "https://platform.moonshot.ai/console/api-keys",
+     "blurb": "Kimi models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "MOONSHOT_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.moonshot.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "cohere",
+     "name": "Cohere",
+     "site": "https://dashboard.cohere.com/api-keys",
+     "blurb": "Command models, good at many languages.",
+     "cost": "some",
+     "cost_note": "A free trial key with a monthly limit, not for a business. Then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "COHERE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cohere.ai/compatibility/v1",
+     "stored": false
+    },
+    {
+     "id": "fireworks",
+     "name": "Fireworks",
+     "site": "https://app.fireworks.ai/settings/users/api-keys",
+     "blurb": "Fast open models.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "FIREWORKS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "stored": false
+    },
+    {
+     "id": "deepinfra",
+     "name": "DeepInfra",
+     "site": "https://deepinfra.com/dash/api_keys",
+     "blurb": "Open models, cheap. Hears and speaks too.",
+     "cost": "paid",
+     "cost_note": "Pay per use, and cheap.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "DEEPINFRA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "stored": false
+    },
+    {
+     "id": "huggingface",
+     "name": "Hugging Face",
+     "site": "https://huggingface.co/settings/tokens",
+     "blurb": "Open models from many hosts, one key.",
+     "cost": "paid",
+     "cost_note": "Pay per use. Its Pro plan has some credit each month.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "HUGGINGFACE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://router.huggingface.co/v1",
+     "stored": false
+    },
+    {
+     "id": "nebius",
+     "name": "Nebius",
+     "site": "https://tokenfactory.nebius.com",
+     "blurb": "Open models, hosted in Europe.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NEBIUS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.tokenfactory.nebius.com/v1",
+     "stored": false
+    },
+    {
+     "id": "novita",
+     "name": "Novita",
+     "site": "https://novita.ai/settings/key-management",
+     "blurb": "Open models, cheap.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NOVITA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.novita.ai/openai/v1",
+     "stored": false
+    },
+    {
+     "id": "vercel",
+     "name": "Vercel AI Gateway",
+     "site": "https://vercel.com/ai-gateway",
+     "blurb": "Hundreds of models from every big name, one key.",
+     "cost": "some",
+     "cost_note": "A small free credit each month for some models, then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "AI_GATEWAY_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "stored": false
+    },
+    {
+     "id": "venice",
+     "name": "Venice",
+     "site": "https://venice.ai/settings/api",
+     "blurb": "Open and big-name models, with privacy first.",
+     "cost": "paid",
+     "cost_note": "Pay per use, or with its plan.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "VENICE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.venice.ai/api/v1",
+     "stored": false
+    },
+    {
+     "id": "opencode",
+     "name": "OpenCode Zen",
+     "site": "https://opencode.ai/zen",
+     "blurb": "Models OpenCode picked and tested.",
+     "cost": "paid",
+     "cost_note": "Pay per use. Its free models only work inside OpenCode itself.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "OPENCODE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://opencode.ai/zen/v1",
+     "stored": false
+    },
+    {
+     "id": "elevenlabs",
+     "name": "ElevenLabs",
+     "site": "https://elevenlabs.io/app/settings/api-keys",
+     "blurb": "Natural voices, and custom ones.",
+     "cost": "some",
+     "cost_note": "A small free allowance each month, then paid.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "ELEVENLABS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.elevenlabs.io/v1",
+     "stored": false
+    },
+    {
+     "id": "deepgram",
+     "name": "Deepgram",
+     "site": "https://console.deepgram.com",
+     "blurb": "Fast speech in and out, for calls.",
+     "cost": "some",
+     "cost_note": "Free credit to start, then pay per use.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "DEEPGRAM_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.deepgram.com/v1",
+     "stored": false
+    },
+    {
+     "id": "cartesia",
+     "name": "Cartesia",
+     "site": "https://play.cartesia.ai",
+     "blurb": "Fast voices.",
+     "cost": "some",
+     "cost_note": "A free plan with a monthly allowance, then paid.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "CARTESIA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cartesia.ai",
+     "stored": false
+    },
+    {
+     "id": "fish",
+     "name": "Fish Audio",
+     "site": "https://fish.audio",
+     "blurb": "Thousands of voices, or your own.",
+     "cost": "some",
+     "cost_note": "A free tier, then pay per use.",
+     "jobs": [
+      "tts"
+     ],
+     "env": "FISH_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.fish.audio",
+     "stored": false
+    },
+    {
+     "id": "rime",
+     "name": "Rime",
+     "site": "https://app.rime.ai",
+     "blurb": "Natural voices.",
+     "cost": "paid",
+     "cost_note": "Paid. Its site has the current plans.",
+     "jobs": [
+      "tts"
+     ],
+     "env": "RIME_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://coda.api.rime.ai",
+     "stored": false
+    },
+    {
+     "id": "minimax",
+     "name": "MiniMax",
+     "site": "https://platform.minimax.io",
+     "blurb": "Expressive voices in many languages, and its own chat models.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "tts"
+     ],
+     "env": "MINIMAX_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.minimax.io/v1",
+     "stored": false
+    },
+    {
+     "id": "local",
+     "name": "This computer",
+     "site": "https://ollama.com/download",
+     "blurb": "Ollama, LM Studio or any local server. Nothing leaves this computer.",
+     "cost": "free",
+     "cost_note": "Runs on your own computer, so it costs nothing to use.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "",
+     "keys": 0,
+     "ready": true,
+     "base_url": "http://127.0.0.1:11434/v1",
+     "stored": false
+    }
+   ],
+   "plan": {
+    "replies": [
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-20b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   },
+   "defaults": {
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    }
+   },
+   "explicit": false,
+   "max_reply_tokens": 320
+  }
+ },
+ {
+  "ask": "GET /api/providers?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/providers/groq/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "canopylabs/orpheus-v1-english",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "new-vl-é",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "openai/gpt-oss-120b",
+     "capabilities": [
+      "chat"
+     ]
+    },
+    {
+     "id": "qwen/qwen3.8-27b",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "whisper-large-v3-turbo",
+     "capabilities": [
+      "stt"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/groq/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "canopylabs/orpheus-v1-english",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "new-vl-é",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "openai/gpt-oss-120b",
+     "capabilities": [
+      "chat"
+     ]
+    },
+    {
+     "id": "qwen/qwen3.8-27b",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "whisper-large-v3-turbo",
+     "capabilities": [
+      "stt"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/groq/models?refresh=yes",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "canopylabs/orpheus-v1-english",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "new-vl-é",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "openai/gpt-oss-120b",
+     "capabilities": [
+      "chat"
+     ]
+    },
+    {
+     "id": "qwen/qwen3.8-27b",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "whisper-large-v3-turbo",
+     "capabilities": [
+      "stt"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/groq/models?refresh=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "query",
+      "refresh"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/providers/openai/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "No key set."
+  }
+ },
+ {
+  "ask": "GET /api/providers/nothing/models",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown provider"
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/key",
+  "send": {
+   "key": " k-openai "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/key",
+  "send": {
+   "key": "k-openai"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/key",
+  "send": {
+   "key": "k two"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a key has no spaces in it"
+  }
+ },
+ {
+  "ask": "POST /api/providers/anthropic/key",
+  "send": {
+   "key": "k-refused"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/anthropic/key",
+  "send": {
+   "key": "k-anthropic"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 2
+  }
+ },
+ {
+  "ask": "POST /api/providers/gemini/key",
+  "send": {
+   "key": "k-gemini"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/openrouter/key",
+  "send": {
+   "key": "k-second"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 2
+  }
+ },
+ {
+  "ask": "POST /api/providers/mistral/key",
+  "send": {
+   "key": "k-limited"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/deepseek/key",
+  "send": {
+   "key": "k-forbidden"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/xai/key",
+  "send": {
+   "key": "k-blocked"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/together/key",
+  "send": {
+   "key": "k-together"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/cerebras/key",
+  "send": {
+   "key": "k-cerebras"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/cohere/key",
+  "send": {
+   "key": "k-cohere"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/deepinfra/key",
+  "send": {
+   "key": "k-deepinfra"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/fireworks/key",
+  "send": {
+   "key": "k-broke"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/elevenlabs/key",
+  "send": {
+   "key": "k-eleven"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/deepgram/key",
+  "send": {
+   "key": "k-deepgram"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/minimax/key",
+  "send": {
+   "key": "k-minimax"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/local/key",
+  "send": {
+   "key": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that provider takes no key"
+  }
+ },
+ {
+  "ask": "POST /api/providers/nothing/key",
+  "send": {
+   "key": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that provider takes no key"
+  }
+ },
+ {
+  "ask": "POST /api/providers/huggingface/key",
+  "send": {
+   "key": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 0
+  }
+ },
+ {
+  "ask": "POST /api/providers/venice/key",
+  "send": {
+   "key": null
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 0
+  }
+ },
+ {
+  "ask": "GET /api/providers/openai/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "davinci-002",
+     "capabilities": []
+    },
+    {
+     "id": "gpt-4o-mini-transcribe",
+     "capabilities": [
+      "stt"
+     ]
+    },
+    {
+     "id": "gpt-5.5",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "gpt-image-2",
+     "capabilities": []
+    },
+    {
+     "id": "o3",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "text-embedding-3-small",
+     "capabilities": []
+    },
+    {
+     "id": "tts-1",
+     "capabilities": [
+      "tts"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/anthropic/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "claude-made-up-1",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "claude-made-up-2",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/anthropic/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "claude-made-up-1",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "claude-made-up-2",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/gemini/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "gemini-2.5-pro-preview-tts",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "gemini-3.1-flash-tts-preview",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "gemini-3.8-flash",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "gemini-3.8-flash-lite-tts",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "gemini-3.8-flash-tts",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "gemma-3-1b",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "text-embedding-9",
+     "capabilities": []
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/openrouter/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "a/first",
+     "capabilities": [
+      "chat"
+     ]
+    },
+    {
+     "id": "a/first-vl",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "z/last:free",
+     "capabilities": [
+      "chat"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/mistral/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "Rate limited right now."
+  }
+ },
+ {
+  "ask": "GET /api/providers/deepseek/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "The key was refused."
+  }
+ },
+ {
+  "ask": "GET /api/providers/xai/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "xAI turned the request away before checking the key (<html> error code: 1020 and a lot more text text text text text text text text t)."
+  }
+ },
+ {
+  "ask": "GET /api/providers/together/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "made/llama-4-scout",
+     "capabilities": [
+      "chat",
+      "vision"
+     ]
+    },
+    {
+     "id": "openai/whisper-large-v3",
+     "capabilities": [
+      "stt"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/cerebras/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "Cerebras does not have that model."
+  }
+ },
+ {
+  "ask": "GET /api/providers/cohere/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/deepinfra/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/fireworks/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "Fireworks answered 402."
+  }
+ },
+ {
+  "ask": "GET /api/providers/elevenlabs/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "eleven_new",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "eleven_v3",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "scribe_v2",
+     "capabilities": [
+      "stt"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/deepgram/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "id": "aura-2",
+     "capabilities": [
+      "tts"
+     ]
+    },
+    {
+     "id": "nova-2",
+     "capabilities": [
+      "stt"
+     ]
+    },
+    {
+     "id": "nova-3",
+     "capabilities": [
+      "stt"
+     ]
+    }
+   ],
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/providers/minimax/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "MiniMax does not have that model."
+  }
+ },
+ {
+  "ask": "GET /api/providers/venice/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "No key set."
+  }
+ },
+ {
+  "ask": "POST /api/providers/elevenlabs/key",
+  "send": {
+   "key": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 0
+  }
+ },
+ {
+  "ask": "GET /api/providers/elevenlabs/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "No key set."
+  }
+ },
+ {
+  "ask": "POST /api/providers/elevenlabs/key",
+  "send": {
+   "key": "refused"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "GET /api/providers/elevenlabs/models",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [],
+   "error": "The key was refused."
+  }
+ },
+ {
+  "ask": "POST /api/providers/groq/try",
+  "send": {
+   "model": "openai/gpt-oss-120b"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ms": "*",
+   "reply": "ok, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": "missing"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "OpenAI does not have that model.",
+   "detail": "The model `missing` does not exist"
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": "too-big"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "Not enough memory: it needs 12.5 GB, and this computer has 7.9 GB free. A smaller model, or closing other apps, would fit.",
+   "detail": "model requires more system memory (12.5 GiB) than is available (7.9 GiB)"
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": "wont-load"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "It would not load: this version of Ollama does not know this kind of model yet.",
+   "detail": "error loading model: unknown model architecture: 'made-up'"
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": "thinks"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ms": "*",
+   "reply": ""
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": " says-nothing "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ms": "*",
+   "reply": ""
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": "not-json"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "Could not reach it (JSONDecodeError)."
+  }
+ },
+ {
+  "ask": "POST /api/providers/anthropic/try",
+  "send": {
+   "model": "claude-made-up-1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ms": "*",
+   "reply": "ok, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ },
+ {
+  "ask": "POST /api/providers/mistral/try",
+  "send": {
+   "model": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "Rate limited right now.",
+   "detail": "Rate limit reached for tokens per minute (TPM)"
+  }
+ },
+ {
+  "ask": "POST /api/providers/deepseek/try",
+  "send": {
+   "model": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "This key is not allowed to use this model.",
+   "detail": "not for you"
+  }
+ },
+ {
+  "ask": "POST /api/providers/xai/try",
+  "send": {
+   "model": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "xAI turned the request away before checking the key (<html> error code: 1020 and a lot more text text text text text text text text t).",
+   "detail": "<html>\n  error code: 1020   and  a  lot  more text text text text text text text text text text text text text text text text text text text text text text text text text text text text text text</html>"
+  }
+ },
+ {
+  "ask": "POST /api/providers/fireworks/try",
+  "send": {
+   "model": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "Fireworks answered 402.",
+   "detail": "Insufficient Balance"
+  }
+ },
+ {
+  "ask": "POST /api/providers/venice/try",
+  "send": {
+   "model": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "No key set."
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/try",
+  "send": {
+   "model": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "model required"
+  }
+ },
+ {
+  "ask": "POST /api/providers/nothing/try",
+  "send": {
+   "model": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown provider"
+  }
+ },
+ {
+  "ask": "POST /api/providers/groq/try",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "model required"
+  }
+ },
+ {
+  "ask": "POST /api/providers/openrouter/key",
+  "send": {
+   "key": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 0
+  }
+ },
+ {
+  "ask": "POST /api/providers/anthropic/key",
+  "send": {
+   "key": "k-third"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 3
+  }
+ },
+ {
+  "ask": "GET /api/providers",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "providers": [
+    {
+     "id": "groq",
+     "name": "Groq",
+     "site": "https://console.groq.com/keys",
+     "blurb": "Fast, with a free tier.",
+     "cost": "free",
+     "cost_note": "Free tier with rate limits. A paid plan raises them.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "GROQ_API_KEY",
+     "keys": 2,
+     "ready": true,
+     "base_url": "https://api.groq.com/openai/v1",
+     "stored": true
+    },
+    {
+     "id": "openai",
+     "name": "OpenAI",
+     "site": "https://platform.openai.com/api-keys",
+     "blurb": "GPT models, Whisper and speech.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "OPENAI_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.openai.com/v1",
+     "stored": true
+    },
+    {
+     "id": "anthropic",
+     "name": "Anthropic",
+     "site": "https://console.anthropic.com/settings/keys",
+     "blurb": "Claude models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "ANTHROPIC_API_KEY",
+     "keys": 3,
+     "ready": true,
+     "base_url": "https://api.anthropic.com/v1",
+     "stored": true
+    },
+    {
+     "id": "gemini",
+     "name": "Google Gemini",
+     "site": "https://aistudio.google.com/apikey",
+     "blurb": "Gemini models, with a free tier.",
+     "cost": "free",
+     "cost_note": "Free tier in Google AI Studio, with rate limits.",
+     "jobs": [
+      "chat",
+      "vision",
+      "tts"
+     ],
+     "env": "GEMINI_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+     "stored": true
+    },
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "site": "https://openrouter.ai/keys",
+     "blurb": "Hundreds of models, one key. Some free.",
+     "cost": "some",
+     "cost_note": "Some models are free (their names end in :free), the rest are pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "OPENROUTER_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://openrouter.ai/api/v1",
+     "stored": true
+    },
+    {
+     "id": "mistral",
+     "name": "Mistral",
+     "site": "https://console.mistral.ai/api-keys",
+     "blurb": "Mistral and Pixtral models.",
+     "cost": "free",
+     "cost_note": "Free Experiment plan with rate limits.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "MISTRAL_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.mistral.ai/v1",
+     "stored": true
+    },
+    {
+     "id": "deepseek",
+     "name": "DeepSeek",
+     "site": "https://platform.deepseek.com/api_keys",
+     "blurb": "Chat and reasoning models. Cheap.",
+     "cost": "paid",
+     "cost_note": "Pay per use, and cheap. The account needs credit.",
+     "jobs": [
+      "chat"
+     ],
+     "env": "DEEPSEEK_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.deepseek.com/v1",
+     "stored": true
+    },
+    {
+     "id": "xai",
+     "name": "xAI",
+     "site": "https://console.x.ai",
+     "blurb": "Grok models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "tts"
+     ],
+     "env": "XAI_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.x.ai/v1",
+     "stored": true
+    },
+    {
+     "id": "together",
+     "name": "Together AI",
+     "site": "https://api.together.ai/settings/api-keys",
+     "blurb": "Open models, hosted.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt"
+     ],
+     "env": "TOGETHER_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.together.xyz/v1",
+     "stored": true
+    },
+    {
+     "id": "cerebras",
+     "name": "Cerebras",
+     "site": "https://cloud.cerebras.ai",
+     "blurb": "Very fast open models.",
+     "cost": "free",
+     "cost_note": "Free tier with rate limits.",
+     "jobs": [
+      "chat"
+     ],
+     "env": "CEREBRAS_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.cerebras.ai/v1",
+     "stored": true
+    },
+    {
+     "id": "nvidia",
+     "name": "NVIDIA",
+     "site": "https://build.nvidia.com",
+     "blurb": "Lots of open models, free to try.",
+     "cost": "free",
+     "cost_note": "Free to try, with rate limits. Meant for testing, not for a business.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NVIDIA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "stored": false
+    },
+    {
+     "id": "sambanova",
+     "name": "SambaNova",
+     "site": "https://cloud.sambanova.ai/apis",
+     "blurb": "Very fast open models.",
+     "cost": "free",
+     "cost_note": "Free with small daily limits. A card on the account raises them.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "SAMBANOVA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.sambanova.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "zai",
+     "name": "Z.ai",
+     "site": "https://z.ai/manage-apikey/apikey-list",
+     "blurb": "GLM models. The Flash ones are cheap or free.",
+     "cost": "some",
+     "cost_note": "A few Flash models are free, the rest are pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "ZAI_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.z.ai/api/paas/v4",
+     "stored": false
+    },
+    {
+     "id": "qwen",
+     "name": "Qwen",
+     "site": "https://modelstudio.console.alibabacloud.com",
+     "blurb": "Alibaba's Qwen models.",
+     "cost": "some",
+     "cost_note": "New accounts get a free allowance for a while, then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "DASHSCOPE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "stored": false
+    },
+    {
+     "id": "moonshot",
+     "name": "Moonshot",
+     "site": "https://platform.moonshot.ai/console/api-keys",
+     "blurb": "Kimi models.",
+     "cost": "paid",
+     "cost_note": "Pay per use. The account needs credit.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "MOONSHOT_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.moonshot.ai/v1",
+     "stored": false
+    },
+    {
+     "id": "cohere",
+     "name": "Cohere",
+     "site": "https://dashboard.cohere.com/api-keys",
+     "blurb": "Command models, good at many languages.",
+     "cost": "some",
+     "cost_note": "A free trial key with a monthly limit, not for a business. Then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "COHERE_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.cohere.ai/compatibility/v1",
+     "stored": true
+    },
+    {
+     "id": "fireworks",
+     "name": "Fireworks",
+     "site": "https://app.fireworks.ai/settings/users/api-keys",
+     "blurb": "Fast open models.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "FIREWORKS_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "stored": true
+    },
+    {
+     "id": "deepinfra",
+     "name": "DeepInfra",
+     "site": "https://deepinfra.com/dash/api_keys",
+     "blurb": "Open models, cheap. Hears and speaks too.",
+     "cost": "paid",
+     "cost_note": "Pay per use, and cheap.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "DEEPINFRA_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "stored": true
+    },
+    {
+     "id": "huggingface",
+     "name": "Hugging Face",
+     "site": "https://huggingface.co/settings/tokens",
+     "blurb": "Open models from many hosts, one key.",
+     "cost": "paid",
+     "cost_note": "Pay per use. Its Pro plan has some credit each month.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "HUGGINGFACE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://router.huggingface.co/v1",
+     "stored": false
+    },
+    {
+     "id": "nebius",
+     "name": "Nebius",
+     "site": "https://tokenfactory.nebius.com",
+     "blurb": "Open models, hosted in Europe.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NEBIUS_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.tokenfactory.nebius.com/v1",
+     "stored": false
+    },
+    {
+     "id": "novita",
+     "name": "Novita",
+     "site": "https://novita.ai/settings/key-management",
+     "blurb": "Open models, cheap.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "NOVITA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.novita.ai/openai/v1",
+     "stored": false
+    },
+    {
+     "id": "vercel",
+     "name": "Vercel AI Gateway",
+     "site": "https://vercel.com/ai-gateway",
+     "blurb": "Hundreds of models from every big name, one key.",
+     "cost": "some",
+     "cost_note": "A small free credit each month for some models, then pay per use.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "AI_GATEWAY_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "stored": false
+    },
+    {
+     "id": "venice",
+     "name": "Venice",
+     "site": "https://venice.ai/settings/api",
+     "blurb": "Open and big-name models, with privacy first.",
+     "cost": "paid",
+     "cost_note": "Pay per use, or with its plan.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "VENICE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.venice.ai/api/v1",
+     "stored": false
+    },
+    {
+     "id": "opencode",
+     "name": "OpenCode Zen",
+     "site": "https://opencode.ai/zen",
+     "blurb": "Models OpenCode picked and tested.",
+     "cost": "paid",
+     "cost_note": "Pay per use. Its free models only work inside OpenCode itself.",
+     "jobs": [
+      "chat",
+      "vision"
+     ],
+     "env": "OPENCODE_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://opencode.ai/zen/v1",
+     "stored": false
+    },
+    {
+     "id": "elevenlabs",
+     "name": "ElevenLabs",
+     "site": "https://elevenlabs.io/app/settings/api-keys",
+     "blurb": "Natural voices, and custom ones.",
+     "cost": "some",
+     "cost_note": "A small free allowance each month, then paid.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "ELEVENLABS_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.elevenlabs.io/v1",
+     "stored": true
+    },
+    {
+     "id": "deepgram",
+     "name": "Deepgram",
+     "site": "https://console.deepgram.com",
+     "blurb": "Fast speech in and out, for calls.",
+     "cost": "some",
+     "cost_note": "Free credit to start, then pay per use.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "DEEPGRAM_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.deepgram.com/v1",
+     "stored": true
+    },
+    {
+     "id": "cartesia",
+     "name": "Cartesia",
+     "site": "https://play.cartesia.ai",
+     "blurb": "Fast voices.",
+     "cost": "some",
+     "cost_note": "A free plan with a monthly allowance, then paid.",
+     "jobs": [
+      "stt",
+      "tts"
+     ],
+     "env": "CARTESIA_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.cartesia.ai",
+     "stored": false
+    },
+    {
+     "id": "fish",
+     "name": "Fish Audio",
+     "site": "https://fish.audio",
+     "blurb": "Thousands of voices, or your own.",
+     "cost": "some",
+     "cost_note": "A free tier, then pay per use.",
+     "jobs": [
+      "tts"
+     ],
+     "env": "FISH_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://api.fish.audio",
+     "stored": false
+    },
+    {
+     "id": "rime",
+     "name": "Rime",
+     "site": "https://app.rime.ai",
+     "blurb": "Natural voices.",
+     "cost": "paid",
+     "cost_note": "Paid. Its site has the current plans.",
+     "jobs": [
+      "tts"
+     ],
+     "env": "RIME_API_KEY",
+     "keys": 0,
+     "ready": false,
+     "base_url": "https://coda.api.rime.ai",
+     "stored": false
+    },
+    {
+     "id": "minimax",
+     "name": "MiniMax",
+     "site": "https://platform.minimax.io",
+     "blurb": "Expressive voices in many languages, and its own chat models.",
+     "cost": "paid",
+     "cost_note": "Pay per use.",
+     "jobs": [
+      "chat",
+      "tts"
+     ],
+     "env": "MINIMAX_API_KEY",
+     "keys": 1,
+     "ready": true,
+     "base_url": "https://api.minimax.io/v1",
+     "stored": true
+    },
+    {
+     "id": "local",
+     "name": "This computer",
+     "site": "https://ollama.com/download",
+     "blurb": "Ollama, LM Studio or any local server. Nothing leaves this computer.",
+     "cost": "free",
+     "cost_note": "Runs on your own computer, so it costs nothing to use.",
+     "jobs": [
+      "chat",
+      "vision",
+      "stt",
+      "tts"
+     ],
+     "env": "",
+     "keys": 0,
+     "ready": true,
+     "base_url": "http://127.0.0.1:11434/v1",
+     "stored": false
+    }
+   ],
+   "plan": {
+    "replies": [
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+     },
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-20b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   },
+   "defaults": {
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    }
+   },
+   "explicit": false,
+   "max_reply_tokens": 320
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/openrouter",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "OPENROUTER_API_KEY",
+   "label": "OpenRouter API key",
+   "secret": true,
+   "extras": [],
+   "keys": []
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "# --- Discord ---\nDISCORD_TOKEN_1=made-up-token-number-one\nDISCORD_PROXY_1=http://user:pass@127.0.0.1:9\nDISCORD_TOKEN_2=made-up-token-number-two\n\n# --- Snapchat ---\nSNAP_USERNAME=made.up.one\nSNAP_PASSWORD=made-up-password\n\nTIKTOK_USERNAME_1=made.up.tt\nTIKTOK_USERNAME_2=made.up.tt2\nTIKTOK_USERNAME_4=after.a.gap\nX_USERNAME_1=made_up_x\nREDDIT_USERNAME_1=switched_off\nTELEGRAM_SESSION_1=made-up-session\n\nGROQ_API_KEY_1=gsk_made_up_key_one_0001\nGROQ_API_KEY_3=gsk_made_up_key_three_0003\nOPENROUTER_API_KEY=\nMY_OWN=été = \"quoted\" # not a comment\nEMPTY=\nOPENAI_API_KEY=k-openai\nANTHROPIC_API_KEY=\nANTHROPIC_API_KEY_1=k-refused\nANTHROPIC_API_KEY_2=k-anthropic\nGEMINI_API_KEY=k-gemini\nOPENROUTER_API_KEY_1=\nOPENROUTER_API_KEY_2=\nMISTRAL_API_KEY=k-limited\nDEEPSEEK_API_KEY=k-forbidden\nXAI_API_KEY=k-blocked\nTOGETHER_API_KEY=k-together\nCEREBRAS_API_KEY=k-cerebras\nCOHERE_API_KEY=k-cohere\nDEEPINFRA_API_KEY=k-deepinfra\nFIREWORKS_API_KEY=k-broke\nELEVENLABS_API_KEY=refused\nDEEPGRAM_API_KEY=k-deepgram\nMINIMAX_API_KEY=k-minimax\nANTHROPIC_API_KEY_3=k-third\n",
+   "config/groq_models.json": "{\n  \"at\": \"*\",\n  \"models\": [\n    {\n      \"id\": \"canopylabs/orpheus-v1-english\",\n      \"kind\": \"audio\",\n      \"capabilities\": [\n        \"tts\"\n      ],\n      \"owned_by\": \"\",\n      \"context_window\": null,\n      \"max_completion_tokens\": null,\n      \"active\": true\n    },\n    {\n      \"id\": \"whisper-large-v3-turbo\",\n      \"kind\": \"audio\",\n      \"capabilities\": [\n        \"stt\"\n      ],\n      \"owned_by\": \"OpenAI\",\n      \"context_window\": 448,\n      \"max_completion_tokens\": 448,\n      \"active\": true\n    },\n    {\n      \"id\": \"gone-model\",\n      \"kind\": \"chat\",\n      \"capabilities\": [\n        \"chat\"\n      ],\n      \"owned_by\": \"x\",\n      \"context_window\": null,\n      \"max_completion_tokens\": null,\n      \"active\": false\n    },\n    {\n      \"id\": \"openai/gpt-oss-120b\",\n      \"kind\": \"chat\",\n      \"capabilities\": [\n        \"chat\"\n      ],\n      \"owned_by\": \"OpenAI\",\n      \"context_window\": 131072,\n      \"max_completion_tokens\": 65536,\n      \"active\": true\n    },\n    {\n      \"id\": \"new-vl-\\u00e9\",\n      \"kind\": \"vision\",\n      \"capabilities\": [\n        \"chat\",\n        \"vision\"\n      ],\n      \"owned_by\": \"\",\n      \"context_window\": null,\n      \"max_completion_tokens\": null,\n      \"active\": true\n    },\n    {\n      \"id\": \"qwen/qwen3.8-27b\",\n      \"kind\": \"vision\",\n      \"capabilities\": [\n        \"chat\",\n        \"vision\"\n      ],\n      \"owned_by\": \"Alibaba Cloud\",\n      \"context_window\": null,\n      \"max_completion_tokens\": null,\n      \"active\": true\n    }\n  ]\n}"
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.anthropic.com/v1/models",
+    "who": {
+     "authorization": "Bearer k-anthropic",
+     "x-api-key": "k-anthropic",
+     "anthropic-version": "2023-06-01"
+    }
+   },
+   {
+    "ask": "GET api.anthropic.com/v1/models",
+    "who": {
+     "authorization": "Bearer k-refused",
+     "x-api-key": "k-refused",
+     "anthropic-version": "2023-06-01"
+    }
+   },
+   {
+    "ask": "GET api.cerebras.ai/v1/models",
+    "who": {
+     "authorization": "Bearer k-cerebras"
+    }
+   },
+   {
+    "ask": "GET api.cohere.ai/compatibility/v1/models",
+    "who": {
+     "authorization": "Bearer k-cohere"
+    }
+   },
+   {
+    "ask": "GET api.deepinfra.com/v1/openai/models",
+    "who": {
+     "authorization": "Bearer k-deepinfra"
+    }
+   },
+   {
+    "ask": "GET api.deepseek.com/v1/models",
+    "who": {
+     "authorization": "Bearer k-forbidden"
+    }
+   },
+   {
+    "ask": "GET api.elevenlabs.io/v1/models",
+    "who": {
+     "xi-api-key": "k-eleven"
+    }
+   },
+   {
+    "ask": "GET api.elevenlabs.io/v1/models",
+    "who": {
+     "xi-api-key": "refused"
+    }
+   },
+   {
+    "ask": "GET api.fireworks.ai/inference/v1/models",
+    "who": {
+     "authorization": "Bearer k-broke"
+    }
+   },
+   {
+    "ask": "GET api.groq.com/openai/v1/models",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "ask": "GET api.groq.com/openai/v1/models",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    }
+   },
+   {
+    "ask": "GET api.minimax.io/v1/models",
+    "who": {
+     "authorization": "Bearer k-minimax"
+    }
+   },
+   {
+    "ask": "GET api.mistral.ai/v1/models",
+    "who": {
+     "authorization": "Bearer k-limited"
+    }
+   },
+   {
+    "ask": "GET api.openai.com/v1/models",
+    "who": {
+     "authorization": "Bearer k-openai"
+    }
+   },
+   {
+    "ask": "GET api.together.xyz/v1/models",
+    "who": {
+     "authorization": "Bearer k-together"
+    }
+   },
+   {
+    "ask": "GET api.x.ai/v1/models",
+    "who": {
+     "authorization": "Bearer k-blocked"
+    }
+   },
+   {
+    "ask": "GET generativelanguage.googleapis.com/v1beta/openai/models",
+    "who": {
+     "authorization": "Bearer k-gemini"
+    }
+   },
+   {
+    "ask": "GET openrouter.ai/api/v1/models",
+    "who": {
+     "authorization": "Bearer short"
+    }
+   },
+   {
+    "ask": "POST api.anthropic.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-anthropic",
+     "x-api-key": "k-anthropic",
+     "anthropic-version": "2023-06-01",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "claude-made-up-1",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.deepseek.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-forbidden",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.fireworks.ai/inference/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-broke",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-120b",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-limited",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "missing",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "not-json",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "says-nothing",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "thinks",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "too-big",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "wont-load",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.x.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-blocked",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

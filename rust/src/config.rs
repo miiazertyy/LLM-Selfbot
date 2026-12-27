@@ -117,6 +117,23 @@ fn persona(p: &Paths, id: &str) -> Result<String, No> {
     if id.is_empty() || personas::exists(p, id) { Ok(id.into()) } else { no(404, "There is no such persona.") }
 }
 
+/// The persona the page names, and the settings it runs with: everyone's when it names none.
+pub fn scoped(p: &Paths, id: &str) -> Result<(String, Arc<Value>), No> { let id = persona(p, id)?; let v = of(p, &id)?; Ok((id, v)) }
+
+/// Several settings at once, for everyone or as a persona's own. `keys`: what of it a persona can have of its own; what is the
+/// same as everyone's is not kept there.
+pub fn change_for(p: &Paths, id: &str, keys: &[String], with: impl FnOnce(&mut Value)) -> Result<(), No> {
+    let _one = hold();
+    let (base, mut new) = (base(p)?, (*of(p, id)?).clone());
+    with(&mut new);
+    if id.is_empty() { return write(p, &new) }
+    for k in keys {
+        let done = match get(&new, k).filter(|v| !v.is_null()) { Some(v) => personas::set_override(p, id, k, v, &base), None => personas::clear_override(p, id, k) };
+        if let Err(e) = done { return no(500, e.to_string()) }
+    }
+    Ok(())
+}
+
 pub fn all(p: &Paths, id: &str) -> Answer { Ok((*of(p, &persona(p, id)?)?).clone().into()) }
 
 /// As text: a page that parsed the owner's ID and sent it back would round it.

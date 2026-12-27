@@ -1,20 +1,24 @@
 //! Addresses people type or paste: an account's proxy (app/utils/proxies.py) and a BlueBubbles server (app/utils/bluebubbles.py).
 
-struct Url<'a> { scheme: String, user: &'a str, host: String, port: Option<u16>, path: &'a str }
+/// `at`: the part between the scheme and the path, as it was written.
+pub struct Url<'a> { pub scheme: String, pub at: &'a str, user: &'a str, pub password: &'a str, pub host: String, pub port: Option<u16>, pub path: &'a str }
+
+impl Url<'_> { pub fn names_someone(&self) -> bool { !self.user.is_empty() || !self.password.is_empty() } }
 
 /// As Python's urlsplit takes it apart. None: it is no address, or its port is no port.
-fn split(s: &str) -> Option<Url<'_>> {
+pub fn split(s: &str) -> Option<Url<'_>> {
     let (scheme, rest) = s.split_once("://")?;
     if !scheme.starts_with(|c: char| c.is_ascii_alphabetic()) || !scheme.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'-' | b'.')) { return None }
-    let (at, rest) = rest.split_at(rest.find(['/', '?', '#']).unwrap_or(rest.len()));
+    let (whole, rest) = rest.split_at(rest.find(['/', '?', '#']).unwrap_or(rest.len()));
     let path = &rest[..rest.find(['?', '#']).unwrap_or(rest.len())];
-    let (user, at) = at.rsplit_once('@').unwrap_or(("", at));
+    let (user, at) = whole.rsplit_once('@').unwrap_or(("", whole));
+    let (user, password) = user.split_once(':').unwrap_or((user, ""));
     let (host, port) = match at.split_once('[') {
         Some((_, inside)) => { let (host, after) = inside.split_once(']')?; host.parse::<std::net::Ipv6Addr>().ok()?; (host, after.split_once(':').map_or("", |(_, p)| p)) }
         None => at.split_once(':').unwrap_or((at, "")),
     };
     let port = match port { "" => None, p if p.bytes().all(|c| c.is_ascii_digit()) => Some(p.parse().ok()?), _ => return None };
-    Some(Url { scheme: scheme.to_lowercase(), user: user.split(':').next().unwrap_or(""), host: host.to_lowercase(), port, path })
+    Some(Url { scheme: scheme.to_lowercase(), at: whole, user, password, host: host.to_lowercase(), port, path })
 }
 
 /// Why an account can't go out through this one. Nothing at all is fine: no proxy.

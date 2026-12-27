@@ -1,21 +1,24 @@
 //! Numbered keys: NAME_1, NAME_2 and so on, read in order up to the first gap, each with what belongs to it (a token's
 //! proxy, a name's password). Taking one out moves the ones after it down, extras along with them.
 //! The list of families is families.json, which scripts/shared_tables.py writes from env_routes.py's.
-use crate::{env::{self, Env, mask}, paths::Paths, py, reply::{Answer, Done, No, no}};
+use crate::{env::{self, Env, mask}, paths::Paths, providers::Known, py, reply::{Answer, Done, No, no}};
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
-use std::sync::LazyLock;
+use std::{borrow::Cow, sync::LazyLock};
 
 pub static LISTS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("families.json")).expect("families.json"));
 static EXAMPLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^(your[_-].*|.*[_-]goes[_-]here|.*[_-]here|changeme|xxx+|<.*>)$").unwrap());
 
-struct Slot { value: String, extras: Vec<(&'static str, String)> }
+struct Slot { value: String, extras: Vec<(String, String)> }
 
-/// A family the app has built in. A provider someone added has one too, which is still Python's to know.
-pub fn known(name: &str) -> bool { LISTS["families"].get(name).is_some() }
+/// One the app has built in, or that of a provider someone added.
+fn family(p: &Paths, name: &str) -> Result<Cow<'static, Value>, No> {
+    if let Some(f) = LISTS["families"].get(name) { return Ok(Cow::Borrowed(f)) }
+    match Known::read(p)?.get(name).filter(|p| p.own.is_some()) { Some(p) => Ok(Cow::Owned(p.family())), None => no(404, format!("unknown key family: {name}")) }
+}
 
-fn s(v: &'static Value, k: &str) -> &'static str { v[k].as_str().unwrap_or("") }
-fn extras(f: &'static Value) -> impl Iterator<Item = &'static Value> { f["extras"].as_array().into_iter().flatten() }
+fn s<'a>(v: &'a Value, k: &str) -> &'a str { v[k].as_str().unwrap_or("") }
+fn extras(f: &Value) -> impl Iterator<Item = &Value> { f["extras"].as_array().into_iter().flatten() }
 fn of_a_provider(f: &Value) -> bool { f["provider"] == true }
 
 /// The value the shipped .env has where a real one goes.
@@ -38,14 +41,14 @@ fn values(v: &Env, f: &Value) -> Vec<String> {
     out
 }
 
-fn read(v: &Env, f: &'static Value) -> Vec<Slot> {
+fn read(v: &Env, f: &Value) -> Vec<Slot> {
     values(v, f).into_iter().enumerate().map(|(i, value)| Slot {
         value,
         extras: extras(f).map(|e| {
             let p = s(e, "prefix");
             let mut x = v.get(&format!("{p}_{}", i + 1)).map_or("", String::as_str);
             if x.is_empty() && i == 0 { x = v.get(p).map_or("", String::as_str) }
-            (p, x.trim().to_string())
+            (p.to_string(), x.trim().to_string())
         }).collect(),
     }).collect()
 }
@@ -61,7 +64,7 @@ fn clear(v: &mut Env, p: &str, all: bool, slots: usize) {
     if all { v.retain(|k, _| !numbered(k, p)) }
 }
 
-fn write(v: &mut Env, f: &'static Value, slots: &[Slot]) {
+fn write(v: &mut Env, f: &Value, slots: &[Slot]) {
     let p = s(f, "prefix");
     let before: Vec<String> = v.keys().cloned().collect();
     let had = values(v, f).len();
@@ -75,27 +78,27 @@ fn write(v: &mut Env, f: &'static Value, slots: &[Slot]) {
         let p = s(e, "prefix");
         clear(v, p, false, had);
         for (i, x) in slots.iter().enumerate() {
-            if let Some((_, x)) = x.extras.iter().find(|(k, x)| *k == p && !x.trim().is_empty()) { v.insert(format!("{p}_{}", i + 1), x.trim().into()); }
+            if let Some((_, x)) = x.extras.iter().find(|(k, x)| k == p && !x.trim().is_empty()) { v.insert(format!("{p}_{}", i + 1), x.trim().into()); }
         }
     }
 }
 
-fn rows(v: &Env, f: &'static Value) -> Value {
+fn rows(v: &Env, f: &Value) -> Value {
     let show = |x: &str, secret: bool| if secret && !x.is_empty() { mask(x) } else { x.into() };
     read(v, f).iter().enumerate().map(|(i, x)| {
-        let more: Map<String, Value> = extras(f).zip(&x.extras).map(|(e, (p, x))| (p.to_string(), json!({ "preview": show(x, e["secret"] == true), "set": !x.is_empty() }))).collect();
+        let more: Map<String, Value> = extras(f).zip(&x.extras).map(|(e, (p, x))| (p.clone(), json!({ "preview": show(x, e["secret"] == true), "set": !x.is_empty() }))).collect();
         json!({ "index": i + 1, "preview": show(&x.value, f["secret"] == true), "set": true, "extras": more })
     }).collect()
 }
 
 pub fn list(p: &Paths, name: &str) -> Answer {
-    let f = &LISTS["families"][name];
-    Ok(json!({ "prefix": f["prefix"], "label": f["label"], "secret": f["secret"], "extras": f["extras"], "keys": rows(&env::read(p), f) }).into())
+    let f = family(p, name)?;
+    Ok(json!({ "prefix": f["prefix"], "label": f["label"], "secret": f["secret"], "extras": f["extras"], "keys": rows(&env::read(p), &f) }).into())
 }
 
 /// Reads the slots, lets `with` change them, writes them back.
-fn change(p: &Paths, name: &str, with: impl FnOnce(&mut Vec<Slot>, &'static Value) -> Result<(), No>) -> Answer {
-    let f = &LISTS["families"][name];
+fn change(p: &Paths, name: &str, with: impl FnOnce(&mut Vec<Slot>, &Value) -> Result<(), No>) -> Answer {
+    let f = &*family(p, name)?;
     let _one = env::hold();
     let mut v = env::read(p);
     let mut slots = read(&v, f);
@@ -105,6 +108,12 @@ fn change(p: &Paths, name: &str, with: impl FnOnce(&mut Vec<Slot>, &'static Valu
     Ok(Done(json!({ "ok": true, "keys": rows(&v, f) }), Some(json!({ "what": "env", "keys": name }))))
 }
 
+/// The keys of a provider, as they are in .env.
+pub fn of_provider(v: &Env, f: &Value) -> Vec<String> { values(v, f) }
+
+/// Its keys, written anew: numbered from one, whatever they were called before.
+pub fn write_provider(v: &mut Env, f: &Value, keys: impl IntoIterator<Item = String>) { write(v, f, &keys.into_iter().map(|value| Slot { value, extras: Vec::new() }).collect::<Vec<_>>()) }
+
 fn field(body: &Value, k: &str) -> String { body.get(k).map(py::text).unwrap_or_default().trim().to_string() }
 
 pub fn add(p: &Paths, name: &str, body: &Value) -> Answer {
@@ -112,7 +121,7 @@ pub fn add(p: &Paths, name: &str, body: &Value) -> Answer {
     if value.is_empty() { return no(400, "a value is required") }
     change(p, name, |slots, f| {
         if slots.len() >= 50 { return no(400, "too many keys") }
-        slots.push(Slot { value, extras: extras(f).map(|e| (s(e, "prefix"), field(body, s(e, "prefix")))).collect() });
+        slots.push(Slot { value, extras: extras(f).map(|e| (s(e, "prefix").to_string(), field(body, s(e, "prefix")))).collect() });
         Ok(())
     })
 }
@@ -125,7 +134,7 @@ pub fn replace(p: &Paths, name: &str, i: i64, body: &Value) -> Answer {
         let keep = value.is_empty() && body["keep"] == true;
         if value.is_empty() && !keep { return no(400, "a value is required") }
         if !keep { slot.value = value }
-        for (k, x) in &mut slot.extras { if body.get(*k).is_some() { *x = field(body, k) } }
+        for (k, x) in &mut slot.extras { if body.get(&*k).is_some() { *x = field(body, k) } }
         Ok(())
     })
 }

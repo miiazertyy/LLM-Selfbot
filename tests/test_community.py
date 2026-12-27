@@ -14,6 +14,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -346,8 +347,10 @@ print("\n== signing in with a code ==")
 net.device = [{"error": "authorization_pending"}, {"error": "slow_down", "interval": 6},
               {"access_token": TOKEN, "expires_in": 28800, "refresh_token": "refresh-1",
                "refresh_token_expires_in": 15000000}]
-github_signin._stop.wait = lambda t: False  # no real waiting in a test
+looked = threading.Event()
+github_signin._stop.wait = lambda t: not looked.wait(10)  # no real waiting in a test, but for the look right below
 st = github_signin.start(community.client_id())
+looked.set()
 check("a code to type on GitHub", st["state"] == "waiting" and st["user_code"] == "ABCD-1234" and st["left"] > 0)
 for _ in range(100):
     if github_signin.status()["state"] == "done":

@@ -24,6 +24,27 @@ class _Date(datetime.date):
 
 
 datetime.date = _Date
+# The internet is contract.py's (internet.py), and rust/src/http.rs goes there the same way.
+import urllib.request  # noqa: E402
+
+import requests  # noqa: E402
+
+_web, _open, _get = os.environ.get("LLMSELFBOT_WEB_AT", ""), urllib.request.urlopen, requests.get
+
+
+def _there(url):
+    return f"{_web}/{url.removeprefix('https://')}" if _web and url.startswith("https://") else url
+
+
+def _urlopen(req, *a, **k):
+    if isinstance(req, str):
+        return _open(_there(req), *a, **k)
+    req.full_url = _there(req.full_url)
+    return _open(req, *a, **k)
+
+
+urllib.request.urlopen = _urlopen
+requests.get = lambda url, **k: _get(_there(url), **k)
 from app import cli  # noqa: E402
 
 cli.bootstrap()
@@ -41,7 +62,7 @@ freetime.loop = _nothing
 server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
 from app.web.supervisor import Supervisor  # noqa: E402
 app = server.create_app(Supervisor(port=int(sys.argv[1]), no_web=True))
-from app.utils import configstore  # noqa: E402
+from app.utils import configstore, providers  # noqa: E402
 from app.web import live  # noqa: E402
 from app.web.routes import config_routes  # noqa: E402
 from app.web.routes import people_routes  # noqa: E402
@@ -63,7 +84,8 @@ async def echo_config(request: server.front.Request):
     ask = await request.json()
     if "set" in ask:
         configstore.set_value(ask["set"], ask["to"], ask.get("persona", ""))
-    out = {"value": configstore.get_nested(configstore.effective(ask.get("persona", "")), ask["key"]), "told": told[:]}
+    out = {"value": configstore.get_nested(configstore.effective(ask.get("persona", "")), ask["key"]), "told": told[:],
+           **({"provider": [providers.BY_ID.get(ask["provider"], {}).get("name"), providers.keys_for(ask["provider"])]} if "provider" in ask else {})}
     told.clear()
     return out
 
@@ -86,4 +108,12 @@ async def echo(rest: str, request: server.front.Request):
 
 # Before the page, which takes every address that is left.
 app.router.routes[:0] = [app.router.routes.pop() for _ in range(3)]
-uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+
+
+async def heard(scope, receive, send):
+    """Says what it was asked: behind the Rust half, that is what the Rust half doesn't answer itself yet."""
+    if scope["type"] == "http" and not scope["path"].startswith("/api/_front/"):
+        print("asked:", scope["method"], scope["path"], flush=True)
+    await app(scope, receive, send)
+
+uvicorn.run(heard, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

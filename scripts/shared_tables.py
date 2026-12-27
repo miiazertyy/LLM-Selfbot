@@ -1,6 +1,6 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json and rust/src/settings.json
+    python scripts/shared_tables.py          write rust/src/families.json, providers.json and settings.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
 import json
@@ -25,12 +25,14 @@ def one_a_line(value) -> str:
 
 
 def tables() -> dict:
-    from app.utils import credentials, personas, providers, socials
+    from app.utils import credentials, groqmodels, personas, providers, socials, whatsleft
+    from app.voice import speech
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
     from app.web.routes.env_routes import KEY_FAMILIES
     from app.web.schema import CONFIG_SCHEMA
-    own = {p["env"] for p in providers.PROVIDERS if p["env"]}
+    built_in = providers._BUILT_IN
+    own = {p["env"] for p in built_in if p["env"]}
     return {
         "families.json": one_a_line({
             "examples": sorted(credentials._KNOWN),
@@ -38,6 +40,15 @@ def tables() -> dict:
                                 "extras": f.get("extras", []), "provider": f["prefix"] in own}
                          for name, f in KEY_FAMILIES.items()},
             "slots": PLATFORMS}),
+        "providers.json": one_a_line({
+            "providers": [{**p, "cost": providers.COST[p["id"]][0], "cost_note": providers.COST[p["id"]][1]} for p in built_in],
+            "jobs": {name: {**job, "default": providers.DEFAULTS[name]} for name, job in providers.JOBS.items()},
+            "names": {"not_chat": providers._NOT_CHAT, "vision": providers._VISION, "stt": providers._STT, "tts": providers._TTS},
+            "groq": {name: sorted(caps) for name, caps in groqmodels.CAPABILITIES.items()},
+            "groq_names": [[sorted(names), sorted(caps)] for names, caps in groqmodels._NAME_RULES],
+            "speech": {p["id"]: speech.models_for(p["id"]) for p in built_in if speech.models_for(p["id"])},
+            "consoles": whatsleft.CONSOLES,
+            "silent": whatsleft.SILENT}),
         "settings.json": one_a_line({
             "schema": CONFIG_SCHEMA,
             "descriptions": d.DESCRIPTIONS,

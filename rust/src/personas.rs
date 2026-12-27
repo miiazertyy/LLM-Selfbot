@@ -103,6 +103,18 @@ pub fn set_override(p: &Paths, id: &str, key: &str, value: &Value, base: &Value)
         if global_only(&k) || crate::config::get(base, &k).is_some_and(|b| py::same(b, &v)) { continue }
         own.insert(k, v);
     }
+    save(p, id, own)
+}
+
+/// It goes by everyone's again.
+pub fn clear_override(p: &Paths, id: &str, key: &str) -> io::Result<()> {
+    let mut own = overrides(p, id);
+    let had = own.len();
+    own.retain(|k, _| k != key && !k.strip_prefix(key).is_some_and(|r| r.starts_with('.')));
+    if own.len() == had { Ok(()) } else { save(p, id, own) }
+}
+
+fn save(p: &Paths, id: &str, own: Map<String, Value>) -> io::Result<()> {
     let path = settings(p, id);
     if own.is_empty() { return match fs::remove_file(path) { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
     yaml::write(&path, &own.into(), true)

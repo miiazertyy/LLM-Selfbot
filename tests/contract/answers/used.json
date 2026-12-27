@@ -1,0 +1,5672 @@
+[
+ {
+  "ask": "GET /api/models/usage",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b",
+     "last_at": 1800000000.0,
+     "jobs": {
+      "replies": 2,
+      "small": 1
+     },
+     "today": {
+      "requests": 3,
+      "errors": 0,
+      "limited": 0,
+      "in": 3003,
+      "out": 153,
+      "reasoning": 0,
+      "ms": 2103
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 1058
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 3,
+       "tokens": 3156
+      }
+     ],
+     "limits": [
+      {
+       "what": "requests",
+       "window": "day",
+       "limit": 2000,
+       "remaining": 800,
+       "keys": 2,
+       "reset_at": 1800000900
+      },
+      {
+       "what": "tokens",
+       "window": "minute",
+       "limit": 8000,
+       "remaining": 8000,
+       "keys": 1,
+       "reset_at": null
+      },
+      {
+       "what": "requests",
+       "window": "second",
+       "limit": 5,
+       "remaining": 0,
+       "keys": 1,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "openrouter",
+     "model": "?",
+     "last_at": 1799999640.0,
+     "jobs": {
+      "other": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1006,
+      "out": 56,
+      "reasoning": 0,
+      "ms": 706
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1062
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "voxtral-small",
+     "last_at": 1799999580.0,
+     "jobs": {
+      "stt": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 707
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "local",
+     "model": "é model",
+     "last_at": 1799999460.0,
+     "jobs": {
+      "replies": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1009,
+      "out": 59,
+      "reasoning": 40,
+      "ms": 709
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1068
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo",
+     "last_at": 1799913420.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 1056
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "thinks",
+     "last_at": 1799826720.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 1,
+       "tokens": 1066
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "cerebras",
+     "model": "says-nothing",
+     "last_at": 1799567340.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 1,
+       "tokens": 1072
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "openrouter",
+     "model": "a/first",
+     "last_at": 1799481300.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 1,
+       "tokens": 1060
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    }
+   ],
+   "today": "2027-01-15",
+   "days": [
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/models/usage?days=1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b",
+     "last_at": 1800000000.0,
+     "jobs": {
+      "replies": 2,
+      "small": 1
+     },
+     "today": {
+      "requests": 3,
+      "errors": 0,
+      "limited": 0,
+      "in": 3003,
+      "out": 153,
+      "reasoning": 0,
+      "ms": 2103
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 3,
+       "tokens": 3156
+      }
+     ],
+     "limits": [
+      {
+       "what": "requests",
+       "window": "day",
+       "limit": 2000,
+       "remaining": 800,
+       "keys": 2,
+       "reset_at": 1800000900
+      },
+      {
+       "what": "tokens",
+       "window": "minute",
+       "limit": 8000,
+       "remaining": 8000,
+       "keys": 1,
+       "reset_at": null
+      },
+      {
+       "what": "requests",
+       "window": "second",
+       "limit": 5,
+       "remaining": 0,
+       "keys": 1,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "openrouter",
+     "model": "?",
+     "last_at": 1799999640.0,
+     "jobs": {
+      "other": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1006,
+      "out": 56,
+      "reasoning": 0,
+      "ms": 706
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1062
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "voxtral-small",
+     "last_at": 1799999580.0,
+     "jobs": {
+      "stt": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 707
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "local",
+     "model": "é model",
+     "last_at": 1799999460.0,
+     "jobs": {
+      "replies": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1009,
+      "out": 59,
+      "reasoning": 40,
+      "ms": 709
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1068
+      }
+     ],
+     "limits": []
+    }
+   ],
+   "today": "2027-01-15",
+   "days": [
+    "2027-01-15"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/models/usage?days=60",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b",
+     "last_at": 1800000000.0,
+     "jobs": {
+      "replies": 2,
+      "small": 1
+     },
+     "today": {
+      "requests": 3,
+      "errors": 0,
+      "limited": 0,
+      "in": 3003,
+      "out": 153,
+      "reasoning": 0,
+      "ms": 2103
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 1058
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 3,
+       "tokens": 3156
+      }
+     ],
+     "limits": [
+      {
+       "what": "requests",
+       "window": "day",
+       "limit": 2000,
+       "remaining": 800,
+       "keys": 2,
+       "reset_at": 1800000900
+      },
+      {
+       "what": "tokens",
+       "window": "minute",
+       "limit": 8000,
+       "remaining": 8000,
+       "keys": 1,
+       "reset_at": null
+      },
+      {
+       "what": "requests",
+       "window": "second",
+       "limit": 5,
+       "remaining": 0,
+       "keys": 1,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "openrouter",
+     "model": "?",
+     "last_at": 1799999640.0,
+     "jobs": {
+      "other": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1006,
+      "out": 56,
+      "reasoning": 0,
+      "ms": 706
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1062
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "voxtral-small",
+     "last_at": 1799999580.0,
+     "jobs": {
+      "stt": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 707
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "local",
+     "model": "é model",
+     "last_at": 1799999460.0,
+     "jobs": {
+      "replies": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1009,
+      "out": 59,
+      "reasoning": 40,
+      "ms": 709
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 1,
+       "tokens": 1070
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1068
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo",
+     "last_at": 1799913420.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 1056
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "thinks",
+     "last_at": 1799826720.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 1,
+       "tokens": 1066
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "cerebras",
+     "model": "says-nothing",
+     "last_at": 1799567340.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 1,
+       "tokens": 1072
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "openrouter",
+     "model": "a/first",
+     "last_at": 1799481300.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2026-11-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-11-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-15",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-16",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-17",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-18",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-19",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-20",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-21",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-22",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-23",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-24",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-25",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-26",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-27",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-28",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-29",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-30",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2026-12-31",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-01",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-02",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-03",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-04",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-05",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-06",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-07",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-08",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-09",
+       "requests": 1,
+       "tokens": 1060
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    }
+   ],
+   "today": "2027-01-15",
+   "days": [
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/models/usage?days=0",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b",
+     "last_at": 1800000000.0,
+     "jobs": {
+      "replies": 2,
+      "small": 1
+     },
+     "today": {
+      "requests": 3,
+      "errors": 0,
+      "limited": 0,
+      "in": 3003,
+      "out": 153,
+      "reasoning": 0,
+      "ms": 2103
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 3,
+       "tokens": 3156
+      }
+     ],
+     "limits": [
+      {
+       "what": "requests",
+       "window": "day",
+       "limit": 2000,
+       "remaining": 800,
+       "keys": 2,
+       "reset_at": 1800000900
+      },
+      {
+       "what": "tokens",
+       "window": "minute",
+       "limit": 8000,
+       "remaining": 8000,
+       "keys": 1,
+       "reset_at": null
+      },
+      {
+       "what": "requests",
+       "window": "second",
+       "limit": 5,
+       "remaining": 0,
+       "keys": 1,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "openrouter",
+     "model": "?",
+     "last_at": 1799999640.0,
+     "jobs": {
+      "other": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1006,
+      "out": 56,
+      "reasoning": 0,
+      "ms": 706
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1062
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "voxtral-small",
+     "last_at": 1799999580.0,
+     "jobs": {
+      "stt": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 707
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "local",
+     "model": "é model",
+     "last_at": 1799999460.0,
+     "jobs": {
+      "replies": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1009,
+      "out": 59,
+      "reasoning": 40,
+      "ms": 709
+     },
+     "days": [
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1068
+      }
+     ],
+     "limits": []
+    }
+   ],
+   "today": "2027-01-15",
+   "days": [
+    "2027-01-15"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/models/usage?days=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "query",
+      "days"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/providers/openai/key",
+  "send": {
+   "key": "k-openai"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/anthropic/key",
+  "send": {
+   "key": "k-anthropic"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/gemini/key",
+  "send": {
+   "key": "k-gemini"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/mistral/key",
+  "send": {
+   "key": "k-mistral"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/deepseek/key",
+  "send": {
+   "key": "k-deepseek"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/xai/key",
+  "send": {
+   "key": "k-refused"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/together/key",
+  "send": {
+   "key": "k-broke"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/cerebras/key",
+  "send": {
+   "key": "k-cerebras"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/elevenlabs/key",
+  "send": {
+   "key": "k-eleven"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/deepgram/key",
+  "send": {
+   "key": "k-deepgram"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/providers/cohere/key",
+  "send": {
+   "key": "k-cohere"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": 1
+  }
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "openai",
+     "model": "newest"
+    },
+    {
+     "provider": "openai",
+     "model": "tts-1"
+    },
+    {
+     "provider": "anthropic",
+     "model": "claude-made-up-1"
+    },
+    {
+     "provider": "xai",
+     "model": "x"
+    },
+    {
+     "provider": "together",
+     "model": "x"
+    }
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "openai",
+      "model": "newest"
+     },
+     {
+      "provider": "openai",
+      "model": "tts-1"
+     },
+     {
+      "provider": "anthropic",
+      "model": "claude-made-up-1"
+     },
+     {
+      "provider": "xai",
+      "model": "x"
+     },
+     {
+      "provider": "together",
+      "model": "x"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-20b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/models/left",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "providers": [
+    {
+     "id": "groq",
+     "at": "*",
+     "keys": 2,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "openai/gpt-oss-120b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      },
+      {
+       "model": "openai/gpt-oss-20b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      },
+      {
+       "model": "qwen/qwen3.8-27b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://console.groq.com/settings/limits"
+    },
+    {
+     "id": "openai",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "newest",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "minute",
+         "limit": 500,
+         "remaining": 499,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 30000,
+         "remaining": 29000,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://platform.openai.com/usage"
+    },
+    {
+     "id": "anthropic",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "claude-made-up-1",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "minute",
+         "limit": 50,
+         "remaining": 49,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "input-tokens",
+         "window": "minute",
+         "limit": 30000,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://console.anthropic.com/settings/usage"
+    },
+    {
+     "id": "gemini",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "Google does not say how much is left, except on its own page.",
+     "link": "https://aistudio.google.com/usage"
+    },
+    {
+     "id": "openrouter",
+     "at": "*",
+     "keys": 1,
+     "plan": "Free",
+     "money": {
+      "currency": "USD",
+      "left": 7.25,
+      "limit": 10,
+      "today": 0,
+      "month": 1.5,
+      "used": 2.75
+     },
+     "meters": [
+      {
+       "what": "free-requests",
+       "window": "day",
+       "limit": 50,
+       "remaining": 41,
+       "keys": 1,
+       "reset_at": null
+      }
+     ],
+     "models": [],
+     "why": "",
+     "link": ""
+    },
+    {
+     "id": "mistral",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "thinks",
+       "limits": [
+        {
+         "what": "tokens",
+         "window": "month",
+         "limit": 1000000000,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 500000,
+         "remaining": 499000,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://admin.mistral.ai/plateforme/limits"
+    },
+    {
+     "id": "deepseek",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": {
+      "currency": "CNY",
+      "left": 110.5,
+      "granted": 10.0,
+      "topped_up": null
+     },
+     "meters": [],
+     "models": [],
+     "why": "It says the balance is too low to answer.",
+     "link": ""
+    },
+    {
+     "id": "xai",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "The key was refused.",
+     "link": "https://console.x.ai"
+    },
+    {
+     "id": "together",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "It says the account is out of credit.",
+     "link": "https://api.together.ai/settings/billing"
+    },
+    {
+     "id": "cerebras",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "says-nothing",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 14400,
+         "remaining": 14399,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "second",
+         "limit": 9,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://cloud.cerebras.ai"
+    },
+    {
+     "id": "cohere",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "It has no model to ask about yet.",
+     "link": ""
+    },
+    {
+     "id": "elevenlabs",
+     "at": "*",
+     "keys": 1,
+     "plan": "Free trial",
+     "money": null,
+     "meters": [
+      {
+       "what": "characters",
+       "window": "month",
+       "limit": 10000,
+       "remaining": 8800,
+       "keys": 1,
+       "reset_at": 1802592000
+      }
+     ],
+     "models": [],
+     "why": "",
+     "link": ""
+    },
+    {
+     "id": "deepgram",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "Deepgram shows what is left on its own page.",
+     "link": ""
+    }
+   ],
+   "at": "*"
+  }
+ },
+ {
+  "ask": "GET /api/models/left",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "providers": [
+    {
+     "id": "groq",
+     "at": "*",
+     "keys": 2,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "openai/gpt-oss-120b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      },
+      {
+       "model": "openai/gpt-oss-20b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      },
+      {
+       "model": "qwen/qwen3.8-27b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://console.groq.com/settings/limits"
+    },
+    {
+     "id": "openai",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "newest",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "minute",
+         "limit": 500,
+         "remaining": 499,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 30000,
+         "remaining": 29000,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://platform.openai.com/usage"
+    },
+    {
+     "id": "anthropic",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "claude-made-up-1",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "minute",
+         "limit": 50,
+         "remaining": 49,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "input-tokens",
+         "window": "minute",
+         "limit": 30000,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://console.anthropic.com/settings/usage"
+    },
+    {
+     "id": "gemini",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "Google does not say how much is left, except on its own page.",
+     "link": "https://aistudio.google.com/usage"
+    },
+    {
+     "id": "openrouter",
+     "at": "*",
+     "keys": 1,
+     "plan": "Free",
+     "money": {
+      "currency": "USD",
+      "left": 7.25,
+      "limit": 10,
+      "today": 0,
+      "month": 1.5,
+      "used": 2.75
+     },
+     "meters": [
+      {
+       "what": "free-requests",
+       "window": "day",
+       "limit": 50,
+       "remaining": 41,
+       "keys": 1,
+       "reset_at": null
+      }
+     ],
+     "models": [],
+     "why": "",
+     "link": ""
+    },
+    {
+     "id": "mistral",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "thinks",
+       "limits": [
+        {
+         "what": "tokens",
+         "window": "month",
+         "limit": 1000000000,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 500000,
+         "remaining": 499000,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://admin.mistral.ai/plateforme/limits"
+    },
+    {
+     "id": "deepseek",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": {
+      "currency": "CNY",
+      "left": 110.5,
+      "granted": 10.0,
+      "topped_up": null
+     },
+     "meters": [],
+     "models": [],
+     "why": "It says the balance is too low to answer.",
+     "link": ""
+    },
+    {
+     "id": "xai",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "The key was refused.",
+     "link": "https://console.x.ai"
+    },
+    {
+     "id": "together",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "It says the account is out of credit.",
+     "link": "https://api.together.ai/settings/billing"
+    },
+    {
+     "id": "cerebras",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "says-nothing",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 14400,
+         "remaining": 14399,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "second",
+         "limit": 9,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://cloud.cerebras.ai"
+    },
+    {
+     "id": "cohere",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "It has no model to ask about yet.",
+     "link": ""
+    },
+    {
+     "id": "elevenlabs",
+     "at": "*",
+     "keys": 1,
+     "plan": "Free trial",
+     "money": null,
+     "meters": [
+      {
+       "what": "characters",
+       "window": "month",
+       "limit": 10000,
+       "remaining": 8800,
+       "keys": 1,
+       "reset_at": 1802592000
+      }
+     ],
+     "models": [],
+     "why": "",
+     "link": ""
+    },
+    {
+     "id": "deepgram",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "Deepgram shows what is left on its own page.",
+     "link": ""
+    }
+   ],
+   "at": "*"
+  }
+ },
+ {
+  "ask": "GET /api/models/left?refresh=1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "providers": [
+    {
+     "id": "groq",
+     "at": "*",
+     "keys": 2,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "openai/gpt-oss-120b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      },
+      {
+       "model": "openai/gpt-oss-20b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      },
+      {
+       "model": "qwen/qwen3.8-27b",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 2000,
+         "remaining": 1996,
+         "keys": 2,
+         "reset_at": 1800000180
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 16000,
+         "remaining": 15980,
+         "keys": 2,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://console.groq.com/settings/limits"
+    },
+    {
+     "id": "openai",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "newest",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "minute",
+         "limit": 500,
+         "remaining": 499,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 30000,
+         "remaining": 29000,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://platform.openai.com/usage"
+    },
+    {
+     "id": "anthropic",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "claude-made-up-1",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "minute",
+         "limit": 50,
+         "remaining": 49,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "input-tokens",
+         "window": "minute",
+         "limit": 30000,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://console.anthropic.com/settings/usage"
+    },
+    {
+     "id": "gemini",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "Google does not say how much is left, except on its own page.",
+     "link": "https://aistudio.google.com/usage"
+    },
+    {
+     "id": "openrouter",
+     "at": "*",
+     "keys": 1,
+     "plan": "Free",
+     "money": {
+      "currency": "USD",
+      "left": 7.25,
+      "limit": 10,
+      "today": 0,
+      "month": 1.5,
+      "used": 2.75
+     },
+     "meters": [
+      {
+       "what": "free-requests",
+       "window": "day",
+       "limit": 50,
+       "remaining": 41,
+       "keys": 1,
+       "reset_at": null
+      }
+     ],
+     "models": [],
+     "why": "",
+     "link": ""
+    },
+    {
+     "id": "mistral",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "thinks",
+       "limits": [
+        {
+         "what": "tokens",
+         "window": "month",
+         "limit": 1000000000,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "minute",
+         "limit": 500000,
+         "remaining": 499000,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://admin.mistral.ai/plateforme/limits"
+    },
+    {
+     "id": "deepseek",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": {
+      "currency": "CNY",
+      "left": 110.5,
+      "granted": 10.0,
+      "topped_up": null
+     },
+     "meters": [],
+     "models": [],
+     "why": "It says the balance is too low to answer.",
+     "link": ""
+    },
+    {
+     "id": "xai",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "The key was refused.",
+     "link": "https://console.x.ai"
+    },
+    {
+     "id": "together",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "It says the account is out of credit.",
+     "link": "https://api.together.ai/settings/billing"
+    },
+    {
+     "id": "cerebras",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [
+      {
+       "model": "says-nothing",
+       "limits": [
+        {
+         "what": "requests",
+         "window": "day",
+         "limit": 14400,
+         "remaining": 14399,
+         "keys": 1,
+         "reset_at": null
+        },
+        {
+         "what": "tokens",
+         "window": "second",
+         "limit": 9,
+         "remaining": 0,
+         "keys": 1,
+         "reset_at": null
+        }
+       ]
+      }
+     ],
+     "why": "",
+     "link": "https://cloud.cerebras.ai"
+    },
+    {
+     "id": "cohere",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "It has no model to ask about yet.",
+     "link": ""
+    },
+    {
+     "id": "elevenlabs",
+     "at": "*",
+     "keys": 1,
+     "plan": "Free trial",
+     "money": null,
+     "meters": [
+      {
+       "what": "characters",
+       "window": "month",
+       "limit": 10000,
+       "remaining": 8800,
+       "keys": 1,
+       "reset_at": 1802592000
+      }
+     ],
+     "models": [],
+     "why": "",
+     "link": ""
+    },
+    {
+     "id": "deepgram",
+     "at": "*",
+     "keys": 1,
+     "plan": "",
+     "money": null,
+     "meters": [],
+     "models": [],
+     "why": "Deepgram shows what is left on its own page.",
+     "link": ""
+    }
+   ],
+   "at": "*"
+  }
+ },
+ {
+  "ask": "GET /api/models/usage",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "models": [
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b",
+     "last_at": 1800000000.0,
+     "jobs": {
+      "replies": 2,
+      "small": 1
+     },
+     "today": {
+      "requests": 3,
+      "errors": 0,
+      "limited": 0,
+      "in": 3003,
+      "out": 153,
+      "reasoning": 0,
+      "ms": 2103
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 1058
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 3,
+       "tokens": 3156
+      }
+     ],
+     "limits": [
+      {
+       "what": "requests",
+       "window": "day",
+       "limit": 2000,
+       "remaining": 1996,
+       "keys": 2,
+       "reset_at": 1800000180
+      },
+      {
+       "what": "tokens",
+       "window": "minute",
+       "limit": 16000,
+       "remaining": 15980,
+       "keys": 2,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "openrouter",
+     "model": "?",
+     "last_at": 1799999640.0,
+     "jobs": {
+      "other": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1006,
+      "out": 56,
+      "reasoning": 0,
+      "ms": 706
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1062
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "voxtral-small",
+     "last_at": 1799999580.0,
+     "jobs": {
+      "stt": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 707
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "local",
+     "model": "é model",
+     "last_at": 1799999460.0,
+     "jobs": {
+      "replies": 1
+     },
+     "today": {
+      "requests": 1,
+      "errors": 0,
+      "limited": 0,
+      "in": 1009,
+      "out": 59,
+      "reasoning": 40,
+      "ms": 709
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 1,
+       "tokens": 1068
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo",
+     "last_at": 1799913420.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 1056
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    },
+    {
+     "provider": "mistral",
+     "model": "thinks",
+     "last_at": 1799826720.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 1,
+       "tokens": 1066
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": [
+      {
+       "what": "tokens",
+       "window": "month",
+       "limit": 1000000000,
+       "remaining": 0,
+       "keys": 1,
+       "reset_at": null
+      },
+      {
+       "what": "tokens",
+       "window": "minute",
+       "limit": 500000,
+       "remaining": 499000,
+       "keys": 1,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "cerebras",
+     "model": "says-nothing",
+     "last_at": 1799567340.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 1,
+       "tokens": 1072
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": [
+      {
+       "what": "requests",
+       "window": "day",
+       "limit": 14400,
+       "remaining": 14399,
+       "keys": 1,
+       "reset_at": null
+      },
+      {
+       "what": "tokens",
+       "window": "second",
+       "limit": 9,
+       "remaining": 0,
+       "keys": 1,
+       "reset_at": null
+      }
+     ]
+    },
+    {
+     "provider": "openrouter",
+     "model": "a/first",
+     "last_at": 1799481300.0,
+     "jobs": {},
+     "today": {
+      "requests": 0,
+      "errors": 0,
+      "limited": 0,
+      "in": 0,
+      "out": 0,
+      "reasoning": 0,
+      "ms": 0
+     },
+     "days": [
+      {
+       "day": "2027-01-09",
+       "requests": 1,
+       "tokens": 1060
+      },
+      {
+       "day": "2027-01-10",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-11",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-12",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-13",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-14",
+       "requests": 0,
+       "tokens": 0
+      },
+      {
+       "day": "2027-01-15",
+       "requests": 0,
+       "tokens": 0
+      }
+     ],
+     "limits": []
+    }
+   ],
+   "today": "2027-01-15",
+   "days": [
+    "2027-01-09",
+    "2027-01-10",
+    "2027-01-11",
+    "2027-01-12",
+    "2027-01-13",
+    "2027-01-14",
+    "2027-01-15"
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.cohere.ai/compatibility/v1/models",
+    "who": {
+     "authorization": "Bearer k-cohere"
+    }
+   },
+   {
+    "ask": "GET api.deepseek.com/user/balance",
+    "who": {
+     "authorization": "Bearer k-deepseek"
+    }
+   },
+   {
+    "ask": "GET api.deepseek.com/user/balance",
+    "who": {
+     "authorization": "Bearer k-deepseek"
+    }
+   },
+   {
+    "ask": "GET api.elevenlabs.io/v1/user/subscription",
+    "who": {
+     "xi-api-key": "k-eleven"
+    }
+   },
+   {
+    "ask": "GET api.elevenlabs.io/v1/user/subscription",
+    "who": {
+     "xi-api-key": "k-eleven"
+    }
+   },
+   {
+    "ask": "GET openrouter.ai/api/v1/key",
+    "who": {
+     "authorization": "Bearer short"
+    }
+   },
+   {
+    "ask": "GET openrouter.ai/api/v1/key",
+    "who": {
+     "authorization": "Bearer short"
+    }
+   },
+   {
+    "ask": "POST api.anthropic.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-anthropic",
+     "x-api-key": "k-anthropic",
+     "anthropic-version": "2023-06-01",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "claude-made-up-1",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.anthropic.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-anthropic",
+     "x-api-key": "k-anthropic",
+     "anthropic-version": "2023-06-01",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "claude-made-up-1",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.cerebras.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-cerebras",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "says-nothing",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.cerebras.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-cerebras",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "says-nothing",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-120b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-120b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_three_0003",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-120b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_three_0003",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-120b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-20b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-20b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_three_0003",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-20b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_three_0003",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "openai/gpt-oss-20b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "qwen/qwen3.8-27b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "qwen/qwen3.8-27b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_three_0003",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "qwen/qwen3.8-27b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_three_0003",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "qwen/qwen3.8-27b",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "thinks",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "thinks",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "newest",
+     "max_completion_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "newest",
+     "max_completion_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "newest",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "newest",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.together.xyz/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-broke",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.together.xyz/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-broke",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.x.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   },
+   {
+    "ask": "POST api.x.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer k-refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "x",
+     "max_tokens": 1,
+     "messages": [
+      {
+       "role": "user",
+       "content": "hi"
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

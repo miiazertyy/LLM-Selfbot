@@ -424,7 +424,7 @@ async def save_plan(request: Request, persona: str = ""):
                 models.pop(j, None)
             else:
                 models[j] = chain_j if len(chain_j) > 1 else chain_j[0]
-                if entry["provider"] == "groq":
+                if entry["provider"] == "groq" and spec["groq_key"]:
                     bot[spec["groq_key"]] = entry["model"]
             if spec["local_key"]:
                 local[spec["local_key"]] = entry["model"] if entry["provider"] == "local" else ""
@@ -433,6 +433,7 @@ async def save_plan(request: Request, persona: str = ""):
                 if entry["provider"] == "groq" and entry.get("voice"):
                     bot.setdefault("tts", {})["voice"] = entry["voice"]
         local["vision"] = False           # superseded by vision_model
+        bot.pop("", None)                 # a setting with no name, which picking Groq for the web used to leave behind
         bot["local"] = local
         bot["models"] = models
         if not pid:

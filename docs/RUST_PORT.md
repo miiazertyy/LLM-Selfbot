@@ -105,8 +105,8 @@ The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` wi
 ### The Rust half in front of the Python app
 
 The first piece (`rust/`): the page itself, the app's preferences, keys and `.env`, the settings, everyone's and each
-persona's, what the dashboard and the account cards count, the log, and the accounts' processes. What it doesn't have yet
-goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
+persona's, what the dashboard and the account cards count, the log, the accounts' processes, and the Models page. What it
+doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -120,9 +120,14 @@ goes on to Python behind it. Linux, 300 questions each, the same made-up data fo
 | Every account's week | 2.6 ms | 1.6 ms |
 | The Accounts page, five accounts running | 0.8 ms | 0.3 ms |
 | The log's last 500 lines | 0.6 ms | 0.2 ms |
+| The Models page, 32 providers | 7.9 ms | 0.6 ms |
+| What each model was used for | 1.4 ms | 0.6 ms |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
-| Memory | 66 to 82 MB | 5 to 11 MB |
+| Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
+
+It is one file of 10.2 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
+is needed for, and takes 4.5 MB of memory from then on.
 
 It costs nothing while nobody asks. Until the accounts move too it comes on top of the Python app, so it is off unless
 `LLMSELFBOT_RUST` is set: `1` for the one cargo built, or a path. `app/web/front.py` starts it and is told what it wrote.
@@ -240,7 +245,8 @@ Providers and their keys, hearing, speaking, pictures, models on this computer. 
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| ai | one HTTP client for every provider, the owner's own ones included (`bot.providers` in config.yaml, described in `utils/ownproviders.py`); the same order of keys and fallbacks | `utils/ai.py`, `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `web/routes/models_routes.py` | not started |
+| providers and models | `reqwest` with `rustls`, trusting what the computer trusts: `src/http.rs`. Who there is, their keys and the plan: `src/providers.rs`, `src/own.rs`. The page: `src/models.rs`, `src/usage.rs`, `src/left.rs`. The built-in ones come from the Python app's lists (`src/providers.json`) | `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `utils/usage.py`, `web/routes/models_routes.py` | same answers, and the same questions to the providers (`tests/contract/internet.py` stands in for them), but for this computer's own models. Counting what each model is used for comes with the replies |
+| replies | the same order of keys, models and fallbacks | `utils/ai.py` | not started |
 | local models | the same servers (Ollama, llama.cpp), started only when asked | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | not started |
 | speech | `sherpa-onnx` 1.13.8, already in Call Bot: no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | not started |
 | pictures | `image`; `ffmpeg` stays a program fetched when a video needs it | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | not started |

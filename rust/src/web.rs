@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, logs::Logs, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, workers::Workers};
+use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, left, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
 use axum::{Router, body::to_bytes, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -49,12 +49,12 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["prefs"] if post => ask.body(r, |a, b| prefs::set(&a.paths, b)).await,
         ["env"] if get => ask.run(|a| env::get(&a.paths)).await,
         ["env"] if post && told => ask.body(r, |a, b| env::set(&a.paths, b)).await,
-        ["env", "keys", name] if keys::known(name) && (get || post && told) => {
+        ["env", "keys", name] if get || post && told => {
             let n = name.to_string();
             if get { ask.run(move |a| keys::list(&a.paths, &n)).await }
             else { ask.body(r, move |a, b| keys::add(&a.paths, &n, b)).await }
         }
-        ["env", "keys", name, i] if keys::known(name) && told && (post || m == Method::DELETE) => {
+        ["env", "keys", name, i] if told && (post || m == Method::DELETE) => {
             let Ok(i) = i.parse::<i64>() else { return reply::answer(Err(not_a_number("path", "index", i)), false) };
             let n = name.to_string();
             if post { ask.body(r, move |a, b| keys::replace(&a.paths, &n, i, b)).await } else { ask.run(move |a| keys::remove(&a.paths, &n, i)).await }
@@ -83,6 +83,16 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
             Ok((name, data)) => ask.run(move |a| appearance::set_font(&a.paths, &name, data.as_deref())).await,
             Err(e) => reply::answer(Err(e), false),
         },
+        ["providers"] if get => { let who = asked(&r, "persona"); ask.run(move |a| models::page(&a.paths, &who)).await }
+        ["providers", "own"] if post && told => match sent(r).await { Ok(b) => ask.finish(Ok(models::save_own(&app.paths, b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["providers", "own", id] if told && m == Method::DELETE => { let id = id.to_string(); ask.run(move |a| models::remove_own(&a.paths, &id)).await }
+        ["providers", id, "key"] if post && told => { let id = id.to_string(); ask.body(r, move |a, b| models::set_key(&a.paths, &id, b)).await }
+        // This computer's own models are Python's still.
+        ["providers", id, "models"] if get && id != "local" => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(models::listed(&app.paths, id, again).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["providers", id, "try"] if post && id != "local" => match sent(r).await { Ok(b) => ask.finish(Ok(models::attempt(&app.paths, id, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["models", "plan"] if post && told => { let who = asked(&r, "persona"); ask.body(r, move |a, b| models::save_plan(&a.paths, &who, b)).await }
+        ["models", "usage"] if get => match number(&r, "days", 7) { Ok(n) => ask.run(move |a| usage::summary(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
+        ["models", "left"] if get => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(left::left(&app.paths, again).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["people", "settings"] if get => ask.run(|a| people::settings(&a.paths)).await,
         ["people", "cache"] if m == Method::DELETE => ask.run(|a| people::forget(&a.paths)).await,
         ["stats", "overview"] if get => ask.run(|a| stats::overview(&a.paths)).await,
@@ -192,6 +202,12 @@ async fn follow(mut ws: WebSocket, logs: Arc<Logs>) {
     }
 }
 
+/// What came with a question: an object, as every page sends.
+async fn sent(r: Request) -> Result<Value, No> {
+    let Ok(raw) = to_bytes(r.into_body(), BODY).await else { return no(413, "That is too big.") };
+    match serde_json::from_slice::<Value>(&raw) { Ok(b) if b.is_object() => Ok(b), Ok(_) => no(400, "That has to be an object."), Err(_) => no(400, "That is not valid JSON.") }
+}
+
 /// A whole number after the ? of an address.
 fn number(r: &Request, name: &str, none: i64) -> Result<i64, No> {
     if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(none) }
@@ -233,12 +249,7 @@ impl Ask {
     }
 
     async fn body(self, r: Request, f: impl FnOnce(&App, &Value) -> Answer + Send + 'static) -> Response {
-        let Ok(raw) = to_bytes(r.into_body(), BODY).await else { return reply::answer(no(413, "That is too big."), false) };
-        match serde_json::from_slice::<Value>(&raw) {
-            Ok(body) if body.is_object() => self.run(move |a| f(a, &body)).await,
-            Ok(_) => reply::answer(no(400, "That has to be an object."), false),
-            Err(_) => reply::answer(no(400, "That is not valid JSON."), false),
-        }
+        match sent(r).await { Ok(body) => self.run(move |a| f(a, &body)).await, Err(e) => reply::answer(Err(e), false) }
     }
 
     fn done(self, v: Value) -> Response { reply::answer(Ok(v.into()), self.small) }

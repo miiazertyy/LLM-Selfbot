@@ -117,6 +117,20 @@ try:
     both = [ask("GET", f"/api/config{q}")[1]["bot"]["prefix"] for q in ("", "?persona=zoe", "?persona=max")]
     check("what this half changes is known there", both == ["from here", "hers", "from here"], str(both))
 
+    # Someone's own provider, which is a setting and a key at once.
+    def own(pid):
+        got = here(key="bot.providers", provider=pid)
+        return got["provider"], got["told"]
+    pid = ask("POST", "/api/providers/own", {"name": "Mine", "base_url": "http://127.0.0.1:9/v1", "jobs": ["chat"], "key": "made-up-own-key"})[1]["id"]
+    got = own(pid)
+    check("a provider added there is known here with its key, and told once",
+          got == (["Mine", ["made-up-own-key"]], [["config_update", {"key": "bot.providers"}, None]]), str(got))
+    ask("DELETE", f"/api/providers/own/{pid}")
+    check("and gone once it is taken away", own(pid)[0] == [None, []])
+    ask("POST", "/api/models/plan?persona=zoe", {"replies": [{"provider": "openai", "model": "gpt-5.5"}]})
+    got = here(key="bot.models.replies", persona="zoe")
+    check("so is a model picked for a persona", got["value"] == [{"provider": "openai", "model": "gpt-5.5"}] and got["told"][-1:] == [["config_update", {"key": "bot.models"}, "zoe"]], str(got))
+
     # Many at once: each gets its own answer.
     wrong = []
 

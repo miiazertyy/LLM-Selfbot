@@ -1,0 +1,146 @@
+"""A made-up internet for contract.py: every https:// address both apps ask becomes a path on this server, the name of the
+site first (rust/src/http.rs, panel.py). What it answers depends on the key and the model it is sent, and it keeps what it
+was asked, so the two halves have to ask for the same things in the same way."""
+import json
+import re
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+# The headers that say who is asking. The rest is up to whatever writes the request.
+WHO = ("authorization", "x-api-key", "anthropic-version", "xi-api-key", "content-type", "x-mine", "x-other")
+
+
+def models(*names, **more):
+    return {"object": "list", "data": [{"id": n, "object": "model", **more} for n in names]}
+
+
+LISTS = {
+    "api.groq.com": {"object": "list", "data": [
+        {"id": "whisper-large-v3-turbo", "owned_by": "OpenAI", "active": True, "context_window": 448, "max_completion_tokens": 448},
+        {"id": "openai/gpt-oss-120b", "owned_by": "OpenAI", "active": True, "context_window": 131072, "max_completion_tokens": 65536},
+        {"id": "qwen/qwen3.8-27b", "owned_by": "Alibaba Cloud"}, {"id": "gone-model", "owned_by": "x", "active": False},
+        {"id": "new-vl-é", "active": 1, "context_window": None}, {"id": ""}, {"id": "canopylabs/orpheus-v1-english", "active": True}]},
+    "api.openai.com": models("gpt-5.5", "gpt-4o-mini-transcribe", "tts-1", "text-embedding-3-small", "o3", "gpt-image-2", "davinci-002"),
+    "api.anthropic.com": models("claude-made-up-1", "claude-made-up-2"),
+    "generativelanguage.googleapis.com": models("models/gemini-3.8-flash", "models/gemini-3.8-flash-tts", "models/text-embedding-9", "gemma-3-1b"),
+    "openrouter.ai": models("z/last:free", "a/first", "a/first-vl"),
+    "api.mistral.ai": models("mistral-large", "voxtral-mini-tts-3-0", "voxtral-small", "pixtral-12b"),
+    "api.together.xyz": [{"id": "made/llama-4-scout"}, {"id": None}, "text", {"name": "x"}],
+    "api.deepinfra.com": {"data": None},
+    "api.cohere.ai": {"models": []},
+    "api.elevenlabs.io": [{"model_id": "eleven_v3", "can_do_text_to_speech": True}, {"model_id": "scribe_v2", "can_do_text_to_speech": False}, {"model_id": "eleven_new"}, 5],
+    "mine.example": models("mine-chat", "mine-whisper", "odd-tts"),
+    "quiet.example": models(),
+}
+HEADERS = {
+    "api.groq.com": {"x-ratelimit-limit-requests": "1000", "x-ratelimit-remaining-requests": "998", "x-ratelimit-reset-requests": "2m52.8s",
+                     "x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "7990"},
+    "api.openai.com": {"x-ratelimit-limit-requests": "500", "x-ratelimit-remaining-requests": "499", "x-ratelimit-limit-tokens": "30000", "x-ratelimit-remaining-tokens": "29000"},
+    "api.anthropic.com": {"anthropic-ratelimit-requests-limit": "50", "anthropic-ratelimit-requests-remaining": "49",
+                          "anthropic-ratelimit-input-tokens-limit": "30000", "anthropic-ratelimit-input-tokens-remaining": "x"},
+    "api.mistral.ai": {"x-ratelimitbysize-limit-minute": "500000", "x-ratelimitbysize-remaining-minute": "499000.0", "x-ratelimitbysize-limit-month": "1000000000"},
+    "api.cerebras.ai": {"x-ratelimit-limit-requests-day": "14400", "x-ratelimit-remaining-requests-day": "14399", "x-tokenlimit-limit": "9"},
+}
+ACCOUNTS = {
+    "openrouter.ai/api/v1/key": {"data": {"is_free_tier": True, "limit": 10, "limit_remaining": 7.25, "usage": 2.75, "usage_daily": 0, "usage_monthly": 1.5,
+                                          "free_model_daily_requests": {"limit": 50, "remaining": 41}}},
+    "api.deepseek.com/user/balance": {"is_available": False, "balance_infos": [{"currency": "CNY", "total_balance": "110.50", "granted_balance": "10", "topped_up_balance": "x"}]},
+    "api.elevenlabs.io/v1/user/subscription": {"tier": "free_trial", "character_count": 1200, "character_limit": 10000, "next_character_count_reset_unix": 1802592000},
+}
+
+
+class Internet:
+    def __init__(self):
+        self.asked, self._lock = [], threading.Lock()
+        web = self
+
+        class Site(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *_):
+                pass
+
+            def answer(self):
+                body = self.rfile.read(int(self.headers.get("content-length") or 0))
+                host, _, path = self.path.lstrip("/").partition("/")
+                sent = json.loads(body) if body else None
+                with web._lock:
+                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h] for h in WHO if self.headers.get(h)}, **({"sent": sent} if sent else {})})
+                got = web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-mine") if self.headers.get(h)),
+                               self.headers.get("user-agent") or "")
+                if got is None:
+                    # Hung up on, with no answer at all.
+                    self.close_connection = True
+                    return
+                status, value, more = got
+                raw = value.encode() if isinstance(value, str) else json.dumps(value).encode()
+                self.send_response(status)
+                for k, v in {"content-type": "text/html" if isinstance(value, str) else "application/json", "content-length": str(len(raw)), **more}.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                self.wfile.write(raw)
+
+            do_GET = do_POST = answer
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        self._server.daemon_threads = True
+        self.at = f"127.0.0.1:{self._server.server_port}"
+        threading.Thread(target=self._server.serve_forever, args=(0.05,), daemon=True).start()
+
+    def stop(self):
+        self._server.shutdown()
+        self._server.server_close()
+
+    def told(self) -> list:
+        """What it was asked, in an order that is always the same: some are asked side by side."""
+        with self._lock:
+            return sorted(self.asked, key=lambda a: json.dumps(a, sort_keys=True))
+
+    @staticmethod
+    def site(host, path, sent, key, agent):
+        more = HEADERS.get(host, {})
+        # What stands in front of several of them turns this name away before it looks at the key.
+        if agent.startswith("Python-urllib") or not agent:
+            return 403, "error code: 1010", {}
+        if host == "down.example":
+            return None
+        if "refused" in key:
+            return 401, {"error": {"message": "Incorrect API key provided.", "type": "x"}}, {}
+        if "limited" in key:
+            return 429, {"error": {"message": "Rate limit reached for tokens per minute (TPM)"}}, more
+        if "broke" in key:
+            return 402, {"error": "Insufficient Balance"}, {}
+        if "blocked" in key:
+            return 403, "<html>\n  error code: 1020   and  a  lot  more" + " text" * 30 + "</html>", {}
+        if "forbidden" in key:
+            return 403, {"message": "not for you"}, {}
+        if f"{host}/{path}" in ACCOUNTS:
+            return 200, ACCOUNTS[f"{host}/{path}"], {}
+        if host == "page.example":
+            return 200, "<!doctype html><title>Hello</title>", {}
+        if path.endswith("models"):
+            # One that has its API under /v1, whatever was typed.
+            if host in LISTS and (host != "mine.example" or path == "v1/models"):
+                return 200, LISTS[host], {}
+            return 404, {"error": {"message": "no such page"}}, {}
+        if path.endswith("chat/completions"):
+            model = sent["model"]
+            if model == "missing":
+                return 404, {"error": {"message": f"The model `{model}` does not exist"}}, more
+            if model == "too-big":
+                return 500, {"error": {"message": "model requires more system memory (12.5 GiB) than is available (7.9 GiB)"}}, more
+            if model == "wont-load":
+                return 500, {"error": {"message": "error loading model: unknown model architecture: 'made-up'"}}, more
+            if model == "newest" and "max_tokens" in sent:
+                return 400, {"error": {"message": "Use 'max_completion_tokens' instead."}}, {}
+            if model == "says-nothing":
+                return 200, {"choices": []}, more
+            if model == "not-json":
+                return 200, "<html>", more
+            text = None if model == "thinks" else "  ok, " + "x" * 90
+            return 200, {"choices": [{"message": {"role": "assistant", "content": text}}], "usage": {"prompt_tokens": 9, "completion_tokens": 1}}, more
+        return 404, {"error": "no such page"}, {}
+
+
+def masked(text: str, at: str) -> str:
+    return re.sub(r"LLMSelfbot/[\w.+-]+", "LLMSelfbot/*", text.replace(at, "{WEB}"))
