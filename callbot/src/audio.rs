@@ -20,7 +20,7 @@ fn find(want: &str) -> Result<cpal::Device, String> {
 /// other end, and what they're good for. Best ones first.
 struct Cable { name: &'static str, cable: &'static str, mic: &'static str, hear: bool, talk: bool }
 const fn cable(name: &'static str, cable: &'static str, mic: &'static str, hear: bool, talk: bool) -> Cable { Cable { name, cable, mic, hear, talk } }
-const CABLES: [Cable; 12] = [
+const CABLES: [Cable; 13] = [
     cable("(Steam Streaming Speakers)", "steam speakers", "", true, false),
     cable("(Steam Streaming Microphone)", "steam microphone", "Microphone (Steam Streaming Microphone)", false, true),
     cable("Hi-Fi Cable Input", "hi-fi", "Hi-Fi Cable Output (VB-Audio Hi-Fi Cable)", true, false),
@@ -28,6 +28,7 @@ const CABLES: [Cable; 12] = [
     cable("CABLE-B Input", "b", "CABLE-B Output (VB-Audio Cable B)", true, true),
     cable("CABLE Input", "cable", "CABLE Output (VB-Audio Virtual Cable)", true, true),
     cable("CABLE In 16", "cable", "CABLE Output (VB-Audio Virtual Cable)", true, true), // a second way into the same cable
+    cable("(VB-Audio Virtual Cable)", "cable", "CABLE Output (VB-Audio Virtual Cable)", true, true), // what Windows calls it if its installer didn't get to
     cable("Voicemeeter VAIO3 Input", "b3", "Voicemeeter Out B3 (VB-Audio Voicemeeter VAIO)", true, true),
     cable("Voicemeeter AUX Input", "b2", "Voicemeeter Out B2 (VB-Audio Voicemeeter VAIO)", true, true),
     cable("Voicemeeter Input", "b1", "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)", true, true),

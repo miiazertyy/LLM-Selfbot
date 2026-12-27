@@ -39,7 +39,7 @@ jobs:
           - name: exe
             run: cargo build --locked --release
           # Once, to see which is better. Taken out again after.
-          - name: exe, small
+          - name: exe small
             run: cargo build --locked --release --config 'profile.release.opt-level="s"'
     defaults:
       run:
@@ -167,8 +167,6 @@ jobs:
       run:
         shell: bash
     env:
-      # Their own helper for sound on GitHub, at the commit I read
-      SOUND: 19599c3a177e6420c061a473b5aa63d1bc73c925
       MESA: 26.0.3
     steps:
       - name: The tests
@@ -176,17 +174,9 @@ jobs:
         with:
           name: call-tests
 
+      # At the commit I read
       - name: A virtual cable
         uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
-
-      - name: And a second one
-        shell: powershell
-        run: |
-          cd "$env:RUNNER_WORKSPACE\..\_actions\LABSN\sound-ci-helpers\$env:SOUND\windows"
-          .\devcon.exe install vbcable\vbMmeCable64_win10.inf VBAudioVACWDM
-          Restart-Service -Name AudioEndpointBuilder -Force
-          Restart-Service -Name AudioSrv -Force
-          Get-PnpDevice -Class AudioEndpoint | Format-Table -AutoSize Status, FriendlyName
 
       - name: Its ears and voices
         uses: actions/cache/restore@v5
