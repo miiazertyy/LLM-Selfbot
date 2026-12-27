@@ -1,0 +1,231 @@
+# LLM-Selfbot in Rust
+
+What each part of the Python app becomes, in which order, what it costs today and what the Rust one has to beat. Kept up
+to date as the work goes: a part's state changes here in the same commit that changes the part.
+
+States: *not started*, *being written*, *same answers* (it passes the same tests as the Python one, which still runs),
+*done* (the Python one is gone).
+
+## What the app costs today
+
+Release v1.8.1 on GitHub's Windows machine (`windows-latest`, 4 cores), by `scripts/measure.py` (workflow "Measure").
+Three accounts, a stand-in for the AI that takes 0.3 s, twelve messages, each build measured twice. CPU is percent of
+**one** core. Memory is what only the app uses, everything it started included.
+
+| | Installed | Portable | Installed, window open | Portable, window open |
+| --- | --- | --- | --- | --- |
+| Download | 62.4 MB (163 MB once installed) | 55.6 MB | | |
+| Panel answers after | 1.5 to 2.0 s | 6.7 to 14.3 s | 2.0 to 2.2 s | 7.7 to 8.7 s |
+| Three accounts up after | 3.0 to 3.7 s | 8.4 to 15.8 s | 4.5 to 4.7 s | 9.7 to 9.8 s |
+| Memory, idle | 265 MB | 267 MB | 548 MB | 548 MB |
+| Memory, busy | 319 MB | 321 MB | 606 to 638 MB | 609 to 642 MB |
+| CPU, idle | 0.55 to 0.62% | 0.55 to 0.70% | 5.0 to 18.6% | 3.8 to 6.2% |
+| CPU for one message | 0.14 s | 0.14 s | 0.28 to 0.29 s | 0.19 to 0.25 s |
+| A page's request, usually / at worst | 3 ms / 356 ms | 4 ms / 380 ms | 12 ms / 322 ms | 2 to 11 ms / 605 ms |
+| Processes | 4 | 5 | 11 | 12 |
+
+Where it goes: a whole Python, about 65 MB, for the panel and again for each account, and the window (WebView2) with 280 MB
+and most of the idle CPU. The portable one also unpacks itself at every start. That machine has no graphics card, so the window costs more CPU there
+than on a real PC.
+
+**Not measured:** accounts that open Chrome (they need real accounts), so their Chrome's own memory is not in the table,
+and real voice calls.
+
+### What the Rust app has to reach
+
+Every number above, and these:
+
+| | Goal |
+| --- | --- |
+| Download | one .exe under 50 MB with calls in it, its installer under 25 MB |
+| Panel answers after | under 0.3 s |
+| Memory, idle, three accounts | under 40 MB, plus the window only while it is open |
+| CPU, idle | 0.0% with the window closed |
+| CPU for one message | under 0.02 s |
+
+A goal that turns out wrong is changed here with the reason, not quietly.
+
+### Call Bot
+
+Built and tested by the workflow "Call Bot". `Call Bot.exe` is 31.0 MB (13.0 MB to download) with `opt-level = 3`, full
+LTO, one codegen unit and no symbols. Most of it is the speech library. All 16 unit tests pass on Windows. Measured by
+hand on the owner's PC before this branch: 0% while quiet, 2 to 3% in a call, about 1 GB of memory with hearing and a
+voice loaded.
+
+## How it is built
+
+- **One program, async tasks.** `tokio` with two worker threads. An account is a task, not a process: a crash in one is
+  caught, logged and restarted as now. Heavy work (hearing, speaking, pictures, video) goes to a few low-priority threads
+  that are only there while there is work.
+- **Waiting, not polling.** Accounts, the panel and the tray talk through channels. Today they look at files in `ipc/`
+  every 0.3 to 5 s. While both apps exist, the Rust side reads and writes the same files, so a part can move alone.
+- **One database writer** that groups what comes in within a moment into one write. Reads stay paged.
+- **The UI stays Svelte 5.** It is 82,000 lines that work, and it costs nothing while it is closed. It is built once,
+  compressed (Brotli) at build time and embedded; pages load when opened. A closed window frees WebView2, where today it
+  stays in memory behind the tray icon.
+- **Heavy things load when needed** and go again: the hearing and voice models, Chrome, Node (Minecraft only).
+- **Size against speed is measured,** `opt-level` 3 against `"s"`, on each part that matters, and written here.
+
+### Moving over without breaking
+
+1. **The current answers are written down first.** A script asks the Python app every route on a made-up data folder and
+   keeps the answers (`tests/contract/`). The Rust app is asked the same and must answer the same. There are 338 routes:
+   149 GET, 170 POST, 14 DELETE, a PUT, a PATCH and 3 WebSockets.
+2. **The Rust program goes in front.** It serves the UI and the routes it already has, and passes the rest to the Python
+   app behind it. So the app works after every step, and each step can be measured.
+3. **A platform moves in one go:** its Rust task takes over its accounts, and its Python and Node files are deleted once it
+   passes the same tests.
+4. **Same files:** the data folder, `config.yaml`, `.env` and the database keep their form, so going back to the Python
+   release always works. Tests only ever use copies.
+
+## Choices that need the owner
+
+Nothing here is started before an answer. The first line of each is what I would do.
+
+### Discord (stage 4)
+
+There is no well-used Rust library for user accounts. `serenity` and `twilight` are for bots. The ones for user accounts
+are young and hardly used:
+
+| | Last release | Downloads in 90 days |
+| --- | --- | --- |
+| `discord-user-rs` 0.7.0 | October 2026 | 254 |
+| `dis_selfbot` 0.2.0 | December 2026 | 64 |
+| `diself` 0.3.0 | March 2026 | 43 |
+
+1. **A small client of our own** (recommended): the gateway, and only the requests and 14 events the app uses. The voice
+   part does not have to be written: `songbird` 0.6.1 (October 2026) does Discord's voice, listening included, with DAVE
+   through `davey`, and can be used without a bot framework.
+2. Build on `discord-user-rs` and fix what is missing.
+3. Keep Discord in Python, started only when there is a Discord account. Least work, and most of today's cost stays.
+
+### Minecraft (stage 7)
+
+1. **Keep mindcraft-ce, started only while a Minecraft account runs** (recommended). What it can do in the world is a big
+   Node project of its own; only the app's side of it moves to Rust.
+2. `azalea` 0.17 (December 2026), a Rust bot library that is alive, but it speaks one Minecraft version at a time (26.4 now)
+   and has none of mindcraft's skills: those would have to be written again.
+
+### Phones (stage 9)
+
+Python runs there through Briefcase. `tauri` 2 builds the same Rust and Svelte for Android and iPhone. It gets a plan of its
+own when the rest is done.
+
+### The ones with a good library
+
+| For | Library | Last release | Licence |
+| --- | --- | --- | --- |
+| Telegram accounts | `grammers-client` 0.12 | November 2026 | MIT or Apache-2.0 |
+| Telegram control bot | `frankenstein` 0.54 | November 2026 | WTFPL |
+| WhatsApp | `whatsapp-rust` 0.9 | December 2026 | MIT |
+| Discord's voice and DAVE | `songbird` 0.6.1, `davey` 0.2 | October, December 2026 | ISC, MIT |
+| Driving Chrome | `chromiumoxide` 0.9.1 (`chromey` 3.0 if it stops) | February, November 2026 | MIT or Apache-2.0 |
+| Requests that look like Chrome's, as `curl_cffi` does now | `wreq` 0.16 | November 2026 | Apache-2.0 |
+| Web server | `axum` 0.8 | April 2026 | MIT |
+| Database | `rusqlite` 0.44 | December 2026 | MIT |
+| Window, tray | `wry` 0.58, `tao` 0.38, `tray-icon` 0.29 | November, December 2026 | MIT, Apache-2.0 |
+| Hearing and speaking | `sherpa-onnx` 1.13.8, on purpose not newer | | Apache-2.0 |
+
+All of them fit GPL-3.
+
+## Order
+
+1. Call Bot's leftovers, then calls through the Discord app inside the Python app (Windows only, picked per account, next to
+   the current way).
+2. The stages below, one at a time.
+
+## Every module
+
+### 1. The base
+
+Folders, settings, database, logs, accounts, the web server with the UI inside. 14,861 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| paths, settings | `serde-saphyr`; read and written whole with a backup first, as now | `utils/paths.py`, `utils/helpers.py`, `utils/configstore.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `web/envfile.py`, `web/schema.py`, `web/descriptions.py`, `web/settings_io.py`, `utils/setup.py` | not started |
+| db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | not started |
+| logs | `tracing`, into the same log files and the panel's live log | `utils/logger.py`, `web/logbus.py`, `utils/error_notifications.py`, `utils/apihealth.py` | not started |
+| accounts | one async task per account instead of one process; messages between tasks instead of files in `ipc/` | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | not started |
+| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/config_routes.py`, `web/routes/env_routes.py`, `web/routes/prefs_routes.py`, `web/routes/appearance_routes.py`, `web/routes/stats_routes.py`, `web/routes/health_routes.py`, `web/routes/people_routes.py`, `web/routes/chat_routes.py` | not started |
+
+### 2. The AI
+
+Providers and their keys, hearing, speaking, pictures, models on this computer. 12,408 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| ai | one HTTP client for every provider; the same order of keys and fallbacks | `utils/ai.py`, `utils/providers.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `web/routes/models_routes.py` | not started |
+| local models | the same servers (Ollama, llama.cpp), started only when asked | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | not started |
+| speech | `sherpa-onnx` 1.13.8, already in Call Bot: no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | not started |
+| pictures | `image`; `ffmpeg` stays a program fetched when a video needs it | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | not started |
+
+### 3. How it behaves
+
+Personas, memory, moods, timing, typing, the web. 7,798 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| engine | plain Rust | `core/engine.py`, `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | not started |
+| personas, memory | plain Rust, same files and tables | `utils/personas.py`, `utils/memory.py`, `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/persona_routes.py`, `web/routes/fromchats_routes.py` | not started |
+| the web | the HTTP client, an HTML reader (`scraper`), Chrome only when a page needs it | `utils/web/__init__.py`, `utils/web/agent.py`, `utils/web/browser.py`, `utils/web/freetime.py`, `utils/web/guard.py`, `utils/web/journal.py`, `utils/web/links.py`, `utils/web/lookup.py`, `utils/web/page.py`, `utils/web/search.py`, `web/routes/web_routes.py` | not started |
+| Ask box, MCP | plain Rust | `utils/apptools.py`, `utils/appchat.py`, `utils/mcpserver.py`, `web/routes/apptools_routes.py` | not started |
+
+### 4. Discord, voice channels included
+
+See the choices above. 11,027 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| discord | see the choices | `platforms/discord_runner.py`, `cogs/management.py`, `cogs/general.py`, `cogs/error_handler.py`, `utils/session.py`, `utils/discord_browser_login.py`, `utils/voice_send.py`, `utils/voicepeople.py`, `platforms/snapchat/discord_token.js` | not started |
+| calls | `songbird`'s voice driver alone (no bot framework needed), with `davey` for DAVE; Call Bot for the Discord app | `voice/__init__.py`, `voice/discord.py`, `voice/session.py`, `voice/persona.py`, `voice/fake.py`, `voice/engines/__init__.py`, `voice/engines/base.py`, `voice/engines/cascade.py`, `voice/engines/realtime.py`, `web/routes/call_routes.py` | not started |
+
+### 5. Telegram, then WhatsApp
+
+2,474 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| telegram | `grammers-client` | `platforms/telegram/__init__.py`, `platforms/telegram/client.py`, `platforms/telegram/people.py`, `platforms/telegram/signin.py` | not started |
+| whatsapp | `whatsapp-rust` | `platforms/whatsapp/__init__.py`, `platforms/whatsapp/link.py`, `platforms/snapchat/whatsapp_link.js`, `platforms/snapchat/whatsapp_runner.js`, `platforms/snapchat/whatsappbot.js`, `web/routes/whatsapp_routes.py` | not started |
+
+### 6. The Chrome window ones
+
+Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the page stays JavaScript. 30,166 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| bridge | tasks and channels instead of files and a socket | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | not started |
+| chrome | `chromiumoxide` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | not started |
+| snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | not started |
+| instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | not started |
+| tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | not started |
+| x | chrome | `platforms/snapchat/xbot.js`, `platforms/snapchat/x_runner.js`, `platforms/snapchat/x_login.js`, `platforms/snapchat/x_probe.js`, `utils/x_signin.py`, `utils/xsocial.py`, `utils/xwatch.py`, `web/routes/x_routes.py` | not started |
+| reddit | chrome | `platforms/snapchat/redditbot.js`, `platforms/snapchat/reddit_runner.js`, `platforms/snapchat/reddit_login.js`, `platforms/snapchat/reddit_probe.js`, `utils/reddit_signin.py`, `utils/redditsocial.py`, `utils/redditwatch.py`, `web/routes/reddit_routes.py` | not started |
+
+### 7. iMessage and Minecraft
+
+7,863 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| imessage | HTTP and a WebSocket to BlueBubbles, and the iPhone relay | `platforms/snapchat/imessage_runner.js`, `platforms/snapchat/bluebubbles.js`, `utils/bluebubbles.py`, `web/routes/relay_routes.py` | not started |
+| minecraft | see the choices | `platforms/minecraft/__init__.py`, `platforms/minecraft/agent_hooks.mjs`, `platforms/minecraft/brain.py`, `platforms/minecraft/install.py`, `platforms/minecraft/link.py`, `platforms/minecraft/minecraft_runner.mjs`, `platforms/minecraft/ms_signin.mjs`, `platforms/minecraft/ms_signin.py`, `platforms/minecraft/ms_skin.mjs`, `platforms/minecraft/persona.py`, `platforms/minecraft/playgoal.py`, `platforms/minecraft/profile.py`, `platforms/minecraft/proxy_connect.mjs`, `platforms/minecraft/skin_change.py`, `platforms/minecraft/skins.py`, `platforms/minecraft/viaproxy.py`, `platforms/minecraft/worker.py`, `web/routes/minecraft_routes.py` | not started |
+
+### 8. The rest of the app
+
+8,778 lines today.
+
+| Rust part | With | Replaces | State |
+| --- | --- | --- | --- |
+| telegram control bot | `frankenstein`, or plain HTTP if that is smaller | `telegram_bot/telegram_controller.py`, `telegram_bot/commands.py`, `web/routes/telegram_routes.py` | not started |
+| community | the HTTP client | `utils/community.py`, `utils/community_rules.py`, `utils/ghhttp.py`, `utils/github_signin.py`, `web/routes/community_routes.py` | not started |
+| backups, updates | plain Rust | `core/update.py`, `web/routes/system_routes.py` | not started |
+| window, tray | `wry` and `tao` (the same WebView2 as now), `tray-icon`; Inno Setup stays | `desktop.py`, `tray.py`, `utils/backdrop.py` | not started |
+### 9. Android and iPhone
+
+`mobile/` (660 lines) stays on Briefcase and Python until the rest is done.
+
+### What is not a module
+
+`webui/` stays. `tests/` stays as the check for both apps until a part's Python is deleted; its Rust tests sit next to the
+Rust code. `community/` runs on GitHub, not in the app, and stays Python. `packaging/` shrinks to the installer script.
