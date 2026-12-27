@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{config, env, keys, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, no, not_a_number, takes}, ui};
+use crate::{appearance, config, env, keys, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_number, takes}, stats, ui};
 use axum::{Router, body::to_bytes, extract::{ConnectInfo, Request, State}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::Value;
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -53,7 +53,7 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
             else { ask.body(r, move |a, b| keys::add(&a.paths, &n, b)).await }
         }
         ["env", "keys", name, i] if keys::known(name) && told && (post || m == Method::DELETE) => {
-            let Ok(i) = i.parse::<i64>() else { return reply::answer(Err(not_a_number("index", i)), false) };
+            let Ok(i) = i.parse::<i64>() else { return reply::answer(Err(not_a_number("path", "index", i)), false) };
             let n = name.to_string();
             if post { ask.body(r, move |a, b| keys::replace(&a.paths, &n, i, b)).await } else { ask.run(move |a| keys::remove(&a.paths, &n, i)).await }
         }
@@ -68,8 +68,29 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["instructions"] if post && told => ask.body(r, |a, b| config::set_instructions(&a.paths, b)).await,
         ["secrets"] if get => ask.run(|a| config::secrets(&a.paths)).await,
         ["secrets"] if post => ask.body(r, |a, b| config::set_secrets(&a.paths, b)).await,
+        ["socials"] if get => ask.run(|a| config::socials_answer(&a.paths)).await,
+        ["appearance"] if get => ask.run(|a| appearance::get(&a.paths)).await,
+        ["appearance", kind @ ("background" | "font")] if get => {
+            let k = kind.to_string();
+            spawn_blocking(move || appearance::file(&app.paths, &k)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+        }
+        ["appearance", kind @ ("background" | "font")] if m == Method::DELETE => { let k = kind.to_string(); ask.run(move |a| appearance::remove(&a.paths, &k)).await }
+        ["stats", "overview"] if get => ask.run(|a| stats::overview(&a.paths)).await,
+        // An account that runs is asked itself, and that is Python's still.
+        ["stats", "leaderboard"] if get && asked(&r, "target").is_empty() => { let f = asked(&r, "filter"); ask.run(move |a| stats::leaderboard(&a.paths, &f)).await }
+        ["stats", "detail"] if get => match number(&r, "days", 30) { Ok(n) => ask.run(move |a| stats::detail(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
+        ["accounts", "activity"] if get => match number(&r, "days", 7) { Ok(n) => ask.run(move |a| stats::activity(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
         _ => proxy::pass(&app.backend, from.ip(), r).await,
     }
+}
+
+/// A whole number after the ? of an address.
+fn number(r: &Request, name: &str, none: i64) -> Result<i64, No> {
+    if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(none) }
+    let v = asked(r, name);
+    let t = v.trim();
+    let whole = t.split_once('.').filter(|(_, z)| z.bytes().all(|c| c == b'0')).map_or(t, |(n, _)| n);
+    whole.parse().map_err(|_| not_a_number("query", name, &v))
 }
 
 /// A value after the ? of an address. The last one counts, as it does in the Python app.

@@ -1,7 +1,9 @@
 """The questions contract.py asks, and the made-up data folder they are asked about. Nothing in it is anyone's: every key,
 name and message here was invented."""
-import re
+import json
 import os
+import random
+import re
 
 # Shaped like the real things, and none of them is one.
 ENV = """# --- Discord ---
@@ -12,6 +14,13 @@ DISCORD_TOKEN_2=made-up-token-number-two
 # --- Snapchat ---
 SNAP_USERNAME=made.up.one
 SNAP_PASSWORD=made-up-password
+
+TIKTOK_USERNAME_1=made.up.tt
+TIKTOK_USERNAME_2=made.up.tt2
+TIKTOK_USERNAME_4=after.a.gap
+X_USERNAME_1=made_up_x
+REDDIT_USERNAME_1=switched_off
+TELEGRAM_SESSION_1=made-up-session
 
 GROQ_API_KEY_1=gsk_made_up_key_one_0001
 GROQ_API_KEY_3=gsk_made_up_key_three_0003
@@ -43,6 +52,42 @@ def make_data() -> None:
     configstore.set_value("bot.reactions.chance", 0.75, zoe)
     configstore.set_value("bot.quiet_hours", ["01-06"], zoe)
     assert zoe == "zoe"
+    make_messages(DATA_DIR)
+    look = DATA_DIR / "config" / "appearance"
+    look.mkdir(parents=True)
+    (look / "font.woff2").write_bytes(b"wOF2 not a real one")
+    (look / "background.webp").write_bytes(b"RIFF not a real one either")
+
+
+def make_messages(data):
+    """Half a year of replies: the same ones every time, no two people level with each other."""
+    from app.utils import db
+    db.init_db()
+    now, rnd = float(os.environ["LLMSELFBOT_NOW"]), random.Random(27)
+    logs = [("message_log", "user_id", "user_stats", [123456789012345000 + i for i in range(9)], (1, 2, None)),
+            ("message_log_snap", "chat_id", "user_stats_snap", [f"made-up-{i}" for i in range(6)], (None, 1)),
+            ("message_log_tiktok", "chat_id", "user_stats_tiktok", ["tt_one", "tt_two-x", "tt_three"], (1, 2, 3, None)),
+            ("message_log_x", "chat_id", "user_stats_x", ["x_a", "xg_123"], (1,)),
+            ("message_log_telegram", "chat_id", "user_stats_telegram", ["tg_1"], (1,))]
+    with db._connect() as conn:
+        for table, col, stats, people, accounts in logs:
+            n = 0
+            for i, who in enumerate(people):
+                name = "" if i == 1 else f"Person {i} é"
+                times = sorted(now - 60 - rnd.random() ** 3 * 180 * 86400 for _ in range(7 + 13 * i + i * i))
+                times += [now - 600 * (i + 1), now - 86400 * 40 - i * 977]
+                for t in times:
+                    n += 1
+                    conn.execute(f"INSERT INTO {table} ({col}, username, ts, account) VALUES (?,?,?,?)", (who, name, t, accounts[n % len(accounts)]))
+                conn.execute(f"INSERT INTO {stats} ({col}, username, message_count, first_seen) VALUES (?,?,?,?)",
+                             (who, name, len(times), min(times) if i % 3 else now - 5 * 86400))
+    db.set_profile_details(123456789012345008, username="made.up", avatar="https://cdn.discordapp.com/avatars/1/a.png")
+    for folder, account, who in (("snap_people", 1, "made-up-5"), ("tiktok_people", 2, "tt_three"), ("tiktok_people", 1, "tt_two-x")):
+        d = data / "cache" / folder
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{account}_{who}.webp").write_bytes(b"x")
+        os.utime(d / f"{account}_{who}.webp", (1799990000, 1799990000))
+        (d / f"contacts_{account}.json").write_text(json.dumps({who: {"name": "é", "file": f"{account}_{who}.webp"}, "made-up-4": {"file": "../x.webp"}}))
 
 
 def get(path, **k):
@@ -119,6 +164,21 @@ GROUPS = {
         get("/api/config/schema?persona=default", changes=["fields"]), post("/api/instructions", {}), get("/api/instructions"),
         get("/api/secrets"), post("/api/secrets", {"secrets": {"GROQ_API_KEY_1": "gsk_…0001", "SNAP_USERNAME": "other", "N": 1}}),
         get("/api/secrets"), post("/api/secrets", {}),
+    ]},
+    "stats": {"cases": [
+        get("/api/socials"), get("/api/stats/overview"), get("/api/stats/leaderboard"), get("/api/stats/leaderboard?filter=7d"),
+        get("/api/stats/leaderboard?filter=%201.5%20W"), get("/api/stats/leaderboard?filter=nonsense"),
+        *[get(f"/api/stats/detail{q}", changes=["generated_at"]) for q in ("", "?days=1", "?days=7", "?days=90", "?days=0", "?days=-3", "?days=9999")],
+        get("/api/stats/detail?days=lots"), get("/api/stats/detail?days=1.5"),
+        *[get(f"/api/accounts/activity{q}", changes=["generated_at"]) for q in ("", "?days=30", "?days=1", "?days=14.0")],
+        post("/api/config/field", {"key": "discord.enabled", "value": False}), post("/api/config/field", {"key": "tiktok.enabled", "value": False}),
+        get("/api/socials"), get("/api/stats/overview"), get("/api/stats/detail?days=30", changes=["generated_at"]),
+        get("/api/accounts/activity", changes=["generated_at"]),
+    ]},
+    "looks": {"files": ["config/appearance/font.woff2"], "cases": [
+        get("/api/appearance"), get("/api/appearance/font", heads=["cache-control"]), get("/api/appearance/background", heads=["cache-control"]),
+        delete("/api/appearance/font"), delete("/api/appearance/other"), get("/api/appearance/font"), get("/api/appearance"),
+        delete("/api/appearance/font"),
     ]},
     "keys": {"files": ["config/.env"], "cases": [
         get("/api/env/keys/groq"), get("/api/env/keys/discord"), get("/api/env/keys/snapchat"), get("/api/env/keys/tiktok"),

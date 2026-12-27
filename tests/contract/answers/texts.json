@@ -67,6 +67,12 @@
     "DISCORD_TOKEN_2": "made…-two",
     "SNAP_USERNAME": "made.up.one",
     "SNAP_PASSWORD": "made…word",
+    "TIKTOK_USERNAME_1": "made.up.tt",
+    "TIKTOK_USERNAME_2": "made.up.tt2",
+    "TIKTOK_USERNAME_4": "after.a.gap",
+    "X_USERNAME_1": "made_up_x",
+    "REDDIT_USERNAME_1": "switched_off",
+    "TELEGRAM_SESSION_1": "made…sion",
     "GROQ_API_KEY_1": "gsk_…0001",
     "GROQ_API_KEY_3": "gsk_…0003",
     "OPENROUTER_API_KEY": "••••",
@@ -101,6 +107,12 @@
     "DISCORD_TOKEN_2": "made…-two",
     "SNAP_USERNAME": "other",
     "SNAP_PASSWORD": "made…word",
+    "TIKTOK_USERNAME_1": "made.up.tt",
+    "TIKTOK_USERNAME_2": "made.up.tt2",
+    "TIKTOK_USERNAME_4": "after.a.gap",
+    "X_USERNAME_1": "made_up_x",
+    "REDDIT_USERNAME_1": "switched_off",
+    "TELEGRAM_SESSION_1": "made…sion",
     "GROQ_API_KEY_1": "gsk_…0001",
     "GROQ_API_KEY_3": "gsk_…0003",
     "OPENROUTER_API_KEY": "••••",
@@ -122,7 +134,7 @@
   "ask": "files",
   "files": {
    "config/instructions.txt": "",
-   "config/.env": "# --- Discord ---\nDISCORD_TOKEN_1=made-up-token-number-one\nDISCORD_PROXY_1=http://user:pass@127.0.0.1:9\nDISCORD_TOKEN_2=made-up-token-number-two\n\n# --- Snapchat ---\nSNAP_USERNAME=other\nSNAP_PASSWORD=made-up-password\n\nGROQ_API_KEY_1=gsk_made_up_key_one_0001\nGROQ_API_KEY_3=gsk_made_up_key_three_0003\nOPENROUTER_API_KEY=short\nMY_OWN=été = \"quoted\" # not a comment\nEMPTY=\n"
+   "config/.env": "# --- Discord ---\nDISCORD_TOKEN_1=made-up-token-number-one\nDISCORD_PROXY_1=http://user:pass@127.0.0.1:9\nDISCORD_TOKEN_2=made-up-token-number-two\n\n# --- Snapchat ---\nSNAP_USERNAME=other\nSNAP_PASSWORD=made-up-password\n\nTIKTOK_USERNAME_1=made.up.tt\nTIKTOK_USERNAME_2=made.up.tt2\nTIKTOK_USERNAME_4=after.a.gap\nX_USERNAME_1=made_up_x\nREDDIT_USERNAME_1=switched_off\nTELEGRAM_SESSION_1=made-up-session\n\nGROQ_API_KEY_1=gsk_made_up_key_one_0001\nGROQ_API_KEY_3=gsk_made_up_key_three_0003\nOPENROUTER_API_KEY=short\nMY_OWN=été = \"quoted\" # not a comment\nEMPTY=\n"
   }
  }
 ]

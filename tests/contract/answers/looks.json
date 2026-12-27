@@ -1,0 +1,97 @@
+[
+ {
+  "ask": "GET /api/appearance",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "background": {
+    "present": true,
+    "name": "background.webp",
+    "size": 26
+   },
+   "font": {
+    "present": true,
+    "name": "font.woff2",
+    "size": 19,
+    "format": "woff2"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/appearance/font",
+  "status": 200,
+  "type": "font/woff2",
+  "heads": {
+   "cache-control": "public, max-age=604800"
+  },
+  "text": "wOF2 not a real one"
+ },
+ {
+  "ask": "GET /api/appearance/background",
+  "status": 200,
+  "type": "image/webp",
+  "heads": {
+   "cache-control": "public, max-age=604800"
+  },
+  "text": "RIFF not a real one either"
+ },
+ {
+  "ask": "DELETE /api/appearance/font",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "font": {
+    "present": false
+   }
+  }
+ },
+ {
+  "ask": "DELETE /api/appearance/other",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown appearance item"
+  }
+ },
+ {
+  "ask": "GET /api/appearance/font",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no font uploaded"
+  }
+ },
+ {
+  "ask": "GET /api/appearance",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "background": {
+    "present": true,
+    "name": "background.webp",
+    "size": 26
+   },
+   "font": {
+    "present": false
+   }
+  }
+ },
+ {
+  "ask": "DELETE /api/appearance/font",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "font": {
+    "present": false
+   }
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/appearance/font.woff2": null
+  }
+ }
+]

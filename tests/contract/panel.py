@@ -5,6 +5,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
+import datetime  # noqa: E402
+import time  # noqa: E402
+
+# The clock contract.py sets, going on from there (rust/src/clock.rs).
+_began, _set = time.monotonic(), float(os.environ["LLMSELFBOT_NOW"])
+time.time = lambda: _set + time.monotonic() - _began
+
+
+class _Date(datetime.date):
+    @classmethod
+    def today(cls):
+        return cls.fromtimestamp(time.time())
+
+
+datetime.date = _Date
 from app import cli  # noqa: E402
 
 cli.bootstrap()

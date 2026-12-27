@@ -1,0 +1,35 @@
+//! The database, the same file as the Python app's (app/utils/db.py). Opened for each question and closed after it, as there:
+//! a backup being put back has to be able to replace the file.
+use crate::paths::Paths;
+use rusqlite::{Connection, OpenFlags, Params, Row, types::ValueRef};
+use std::time::Duration;
+
+pub struct Db(Option<Connection>);
+
+/// No file, or one that can't be opened, reads as an empty one.
+pub fn open(p: &Paths) -> Db {
+    let c = Connection::open_with_flags(p.config("bot_data.db"), OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX).ok();
+    // An account may be writing: wait for it.
+    if let Some(c) = &c { let _ = c.busy_timeout(Duration::from_secs(15)); let _ = c.execute_batch("PRAGMA synchronous=NORMAL"); }
+    Db(c)
+}
+
+impl Db {
+    /// Every row, or nothing when a table or a column isn't there yet.
+    pub fn rows<T>(&self, sql: &str, with: impl Params, f: impl FnMut(&Row) -> rusqlite::Result<T>) -> Vec<T> { self.try_rows(sql, with, f).unwrap_or_default() }
+
+    pub fn try_rows<T>(&self, sql: &str, with: impl Params, f: impl FnMut(&Row) -> rusqlite::Result<T>) -> rusqlite::Result<Vec<T>> {
+        let Some(c) = &self.0 else { return Ok(Vec::new()) };
+        c.prepare(sql)?.query_map(with, f)?.collect()
+    }
+
+    /// One number: 0 when there is nothing to count.
+    pub fn number(&self, sql: &str, with: impl Params) -> i64 { self.rows(sql, with, |r| r.get::<_, Option<i64>>(0)).first().copied().flatten().unwrap_or(0) }
+
+    pub fn has_column(&self, table: &str, column: &str) -> bool { !self.rows("SELECT 1 FROM pragma_table_info(?) WHERE name = ?", (table, column), |_| Ok(())).is_empty() }
+}
+
+/// A person's id as text: Discord's are numbers in the database, and too long for a number in a page.
+pub fn text(r: &Row, i: usize) -> rusqlite::Result<String> {
+    Ok(match r.get_ref(i)? { ValueRef::Integer(n) => n.to_string(), ValueRef::Real(f) => f.to_string(), ValueRef::Text(t) => String::from_utf8_lossy(t).into_owned(), _ => String::new() })
+}

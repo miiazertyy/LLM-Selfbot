@@ -19,7 +19,7 @@ fn extras(f: &'static Value) -> impl Iterator<Item = &'static Value> { f["extras
 fn of_a_provider(f: &Value) -> bool { f["provider"] == true }
 
 /// The value the shipped .env has where a real one goes.
-fn example(v: &str) -> bool { let v = v.trim(); v.is_empty() || LISTS["examples"].as_array().unwrap().iter().any(|k| k == &v.to_lowercase()) || EXAMPLE.is_match(v) }
+pub fn example(v: &str) -> bool { let v = v.trim(); v.is_empty() || LISTS["examples"].as_array().unwrap().iter().any(|k| k == &v.to_lowercase()) || EXAMPLE.is_match(v) }
 
 fn set<'a>(v: &'a Env, k: &str) -> Option<&'a str> { v.get(k).map(|v| v.trim()).filter(|v| !v.is_empty()) }
 

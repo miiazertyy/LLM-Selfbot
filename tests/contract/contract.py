@@ -43,7 +43,9 @@ def environment(data: Path) -> dict:
     keep = {k: v for k, v in os.environ.items()
             if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "COMSPEC", "PATHEXT", "LANG")}
     return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
-            "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret"}
+            "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret",
+            # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
+            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5"}
 
 
 class Running:

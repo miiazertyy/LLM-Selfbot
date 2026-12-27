@@ -1,8 +1,8 @@
 //! The settings: config.yaml, everyone's, with each persona's own on top (app/web/routes/config_routes.py, app/utils/configstore.py).
 //! What there is to set, and how it reads, is settings.json: scripts/shared_tables.py writes it from the Python app's.
-use crate::{env, paths::{Paths, write_whole}, personas, py, reply::{Answer, Done, No, no}, yaml};
+use crate::{clock, env, paths::{Paths, write_whole}, personas, py, reply::{Answer, Done, No, no}, yaml};
 use serde_json::{Map, Value, json};
-use std::{collections::HashSet, fs, sync::{Arc, LazyLock, Mutex, MutexGuard}, time::{SystemTime, UNIX_EPOCH}};
+use std::{collections::HashSet, fs, sync::{Arc, LazyLock, Mutex, MutexGuard}};
 
 pub struct Tables {
     schema: Vec<Value>, descriptions: Map<String, Value>, labels: Map<String, Value>, units: Map<String, Value>, sections: Vec<(String, String)>,
@@ -64,15 +64,13 @@ fn put(v: &mut Value, key: &str, new: Value, over: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()) }
-
 /// Written whole, after a copy in backups. Only the newest forty of those are kept: every slider let go of makes one.
 fn write(p: &Paths, v: &Value) -> Result<(), No> {
     let (path, backups) = (p.config("config.yaml"), p.data.join("backups"));
     let done = (|| {
         if path.is_file() {
             fs::create_dir_all(&backups)?;
-            fs::copy(&path, backups.join(format!("config-{}.yaml", now())))?;
+            fs::copy(&path, backups.join(format!("config-{}.yaml", clock::secs())))?;
             let mut old: Vec<_> = fs::read_dir(&backups)?.flatten().filter(|e| { let n = e.file_name(); let n = n.to_string_lossy(); n.starts_with("config-") && n.ends_with(".yaml") })
                 .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path()))).collect();
             old.sort();
@@ -83,10 +81,21 @@ fn write(p: &Paths, v: &Value) -> Result<(), No> {
     done.or_else(|e: std::io::Error| no(500, format!("The settings could not be saved: {e}")))
 }
 
-/// Which socials are on: both of a social's switches, and one that isn't written down is on.
+/// Which socials are on, in the order they are shown: both of a social's switches, and one that isn't written down is on.
 fn socials(v: &Value) -> Vec<bool> {
     let on = |s: Option<&Value>| s.and_then(|s| s.as_object()?.get("enabled")).is_none_or(py::truthy);
     TABLES.socials.iter().map(|(name, service)| on(v.get(name)) && on(get(v, &format!("services.{service}")))).collect()
+}
+
+/// The names of the ones that are on. Settings that can't be read switch nothing off.
+pub fn socials_on(p: &Paths) -> Vec<&'static str> {
+    let on = base(p).map(|v| socials(&v)).unwrap_or(vec![true; TABLES.socials.len()]);
+    TABLES.socials.iter().zip(on).filter(|(_, on)| *on).map(|((n, _), _)| n.as_str()).collect()
+}
+
+pub fn socials_answer(p: &Paths) -> Answer {
+    let on = socials_on(p);
+    Ok(json!({ "on": TABLES.socials.iter().map(|(n, _)| (n.clone(), on.contains(&n.as_str()).into())).collect::<Map<_, _>>() }).into())
 }
 
 /// The persona the page names: one that exists, or none for everyone.
@@ -265,7 +274,7 @@ pub fn set_instructions(p: &Paths, body: &Value) -> Answer {
     let text = match &body["text"] { Value::Null => "", Value::String(s) => s, _ => return no(400, "text must be text") };
     let _one = hold();
     let (path, backups) = (p.config("instructions.txt"), p.data.join("backups"));
-    let done = fs::create_dir_all(&backups).and_then(|_| if path.exists() { fs::copy(&path, backups.join(format!("instructions-{}.txt", now()))).map(|_| ()) } else { Ok(()) }).and_then(|_| write_whole(&path, text));
+    let done = fs::create_dir_all(&backups).and_then(|_| if path.exists() { fs::copy(&path, backups.join(format!("instructions-{}.txt", clock::secs()))).map(|_| ()) } else { Ok(()) }).and_then(|_| write_whole(&path, text));
     if let Err(e) = done { return no(500, e.to_string()) }
     Ok(Done(json!({ "ok": true }), Some(json!({ "what": "instructions" }))))
 }

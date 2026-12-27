@@ -113,6 +113,9 @@ jobs:
           rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
           rustup target add aarch64-apple-darwin aarch64-apple-ios aarch64-linux-android aarch64-unknown-linux-gnu
 
+      # Without the database's own C code, which needs each system's compiler.
       - name: Check
         working-directory: rust
-        run: for t in aarch64-apple-darwin aarch64-apple-ios aarch64-linux-android aarch64-unknown-linux-gnu; do echo "== $t"; cargo check --locked --lib --bins --target $t || exit 1; done
+        env:
+          SQLITE3_LIB_DIR: ${{ runner.temp }}
+        run: for t in aarch64-apple-darwin aarch64-apple-ios aarch64-linux-android aarch64-unknown-linux-gnu; do echo "== $t"; cargo check --locked --no-default-features --lib --bins --target $t || exit 1; done

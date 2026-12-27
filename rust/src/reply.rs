@@ -40,6 +40,6 @@ pub fn takes(h: &HeaderMap, what: &str) -> bool {
 }
 
 /// A number in an address that is not one, in FastAPI's own words.
-pub fn not_a_number(name: &str, got: &str) -> No {
-    No(StatusCode::UNPROCESSABLE_ENTITY, json!([{ "type": "int_parsing", "loc": ["path", name], "msg": "Input should be a valid integer, unable to parse string as an integer", "input": got }]))
+pub fn not_a_number(place: &str, name: &str, got: &str) -> No {
+    No(StatusCode::UNPROCESSABLE_ENTITY, json!([{ "type": "int_parsing", "loc": [place, name], "msg": "Input should be a valid integer, unable to parse string as an integer", "input": got }]))
 }
