@@ -54,6 +54,14 @@ has today:
   itself out again while it moves gets rewritten.
 - Nothing is drawn while the window is hidden, and what the interface shows arrives by event, not by asking over and over.
 
+And it has to be yours to change, everywhere it makes sense:
+
+- **Voices:** pitch, speed and effects for each one, mixes of two, and voices brought from a file. In Call Bot today.
+- **Personalities, words and setups:** your own, saved to one file and opened from one. In Call Bot today.
+- **Providers:** any that speaks the OpenAI way, added in the panel. In the Python app today.
+- What gets shared never holds a key, a token, a device, a person or a chat. A file from someone else can only add to
+  those lists: it can't turn anything on, and a voice from outside is tried in a separate process first.
+
 ### Call Bot
 
 Built and tested by the workflow "Call Bot": the unit tests, and real calls between two virtual speakers with stand-ins
@@ -63,9 +71,10 @@ machine:
 | | Processor | Memory |
 | --- | --- | --- |
 | Turned off | 0.00% | 22 MB |
+| Window open, turned off | 0.02% | 66 MB |
 | On, quiet call | 0.08% | 929 MB |
-| On, people talk without a break | 9.3% | 1082 MB |
-| It answers three times in a row | 26% | 1152 MB |
+| On, people talk without a break | 9 to 12% | 1082 MB |
+| It answers three times in a row | 23 to 26% | 1152 MB |
 | On, nobody said anything for 5 minutes | 0.05% | 42 MB |
 
 The first version kept its gigabyte the whole time. On the owner's PC it took 2 to 3% in a call, and that has to be

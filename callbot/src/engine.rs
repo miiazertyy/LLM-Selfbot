@@ -1,5 +1,5 @@
 //! Hears the call, asks the model, talks back.
-use crate::{acting, audio, brain::{self, Brain, Model, Question}, calls::{self, Answer}, people::{self, Look, People}, piper, screen::{self, Eyes, Found, Picture}, settings::{Chatty, SUPER, Settings, plain, voice}};
+use crate::{acting, audio, brain::{self, Brain, Model, Question}, calls::{self, Answer}, files, own::{self, Made, Own}, people::{self, Look, People}, piper, screen::{self, Eyes, Found, Picture}, settings::{Chatty, SUPER, Settings, Voice, plain}};
 use sherpa_onnx::{GenerationConfig, OfflineRecognizer, OfflineRecognizerConfig, OfflineTts, OfflineTtsConfig, SpeakerEmbeddingExtractor, SpeakerEmbeddingExtractorConfig, VadModelConfig, VoiceActivityDetector};
 use std::{
     collections::{HashMap, HashSet, VecDeque}, fs, io::{Read, Write}, path::{Path, PathBuf},
@@ -52,6 +52,9 @@ pub struct Shared {
     pub reloading: bool,
     pub reloaded: String, // what the last reload found
     pub screen: Found,
+    pub bringing: bool, // looking at a file you opened
+    pub brought: Option<Result<String, String>>, // how that went
+    pub before: Option<Box<Settings>>, // what you had before you opened someone's setup
     pub preview: Option<Arc<Picture>>, // what it sees right now, only taken while you're looking at the app
     history: VecDeque<String>,
     next_id: u64,
@@ -59,7 +62,7 @@ pub struct Shared {
 
 struct Line { who: String, text: String, force: bool, react: bool }
 enum Eye { Watch(String), Unwatch(String), Snap(Sender<Option<Picture>>), Look, Sound }
-enum Mouth { Say { text: String, cut: u64, id: u64 }, Preview(&'static str), Warm, Rest, Nap }
+enum Mouth { Say { text: String, cut: u64, id: u64 }, Preview(Box<Settings>, String), Warm, Rest, Nap }
 /// A call it picked up by itself, so it also has to end it.
 struct Call { since: Instant, said_bye: bool, alone: Option<Instant> }
 
@@ -113,7 +116,7 @@ impl Engine {
             home: home.into(), settings: Mutex::new(settings), settings_path, brain: Arc::new(Brain::new(home)?),
             shared: Mutex::new(Shared {
                 state: State::Off, detail: String::new(), muted: false, thinking: false, talking: false, heard_any: false, heard_once: false, talked_once: false, outputs: vec![], rang: vec![], on_since: Instant::now(),
-                events: VecDeque::new(), models: None, trials: HashMap::new(), downloads: HashMap::new(), saying: String::new(), saying_id: 0, reloading: false, reloaded: String::new(), screen: Found::default(), preview: None, history: VecDeque::new(), next_id: 0,
+                events: VecDeque::new(), models: None, trials: HashMap::new(), downloads: HashMap::new(), saying: String::new(), saying_id: 0, reloading: false, reloaded: String::new(), screen: Found::default(), bringing: false, brought: None, before: None, preview: None, history: VecDeque::new(), next_id: 0,
             }),
             run: 0.into(), cut: 0.into(), level_call: 0.into(), level_bot: 0.into(), last_loud: 0.into(), called_at: 0.into(), spoke_at: 0.into(), peeking: 0.into(), eyes, people: Mutex::new(people), looks: Default::default(), rings_work: false.into(), rings_at: OnceLock::new(), sound_at: 0.into(), nap_after: 300_000.into(),
             inbox, mouth, wake: OnceLock::new(),
@@ -144,6 +147,7 @@ impl Engine {
         };
         if before == after { return }
         if let Err(e) = after.save(&self.settings_path) { self.note(format!("Couldn't save your settings: {e}"), None) }
+        if (&before.voice, &before.voices) != (&after.voice, &after.voices) && self.shared().state == State::On { let _ = self.mouth.send(Mouth::Warm); } // so its next line doesn't have to wait
         if before.ears != after.ears && matches!(self.shared().state, State::On | State::Loading) { self.stop(); self.start() }
         self.changed();
     }
@@ -267,9 +271,10 @@ impl Engine {
     fn hear(self: &Arc<Self>, run: u64) -> Result<(), String> {
         self.find_devices();
         let mut ears = Some(self.load_ears(run)?);
-        let file = voice(&self.settings().voice).file;
-        if !self.has_voice(file) {
-            self.fetch_voice(file, |p| {
+        let s = self.settings();
+        let file = s.voice_of(&s.voice).file;
+        if !self.has_voice(&file) {
+            self.fetch_voice(&file, |p| {
                 self.shared().detail = format!("Downloading its voice, first time only ({p}%)");
                 self.changed();
                 self.current(run)
@@ -690,6 +695,7 @@ impl Engine {
     // ---------- voice ----------
     /// `text` can have [shout], [whisper] and so on in it. The chat only shows the words.
     fn speak(&self, text: String, by_you: bool, secs: f32, saw: Option<String>) {
+        let text = if by_you { text } else { self.settings().bleep(&text) };
         let (bits, volume) = acting::read(&text);
         if volume != 0 { // someone asked it to be louder or quieter from now on
             let v = { let mut s = lock(&self.settings); s.volume = (s.volume as i32 + 15 * volume.signum()).clamp(5, 100) as u32; let _ = s.save(&self.settings_path); s.volume };
@@ -704,15 +710,16 @@ impl Engine {
         let _ = self.mouth.send(Mouth::Say { text, cut: self.cut.load(SeqCst), id });
     }
     pub fn say(&self, text: &str) { let t = text.trim(); if !t.is_empty() { self.speak(t.chars().take(600).collect(), true, 0.0, None) } }
-    pub fn preview(&self, id: &'static str) { let _ = self.mouth.send(Mouth::Preview(id)); }
+    /// Lets you hear a voice, with settings that don't have to be saved yet.
+    pub fn preview(&self, s: Settings, id: &str) { let _ = self.mouth.send(Mouth::Preview(Box::new(s), id.into())); }
     pub fn has_voice(&self, file: &str) -> bool { if file == people::MODEL { return self.home.join("models/people.onnx").exists() } self.home.join("voices").join(file).join(if file == SUPER { "voice.bin" } else { "voice.json" }).exists() }
 
-    pub fn get_voice(self: &Arc<Self>, file: &'static str) {
+    pub fn get_voice(self: &Arc<Self>, file: &str) {
         self.shared().downloads.insert(file.into(), Ok(0));
-        let me = self.clone();
+        let (me, file) = (self.clone(), file.to_string());
         std::thread::spawn(move || {
-            let done = me.fetch_voice(file, |p| { me.shared().downloads.insert(file.into(), Ok(p)); me.changed(); true });
-            { let mut s = me.shared(); match done { Ok(_) => { s.downloads.remove(file); } Err(e) => { s.downloads.insert(file.into(), Err(e)); } } }
+            let done = me.fetch_voice(&file, |p| { me.shared().downloads.insert(file.clone(), Ok(p)); me.changed(); true });
+            { let mut s = me.shared(); match done { Ok(_) => { s.downloads.remove(&file); } Err(e) => { s.downloads.insert(file, Err(e)); } } }
             me.changed();
         });
     }
@@ -732,41 +739,128 @@ impl Engine {
         piper::settle(&dir)
     }
 
-    fn load_voice(&self, file: &str) -> Result<OfflineTts, String> {
+    // ---------- your own voices and files ----------
+    /// Opens the files you dropped on the window, or asks for one. A Piper voice is two files, so its .json doesn't count.
+    pub fn open_files(self: &Arc<Self>, dropped: Vec<PathBuf>) {
+        let me = self.clone();
+        std::thread::spawn(move || {
+            let list = if dropped.is_empty() { files::open().into_iter().collect() } else { dropped };
+            let twin = |p: &Path| list.iter().any(|q| q != p && p.with_extension("") == *q);
+            for p in list.iter().filter(|p| !twin(p)) {
+                me.shared().bringing = true;
+                me.changed();
+                let done = me.bring(p);
+                { let mut s = me.shared(); (s.bringing, s.brought) = (false, Some(done)); }
+                me.changed();
+            }
+        });
+    }
+    /// Asks where, then writes it there.
+    pub fn save_file(self: &Arc<Self>, name: &str, text: Result<String, String>) {
+        let (me, name) = (self.clone(), name.to_string());
+        std::thread::spawn(move || {
+            let done = match text { Err(e) => Err(e), Ok(t) => match files::save(&name) { None => return, Some(p) => fs::write(&p, t).map(|_| format!("Saved as {}", p.file_name().unwrap_or_default().to_string_lossy())).map_err(|e| format!("Couldn't save it: {e}")) } };
+            me.shared().brought = Some(done);
+            me.changed();
+        });
+    }
+    /// Reads one file: a Piper voice, a Supertonic one, a way to act, or a whole setup.
+    pub fn bring(self: &Arc<Self>, path: &Path) -> Result<String, String> {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let stem = name.split('.').next().unwrap_or("voice").to_string();
+        let is = |e: &str| name.to_lowercase().ends_with(e);
+        if is(".onnx") || is(".onnx.json") {
+            let o = self.bring_piper(&if is(".json") { path.with_extension("") } else { path.into() }, &stem)?;
+            let done = format!("{} is here, and it's the voice now", o.name);
+            self.update(|s| { s.voice = o.id.clone(); s.voices.push(o) });
+            return Ok(done)
+        }
+        if fs::metadata(path).map_err(|e| e.to_string())?.len() > 30_000_000 { return Err("That file is too big to be one of these".into()) }
+        let text = fs::read_to_string(path).map_err(|_| "That file isn't one the app can read")?;
+        let mut done = Err(String::new());
+        let before = self.settings();
+        self.update(|s| done = own::unpack(&text, &stem, s, &self.home));
+        if done.is_ok() { self.shared().before = Some(Box::new(before)) }
+        done
+    }
+    /// Back to how it was before the last file. The voices that came with it stay in the list.
+    pub fn put_back(self: &Arc<Self>) {
+        let Some(old) = self.shared().before.take() else { return };
+        self.update(|s| { let voices = std::mem::take(&mut s.voices); *s = Settings { ears: s.ears.clone(), mouth: s.mouth.clone(), model: s.model.clone(), latency: s.latency.clone(), voices, ..*old } });
+    }
+    fn bring_piper(&self, from: &Path, stem: &str) -> Result<Own, String> {
+        let about = [from.with_extension("onnx.json"), from.with_extension("json")].into_iter().find_map(|p| fs::read_to_string(p).ok()).ok_or("A Piper voice is two files. Put its .onnx.json next to the .onnx")?;
+        if !from.exists() { return Err("A Piper voice is two files. Put its .onnx next to the .onnx.json".into()) }
+        let f = piper::Facts::read(&about, stem)?;
+        let o = Own { id: own::new_id(&f.name, &self.settings().voices), name: f.name, about: f.about, kind: Made::Piper { french: f.french, speaker: 0, speakers: f.speakers } };
+        let dir = self.home.join("voices").join(&o.id);
+        let put = || -> Result<(), String> {
+            fs::create_dir_all(&dir).and_then(|_| fs::copy(from, dir.join("raw.onnx"))).and_then(|_| fs::write(dir.join("raw.json"), &about)).map_err(|e| e.to_string())?;
+            piper::settle(&dir)?;
+            // A file that only looks like a voice can take the whole program down with it, so another one tries it first.
+            let me = std::env::current_exe().map_err(|e| e.to_string())?;
+            let mut child = std::process::Command::new(me).arg("--try-voice").arg(&dir).arg(self.home.join("speech")).spawn().map_err(|e| e.to_string())?;
+            let t = Instant::now();
+            let ok = loop {
+                if let Some(s) = child.try_wait().map_err(|e| e.to_string())? { break s.success() }
+                if t.elapsed() > Duration::from_secs(60) { let _ = (child.kill(), child.wait()); break false }
+                std::thread::sleep(Duration::from_millis(50));
+            };
+            if ok { Ok(()) } else { Err("That voice doesn't work here. It has to be a Piper voice.".into()) }
+        };
+        if let Err(e) = put() { drop_files(&dir); return Err(e) }
+        Ok(o)
+    }
+    /// Takes away one of your voices, and its files.
+    pub fn forget_voice(self: &Arc<Self>, id: &str) {
+        let s = self.settings();
+        let Some(o) = s.voices.iter().find(|o| o.id == id && o.sane()) else { return };
+        self.update(|s| { s.voices.retain(|v| v.id != id); s.tune.remove(id); });
+        match o.kind { Made::Style => { let _ = fs::remove_file(own::mine(&self.home).join(format!("{id}.json"))); } Made::Piper { .. } => drop_files(&self.home.join("voices").join(id)), _ => {} }
+    }
+    pub fn voice_file(&self, id: &str) -> Result<String, String> {
+        let v = self.settings().every_voice().into_iter().find(|v| v.id == id && v.file == SUPER).ok_or("Only natural voices can be saved as a file")?;
+        let own = self.settings().voices.into_iter().find(|o| o.id == id).unwrap_or(Own { id: id.into(), name: v.name.into(), about: v.about.into(), kind: Made::Mix { a: v.speaker, b: v.speaker, share: 0.0 } });
+        own::pack_voice(&own, &self.home)
+    }
+    pub fn setup_file(&self) -> String { own::pack_setup(&self.settings(), &self.home) }
+
+    fn load_voice(&self, file: &str, own: &[Own]) -> Result<OfflineTts, String> {
         if !self.has_voice(file) { return Err("that voice isn't downloaded yet".into()) }
         let at = |p: PathBuf| Some(p.to_string_lossy().into_owned());
         let voices = self.home.join("voices");
         let mut c = OfflineTtsConfig::default();
         if file == SUPER {
+            let mut style = "voice.bin";
+            if own.iter().any(Own::natural) { // the app's ten and yours, in a file next to it
+                let all = fs::read(voices.join(SUPER).join(style)).ok().and_then(|b| own::with_mine(&b, own, &own::mine(&self.home))).ok_or("the natural voices' files look damaged")?;
+                style = "mine.bin";
+                fs::write(voices.join(SUPER).join(style), all).map_err(|e| e.to_string())?;
+            }
             let f = |n: &str| at(voices.join(SUPER).join(n));
             let m = &mut c.model.supertonic;
             (m.duration_predictor, m.text_encoder, m.vector_estimator, m.vocoder) = (f("duration_predictor.int8.onnx"), f("text_encoder.int8.onnx"), f("vector_estimator.int8.onnx"), f("vocoder.int8.onnx"));
-            (m.tts_json, m.unicode_indexer, m.voice_style) = (f("tts.json"), f("unicode_indexer.bin"), f("voice.bin"));
+            (m.tts_json, m.unicode_indexer, m.voice_style) = (f("tts.json"), f("unicode_indexer.bin"), f(style));
             c.model.num_threads = 4;
             return OfflineTts::create(&c).ok_or_else(|| "that voice's files look damaged".into())
         }
-        c.model.vits.model = at(voices.join(file).join("model.onnx"));
-        c.model.vits.tokens = at(voices.join(file).join("tokens.txt"));
-        c.model.vits.data_dir = at(self.home.join("speech"));
-        if let Some(f) = piper::feel(&voices.join(file)) { (c.model.vits.noise_scale, c.model.vits.noise_scale_w) = f }
-        c.model.num_threads = 2;
-        OfflineTts::create(&c).ok_or_else(|| "that voice's files look damaged".into())
+        piper_voice(&voices.join(file), &self.home.join("speech")).ok_or_else(|| "that voice's files look damaged".into())
     }
 
     fn talk(&self, jobs: Receiver<Mouth>) {
-        let mut loaded: Option<(&'static str, OfflineTts)> = None;
+        let mut loaded: Option<(String, OfflineTts)> = None;
         while let Ok(job) = jobs.recv() {
-            let here = matches!(job, Mouth::Preview(_));
+            let here = matches!(job, Mouth::Preview(..));
             let done = match job {
                 Mouth::Rest => { if self.shared().state != State::On { loaded = None } Ok(()) }
                 Mouth::Nap => { loaded = None; Ok(()) }
-                Mouth::Warm => self.voice_for(&mut loaded, &self.settings().voice).map(|_| ()),
-                Mouth::Preview(id) => {
-                    let line = if !id.starts_with("en") { "Salut ! Si tu m'entends, c'est que ça marche." } else { "Hey! If you can hear me, it works." };
-                    self.utter(&mut loaded, id, line, None)
+                Mouth::Warm => { let s = self.settings(); self.voice_for(&mut loaded, &s, &s.voice_of(&s.voice)).map(|_| ()) }
+                Mouth::Preview(s, id) => {
+                    let line = if s.voice_of(&id).lang != "English" { "Salut ! Si tu m'entends, c'est que ça marche." } else { "Hey! If you can hear me, it works." };
+                    self.utter(&mut loaded, &s, &id, line, None)
                 }
                 Mouth::Say { text, cut, id } => {
-                    let r = if self.cut.load(SeqCst) == cut { self.utter(&mut loaded, &self.settings().voice, &text, Some(cut)) } else { Ok(()) };
+                    let r = if self.cut.load(SeqCst) == cut { let s = self.settings(); self.utter(&mut loaded, &s, &s.voice, &text, Some(cut)) } else { Ok(()) };
                     let mut s = self.shared();
                     if s.saying_id == id { s.saying.clear() }
                     r
@@ -778,25 +872,27 @@ impl Engine {
         }
     }
 
-    fn voice_for<'a>(&self, loaded: &'a mut Option<(&'static str, OfflineTts)>, id: &str) -> Result<&'a OfflineTts, String> {
-        let file = voice(id).file;
-        if loaded.as_ref().is_none_or(|l| l.0 != file) { *loaded = Some((file, self.load_voice(file)?)) }
+    fn voice_for<'a>(&self, loaded: &'a mut Option<(String, OfflineTts)>, s: &Settings, v: &Voice) -> Result<&'a OfflineTts, String> {
+        // yours are loaded together with the app's natural ones, so a changed mix means loading them again
+        let mut key = v.file.to_string();
+        if v.file == SUPER { for o in s.voices.iter().filter(|o| o.natural()) { key += &format!("|{} {:?}", o.id, o.kind) } }
+        if loaded.as_ref().is_none_or(|l| l.0 != key) { *loaded = None; *loaded = Some((key, self.load_voice(&v.file, &s.voices)?)) }
         loaded.as_ref().map(|l| &l.1).ok_or_else(|| "no voice".into())
     }
 
     /// `cut: None` is a preview: only in your own headphones.
-    fn utter(&self, loaded: &mut Option<(&'static str, OfflineTts)>, id: &str, text: &str, cut: Option<u64>) -> Result<(), String> {
-        let tts = self.voice_for(loaded, id)?;
-        let s = self.settings();
+    fn utter(&self, loaded: &mut Option<(String, OfflineTts)>, s: &Settings, id: &str, text: &str, cut: Option<u64>) -> Result<(), String> {
+        let (v, tune) = (s.voice_of(id), s.tune_of(id));
+        let tts = self.voice_for(loaded, s, &v)?;
         let text = text.replace('\0', "");
         let french = is_french(&acting::words(&text));
         let parts: Vec<(String, acting::Mood, GenerationConfig)> = acting::read(&text).0.into_iter().flat_map(|b| {
-            let (line, c) = lines_for(id, &b.text, s.speed * b.speed, french);
+            let (line, c) = lines_for(&v, &s.say_it(&b.text), s.speed * b.speed / acting::ratio(tune.pitch), french);
             pieces(&line).into_iter().map(move |t| (t, b.mood, c.clone())).collect::<Vec<_>>()
         }).collect();
         let make = |(t, mood, c): &(String, acting::Mood, GenerationConfig)| tts.generate_with_config(t, c, None::<fn(&[f32], f32) -> bool>).map(|x| {
             let (rate, k) = (x.sample_rate() as u32, acting::gain(*mood));
-            (acting::act(x.samples().to_vec(), rate, *mood).into_iter().map(|v| v * k).collect::<Vec<f32>>(), rate)
+            (acting::dress(acting::act(x.samples().to_vec(), rate, *mood), rate, tune.pitch, tune.fx).into_iter().map(|v| v * k).collect::<Vec<f32>>(), rate)
         });
         let stopped = || cut.is_some_and(|c| self.cut.load(SeqCst) != c);
         let mut parts = parts.into_iter();
@@ -828,9 +924,29 @@ impl Engine {
     }
 }
 
+/// A light voice, from its folder.
+fn piper_voice(dir: &Path, speech: &Path) -> Option<OfflineTts> {
+    let at = |p: PathBuf| Some(p.to_string_lossy().into_owned());
+    let mut c = OfflineTtsConfig::default();
+    (c.model.vits.model, c.model.vits.tokens, c.model.vits.data_dir) = (at(dir.join("model.onnx")), at(dir.join("tokens.txt")), at(speech.into()));
+    if let Some(f) = piper::feel(dir) { (c.model.vits.noise_scale, c.model.vits.noise_scale_w) = f }
+    c.model.num_threads = 2;
+    OfflineTts::create(&c)
+}
+/// The program can be asked to only try a voice file, and to end with 0 if it really says something.
+pub fn try_voice(args: &[String]) {
+    let [_, what, voice, speech] = args else { return };
+    if what != "--try-voice" { return }
+    unsafe { windows_sys::Win32::System::Diagnostics::Debug::SetErrorMode(3) }; // no window about it if it crashes
+    std::process::exit(!can_speak(voice.as_ref(), speech.as_ref()) as i32)
+}
+fn can_speak(dir: &Path, speech: &Path) -> bool {
+    piper_voice(dir, speech).and_then(|t| t.generate_with_config("Bonjour, un, deux, trois.", &GenerationConfig { speed: 1.0, ..Default::default() }, None::<fn(&[f32], f32) -> bool>)).is_some_and(|x| x.samples().len() > x.sample_rate() as usize / 3 && audio::rms(x.samples()) > 0.003)
+}
+fn drop_files(dir: &Path) { for f in ["raw.onnx", "raw.json", "model.onnx", "tokens.txt", "voice.json"] { let _ = fs::remove_file(dir.join(f)); } let _ = fs::remove_dir(dir); }
+
 /// The words and settings a voice needs. The natural voices speak both languages, so they get told which one this is.
-pub fn lines_for(id: &str, text: &str, speed: f32, french: bool) -> (String, GenerationConfig) {
-    let v = voice(id);
+pub fn lines_for(v: &Voice, text: &str, speed: f32, french: bool) -> (String, GenerationConfig) {
     if v.file != SUPER { return (pronounce(&acting::words(text), v.lang), GenerationConfig { speed, sid: v.speaker, ..Default::default() }) }
     let extra = HashMap::from([("lang".to_string(), serde_json::json!(if french { "fr" } else { "en" }))]);
     (pronounce(text, if french { "French" } else { "English" }), GenerationConfig { speed: speed * 1.05, sid: v.speaker, num_steps: 5, extra: Some(extra), ..Default::default() })

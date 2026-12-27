@@ -5,6 +5,8 @@ pub mod calls;
 pub mod commands;
 pub mod credits;
 pub mod engine;
+pub mod files;
+pub mod own;
 pub mod people;
 pub mod piper;
 pub mod screen;

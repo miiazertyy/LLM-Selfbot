@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"] // no console behind the window
-use callbot::{engine::Engine, ui};
+use callbot::{engine::{self, Engine}, ui};
 use eframe::egui;
 use std::{path::PathBuf, sync::{Arc, atomic::{AtomicBool, Ordering}}};
 use windows_sys::Win32::{Foundation::{ERROR_ALREADY_EXISTS, GetLastError, HWND, LPARAM}, System::Threading::*, UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*}};
@@ -18,6 +18,7 @@ unsafe extern "system" fn raise(w: HWND, _: LPARAM) -> i32 {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    engine::try_voice(&args);
     let test = args.iter().position(|a| a == "--settings").and_then(|i| args.get(i + 1)).map(PathBuf::from);
     unsafe {
         CreateMutexW(std::ptr::null(), 0, wide(if test.is_some() { "CallBotTest" } else { "CallBot" }).as_ptr());

@@ -20,6 +20,25 @@ pub fn settle(dir: &Path) -> Result<(), String> {
     fs::rename(dir.join("raw.onnx"), dir.join("model.onnx")).and_then(|_| fs::rename(dir.join("raw.json"), dir.join("voice.json"))).map_err(|e| e.to_string())
 }
 
+/// What a voice file says about itself.
+#[derive(Debug, PartialEq)]
+pub struct Facts { pub name: String, pub about: String, pub french: bool, pub speakers: i32 }
+impl Facts {
+    /// `stem` is the file's name, often "fr_FR-siwis-medium".
+    pub fn read(text: &str, stem: &str) -> Result<Self, String> {
+        let j: Value = serde_json::from_str(text).map_err(|_| "Its .onnx.json isn't one from Piper")?;
+        let speaks = j["espeak"]["voice"].as_str().or(j["language"]["code"].as_str()).unwrap_or("");
+        if !j["phoneme_id_map"].is_object() || speaks.is_empty() { return Err("Its .onnx.json isn't one from Piper".into()) }
+        let french = speaks.starts_with("fr");
+        if !french && !speaks.starts_with("en") { return Err(format!("That voice speaks {}. The app only knows how French and English words sound.", j["language"]["name_english"].as_str().unwrap_or("another language"))) }
+        if j["phoneme_type"].as_str().is_some_and(|t| t != "espeak") { return Err("That voice reads its words in a way the app doesn't know".into()) }
+        let part = stem.split('-').nth(1).unwrap_or(stem).replace('_', " ");
+        let name = part.chars().next().map(|c| c.to_uppercase().collect::<String>() + &part[c.len_utf8()..]).unwrap_or_default();
+        let speakers = j["num_speakers"].as_i64().unwrap_or(1).clamp(1, 2000) as i32;
+        Ok(Self { name, about: if speakers > 1 { format!("{speakers} voices in one") } else { "brought".into() }, french, speakers })
+    }
+}
+
 /// How much it varies its voice, as its makers set it.
 pub fn feel(dir: &Path) -> Option<(f32, f32)> {
     let j: Value = serde_json::from_str(&fs::read_to_string(dir.join("voice.json")).ok()?).ok()?;
@@ -63,6 +82,10 @@ mod tests {
         let model = fs::read(dir.join("model.onnx")).unwrap();
         assert!(model.starts_with(b"modelr\x12\x0a\x0amodel_type\x12\x04vits") && model.windows(5).any(|w| w == b"22050"));
         assert_eq!(feel(&dir), Some((0.5, 0.333)));
+        let facts = |lang: &str, stem: &str| Facts::read(&format!(r#"{{"phoneme_id_map":{{}},"num_speakers":2,"espeak":{{"voice":"{lang}"}},"language":{{"name_english":"German"}}}}"#), stem);
+        assert_eq!(facts("fr-fr", "fr_FR-élo_x-medium").unwrap(), Facts { name: "Élo x".into(), about: "2 voices in one".into(), french: true, speakers: 2 });
+        assert_eq!(facts("en-us", "amy").unwrap().name, "Amy");
+        assert!(facts("de", "x").unwrap_err().contains("German") && Facts::read("{}", "x").is_err());
         for f in ["model.onnx", "tokens.txt", "voice.json"] { let _ = fs::remove_file(dir.join(f)); }
         let _ = fs::remove_dir(dir);
     }

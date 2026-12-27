@@ -1,11 +1,12 @@
 //! Everything you can change, saved to settings.json. What people say is never saved.
-use crate::calls;
+use crate::{acting::Fx, calls, own::{self, Act, Made, Own}};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{borrow::Cow, collections::BTreeMap, fs, path::Path};
 
 /// A way to act. Some only make sense if it also talks more or less, or remembers more of the call.
 pub struct Preset { pub name: &'static str, pub text: &'static str, talks: Option<Chatty>, whole_call: bool }
 const fn p(name: &'static str, text: &'static str) -> Preset { Preset { name, text, talks: None, whole_call: false } }
+impl Preset { pub fn act(&self) -> Act { Act { name: self.name.into(), text: self.text.into(), talks: self.talks, whole_call: self.whole_call } } }
 pub const PRESETS: [Preset; 7] = [
     p("Funny", "You're one of the people in this call, and the funny one. Short, direct and quick. You can tease people, but no hate and no threats."),
     p("Roaster", "You roast everyone, yourself included. One quick comeback at a time. Never about someone's origin, religion, body or family, and no threats."),
@@ -21,6 +22,11 @@ const OLD_HELPER: &str = "You're here to help. You answer questions clearly in o
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum Chatty { Named, Normal, Lots }
+
+/// What you changed about one voice.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug, Default)]
+#[serde(default)]
+pub struct Tune { pub pitch: f32, pub fx: Fx } // pitch in semitones: 12 is an octave up
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 #[serde(default)]
@@ -47,6 +53,11 @@ pub struct Settings {
     pub discord: String, // which Discord the bot's account is on
     pub whole_call: bool, // keeps the whole call in mind, not only the last few minutes
     pub calls: calls::Rules,
+    pub voices: Vec<Own>, // the ones you made or brought
+    pub tune: BTreeMap<String, Tune>, // per voice
+    pub acts: Vec<Act>, // your own ways to act
+    pub words: Vec<(String, String)>, // a word, and how to say it
+    pub never: String, // words it never says, with commas
     pub ready: bool, // everything on the first-start list worked once
     pub version: u32,
 }
@@ -76,6 +87,11 @@ impl Default for Settings {
             discord: "Discord".into(),
             whole_call: false,
             calls: calls::Rules::default(),
+            voices: vec![],
+            tune: BTreeMap::new(),
+            acts: vec![],
+            words: vec![],
+            never: String::new(),
             ready: false,
             version: 3,
         }
@@ -112,18 +128,44 @@ impl Settings {
         if self.persona == OLD_FUNNY { self.persona = PRESETS[0].text.into() }
         if self.persona == OLD_HELPER { self.persona = PRESETS[4].text.into() }
         if !DISCORDS.iter().any(|d| d.0 == self.discord) { self.discord = DISCORDS[0].0.into() }
-        if !VOICES.iter().any(|v| v.id == self.voice) { self.voice = Self::default().voice }
+        self.voices.retain(Own::sane);
+        self.voices.truncate(50);
+        self.voices = self.voices.into_iter().map(Own::tidy).collect();
+        self.acts.truncate(50);
+        self.acts = self.acts.into_iter().map(Act::tidy).collect();
+        self.words.truncate(200);
+        for (a, b) in &mut self.words { for t in [a, b] { if t.len() > 200 { *t = own::short(t, 100) } } }
+        if self.persona.len() > 8000 { self.persona = self.persona.chars().take(2000).collect() }
+        for t in self.tune.values_mut() { t.pitch = if t.pitch.is_finite() { t.pitch.clamp(-6.0, 6.0) } else { 0.0 } }
+        self.tune.retain(|_, t| *t != Tune::default());
+        if !self.every_voice().iter().any(|v| v.id == self.voice) { self.voice = Self::default().voice }
         self.speed = if self.speed.is_finite() { self.speed.clamp(0.6, 1.6) } else { 1.0 };
         self
     }
 
-    pub fn act_like(&mut self, new: &Preset) {
-        let old = PRESETS.iter().find(|x| x.text == self.persona);
+    pub fn act_like(&mut self, new: &Act) {
+        let old = self.every_act().into_iter().find(|x| x.text == self.persona);
         if old.is_some_and(|o| o.talks == Some(self.chatty)) { self.chatty = Chatty::Normal } // the last one had set that
         if let Some(t) = new.talks { self.chatty = t }
         self.whole_call = new.whole_call;
-        self.persona = new.text.into();
+        self.persona = new.text.clone();
     }
+    /// The app's ways to act, then yours.
+    pub fn every_act(&self) -> Vec<Act> { PRESETS.iter().map(Preset::act).chain(self.acts.iter().cloned()).collect() }
+    /// The app's voices, then yours. Your natural ones come right after the app's ten in the engine, in this order.
+    pub fn every_voice(&self) -> Vec<Voice> {
+        let mut n = own::NATURAL;
+        VOICES.iter().cloned().chain(self.voices.iter().map(|o| {
+            let (file, speaker, lang) = match o.kind { Made::Piper { french, speaker, .. } => (o.id.clone().into(), speaker, if french { "French" } else { "English" }), _ => { n += 1; (SUPER.into(), n - 1, "Natural") } };
+            Voice { id: o.id.clone().into(), file, speaker, name: o.name.clone().into(), lang, about: o.about.clone().into() }
+        })).collect()
+    }
+    pub fn voice_of(&self, id: &str) -> Voice { self.every_voice().into_iter().find(|v| v.id == id).unwrap_or_else(|| VOICES[1].clone()) }
+    pub fn tune_of(&self, id: &str) -> Tune { self.tune.get(id).copied().unwrap_or_default() }
+    /// Your way to say your words.
+    pub fn say_it(&self, text: &str) -> String { self.words.iter().fold(text.into(), |t, (a, b)| own::swap(&t, a, b)) }
+    /// Without the words it never says.
+    pub fn bleep(&self, text: &str) -> String { self.never.split(',').filter(|w| !w.trim().is_empty()).fold(text.into(), |t, w| own::swap(&t, w, "bip")) }
 
     /// How hard this model thinks: empty means the model decides.
     pub fn effort_of(&self, model: &str) -> String { self.effort.get(model).cloned().unwrap_or_default() }
@@ -186,9 +228,11 @@ pub const DISCORDS: [(&str, &str); 3] = [("Discord", "Discord"), ("DiscordCanary
 pub fn discord_name(id: &str) -> &'static str { match DISCORDS.iter().find(|d| d.0 == id) { Some(d) if d.1 != "Discord" => if d.1 == "PTB" { "Discord PTB" } else { "Discord Canary" }, _ => "Discord" } }
 pub const SUPER: &str = "supertonic3"; // the natural voices share one download
 
-pub struct Voice { pub id: &'static str, pub file: &'static str, pub speaker: i32, pub name: &'static str, pub lang: &'static str, pub about: &'static str }
-const fn v(id: &'static str, file: &'static str, speaker: i32, name: &'static str, lang: &'static str, about: &'static str) -> Voice { Voice { id, file, speaker, name, lang, about } }
-pub const VOICES: [Voice; 17] = [
+type Text = Cow<'static, str>;
+#[derive(Clone, PartialEq, Debug)]
+pub struct Voice { pub id: Text, pub file: Text, pub speaker: i32, pub name: Text, pub lang: &'static str, pub about: Text }
+const fn v(id: &'static str, file: &'static str, speaker: i32, name: &'static str, lang: &'static str, about: &'static str) -> Voice { Voice { id: Cow::Borrowed(id), file: Cow::Borrowed(file), speaker, name: Cow::Borrowed(name), lang, about: Cow::Borrowed(about) } }
+pub static VOICES: [Voice; 17] = [
     v("super#0", SUPER, 0, "Léa", "Natural", "woman, medium"),
     v("super#1", SUPER, 1, "Jade", "Natural", "girl, lively"),
     v("super#2", SUPER, 2, "Nora", "Natural", "woman, low"),
@@ -207,7 +251,6 @@ pub const VOICES: [Voice; 17] = [
     v("en_US-kristin-medium", "en_US-kristin-medium", 0, "Kristin", "English", "woman, American"),
     v("en_US-norman-medium", "en_US-norman-medium", 0, "Norman", "English", "man, American"),
 ];
-pub fn voice(id: &str) -> &'static Voice { VOICES.iter().find(|v| v.id == id).unwrap_or(&VOICES[0]) }
 
 #[cfg(test)]
 mod tests {
@@ -221,19 +264,37 @@ mod tests {
     #[test]
     fn acting_like_someone_else() {
         let mut s = Settings::default();
-        let pick = |n: &str| PRESETS.iter().find(|p| p.name == n).unwrap();
-        s.act_like(pick("Meeting notes"));
+        let pick = |n: &str| PRESETS.iter().find(|p| p.name == n).unwrap().act();
+        s.act_like(&pick("Meeting notes"));
         assert!(s.chatty == Chatty::Named && s.whole_call);
-        s.act_like(pick("Chill")); // back to how it was
+        s.act_like(&pick("Chill")); // back to how it was
         assert!(s.chatty == Chatty::Normal && !s.whole_call);
         s.chatty = Chatty::Lots; // your own choice stays
-        s.act_like(pick("Funny"));
+        s.act_like(&pick("Funny"));
         assert_eq!(s.chatty, Chatty::Lots);
         assert_eq!(Settings { persona: OLD_FUNNY.into(), ..Default::default() }.tidy().persona, PRESETS[0].text);
         assert!(!PRESETS.iter().any(|p| p.text.contains("friend")));
     }
     #[test]
-    fn voices_have_a_download() { assert!(VOICES.iter().all(|v| v.file == SUPER || crate::piper::url(v.file).is_some())) }
+    fn voices_have_a_download() { assert!(VOICES.iter().all(|v| v.file == SUPER || crate::piper::url(&v.file).is_some())) }
+    #[test]
+    fn your_own_voices_and_words() {
+        let mix = |id: &str| Own { id: id.into(), name: id.to_uppercase(), about: String::new(), kind: Made::Mix { a: 1, b: 3, share: 0.5 } };
+        let piper = Own { id: "own-p".into(), kind: Made::Piper { french: false, speaker: 4, speakers: 9 }, ..mix("own-p") };
+        let mut s = Settings { voices: vec![mix("own-a"), piper, mix("own-b"), mix("../bad")], voice: "own-b".into(), ..Default::default() }.tidy();
+        assert_eq!((s.voices.len(), s.voice.as_str()), (3, "own-b"));
+        let find = |id: &str| { let v = s.voice_of(id); (v.file.to_string(), v.speaker, v.lang) };
+        assert_eq!((find("own-a"), find("own-b"), find("own-p")), ((SUPER.into(), 10, "Natural"), (SUPER.into(), 11, "Natural"), ("own-p".into(), 4, "English")));
+        s.words = vec![("GPT".into(), "gépété".into())];
+        s.never = "zut, mince alors ,".into();
+        assert_eq!(s.bleep("Zut ! Mince alors, minces."), "bip ! bip, minces.");
+        assert_eq!(s.say_it("dis GPT"), "dis gépété");
+        s.tune.insert("own-a".into(), Tune { pitch: 99.0, fx: Fx::Robot });
+        s.tune.insert("super#1".into(), Tune::default());
+        let back: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+        let back = back.tidy();
+        assert_eq!((back.tune.len(), back.tune_of("own-a").pitch), (1, 6.0));
+    }
     #[test]
     fn broken_file_gives_defaults() {
         let p = std::env::temp_dir().join("callbot-broken-test.json");

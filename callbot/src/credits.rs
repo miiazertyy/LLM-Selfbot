@@ -30,5 +30,5 @@ pub fn version() -> String { match option_env!("GITHUB_SHA") { Some(s) if s.len(
 mod tests {
     use crate::settings::{SUPER, VOICES};
     #[test]
-    fn every_voice_is_credited() { for v in VOICES.iter().filter(|v| v.file != SUPER) { assert!(super::CREDITS.iter().any(|c| c.name.contains(v.name)), "{}", v.name) } }
+    fn every_voice_is_credited() { for v in VOICES.iter().filter(|v| v.file != SUPER) { assert!(super::CREDITS.iter().any(|c| c.name.contains(&*v.name)), "{}", v.name) } }
 }

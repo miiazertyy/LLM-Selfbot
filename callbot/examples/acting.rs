@@ -1,5 +1,5 @@
 //! Which sounds the voice can make, how lively each girl voice is, and whether shouting and whispering still get understood.
-use callbot::{acting::{self, Mood}, audio::rms, engine::{lines_for, transcribe}};
+use callbot::{acting::{self, Mood}, audio::rms, engine::{lines_for, transcribe}, settings::VOICES};
 use sherpa_onnx::*;
 use std::path::PathBuf;
 fn pitches(x: &[f32], rate: usize) -> Vec<f32> {
@@ -26,7 +26,7 @@ fn main() {
     (p.transducer.encoder, p.transducer.decoder, p.transducer.joiner) = (at("models/parakeet/encoder.int8.onnx"), at("models/parakeet/decoder.int8.onnx"), at("models/parakeet/joiner.int8.onnx"));
     (p.tokens, p.model_type, p.num_threads) = (at("models/parakeet/tokens.txt"), Some("nemo_transducer".into()), 4);
     let ears = OfflineRecognizer::create(&r).expect("ears");
-    let say = |sid: usize, t: &str| { let (l, g) = lines_for(&format!("super#{sid}"), t, 1.0, true); let x = tts.generate_with_config(&l, &g, None::<fn(&[f32], f32) -> bool>).unwrap(); (x.samples().to_vec(), x.sample_rate()) };
+    let say = |sid: usize, t: &str| { let (l, g) = lines_for(&VOICES[sid], t, 1.0, true); let x = tts.generate_with_config(&l, &g, None::<fn(&[f32], f32) -> bool>).unwrap(); (x.samples().to_vec(), x.sample_rate()) };
     if let Some(list) = a.get(3) { // voice|steps|lang|text, one per line
         for (n, l) in std::fs::read_to_string(list).unwrap().lines().enumerate() {
             let v: Vec<&str> = l.splitn(4, '|').collect();

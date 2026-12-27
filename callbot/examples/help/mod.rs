@@ -65,6 +65,19 @@ impl Cast {
     }
 }
 pub fn play(on: &str, x: &[f32], rate: u32) { let p = audio::Player::start(x, rate, Some(on), 0.4, |_| {}).unwrap(); while !p.done() { sleep(ms(10)) } }
+/// Middle pitch in Hz, by autocorrelation on loud frames.
+pub fn pitch(x: &[f32], rate: usize) -> f32 {
+    let (n, mut all) = (rate / 20, Vec::new());
+    for f in x.chunks_exact(n).step_by(2) {
+        let e: f32 = f.iter().map(|v| v * v).sum();
+        if e / (n as f32) < 0.0004 { continue }
+        let score = |lag: usize| f[lag..].iter().zip(f).map(|(a, b)| a * b).sum::<f32>() / e;
+        let (best, s) = (rate / 400..rate / 65).map(|l| (l, score(l))).max_by(|a, b| a.1.total_cmp(&b.1)).unwrap();
+        if s > 0.45 { all.push(rate as f32 / best as f32) }
+    }
+    all.sort_by(f32::total_cmp);
+    all.get(all.len() / 2).copied().unwrap_or(0.0)
+}
 /// Two notes over and over, like a phone.
 pub fn ring_tone(secs: f32) -> Vec<f32> { (0..(secs * 24000.0) as usize).map(|i| { let t = i as f32 / 24000.0; let hz = if (t * 4.0) as u32 % 2 == 0 { 660.0 } else { 880.0 }; if (t % 2.0) < 1.4 { (t * hz * std::f32::consts::TAU).sin() * 0.5 } else { 0.0 } }).collect() }
 

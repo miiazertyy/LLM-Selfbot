@@ -133,7 +133,7 @@ jobs:
       - name: Put the tests together
         run: |
           mkdir run
-          for t in calls cost devices discord e2e opencode talks window; do cp "target/tests/examples/$t.exe" run/; done
+          for t in calls cost devices discord e2e opencode own talks window; do cp "target/tests/examples/$t.exe" run/; done
           cp target/tests/callbot.exe run/
 
       - name: Hand them over
@@ -157,6 +157,8 @@ jobs:
           - { name: stops when told, run: ./talks.exe app stop }
           - { name: goes on, run: ./talks.exe app goes-on }
           - { name: someone calls, run: ./calls.exe app }
+          # an app folder with an accent in it, like the name of the person who uses the PC
+          - { name: your own voices, run: mkdir Élodie && mv app Élodie/ && ./own.exe Élodie/app }
           - { name: window, run: ./window.exe app pictures, mesa: true }
           - { name: cost, run: ./cost.exe app engine }
           - { name: cost of the window, run: ./cost.exe app window, mesa: true }

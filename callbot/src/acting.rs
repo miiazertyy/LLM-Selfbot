@@ -1,4 +1,5 @@
 //! How it says things: shouting, whispering, slow, fast. The model writes [shout] or [whisper] before the words.
+use serde::{Deserialize, Serialize};
 use std::f32::consts::PI;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -57,6 +58,42 @@ pub fn act(x: Vec<f32>, rate: u32, m: Mood) -> Vec<f32> {
         Mood::Shout => push(&faster(&x, 1.12), rate, 4.0, 0.9), // people's pitch goes up when they shout
         Mood::Whisper => whisper(&x, rate),
     }
+}
+
+/// Something done to the finished voice.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum Fx { #[default] None, Phone, Robot, Cave }
+pub const FX: [(Fx, &str); 4] = [(Fx::None, "None"), (Fx::Phone, "Phone"), (Fx::Robot, "Robot"), (Fx::Cave, "Cave")];
+
+/// Higher or lower. The voice was made slower or faster by as much before, so the words take as long as they did.
+pub fn ratio(pitch: f32) -> f32 { (pitch / 12.0).exp2() }
+pub fn dress(x: Vec<f32>, rate: u32, pitch: f32, fx: Fx) -> Vec<f32> {
+    let x = if pitch == 0.0 { x } else { faster(&x, ratio(pitch)) };
+    let hz = |f: f32| 1.0 - (-2.0 * PI * f / rate as f32).exp();
+    match fx {
+        Fx::None => x,
+        Fx::Phone => { // only the middle of the voice gets through, twice over so the edges are steep
+            let (lo, hi) = (hz(350.0), hz(3000.0));
+            let mut s = [0.0f32; 4];
+            let y: Vec<f32> = x.iter().map(|v| { let mut v = *v; for i in 0..2 { s[i] += lo * (v - s[i]); v -= s[i]; s[i + 2] += hi * (v - s[i + 2]); v = s[i + 2] } (v * 3.0).tanh() * 0.6 }).collect();
+            level(y, &x)
+        }
+        Fx::Robot => { let y = x.iter().enumerate().map(|(i, v)| v * (0.25 + (2.0 * PI * 55.0 * i as f32 / rate as f32).sin())).collect(); level(y, &x) }
+        Fx::Cave => {
+            let gaps = [0.083, 0.127, 0.211].map(|s| (s * rate as f32) as usize);
+            let mut y = x.clone();
+            y.resize(x.len() + rate as usize * 7 / 10, 0.0);
+            for i in 0..y.len() { y[i] += gaps.iter().map(|g| if i >= *g { y[i - g] * 0.24 } else { 0.0 }).sum::<f32>() }
+            level(y, &x)
+        }
+    }
+}
+/// As loud as it was before.
+fn level(y: Vec<f32>, x: &[f32]) -> Vec<f32> {
+    let power = |a: &[f32]| (a.iter().map(|v| v * v).sum::<f32>() / x.len().max(1) as f32).sqrt();
+    let k = power(x) / power(&y).max(1e-9);
+    y.iter().map(|v| (v * k).clamp(-0.98, 0.98)).collect()
 }
 
 fn faster(x: &[f32], by: f32) -> Vec<f32> { (0..(x.len() as f32 / by) as usize).map(|i| { let p = i as f32 * by; let (a, f) = (p as usize, p.fract()); x[a] * (1.0 - f) + x.get(a + 1).unwrap_or(&0.0) * f }).collect() }

@@ -1,5 +1,5 @@
 //! Slash commands for the chat box: what they are, and what to suggest while you type.
-use crate::{brain::Model, settings::{PRESETS, VOICES, plain}};
+use crate::{brain::Model, own::Act, settings::{Voice, plain}};
 
 /// Name, what goes after it, what it does.
 pub const LIST: [(&str, &str, &str); 21] = [
@@ -29,7 +29,7 @@ pub const TALK: [(&str, &str); 3] = [("called", "Only when someone says its name
 
 /// What the suggestions need to know.
 #[derive(Default)]
-pub struct Around { pub models: Vec<Model>, pub efforts: Vec<String>, pub people: Vec<String>, pub streams: Vec<String> }
+pub struct Around { pub models: Vec<Model>, pub efforts: Vec<String>, pub people: Vec<String>, pub streams: Vec<String>, pub voices: Vec<Voice>, pub acts: Vec<Act> }
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Hint { pub fill: String, pub show: String, pub about: String, pub ready: bool } // ready: can run as it is
@@ -61,9 +61,9 @@ pub fn suggest(line: &str, a: &Around) -> Vec<Hint> {
     match name.as_str() {
         "model" => some(find(&a.models, arg, |m| format!("{} {}", m.name, m.id)).into_iter().filter(|m| m.chat).map(|m| (m.id.clone(), m.name.clone(), format!("{}{}", m.provider, if m.sees { ", can see screens" } else { "" }))).collect()),
         "effort" => simple(std::iter::once("auto".to_string()).chain(a.efforts.iter().cloned()).map(|e| (e, String::new())).collect()),
-        "voice" => some(find(&VOICES, arg, |v| format!("{} {} {}", v.name, v.about, v.lang)).into_iter().map(|v| (v.name.to_string(), v.name.to_string(), format!("{}, {}", v.lang, v.about))).collect()),
+        "voice" => some(find(&a.voices, arg, |v| format!("{} {} {}", v.name, v.about, v.lang)).into_iter().map(|v| (v.name.to_string(), v.name.to_string(), format!("{}, {}", v.lang, v.about))).collect()),
         "talk" => simple(TALK.iter().map(|t| (t.0.into(), t.1.into())).collect()),
-        "act" => { let hit = find(&PRESETS, arg, |p| p.name.into()); some(hit.into_iter().map(|p| (p.name.to_string(), p.name.to_string(), String::new())).collect()) }
+        "act" => { let hit = find(&a.acts, arg, |p| p.name.clone()); some(hit.into_iter().map(|p| (p.name.to_string(), p.name.to_string(), String::new())).collect()) }
         "watch" => simple(a.streams.iter().map(|s| (s.clone(), "is sharing".into())).collect()),
         "call" if !arg.contains('=') => find(&a.people, arg, |p| p.clone()).into_iter().map(|p| Hint { fill: format!("/call {p} = "), show: p.clone(), about: "then what to call them".into(), ready: false }).collect(),
         _ => vec![],
@@ -73,9 +73,10 @@ pub fn suggest(line: &str, a: &Around) -> Vec<Hint> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings::Settings;
     fn around() -> Around {
         let m = |id: &str, name: &str| Model { id: id.into(), provider: id.split('/').next().unwrap().into(), name: name.into(), chat: true, sees: false, efforts: vec![] };
-        Around { models: vec![m("openai/gpt-6.2-sol", "GPT-6.2 Sol"), m("openai/gpt-6.2-sol-fast", "GPT-6.2 Sol Fast"), m("x/deepseek-v4.1-flash-abliterated", "DeepSeek V4.1 Flash Abliterated")], efforts: vec!["low".into(), "high".into()], people: vec!["lucas".into()], streams: vec!["sam".into()] }
+        Around { models: vec![m("openai/gpt-6.2-sol", "GPT-6.2 Sol"), m("openai/gpt-6.2-sol-fast", "GPT-6.2 Sol Fast"), m("x/deepseek-v4.1-flash-abliterated", "DeepSeek V4.1 Flash Abliterated")], efforts: vec!["low".into(), "high".into()], people: vec!["lucas".into()], streams: vec!["sam".into()], voices: Settings::default().every_voice(), acts: Settings::default().every_act() }
     }
     #[test]
     fn suggests_while_typing() {

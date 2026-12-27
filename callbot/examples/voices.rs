@@ -1,21 +1,9 @@
 //! Measures the natural voices: speed, pitch, and whether the hearing model understands them. Args: app folder, folder for the clips.
-use callbot::engine::{lines_for, transcribe};
+mod help;
+use callbot::{engine::{lines_for, transcribe}, settings::VOICES};
+use help::pitch;
 use sherpa_onnx::*;
 use std::{path::PathBuf, time::Instant};
-
-/// Middle pitch in Hz, by autocorrelation on loud frames.
-fn pitch(x: &[f32], rate: usize) -> f32 {
-    let (n, mut all) = (rate / 20, Vec::new());
-    for f in x.chunks_exact(n).step_by(2) {
-        let e: f32 = f.iter().map(|v| v * v).sum();
-        if e / (n as f32) < 0.0004 { continue }
-        let score = |lag: usize| f[lag..].iter().zip(f).map(|(a, b)| a * b).sum::<f32>() / e;
-        let (best, s) = (rate / 400..rate / 65).map(|l| (l, score(l))).max_by(|a, b| a.1.total_cmp(&b.1)).unwrap();
-        if s > 0.45 { all.push(rate as f32 / best as f32) }
-    }
-    all.sort_by(f32::total_cmp);
-    all.get(all.len() / 2).copied().unwrap_or(0.0)
-}
 
 fn main() {
     let a: Vec<PathBuf> = std::env::args().skip(1).map(PathBuf::from).collect();
@@ -36,7 +24,7 @@ fn main() {
     let ears = OfflineRecognizer::create(&r).expect("ears");
     let texts = [("fr", "Ouais frère, t'as vu comment il a raté son saut ? C'était trop drôle."), ("en", "Bro, did you see that? He missed the jump by like a mile.")];
     let say = |sid: i32, steps: i32, text: &str| {
-        let (line, mut g) = lines_for(&format!("super#{sid}"), text, 1.0, tag_french(text));
+        let (line, mut g) = lines_for(&VOICES[sid as usize], text, 1.0, tag_french(text));
         g.num_steps = steps;
         let t = Instant::now();
         let out = tts.generate_with_config(&line, &g, None::<fn(&[f32], f32) -> bool>).expect("speech");

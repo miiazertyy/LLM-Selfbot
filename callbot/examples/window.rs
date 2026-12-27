@@ -5,7 +5,7 @@ use eframe::egui::{self, Event, Pos2};
 use std::{path::PathBuf, sync::{Arc, atomic::AtomicBool}, time::{Duration, Instant}};
 
 #[derive(Clone)]
-enum Do { Click(&'static str), Hover(&'static str), Size(f32, f32), Type(&'static str), Key(egui::Key), Wait(u64), Until(fn(&Engine) -> bool), Call(fn(&Arc<Engine>)), Shot(&'static str), Check(&'static str, fn(&Engine) -> bool) }
+enum Do { Click(&'static str), Hover(&'static str), Size(f32, f32), Type(&'static str), Key(egui::Key), Wait(u64), Scroll(f32), Until(fn(&Engine) -> bool), Call(fn(&Arc<Engine>)), Shot(&'static str), Check(&'static str, fn(&Engine) -> bool) }
 struct Drive { app: ui::App, e: Arc<Engine>, dir: PathBuf, steps: Vec<Do>, at: usize, since: Instant, up: Option<Pos2>, asked: bool, frames: u32, t0: Instant }
 
 impl eframe::App for Drive {
@@ -23,6 +23,7 @@ impl eframe::App for Drive {
             Do::Hover(n) => if let Some(r) = ui::find_spot(ctx, n) { raw.events.push(Event::PointerMoved(r.center())) },
             Do::Type(t) => raw.events.push(Event::Text(t.into())),
             Do::Key(k) => for pressed in [true, false] { raw.events.push(Event::Key { key: k, physical_key: None, pressed, repeat: false, modifiers: Default::default() }) },
+            Do::Scroll(y) => { raw.events.push(Event::PointerMoved(ctx.content_rect().center())); raw.events.push(Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: egui::vec2(0.0, y), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Wheel, modifiers: Default::default() }) },
             Do::Wait(ms) => if waited < Duration::from_millis(ms) { return },
             Do::Until(f) => if !f(&self.e) { if waited > Duration::from_secs(45) { help::check(false, "never happened: step", self.at); } else { return } },
             Do::Call(f) => f(&self.e),
@@ -39,7 +40,7 @@ impl eframe::App for Drive {
                     })));
                     return
                 }
-                if !file.exists() { if waited < Duration::from_secs(9) { return } help::check(false, "no picture", n); }
+                if !file.exists() { if waited < Duration::from_secs(25) { return } help::check(false, "no picture", n); }
                 self.asked = false;
             }
         }
@@ -66,14 +67,14 @@ fn main() {
         Do::Call(|e| { let mut p = e.people(); let v = |n: usize| { let mut x = vec![0.05f32; 192]; x[n] = 1.0; callbot::people::unit(&mut x); x }; for (n, who) in ["lucas", "sam", "max_01"].iter().enumerate() { for _ in 0..3 { p.hear(Some((who, true)), Some(&v(n)), 3.0); } } p.hear(None, Some(&v(9)), 3.0); p.hear(None, Some(&v(9)), 3.0); }),
         Do::Until(|e| e.shared().models.is_some()), Do::Wait(400), Do::Shot("1-off"),
         Do::Click("power"), Do::Until(|e| e.shared().state == State::On), Do::Check("Turn on", |e| e.shared().state == State::On),
-        Do::Wait(2500),
+        Do::Until(|e| { let s = e.shared(); s.events.iter().any(|x| matches!(x.kind, Kind::Said { .. })) && !s.talking && s.saying.is_empty() }), // it says hi first
         Do::Call(|e| e.heard(Some("lucas".into()), "Bon, on fait une partie ou pas ? Lucas il est encore en retard.".into())),
         Do::Call(|e| e.heard(Some("sam".into()), "ChatGPT, t'es là ? Raconte une blague sur les gens en retard.".into())),
         Do::Until(|e| e.shared().events.iter().filter(|x| matches!(x.kind, Kind::Said { .. })).count() >= 2), Do::Until(|e| e.shared().talking), Do::Wait(1300), Do::Call(fake), Do::Shot("2-talking"),
         Do::Click("Shut up"), Do::Wait(400), Do::Check("Shut up", |e| !e.shared().talking),
         Do::Click("mute"), Do::Wait(200), Do::Check("Mute", |e| e.shared().muted), Do::Hover("mute"), Do::Wait(900), Do::Shot("3-muted"),
         Do::Click("mute"), Do::Wait(200), Do::Check("Unmute", |e| !e.shared().muted),
-        Do::Click("composer"), Do::Type("<b>Salut</b> tout le monde"), Do::Key(egui::Key::Enter), Do::Wait(500), Do::Check("typing and Enter makes it talk", |e| e.shared().events.iter().any(|x| x.text == "<b>Salut</b> tout le monde")),
+        Do::Click("composer"), Do::Type("<b>Salut</b> tout le monde"), Do::Key(egui::Key::Enter), Do::Wait(500), Do::Check("typing and Enter makes it talk, without the tags", |e| e.shared().events.iter().any(|x| x.text == "Salut tout le monde")),
         Do::Click("If called"), Do::Wait(200), Do::Check("How much it talks", |e| e.settings().chatty == callbot::settings::Chatty::Named), Do::Click("Normal"),
         Do::Click("composer"), Do::Type("/"), Do::Wait(300), Do::Shot("3c-commands"),
         Do::Type("voi"), Do::Wait(100), Do::Key(egui::Key::Tab), Do::Wait(100), Do::Type("vic"), Do::Wait(100), Do::Key(egui::Key::Enter), Do::Wait(300), Do::Check("/voi, Tab, vic, Enter: picks Victor", |e| e.settings().voice == "super#9"),
@@ -93,10 +94,18 @@ fn main() {
         Do::Click("Auto"), Do::Wait(300), Do::Check("Effort: Auto", |e| { let s = e.settings(); s.effort_of(&s.model).is_empty() }),
         Do::Click("Can see screens"), Do::Wait(300), Do::Shot("4b-seers"), Do::Click("Can see screens"),
         Do::Click("Personality"), Do::Wait(300), Do::Shot("5-personality"),
-        Do::Click("Voice"), Do::Wait(300), Do::Shot("6-voice"), Do::Click("super#3"), Do::Wait(300), Do::Check("Pick a voice", |e| e.settings().voice == "super#3"), Do::Click("play super#5"), Do::Wait(300),
+        Do::Call(|e| e.update(|s| s.persona = "You talk like a pirate.".into())), Do::Wait(300), Do::Click("act name"), Do::Wait(100), Do::Type("Pirate"), Do::Wait(200), Do::Shot("5b-keep-it"), Do::Click("keep act"), Do::Wait(300), Do::Check("Keep a personality", |e| e.settings().acts.iter().any(|a| a.name == "Pirate")),
+        Do::Click("Chill"), Do::Wait(300), Do::Click("Pirate"), Do::Wait(300), Do::Check("Pick your own again", |e| e.settings().persona == "You talk like a pirate."),
+        Do::Scroll(-2000.0), Do::Wait(900), Do::Click("Add a word"), Do::Wait(300), Do::Scroll(-2000.0), Do::Wait(900), Do::Click("word 0 GPT"), Do::Wait(100), Do::Type("banane"), Do::Click("word 0 gé pé té"), Do::Wait(100), Do::Type("tomate"), Do::Wait(1500), Do::Check("Add a word", |e| e.settings().words == [("banane".to_string(), "tomate".to_string())]), Do::Shot("5c-words"),
+        Do::Click("Remove"), Do::Wait(300), Do::Check("Remove a word", |e| e.settings().words.is_empty()),
+        Do::Click("Voice"), Do::Wait(300), Do::Shot("6-voice"), Do::Click("super#3"), Do::Wait(300), Do::Check("Pick a voice", |e| e.settings().voice == "super#3"), Do::Click("play super#1"), Do::Wait(300),
+        Do::Click("Robot"), Do::Wait(1500), Do::Check("Pick an effect", |e| e.settings().tune_of("super#3").fx == callbot::acting::Fx::Robot), Do::Click("Back to its own sound"), Do::Wait(300), Do::Check("Back to its own sound", |e| e.settings().tune.is_empty()),
+        Do::Click("mix"), Do::Wait(400), Do::Check("Mix two voices", |e| { let s = e.settings(); s.voices.len() == 1 && s.voice == s.voices[0].id && s.voices[0].name == "Zoé + Jade" }), Do::Click("mix share"), Do::Wait(1500), Do::Click("play it"), Do::Wait(300), Do::Shot("6b-mix"),
+        Do::Call(|e| e.shared().brought = Some(Err("That file isn't one the app can read".into()))), Do::Wait(300), Do::Shot("6c-told"),
+        Do::Click("Remove it"), Do::Wait(300), Do::Check("Remove a voice", |e| { let s = e.settings(); s.voices.is_empty() && s.voice == "super#1" }),
         Do::Click("Screen"), Do::Wait(300), Do::Call(fake), Do::Shot("7-screen"),
         Do::Click("Comment on the stream when nobody's talking"), Do::Wait(300), Do::Check("Comment on the stream", |e| e.settings().react),
-        Do::Click("Setup"), Do::Wait(300), Do::Shot("8-setup"), Do::Click("About"), Do::Wait(300), Do::Shot("8b-about"),
+        Do::Click("Setup"), Do::Wait(300), Do::Shot("8-setup"), Do::Scroll(-4000.0), Do::Wait(900), Do::Shot("8c-setup-end"), Do::Click("About"), Do::Wait(300), Do::Shot("8b-about"),
         Do::Size(960.0, 640.0), Do::Wait(500), Do::Click("Call"), Do::Wait(300), Do::Call(fake), Do::Shot("9-small-call"),
         Do::Call(|e| e.try_model("openai/nope".into())), Do::Until(|e| !e.shared().trials.values().any(|t| matches!(t, Trial::Trying(_)))), Do::Click("Model"), Do::Wait(300), Do::Shot("10-small-model"),
         Do::Click("Voice"), Do::Wait(300), Do::Shot("11-small-voice"),

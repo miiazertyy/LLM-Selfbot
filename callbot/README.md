@@ -21,6 +21,16 @@ It is being moved into LLMSelfbot. Until then it is an app of its own.
 
 The first time, the Call page shows a list that ticks itself as things start working.
 
+## Making it yours
+
+- **Voices:** change the pitch, add an effect, mix two natural voices, or open a voice file: a Supertonic voice (`.json`),
+  or a Piper one (`.onnx` with its `.onnx.json`, French or English). Dropping the file on the window works too.
+- **Personality:** keep your own ways to act next to the app's, and save or open one as a file.
+- **Words:** how it says a word, and words it never says.
+- **The whole setup** goes in one file, in Setup. Not in it: devices, people, calls, the AI's account, and Piper voices.
+
+A Piper voice is tried by a second copy of the app first, so a broken file can't take the app down.
+
 ## Picking up calls
 
 Off until you turn it on in Setup. The rules have the names LLM-Selfbot already uses: `answer`, `quiet_hours`, `per_day`,

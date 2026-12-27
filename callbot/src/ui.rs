@@ -1,8 +1,8 @@
 //! The window: a face that shows what the bot is up to, a menu, and one page per thing you can change.
 //! Blue is always the people in the call, orange is always the bot.
-use crate::{audio, brain::Model, calls::Answer, commands::{self, Around}, credits::{self, CREDITS}, engine::{Engine, Event, Fix, Kind, State, Tab, Trial}, people::{self, Person}, screen::Picture, settings::{Chatty, DISCORDS, PRESETS, SUPER, Settings, VOICES, Voice}};
+use crate::{acting::FX, audio, brain::Model, calls::Answer, commands::{self, Around}, credits::{self, CREDITS}, engine::{Engine, Event, Fix, Kind, State, Tab, Trial}, own::{self, Act, Made, Own}, people::{self, Person}, screen::Picture, settings::{Chatty, DISCORDS, SUPER, Settings, Tune, VOICES, Voice}};
 use eframe::egui::{self, Align, Align2, Button, Color32, CornerRadius, CursorIcon, FontFamily, FontId, Frame, Id, Label, Layout, Margin, Painter, Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Slider, Stroke, TextEdit, Ui, UiBuilder, pos2, vec2};
-use std::{collections::VecDeque, sync::{Arc, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
+use std::{collections::VecDeque, path::PathBuf, sync::{Arc, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
 const fn c(h: u32) -> Color32 { Color32::from_rgb((h >> 16) as u8, (h >> 8) as u8, h as u8) }
 const BG: Color32 = c(0x18121c);
@@ -185,6 +185,8 @@ pub struct App {
     dirty: Option<Instant>,
     saved: Option<Instant>,
     undo: Option<String>,
+    naming: String, // the name you're giving to a way to act
+    told: Option<(Instant, Result<String, String>)>, // how opening or saving a file went
     page: Tab,
     ask: bool,
     line: String,
@@ -207,7 +209,7 @@ impl App {
         e.on_change(move || ctx.request_repaint());
         e.load_models(false);
         if e.settings().autostart { e.start() }
-        Self { draft: e.settings(), dirty: None, saved: None, undo: None, page: Tab::Call, ask: false, line: String::new(), pick: None, search: String::new(), seers: false, scanned: Instant::now(), bars: VecDeque::new(), last_bar: Instant::now(), title: String::new(), hotkey, shown: None, born: Instant::now(), e }
+        Self { draft: e.settings(), dirty: None, saved: None, undo: None, naming: String::new(), told: None, page: Tab::Call, ask: false, line: String::new(), pick: None, search: String::new(), seers: false, scanned: Instant::now(), bars: VecDeque::new(), last_bar: Instant::now(), title: String::new(), hotkey, shown: None, born: Instant::now(), e }
     }
 
     fn save(&mut self) {
@@ -428,7 +430,7 @@ impl App {
         let people = self.e.people().list.iter().filter(|p| p.known() || p.heard > 1).map(|p| p.name()).collect();
         let s = self.e.shared();
         let models = match &s.models { Some(Ok(l)) if self.line.starts_with("/m") || self.line.starts_with("/e") => l.clone(), _ => vec![] };
-        Around { efforts: models.iter().find(|x| x.id == m).map(|x| x.efforts.clone()).unwrap_or_default(), models, people, streams: s.screen.streams.iter().map(|x| x.who.clone()).collect() }
+        Around { efforts: models.iter().find(|x| x.id == m).map(|x| x.efforts.clone()).unwrap_or_default(), models, people, streams: s.screen.streams.iter().map(|x| x.who.clone()).collect(), voices: self.draft.every_voice(), acts: self.draft.every_act() }
     }
     fn fill(&mut self, ui: &Ui, line: &str) {
         self.line = line.into();
@@ -498,8 +500,8 @@ impl App {
                 else { format!("{} has: auto, {}", self.model_name(&m), have.join(", ")) }
             }
             ("voice", "") => { self.page = Tab::Voice; return }
-            ("voice", q) => match commands::find(&VOICES, q, |v| format!("{} {} {}", v.name, v.about, v.lang)).first() {
-                Some(v) => { self.draft.voice = v.id.into(); self.save(); if !e.has_voice(v.file) { e.get_voice(v.file); format!("Voice: {}, downloading it", v.name) } else { format!("Voice: {}", v.name) } }
+            ("voice", q) => match commands::find(&self.draft.every_voice(), q, |v| format!("{} {} {}", v.name, v.about, v.lang)).first() {
+                Some(v) => { self.draft.voice = v.id.to_string(); self.save(); if !e.has_voice(&v.file) { e.get_voice(&v.file); format!("Voice: {}, downloading it", v.name) } else { format!("Voice: {}", v.name) } }
                 None => format!("No voice like “{q}”"),
             },
             ("volume", q) => match q.trim_end_matches('%').parse::<u32>() { Ok(v) if v <= 100 => { self.draft.volume = v; self.save(); format!("Volume: {v}") } _ => "Volume goes from 0 to 100".into() },
@@ -512,12 +514,13 @@ impl App {
             },
             ("act", "") => { self.page = Tab::Personality; return }
             ("act", q) => {
-                let preset = PRESETS.iter().find(|p| p.name.eq_ignore_ascii_case(q));
+                let acts = self.draft.every_act();
+                let act = acts.iter().find(|p| p.name.eq_ignore_ascii_case(q));
                 let old = self.draft.persona.clone();
-                match preset { Some(p) => self.draft.act_like(p), None => self.draft.persona = q.into() }
-                if !PRESETS.iter().any(|p| p.text == old) { self.undo = Some(old) }
+                match act { Some(p) => self.draft.act_like(p), None => self.draft.persona = q.into() }
+                if !acts.iter().any(|p| p.text == old) { self.undo = Some(old) }
                 self.save();
-                format!("Acts like: {}", preset.map_or(q, |p| p.name))
+                format!("Acts like: {}", act.map_or(q, |p| &p.name))
             }
             ("name", "") => "Type a name after /name".into(),
             ("name", q) => { self.draft.name = q.chars().take(40).collect(); self.save(); format!("It's called {} now", self.draft.name) }
@@ -695,16 +698,18 @@ impl App {
                 label(ui, "How it acts");
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                    for p in &PRESETS {
-                        if chip(ui, p.name, me.draft.persona == p.text) && me.draft.persona != p.text {
+                    let acts = me.draft.every_act();
+                    for p in &acts {
+                        if chip(ui, &p.name, me.draft.persona == p.text) && me.draft.persona != p.text {
                             let old = me.draft.persona.clone();
                             me.draft.act_like(p);
-                            me.undo = (!PRESETS.iter().any(|p| p.text == old)).then_some(old);
+                            me.undo = (!acts.iter().any(|p| p.text == old)).then_some(old);
                             me.save();
                         }
                     }
                 });
                 me.field(ui, |d| &mut d.persona, 5);
+                me.keep_act(ui);
                 if let Some(old) = me.undo.clone() {
                     ui.horizontal(|ui| { help(ui, "Replaced your own text."); if link(ui, "Undo").clicked() { me.draft.persona = old; me.undo = None; me.save() } });
                 }
@@ -718,7 +723,57 @@ impl App {
                 if me.draft.greet { me.field(ui, |d| &mut d.greeting, 1) }
                 help(ui, "It's how people know it's there and can hear them.");
             });
+            card(ui, |ui| me.words(ui));
         });
+    }
+    /// Keeps what you wrote as one of the ways to act, or lets go of one.
+    fn keep_act(&mut self, ui: &mut Ui) {
+        let mine = self.draft.acts.iter().position(|a| a.text == self.draft.persona);
+        let new = !self.draft.persona.trim().is_empty() && !self.draft.every_act().iter().any(|a| a.text == self.draft.persona);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 14.0;
+            if new {
+                let r = ui.add(TextEdit::singleline(&mut self.naming).hint_text("Give it a name").desired_width(190.0).margin(Margin::symmetric(12, 7)).char_limit(30));
+                let named = !self.naming.trim().is_empty();
+                let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                spot(ui, r, "act name");
+                if (press(ui, btn("Keep it"), "keep act", named).clicked() || enter) && named {
+                    let a = Act { name: std::mem::take(&mut self.naming), text: self.draft.persona.clone(), talks: None, whole_call: self.draft.whole_call }.tidy();
+                    self.draft.acts.retain(|x| x.name != a.name);
+                    self.draft.acts.push(a);
+                    self.undo = None;
+                    self.save();
+                }
+            }
+            if let Some(i) = mine {
+                let a = self.draft.acts[i].clone();
+                if link(ui, "Save it as a file").clicked() { self.e.save_file(&a.name, Ok(own::pack_act(&a))) }
+                if link(ui, "Remove it").clicked() { self.draft.acts.remove(i); self.save() }
+            }
+            if link(ui, "Open one from a file").clicked() { self.e.open_files(vec![]) }
+        });
+    }
+    fn words(&mut self, ui: &mut Ui) {
+        label(ui, "How it says things");
+        help(ui, "For names and words it gets wrong. Write them the way they sound.");
+        let (mut gone, mut typed) = (None, false);
+        for (i, (a, b)) in self.draft.words.iter_mut().enumerate() {
+            ui.horizontal(|ui| {
+                for (t, hint, w) in [(a, "GPT", 170.0), (b, "gé pé té", 250.0)] {
+                    let r = ui.add(TextEdit::singleline(t).hint_text(hint).desired_width(w).margin(Margin::symmetric(12, 7)).char_limit(100));
+                    typed |= r.changed();
+                    spot(ui, r, &format!("word {i} {hint}"));
+                }
+                if link(ui, "Remove").clicked() { gone = Some(i) }
+            });
+        }
+        if typed { self.typed() }
+        if let Some(i) = gone { self.draft.words.remove(i); self.save() }
+        if link(ui, "Add a word").clicked() { self.draft.words.push(Default::default()); self.save() }
+        ui.add_space(6.0);
+        label(ui, "Words it never says");
+        self.field(ui, |d| &mut d.never, 1);
+        help(ui, "Separate with commas. It says “bip” instead.");
     }
 
     fn scroll(&mut self, ui: &mut Ui, id: &str, add: impl FnOnce(&mut Self, &mut Ui)) {
@@ -741,26 +796,104 @@ impl App {
     fn voice_page(&mut self, ui: &mut Ui) {
         title(ui, "Voice", "Play is just for you, in your own headphones. The call doesn't hear it.");
         self.scroll(ui, "voice", |me, ui| {
-            card(ui, |ui| ui.horizontal(|ui| {
-                label(ui, "Speed");
-                let r = slider(ui, &mut me.draft.speed, 0.6..=1.6, 240.0);
-                help(ui, &format!("{:.2}x", me.draft.speed));
-                if r.changed() { me.typed() }
-            }));
+            card(ui, |ui| me.tune(ui));
+            card(ui, |ui| me.yours(ui));
             for (natural, name, about) in [(true, "Natural", "The good ones. Each speaks French and English, and picks the right one by itself."), (false, "Light", "Older and more robotic, but they barely use your PC.")] {
                 card(ui, |ui| {
                     ui.label(txt(name, head(17.0), INK));
                     help(ui, about);
                     let ready = me.e.has_voice(SUPER);
                     if natural && !ready { me.get(ui, SUPER, "Download them (145 MB)"); return }
-                    let list: Vec<&'static Voice> = VOICES.iter().filter(|v| (v.file == SUPER) == natural).collect();
-                    let w = (ui.available_width() - 10.0) / 2.0;
-                    for pair in list.chunks(2) { ui.horizontal(|ui| { ui.spacing_mut().item_spacing.x = 10.0; for v in pair { me.voice_card(ui, v, w) } }); }
+                    me.voice_cards(ui, VOICES.iter().filter(|v| (v.file == SUPER) == natural));
                 });
             }
         });
     }
-    fn get(&mut self, ui: &mut Ui, file: &'static str, name: &str) {
+    fn voice_cards<'a>(&mut self, ui: &mut Ui, list: impl Iterator<Item = &'a Voice>) {
+        let (list, w) = (list.collect::<Vec<_>>(), (ui.available_width() - 10.0) / 2.0);
+        for pair in list.chunks(2) { ui.horizontal(|ui| { ui.spacing_mut().item_spacing.x = 10.0; for v in pair { self.voice_card(ui, v, w) } }); }
+    }
+    /// What you can change about the voice it has now.
+    fn tune(&mut self, ui: &mut Ui) {
+        let v = self.draft.voice_of(&self.draft.voice);
+        let was = self.draft.tune_of(&v.id);
+        let (mut t, mut typed) = (was, false);
+        ui.label(txt(format!("How {} sounds", v.name), head(17.0), INK));
+        egui::Grid::new("tune").num_columns(3).spacing(vec2(18.0, 10.0)).show(ui, |ui| {
+            label(ui, "Speed");
+            typed |= slider(ui, &mut self.draft.speed, 0.6..=1.6, 240.0).changed();
+            help(ui, &format!("{:.2}x, for every voice", self.draft.speed));
+            ui.end_row();
+            label(ui, "Pitch");
+            let r = slider(ui, &mut t.pitch, -6.0..=6.0, 240.0);
+            spot(ui, r, "pitch");
+            t.pitch = (t.pitch * 2.0).round() / 2.0;
+            help(ui, &if t.pitch == 0.0 { "Its own".into() } else { format!("{:+} {}", t.pitch, if t.pitch > 0.0 { "higher" } else { "lower" }) });
+            ui.end_row();
+            label(ui, "Effect");
+            if let Some(x) = choice(ui, t.fx, false, &FX) { t.fx = x }
+            ui.end_row();
+        });
+        if t != was { self.draft.tune.insert(v.id.to_string(), t); typed = true }
+        if typed { self.typed() }
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 14.0;
+            if press(ui, btn("Play it"), "play it", self.e.has_voice(&v.file)).clicked() { self.e.preview(self.draft.clone(), &v.id) }
+            if t != Tune::default() && link(ui, "Back to its own sound").clicked() { self.draft.tune.remove(&*v.id); self.save() }
+        });
+    }
+    /// The voices you made or brought.
+    fn yours(&mut self, ui: &mut Ui) {
+        ui.label(txt("Yours", head(17.0), INK));
+        help(ui, "Mix two natural voices into a new one, or bring your own: a Supertonic voice (.json), or a Piper one (.onnx, with its .onnx.json next to it). Only bring voices you're allowed to use.");
+        let all = self.draft.every_voice();
+        self.voice_cards(ui, all[VOICES.len()..].iter());
+        ui.horizontal(|ui| {
+            if press(ui, btn("Mix two voices"), "mix", self.e.has_voice(SUPER)).clicked() {
+                let a = Some(self.draft.voice_of(&self.draft.voice)).filter(|v| v.file == SUPER && v.speaker < own::NATURAL).map_or(1, |v| v.speaker);
+                let kind = Made::Mix { a, b: if a == 3 { 1 } else { 3 }, share: 0.5 };
+                let name = mixed(&kind).unwrap_or_default();
+                let o = Own { id: own::new_id(&name, &self.draft.voices), name, about: "a mix".into(), kind };
+                self.draft.voice = o.id.clone();
+                self.draft.voices.push(o);
+                self.save();
+            }
+            if press(ui, btn("Open a voice file"), "open voice", true).clicked() { self.e.open_files(vec![]) }
+        });
+        let Some(i) = self.draft.voices.iter().position(|o| o.id == self.draft.voice) else { return };
+        let was = self.draft.voices[i].clone();
+        let mut o = was.clone();
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            label(ui, "Name");
+            let r = ui.add(TextEdit::singleline(&mut o.name).desired_width(220.0).margin(Margin::symmetric(12, 7)).char_limit(30));
+            spot(ui, r, "voice name");
+        });
+        match &mut o.kind {
+            Made::Mix { a, b, share } => { ui.horizontal(|ui| {
+                pick_voice(ui, "mix a", a);
+                let r = slider(ui, share, 0.0..=1.0, 220.0);
+                spot(ui, r, "mix share");
+                pick_voice(ui, "mix b", b);
+                help(ui, &format!("{:.0}% {}", *share * 100.0, own::natural_name(*b)));
+            }); }
+            Made::Piper { speaker, speakers, .. } if *speakers > 1 => { ui.horizontal(|ui| {
+                label(ui, "Which one");
+                slider(ui, speaker, 0..=*speakers - 1, 240.0);
+                help(ui, &format!("{} of {speakers}", *speaker + 1));
+            }); }
+            _ => {}
+        }
+        if mixed(&was.kind).is_some_and(|n| n == was.name) && o.name == was.name { o.name = mixed(&o.kind).unwrap_or_default() }
+        let (id, name, natural) = (o.id.clone(), o.name.clone(), o.natural());
+        if o != was { self.draft.voices[i] = o; self.typed() }
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 14.0;
+            if natural && link(ui, "Save it as a file").clicked() { self.save(); self.e.save_file(&name, self.e.voice_file(&id)) }
+            if link(ui, "Remove it").clicked() { self.save(); self.e.forget_voice(&id); self.draft = self.e.settings() }
+        });
+    }
+    fn get(&mut self, ui: &mut Ui, file: &str, name: &str) {
         let d = self.e.shared().downloads.get(file).cloned();
         match d {
             Some(Ok(p)) => { ui.add(egui::ProgressBar::new(p as f32 / 100.0).fill(BOT).desired_width(260.0).desired_height(10.0)); help(ui, &format!("Downloading, {p}%")) }
@@ -770,25 +903,25 @@ impl App {
             }
         }
     }
-    fn voice_card(&mut self, ui: &mut Ui, v: &'static Voice, w: f32) {
-        let (cur, ready) = (self.draft.voice == v.id, self.e.has_voice(v.file));
+    fn voice_card(&mut self, ui: &mut Ui, v: &Voice, w: f32) {
+        let (cur, ready) = (self.draft.voice == v.id, self.e.has_voice(&v.file));
         let (r, a) = ui.allocate_exact_size(vec2(w, 52.0), if ready { Sense::click() } else { Sense::hover() });
         a.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ready, cur, format!("{} {}", v.name, v.about)));
         ui.painter().rect(r, 10, if cur { BOT_BUBBLE } else if a.hovered() && ready { LINE } else { RAISE }, if cur { Stroke::new(1.5, BOT) } else if a.has_focus() { Stroke::new(1.0, INK) } else { Stroke::NONE }, egui::StrokeKind::Inside);
-        ui.painter().text(r.min + vec2(14.0, 17.0), Align2::LEFT_CENTER, v.name, head(15.0), INK);
-        ui.painter().text(r.min + vec2(14.0, 36.0), Align2::LEFT_CENTER, v.about, body(13.0), DIM);
-        let mut side = ui.new_child(UiBuilder::new().id_salt(v.id).max_rect(r.shrink2(vec2(8.0, 8.0))).layout(Layout::right_to_left(Align::Center)));
-        let down = self.e.shared().downloads.get(v.file).cloned();
+        ui.painter().text(r.min + vec2(14.0, 17.0), Align2::LEFT_CENTER, &*v.name, head(15.0), INK);
+        ui.painter().text(r.min + vec2(14.0, 36.0), Align2::LEFT_CENTER, &*v.about, body(13.0), DIM);
+        let mut side = ui.new_child(UiBuilder::new().id_salt(&*v.id).max_rect(r.shrink2(vec2(8.0, 8.0))).layout(Layout::right_to_left(Align::Center)));
+        let down = self.e.shared().downloads.get(&*v.file).cloned();
         match down {
             Some(Ok(p)) => help(&mut side, &format!("{p}%")),
-            d if !ready => if link(&mut side, if d.is_some() { "Try again" } else { "Download" }).clicked() { self.e.get_voice(v.file) },
+            d if !ready => if link(&mut side, if d.is_some() { "Try again" } else { "Download" }).clicked() { self.e.get_voice(&v.file) },
             _ => {
                 let b = Button::new(txt(PLAY, icon(14.0), INK)).fill(Color32::TRANSPARENT).stroke(Stroke::NONE).min_size(vec2(36.0, 36.0));
-                if press(&mut side, b, &format!("play {}", v.id), true).on_hover_text("Play it for you only").clicked() { self.e.preview(v.id) }
+                if press(&mut side, b, &format!("play {}", v.id), true).on_hover_text("Play it for you only").clicked() { self.e.preview(self.draft.clone(), &v.id) }
                 if cur { side.label(txt(CHECK, icon(14.0), BOT)); }
             }
         }
-        if spot(ui, a, v.id).clicked() && !cur { self.draft.voice = v.id.into(); self.save() }
+        if spot(ui, a, &v.id).clicked() && !cur { self.draft.voice = v.id.to_string(); self.save() }
     }
 
     // ---------- Screen ----------
@@ -887,6 +1020,15 @@ impl App {
             });
             card(ui, |ui| me.calls(ui));
             card(ui, |ui| {
+                ui.label(txt("Keep it or share it", head(17.0), INK));
+                help(ui, "One file with its name, personality, voices and words. Nothing about this PC, your people, your calls or your account goes in it. Piper voices are too big for it, so those stay here.");
+                ui.horizontal(|ui| {
+                    if press(ui, btn("Save my setup"), "save setup", true).clicked() { if me.dirty.is_some() { me.save() } me.e.save_file(&format!("{} setup", me.draft.name), Ok(me.e.setup_file())) }
+                    if press(ui, btn("Open a setup"), "open setup", true).clicked() { me.e.open_files(vec![]) }
+                    if me.e.shared().before.is_some() && link(ui, "Put back what I had").clicked() { me.e.put_back(); (me.draft, me.dirty) = (me.e.settings(), None) }
+                });
+            });
+            card(ui, |ui| {
                 ui.label(txt("The app", head(17.0), INK));
                 if tick(ui, &mut me.draft.autostart, "Turn on as soon as the app opens").changed() { me.save() }
                 help(ui, if me.hotkey.load(Ordering::Relaxed) { "Ctrl+Alt+M mutes it from inside a game." } else { "Ctrl+Alt+M is taken by another app, so the mute shortcut is off." });
@@ -896,6 +1038,19 @@ impl App {
 }
 
 impl App {
+    /// Files dropped on the window, and how it went with them.
+    fn dropped(&mut self, ctx: &egui::Context) {
+        let (over, files) = ctx.input(|i| (!i.raw.hovered_files.is_empty(), i.raw.dropped_files.iter().map(|f| f.path().into()).collect::<Vec<PathBuf>>()));
+        if !files.is_empty() { if self.dirty.is_some() { self.save() } self.e.open_files(files) }
+        let trying = { let mut s = self.e.shared(); if let Some(r) = s.brought.take() { self.told = Some((Instant::now(), r)) } s.bringing };
+        if self.told.as_ref().is_some_and(|(t, r)| t.elapsed() > Duration::from_secs(if r.is_ok() { 4 } else { 9 })) { self.told = None }
+        let (text, col) = match &self.told { _ if over => ("Drop it to open it", INK), _ if trying => ("Trying it out…", INK), Some((_, Ok(t))) => (t.as_str(), LIVE), Some((_, Err(t))) => (t.as_str(), BAD), None => return };
+        let (p, r) = (ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::unique("told"))), ctx.content_rect());
+        let g = p.layout(text.into(), body(14.5), col, 520.0);
+        let b = Rect::from_center_size(r.center_bottom() - vec2(0.0, 44.0 + g.size().y / 2.0), g.size() + vec2(36.0, 24.0));
+        p.rect(b, 12, RAISE, Stroke::new(1.0, LINE), egui::StrokeKind::Inside);
+        p.galley(b.min + vec2(18.0, 12.0), g, col);
+    }
     /// Looks for speakers without holding up the window.
     fn scan(&mut self) { self.scanned = Instant::now(); let e = self.e.clone(); std::thread::spawn(move || e.find_devices()); }
 
@@ -967,15 +1122,22 @@ impl App {
             });
             card(ui, |ui| {
                 ui.label(txt("What it's made of", head(17.0), INK));
-                egui::Grid::new("credits").num_columns(3).spacing(vec2(18.0, 6.0)).show(ui, |ui| for c in &CREDITS {
+                for c in &CREDITS { ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 10.0;
                     web(ui, c.name, c.url);
-                    ui.add(Label::new(txt(format!("{}, by {}", c.does, c.by), body(13.5), INK)).wrap());
+                    ui.label(txt(format!("{}, by {}", c.does, c.by), body(13.5), INK));
                     help(ui, c.licence);
-                    ui.end_row();
-                });
+                }); }
             });
         });
     }
+}
+
+/// What a mix is called until you name it.
+fn mixed(k: &Made) -> Option<String> { match k { Made::Mix { a, b, .. } => Some(format!("{} + {}", own::natural_name(*a), own::natural_name(*b))), _ => None } }
+fn pick_voice(ui: &mut Ui, id: &str, v: &mut i32) {
+    let r = egui::ComboBox::from_id_salt(id).selected_text(own::natural_name(*v)).width(110.0).show_ui(ui, |ui| for x in &VOICES[..own::NATURAL as usize] { ui.selectable_value(v, x.speaker, &*x.name); }).response;
+    spot(ui, r, id);
 }
 
 /// One model: name, whether it can see, and its speed or state.
@@ -1027,9 +1189,10 @@ impl eframe::App for App {
                 p.text(r.right_top() + vec2(-26.0, 32.0), Align2::RIGHT_CENTER, "Saved", head(13.5), LIVE);
             } else { self.saved = None }
         }
+        self.dropped(&ctx);
         // Redraws only when something is going on, so it costs next to nothing while the call is quiet.
         let moving = busy || self.bars.iter().rev().take(150).any(|b| b.0 > 0.004 || b.1 > 0.004);
-        ctx.request_repaint_after(if moving { Duration::from_millis(50) } else if self.dirty.is_some() || self.saved.is_some() { Duration::from_millis(300) } else if trying { Duration::from_secs(1) } else if watching { Duration::from_secs(3) } else { Duration::from_secs(10) });
+        ctx.request_repaint_after(if moving { Duration::from_millis(50) } else if self.dirty.is_some() || self.saved.is_some() || self.told.is_some() { Duration::from_millis(300) } else if trying { Duration::from_secs(1) } else if watching { Duration::from_secs(3) } else { Duration::from_secs(10) });
     }
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) { if self.dirty.is_some() { self.save() } self.e.stop() }
 }
