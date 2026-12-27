@@ -10,6 +10,7 @@ lists in it. What can't be the same twice, folders and times, is replaced by a w
 """
 import argparse
 import difflib
+import http.client
 import json
 import os
 import re
@@ -19,8 +20,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 import yaml
@@ -93,13 +92,15 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
         data, headers["content-type"] = json.dumps(body).encode(), "application/json"
     elif body is not None:
         data = body.encode()
-    req = urllib.request.Request(url + path, data=data, method=method, headers=headers)
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    # One that stays open, not urllib's: a server that answers without reading what it was sent closes that one with the
+    # rest still on its way, and Windows then throws the answer away as well (WinError 10053).
+    c = http.client.HTTPConnection(url.removeprefix("http://"), timeout=30)
     try:
-        with opener.open(req, timeout=30) as r:
-            return {"status": r.status, "head": r.headers, "raw": r.read()}
-    except urllib.error.HTTPError as e:
-        return {"status": e.code, "head": e.headers, "raw": e.read()}
+        c.request(method, path, body=data, headers=headers)
+        r = c.getresponse()
+        return {"status": r.status, "head": r.headers, "raw": r.read()}
+    finally:
+        c.close()
 
 
 def answer(got: dict, data: Path, case: dict) -> dict:
