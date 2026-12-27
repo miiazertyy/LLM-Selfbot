@@ -1,11 +1,11 @@
 //! What each model has been used for, and what is left of its limits (app/utils/usage.py). No provider lets an ordinary key ask
 //! how much it has used, so the app counts each answer itself; what is left comes from the headers of the answers.
-use crate::{clock, db::{self, Db}, paths::Paths, reply::Answer};
+use crate::{clock, db::{self, Db}, paths::Paths, reply};
 use indexmap::IndexMap;
 use regex_lite::Regex;
 use reqwest::header::HeaderMap;
 use serde_json::{Map, Value, json};
-use std::sync::LazyLock;
+use std::{sync::{LazyLock, Mutex}, time::Duration};
 
 /// The day it is where this computer is.
 fn day(at: f64) -> String { chrono::DateTime::from_timestamp_millis((at * 1000.0) as i64).unwrap_or_default().with_timezone(&chrono::Local).format("%Y-%m-%d").to_string() }
@@ -17,10 +17,51 @@ fn ready(d: &Db) {
     d.run("CREATE TABLE IF NOT EXISTS model_limits (provider TEXT NOT NULL, model TEXT NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, at REAL NOT NULL, PRIMARY KEY (provider, model, key))", ());
 }
 
+/// An answer that came back, to be counted.
+pub struct Answer { provider: String, model: String, job: String, status: u16, ms: i64, used: [i64; 3], limits: Vec<Value>, key: String, at: f64 }
+
+impl Answer {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(provider: &str, model: &str, job: &str, status: u16, took: Duration, h: &HeaderMap, said: Option<&Value>, key: String) -> Self {
+        // One shape for chats, another for everything newer.
+        let u = said.map_or(&Value::Null, |v| &v["usage"]);
+        let n = |a: &Value, b: &Value| [a, b].iter().filter_map(|v| v.as_f64()).find(|n| *n != 0.0).unwrap_or(0.0) as i64;
+        let used = [n(&u["prompt_tokens"], &u["input_tokens"]), n(&u["completion_tokens"], &u["output_tokens"]), n(&u["completion_tokens_details"]["reasoning_tokens"], &u["output_tokens_details"]["reasoning_tokens"])];
+        Answer { provider: provider.into(), model: model.into(), job: job.into(), status, ms: took.as_millis() as i64, used, limits: parse_limits(provider, h), key, at: clock::now() }
+    }
+    fn ok(&self) -> bool { (200..300).contains(&self.status) }
+
+    /// For the pages: the model's row lights up.
+    pub fn event(&self) -> Value {
+        let mut v = json!({ "provider": self.provider, "model": self.model, "job": self.job, "ok": self.ok(), "limited": self.status == 429, "in": self.used[0], "out": self.used[1], "ms": self.ms, "at": self.at });
+        if !self.limits.is_empty() { v["limits"] = self.limits.clone().into() }
+        v
+    }
+}
+
+const KEEP_DAYS: f64 = 90.0;
+
+/// Added to the day's counts, and the latest limits kept: written down once, together.
+pub fn save(p: &Paths, a: &Answer) {
+    static CLEANED: Mutex<String> = Mutex::new(String::new());
+    let (today, limited, d) = (day(a.at), a.status == 429, db::open(p));
+    let count = || d.try_run("INSERT INTO model_usage (day, provider, model, job, requests, errors, limited, input_tokens, output_tokens, reasoning_tokens, ms, last_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(day, provider, model, job) DO UPDATE SET requests = requests + excluded.requests, errors = errors + excluded.errors, limited = limited + excluded.limited, input_tokens = input_tokens + excluded.input_tokens,
+        output_tokens = output_tokens + excluded.output_tokens, reasoning_tokens = reasoning_tokens + excluded.reasoning_tokens, ms = ms + excluded.ms, last_at = MAX(last_at, excluded.last_at)",
+        (&today, &a.provider, &a.model, &a.job, a.ok(), !a.ok() && !limited, limited, a.used[0], a.used[1], a.used[2], if a.ok() { a.ms } else { 0 }, a.at));
+    d.run("BEGIN IMMEDIATE", ());
+    // The tables come with the first answer there ever was, or with a backup from before them.
+    if count().is_err() { ready(&d); let _ = count(); }
+    if !a.limits.is_empty() { put_limits(&d, &a.provider, &a.model, &a.key, &a.limits, a.at) }
+    let mut cleaned = CLEANED.lock().unwrap_or_else(|e| e.into_inner());
+    if *cleaned != today { d.run("DELETE FROM model_usage WHERE day < ?", [day(a.at - KEEP_DAYS * 86400.0)]); *cleaned = today }
+    d.run("COMMIT", ());
+}
+
 struct Used { last: f64, jobs: Map<String, Value>, today: [i64; 7], days: Vec<[i64; 2]>, limits: Vec<Vec<Value>> }
 
 /// Every model used in the last `days` days: today's counts, a bar for each day, what each job used, and the latest limits.
-pub fn summary(p: &Paths, days: i64) -> Answer {
+pub fn summary(p: &Paths, days: i64) -> reply::Answer {
     let (n, now) = (days.clamp(1, 60), clock::now());
     let span: Vec<String> = (0..n).rev().map(|i| day(now - i as f64 * 86400.0)).collect();
     let today = day(now);
@@ -81,7 +122,11 @@ fn merged(keys: &[Vec<Value>], now: f64) -> Value {
 pub fn keep_limits(p: &Paths, provider: &str, model: &str, key: &str, limits: &[Value]) {
     let d = db::open(p);
     ready(&d);
-    d.run("INSERT OR REPLACE INTO model_limits (provider, model, key, data, at) VALUES (?, ?, ?, ?, ?)", (provider, model, key, Value::from(limits).to_string(), clock::now()));
+    put_limits(&d, provider, model, key, limits, clock::now());
+}
+
+fn put_limits(d: &Db, provider: &str, model: &str, key: &str, limits: &[Value], at: f64) {
+    d.run("INSERT OR REPLACE INTO model_limits (provider, model, key, data, at) VALUES (?, ?, ?, ?, ?)", (provider, model, key, Value::from(limits).to_string(), at));
 }
 
 /// Forgets the limits kept under keys that are not set any more: added up with the rest, they would count a key that is gone.

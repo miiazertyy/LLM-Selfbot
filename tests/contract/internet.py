@@ -4,6 +4,7 @@ was asked, so the two halves have to ask for the same things in the same way."""
 import json
 import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # The headers that say who is asking. The rest is up to whatever writes the request.
@@ -52,10 +53,14 @@ ACCOUNTS = {
 class Internet:
     def __init__(self):
         self.asked, self._lock = [], threading.Lock()
+        #: How many questions have to be in before any is answered, for ones that are asked at the same time.
+        self.hold = 0
         web = self
 
         class Site(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
+            # Its head and what is in it go out in two pieces: held back, the second would come 40 ms late.
+            disable_nagle_algorithm = True
 
             def log_message(self, *_):
                 pass
@@ -63,9 +68,12 @@ class Internet:
             def answer(self):
                 body = self.rfile.read(int(self.headers.get("content-length") or 0))
                 host, _, path = self.path.lstrip("/").partition("/")
-                sent = json.loads(body) if body else None
+                sent = form(body) if "multipart" in (self.headers.get("content-type") or "") else json.loads(body) if body else None
                 with web._lock:
-                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h] for h in WHO if self.headers.get(h)}, **({"sent": sent} if sent else {})})
+                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in WHO if self.headers.get(h)}, **({"sent": sent} if sent else {})})
+                until = time.monotonic() + 5
+                while len(web.asked) < web.hold and time.monotonic() < until:
+                    time.sleep(0.002)
                 got = web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
@@ -125,6 +133,8 @@ class Internet:
             return 404, {"error": {"message": "no such page"}}, {}
         if path.endswith("chat/completions"):
             model = sent["model"]
+            if model.startswith("talk-"):
+                return talk(model[5:], sent, more)
             if model == "missing":
                 return 404, {"error": {"message": f"The model `{model}` does not exist"}}, more
             if model == "too-big":
@@ -139,8 +149,65 @@ class Internet:
                 return 200, "<html>", more
             text = None if model == "thinks" else "  ok, " + "x" * 90
             return 200, {"choices": [{"message": {"role": "assistant", "content": text}}], "usage": {"prompt_tokens": 9, "completion_tokens": 1}}, more
+        if path.endswith("audio/transcriptions"):
+            if "deaf" in sent["model"]:
+                return 500, {"error": {"message": "no ears"}}, {}
+            return 200, {"text": f"  heard {sent['file'][1]} bytes "}, more
+        if host == "hook.example":
+            return 204, "", {}
         return 404, {"error": "no such page"}, {}
 
 
-def masked(text: str, at: str) -> str:
-    return re.sub(r"LLMSelfbot/[\w.+-]+", "LLMSelfbot/*", text.replace(at, "{WEB}"))
+def form(body: bytes) -> dict:
+    """What is in an upload: a field's text, a file's name and size."""
+    edge, out = body.split(b"\r\n", 1)[0], {}
+    for part in body.split(edge)[1:-1]:
+        head, _, value = part.strip(b"\r\n").partition(b"\r\n\r\n")
+        name = re.search(rb'[ ;]name="([^"]*)"', head)[1].decode()
+        file = re.search(rb'filename="([^"]*)"', head)
+        out[name] = [file[1].decode(), len(value)] if file else value.decode()
+    return out
+
+
+# What talk() says, for the first of these words found in what it was told to be.
+SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
+        ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
+        ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
+        ("Long one", "```markdown\n# Me\n\n- one\n```"))
+
+
+def talk(how: str, sent: dict, more: dict):
+    """A model that talks, with something in the way: `how` says what (ai_check.py)."""
+    most, told = sent.get("max_tokens") or sent.get("max_completion_tokens") or 0, str(sent["messages"][0]["content"])
+    if how == "minute":
+        return 429, {"error": {"message": "Rate limit reached for model. Please try again in 1m2.5s."}}, {**more, "retry-after": "0"}
+    if how == "moment":
+        return 429, {"error": {"message": "slow down"}}, {**more, "retry-after": "1"}
+    if how == "hangs-up":
+        return None
+    if how == "hiccup":
+        return 503, {"error": {"message": "over capacity"}}, {**more, "retry-after": "0"}
+    if how == "short" and most > 100:
+        return 429, {"error": {"message": f"Request too large on output tokens per minute (OTPM): Limit 100, Requested {most}, please reduce max_tokens"}}, more
+    if how == "small" and len(sent["messages"]) > 3:
+        return 400, {"error": {"message": f"request ({len(sent['messages'])}000 tokens) exceeds the available context size (3000 tokens)", "code": 400}}, more
+    if how == "tiny":
+        return 400, {"error": {"message": "This model's maximum context length is 8192 tokens. However, you requested 9001 tokens."}}, more
+    if how == "plain" and ("temperature" in sent or "top_p" in sent):
+        return 400, {"error": {"message": "Unsupported parameter: 'top_p' is not supported with this model."}}, more
+    if how == "no-memory":
+        return 500, {"error": {"message": "llama runner process has terminated: CUDA error: cudaMalloc failed"}}, more
+    if how == "browses":
+        return 400, {"error": {"message": "Tool choice is none, but model called a tool", "code": "tool_use_failed", "failed_generation": '{"name": "browser.search", "arguments": {"q": "it\'s"}}'}}, more
+    said = next((said for word, said in SAYS if word in told), f"{how} says hi")
+    m, end = {"role": "assistant", "content": said}, "stop"
+    if how == "thinks":
+        m["reasoning"] = " hm\nwell "
+    if how == "thinks-aloud":
+        m["content"] = f"<think>\nhm\n</think>\n\n{said}"
+    if how in ("thinks-long", "never-done") and (most < 900 or how == "never-done"):
+        m["content"], m["reasoning_content"], end = "", "so much to think about", "length"
+    if how == "cut-short" and most < 900:
+        m["content"], end = "<think>I was going to say", "length"
+    return 200, {"id": "x", "object": "chat.completion", "created": 1, "model": how, "choices": [{"index": 0, "message": m, "finish_reason": end}],
+                 "usage": {"prompt_tokens": 100, "completion_tokens": 7, "completion_tokens_details": {"reasoning_tokens": 5}}}, more

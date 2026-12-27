@@ -1,0 +1,69 @@
+//! For tests/contract/ai_check.py: a JSON line in is something to do with a model, a line out is what came of it.
+use llmselfbot::{ai::{Ai, Fail, For}, logs::Logs, paths::Paths, providers, py};
+use serde_json::{Map, Value, json};
+use std::{fs, io::{BufRead, Write}, sync::Arc};
+
+const F: For = For { job: "replies", persona: "", account: "discord-1", chat: "", hurry: false, first: None };
+
+fn talk(v: &Value) -> Vec<Value> { v.as_array().cloned().unwrap_or_default() }
+fn facts(v: &Value) -> Map<String, Value> { v.as_object().cloned().unwrap_or_default() }
+
+async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
+    let s = |k: &str| a[k].as_str().unwrap_or("");
+    let list = if a["history"].is_array() { talk(&a["history"]) } else { vec![json!({ "role": "user", "content": a["prompt"] })] };
+    Ok(match what {
+        "reply" => ai.reply(&F, s("instructions"), &list, a["max_tokens"].as_i64()).await?.into(),
+        "together" => {
+            let all: Vec<_> = (0..a["n"].as_u64().unwrap_or(1)).map(|_| { let ai = ai.clone(); tokio::spawn(async move { ai.reply(&F, "be nice", &[json!({ "role": "user", "content": "hi" })], None).await }) }).collect();
+            let mut said = Vec::new();
+            for one in all { said.push(one.await.unwrap()?) }
+            said.sort();
+            said.into()
+        }
+        "remember" => ai.remember(&F, s("said"), s("answered"), &facts(&a["known"])).await.into(),
+        "forget" => ai.forget(&F, s("said"), &facts(&a["known"])).await.into(),
+        "language" => ai.language(&F, &list, s("now")).await.unwrap_or_default().into(),
+        "shorten" => ai.shorten(&F, list, s("instructions")).await.into(),
+        "summary" => {
+            let lines: Vec<(String, String)> = talk(&a["lines"]).iter().map(|l| (py::text(&l[0]), py::text(&l[1]))).collect();
+            ai.summary(&F, &lines, s("their"), s("length"), s("language")).await?.into()
+        }
+        "condense" => ai.condense(&F, s("prompt"), s("instructions"), a["max_tokens"].as_i64().unwrap_or(0)).await.into(),
+        "nudge" => ai.nudge(&F, s("said"), a["days"].as_f64().unwrap_or(0.0), s("instructions")).await.into(),
+        "web" => ai.look_up(&F, &talk(&a["messages"])).await?.into(),
+        "hear" => ai.transcribe(&F, llmselfbot::pictures::unbase64(s("sound")).unwrap_or_default(), s("name")).await.into(),
+        "picture" => { let (said, seen) = ai.reply_seeing(&F, s("instructions"), s("prompt"), s("url"), &talk(&a["history"])).await?; json!([said, seen.filter(|_| a["history"].is_array())]) },
+        "look" => ai.answer_seeing(&F, s("instructions"), s("prompt"), s("url")).await?.into(),
+        "nobody" => ai.nobody_now(&ai.known("").await?).unwrap_or_default().into(),
+        "settle" => { ai.settle().await; Value::Null }
+        "rested" => { ai.rested(); Value::Null }
+        _ => panic!("{what}"),
+    })
+}
+
+fn main() {
+    let p = Paths::find();
+    let mut ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
+    let run = tokio::runtime::Builder::new_multi_thread().enable_all().worker_threads(2).build().unwrap();
+    for line in std::io::stdin().lock().lines() {
+        let v: Value = serde_json::from_str(&line.unwrap()).unwrap();
+        let (what, a) = (v[0].as_str().unwrap(), &v[1]);
+        let out = if what == "new" {
+            fs::write(p.config("config.yaml"), llmselfbot::yaml::dump(&a["config"], false)).unwrap();
+            fs::write(p.config(".env"), a["env"].as_object().unwrap().iter().map(|(k, v)| format!("{k}={}\n", py::text(v))).collect::<String>()).unwrap();
+            providers::rested();
+            ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
+            Value::Null
+        } else {
+            match run.block_on(act(&ai, what, a)) {
+                Ok(v) => json!({ "ok": v }),
+                Err(e @ Fail::TooLarge { .. }) => json!({ "no": format!("too large: {}", e.no_room()) }),
+                Err(e) if e.limited() => json!({ "no": "limited" }),
+                Err(Fail::WontLoad(why) | Fail::Nobody(why)) => json!({ "no": why }),
+                Err(_) => json!({ "no": "failed" }),
+            }
+        };
+        println!("{out}");
+        std::io::stdout().flush().unwrap();
+    }
+}

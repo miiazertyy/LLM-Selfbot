@@ -20,11 +20,13 @@ tls = ["rustls/ring"]
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+base64 = "0.22"
 brotli = { version = "9.1", default-features = false, features = ["std"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 flate2 = "1.1"
 getrandom = "0.3"
 indexmap = "2"
+image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 hyper = { version = "1.13", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 multer = "3.1"

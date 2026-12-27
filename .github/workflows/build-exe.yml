@@ -184,7 +184,9 @@ jobs:
           - os: macos-latest
             name: macos-arm64
             asset: LLMSelfbot-macos-arm64
-    runs-on: ${{ matrix.os }}
+    # GitHub runs short of Macs, and gives up on a job after 15 minutes without one. The second try (build-retry.yml)
+    # asks for the version before, which has machines of its own.
+    runs-on: ${{ matrix.os == 'macos-latest' && github.run_attempt == 2 && 'macos-15' || matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -389,7 +391,7 @@ jobs:
   # Mac because only Xcode builds for iOS.
   ios:
     name: ios
-    runs-on: macos-latest
+    runs-on: ${{ github.run_attempt == 2 && 'macos-15' || 'macos-latest' }}
     # The newest of the builds, and one no computer here could try first: a
     # failure in it is shown, but does not hold back the rest of the release.
     continue-on-error: true

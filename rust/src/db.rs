@@ -25,7 +25,9 @@ impl Db {
     }
 
     /// A change. One that can't be made is left: these are counts, and no reason to lose an answer over.
-    pub fn run(&self, sql: &str, with: impl Params) { if let Some(c) = &self.0 { let _ = c.execute(sql, with); } }
+    pub fn run(&self, sql: &str, with: impl Params) { let _ = self.try_run(sql, with); }
+
+    pub fn try_run(&self, sql: &str, with: impl Params) -> rusqlite::Result<usize> { self.0.as_ref().map_or(Ok(0), |c| c.execute(sql, with)) }
 
     /// One number: 0 when there is nothing to count.
     pub fn number(&self, sql: &str, with: impl Params) -> i64 { self.rows(sql, with, |r| r.get::<_, Option<i64>>(0)).first().copied().flatten().unwrap_or(0) }

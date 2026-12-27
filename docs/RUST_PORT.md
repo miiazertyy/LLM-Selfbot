@@ -122,6 +122,9 @@ doesn't have yet goes on to Python behind it. Linux, 300 questions each, the sam
 | The log's last 500 lines | 0.6 ms | 0.2 ms |
 | The Models page, 32 providers | 7.9 ms | 0.6 ms |
 | What each model was used for | 1.4 ms | 0.6 ms |
+| A reply, on top of the model's own time | 6.5 ms, 7.6 ms of processor | 0.6 ms, 1.1 ms of processor |
+| The first one after starting | 460 ms | 3 ms |
+| Memory for writing replies alone | 82 MB | 8 MB |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
@@ -234,7 +237,7 @@ Folders, settings, database, logs, accounts, the web server with the UI inside. 
 | paths, the rest | | `utils/paths.py`, `utils/helpers.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `utils/setup.py` | being written |
 | db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | being written: reading, in `src/db.rs` |
 | stats, looks | `src/stats.rs`, `src/people.rs`, `src/appearance.rs` | `web/routes/stats_routes.py`, `web/routes/appearance_routes.py` | same answers, but for asking an account that runs, and for taking in a new picture (a phone's HEIC needs a reader first) |
-| logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; the last three not started |
+| logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; what a provider refuses is in `src/health.rs`, the other two not started |
 | accounts | today one async task that waits for each process, `src/workers.rs`, and the files in `ipc/`, `src/ipc.rs`; then the accounts themselves as tasks, with messages between them | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | same answers for `web/supervisor.py`, `core/ipc.py` and what `platforms/registry.py` lists; the rest not started |
 | people | `src/people.rs`, `src/memory.rs` | `web/routes/people_routes.py`, `utils/snappeople.py`, `utils/memory.py` | same answers for the card behind a name; what is remembered is read, not written yet |
 | web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py` (after the AI part, which it asks), `web/routes/chat_routes.py` | being written: the page, the accounts with their cards (`src/cards.rs`), adding, changing and taking them out (`src/slots.rs`, `src/address.rs`), and passing the rest on |
@@ -245,8 +248,8 @@ Providers and their keys, hearing, speaking, pictures, models on this computer. 
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| providers and models | `reqwest` with `rustls`, trusting what the computer trusts: `src/http.rs`. Who there is, their keys and the plan: `src/providers.rs`, `src/own.rs`. The page: `src/models.rs`, `src/usage.rs`, `src/left.rs`. The built-in ones come from the Python app's lists (`src/providers.json`) | `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `utils/usage.py`, `web/routes/models_routes.py` | same answers, and the same questions to the providers (`tests/contract/internet.py` stands in for them), but for this computer's own models. Counting what each model is used for comes with the replies |
-| replies | the same order of keys, models and fallbacks | `utils/ai.py` | not started |
+| providers and models | `reqwest` with `rustls`, trusting what the computer trusts: `src/http.rs`. Who there is, their keys and the plan: `src/providers.rs`, `src/own.rs`. The page: `src/models.rs`, `src/usage.rs`, `src/left.rs`. The built-in ones come from the Python app's lists (`src/providers.json`) | `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `utils/usage.py`, `web/routes/models_routes.py` | same answers, and the same questions to the providers (`tests/contract/internet.py` stands in for them), but for this computer's own models |
+| replies | the same order of keys, models and fallbacks: `src/ai.rs`. What to remember, languages, summaries: `src/tasks.rs`. A picture on its way to a model: `src/pictures.rs`. Counting: `src/usage.rs` | `utils/ai.py`, `utils/usage.py` | same results, the same questions to the providers and the same counts, in 41 made-up situations (`tests/contract/ai_check.py`): limits, refused keys, a model that is down, thinks too long or has no room. Used by nothing yet: that comes with the accounts. Hearing on a provider with an API of its own is part of speech |
 | local models | the same servers (Ollama, llama.cpp), started only when asked | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | not started |
 | speech | `sherpa-onnx` 1.13.8, already in Call Bot: no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | not started |
 | pictures | `image`; `ffmpeg` stays a program fetched when a video needs it | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | not started |

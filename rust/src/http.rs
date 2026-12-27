@@ -43,8 +43,11 @@ static WEB_AT: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LLMSEL
 
 pub fn user_agent() -> String { format!("LLMSelfbot/{}", crate::VERSION) }
 
+/// What goes along with a question. A form has its edge first, and then all of it.
+pub enum Body { Json(String), Form(String, Vec<u8>) }
+
 /// Any status is an answer. `wait` is for it to begin, and again for each piece of it.
-pub async fn ask(url: &str, headers: &[(String, String)], body: Option<String>, wait: Duration) -> Result<Got, Trouble> {
+pub async fn ask(url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Got, Trouble> {
     let broke = |e: &dyn Error| Trouble::Broke(e.to_string());
     let mut h = HeaderMap::new();
     for (k, v) in headers { h.insert(HeaderName::try_from(k.as_str()).map_err(|e| broke(&e))?, HeaderValue::from_str(v).map_err(|e| broke(&e))?); }
@@ -52,7 +55,11 @@ pub async fn ask(url: &str, headers: &[(String, String)], body: Option<String>, 
     h.entry("user-agent").or_insert(HeaderValue::from_str(&user_agent()).map_err(|e| broke(&e))?);
     let url = match (&*WEB_AT, url.strip_prefix("https://")) { (Some(at), Some(rest)) => format!("{at}/{rest}"), _ => url.into() };
     let mut r = CLIENT.request(if body.is_some() { Method::POST } else { Method::GET }, url).headers(h);
-    if let Some(b) = body { r = r.header("content-type", "application/json").body(b) }
+    match body {
+        Some(Body::Json(b)) => r = r.header("content-type", "application/json").body(b),
+        Some(Body::Form(edge, b)) => r = r.header("content-type", format!("multipart/form-data; boundary={edge}")).body(b),
+        None => {}
+    }
     let mut a = timeout(wait, r.send()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)?;
     let (status, headers, mut all) = (a.status().as_u16(), std::mem::take(a.headers_mut()), Vec::new());
     while let Some(piece) = timeout(wait, a.chunk()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)? {

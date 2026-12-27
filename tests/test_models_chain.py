@@ -185,6 +185,17 @@ r = Resp("<think>they said hi\nso hi back</think>\nhey!")
 check("a <think> block is found", ai._reasoning_of(r) == "they said hi\nso hi back")
 check("and kept out of the reply", ai._answer_of(r) == "hey!", repr(ai._answer_of(r)))
 check("no thinking, nothing shown", ai._reasoning_of(Resp("hi")) == "")
+r = Resp("<think>I was going to")
+check("one that was cut off is thinking all the same, not a reply", ai._answer_of(r) == "" and ai._reasoning_of(r) == "I was going to")
+
+
+async def _aloud(_messages, **_kw):
+    return Resp('<think>{hm}</think>\n```json\n{"Home Town": "Paris", "likes": ["tea", "cats"], "job": null}\n```')
+
+_small, ai._create_small_completion = ai._create_small_completion, _aloud
+check("a model that thinks aloud can still remember, a list reads as words and nothing is no fact",
+      asyncio.run(ai.extract_memory("hi", "hey")) == {"home_town": "Paris", "likes": "tea, cats"})
+ai._create_small_completion = _small
 
 print("\n== keys ==")
 from app.web.envfile import SECRET_KEYS

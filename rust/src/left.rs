@@ -1,7 +1,7 @@
 //! What is left with each provider, asked of the provider itself (app/utils/whatsleft.py). OpenRouter, DeepSeek and ElevenLabs
 //! have a page for it that an ordinary key may read. The others only say it with an answer, so each model that is used is asked
 //! for one word, at most every five minutes. Those answers are not counted as requests: they were not the app doing anything.
-use crate::{clock, http::{Got, Trouble, ask}, models, paths::Paths, providers::{self, Known, Provider, TABLES}, py, reply::Answer, usage};
+use crate::{clock, http::{Body, Got, Trouble, ask}, models, paths::Paths, providers::{self, Known, Provider, TABLES}, py, reply::Answer, usage};
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Duration};
 use tokio::{sync::{Mutex, Semaphore}, task::{JoinHandle, spawn_blocking}};
@@ -140,5 +140,5 @@ async fn word(k: &Known, who: &Provider, key: &str, model: &str) -> Result<Got, 
     // Some of OpenAI's newest take the limit under another name, and say so.
     if a.status == 400 && a.text().contains("max_completion_tokens") { return one("max_completion_tokens").await }
     return Ok(a);
-    async fn ask(url: String, who: Vec<(String, String)>, body: Value) -> Result<Got, Trouble> { crate::http::ask(&url, &who, Some(body.to_string()), WAIT).await }
+    async fn ask(url: String, who: Vec<(String, String)>, body: Value) -> Result<Got, Trouble> { crate::http::ask(&url, &who, Some(Body::Json(body.to_string())), WAIT).await }
 }

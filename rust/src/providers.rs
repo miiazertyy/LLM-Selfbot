@@ -73,6 +73,8 @@ impl Known {
     pub fn get(&self, id: &str) -> Option<&Provider> { self.all.iter().find(|p| p.id == id) }
     fn bot(&self, key: &str) -> &Value { self.cfg.get("bot").and_then(|b| get(b, key)).unwrap_or(&Value::Null) }
     fn text(&self, key: &str) -> String { py::text_or_empty(self.bot(key)) }
+    /// A setting that is not about models, as text.
+    pub fn other(&self, part: &str, key: &str) -> String { self.cfg.get(part).and_then(|b| get(b, key)).map(py::text_or_empty).unwrap_or_default() }
 
     /// A real value: from .env, which the panel edits, else what the app was started with.
     fn value(&self, name: &str) -> Option<String> {
@@ -92,12 +94,39 @@ impl Known {
     /// Groq's keys by their names: each has limits of its own (left.rs).
     pub fn named_keys(&self, p: &Provider) -> Vec<(String, String)> { (1..=50).filter_map(|i| { let k = format!("{}_{i}", p.env); self.value(&k).map(|v| (k, v)) }).collect() }
 
+    /// What a key's limits are kept under: for Groq the name it has in .env.
+    pub fn key_name(&self, p: &Provider, key: &str) -> String {
+        if p.id != "groq" { return String::new() }
+        self.named_keys(p).into_iter().find(|(_, k)| k == key).map_or(p.env.clone(), |(name, _)| name)
+    }
+
+    /// "Groq · openai/gpt-oss-120b", for the log.
+    pub fn label(&self, e: &Entry) -> String { format!("{} · {}", self.get(&e.provider).map_or(&e.provider, |p| &p.name), e.model) }
+
+    /// The settings a reply is written with (bot.sampling), of those this provider takes. What isn't set is not sent.
+    pub fn sampling(&self, p: &Provider) -> Map<String, Value> {
+        let few = matches!(&p.id[..], "anthropic" | "gemini" | "local");
+        [("temperature", 0.0, 2.0), ("top_p", 0.0, 1.0), ("frequency_penalty", -2.0, 2.0), ("presence_penalty", -2.0, 2.0)].iter().take(if few { 2 } else { 4 }).filter_map(|(k, low, high)| {
+            let v = self.bot(&format!("sampling.{k}"));
+            let n = v.as_f64().or_else(|| v.as_bool().map(|b| b as u8 as f64)).or_else(|| v.as_str()?.trim().parse().ok())?;
+            Some((k.to_string(), n.clamp(*low, *high).into()))
+        }).collect()
+    }
+
     /// Its keys, the ones resting last: not gone, because when all of them are, one may have come back.
     pub fn in_order(&self, p: &Provider) -> Vec<String> {
         let resting = RESTING.lock().unwrap_or_else(|e| e.into_inner());
         let mut all = self.keys(p);
         all.sort_by_key(|k| resting.get(&(p.id.clone(), k.clone())).is_some_and(|until| *until > Instant::now()));
         all
+    }
+
+    /// The same, to ask a model for something: this computer has one too then, and takes whatever it is given.
+    pub fn to_ask(&self, p: &Provider) -> Vec<String> {
+        if p.id != "local" { return self.in_order(p) }
+        if self.base_url(p).is_empty() { return Vec::new() }
+        let set = self.text("local.api_key").trim().to_string();
+        vec![if set.is_empty() { "local".into() } else { set }]
     }
 
     /// What says who is asking.
@@ -221,12 +250,19 @@ static RESTING: LazyLock<Mutex<HashMap<(String, String), Instant>>> = LazyLock::
 /// Leaves a key alone after this answer: rate limited, refused, or out of credit. False: it says nothing about the key, and
 /// another would only be told the same.
 pub fn at_fault(p: &Provider, key: &str, status: u16) -> bool {
-    let secs = match status { 429 => 20, 401..=403 => 600, _ => return false };
-    let mut all = RESTING.lock().unwrap_or_else(|e| e.into_inner());
-    all.retain(|_, until| *until > Instant::now());
-    all.insert((p.id.clone(), key.into()), Instant::now() + Duration::from_secs(secs));
+    rest(p, key, match status { 429 => 20.0, 401..=403 => 600.0, _ => return false });
     true
 }
+
+pub fn rest(p: &Provider, key: &str, secs: f64) {
+    if p.id == "local" { return }
+    let mut all = RESTING.lock().unwrap_or_else(|e| e.into_inner());
+    all.retain(|_, until| *until > Instant::now());
+    all.insert((p.id.clone(), key.into()), Instant::now() + Duration::from_secs_f64(secs));
+}
+
+/// Every key is worth asking again.
+pub fn rested() { RESTING.lock().unwrap_or_else(|e| e.into_inner()).clear() }
 
 /// What a model can be used for, as far as its name says: generously towards chat, because a text model wrongly hidden from
 /// the list is worse than one wrongly offered.
@@ -262,13 +298,20 @@ pub fn explain(detail: &str) -> Option<String> {
     if NO_MEMORY.is_match(detail) { return Some("Not enough memory to load it on this computer. A smaller model, or closing other apps, would fit.".into()) }
     // One that simply died while loading, with nothing more, is almost always memory.
     if !NOT_MEMORY.is_match(detail) && DIED.is_match(detail) { return Some("It stopped while loading, which is usually not enough memory for it. A smaller model would fit.".into()) }
-    if !WONT_LOAD.is_match(detail) { return None }
-    let low = detail.to_lowercase();
+    wont_load(detail).map(|why| if why == COULD_NOT { "It would not load on this computer.".into() } else { format!("It would not load: {why}.") })
+}
+
+const COULD_NOT: &str = "the server could not load it";
+
+/// What it means that a server on this computer can't load a model, when that is what it says.
+pub fn wont_load(said: &str) -> Option<&'static str> {
+    if !WONT_LOAD.is_match(said) { return None }
+    let low = said.to_lowercase();
     let says = |any: &[&str]| any.iter().any(|w| low.contains(w));
-    Some(if says(&["unknown model architecture", "unsupported model architecture"]) { "It would not load: this version of Ollama does not know this kind of model yet." }
-        else if says(&["cudamalloc", "more system memory"]) { "It would not load: there is not enough memory for it." }
-        else if says(&["wrong shape", "missing tensor", "check_tensor_dims"]) { "It would not load: the file is not a whole model, or not one this server can read." }
-        else { "It would not load on this computer." }.into())
+    Some(if says(&["unknown model architecture", "unsupported model architecture"]) { "this version of Ollama does not know this kind of model yet" }
+        else if says(&["out of memory", "cudamalloc", "failed to allocate", "more system memory"]) { "there is not enough memory for it" }
+        else if says(&["wrong shape", "missing tensor", "check_tensor_dims"]) { "the file is not a whole model, or not one this server can read" }
+        else { COULD_NOT })
 }
 
 /// What went wrong and the provider's own words for it. Only an answer from the provider itself, which is JSON, can say anything

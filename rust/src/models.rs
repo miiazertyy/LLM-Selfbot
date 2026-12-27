@@ -1,6 +1,6 @@
 //! The Models tab (app/web/routes/models_routes.py): what each provider has, trying a model, the providers and keys someone
 //! adds, and which model does which job. This computer's own models are still Python's.
-use crate::{clock, config, env::{self, Env}, http::{Trouble, ask}, keys, own::{self, Row}, paths::{Paths, write_whole}, providers::{self, Entry, Known, Provider, TABLES, at_fault, can, refusal}, py, reply::{Answer, Done, No, no}};
+use crate::{clock, config, env::{self, Env}, http::{Body, Trouble, ask}, keys, own::{self, Row}, paths::{Paths, write_whole}, providers::{self, Entry, Known, Provider, TABLES, at_fault, can, refusal}, py, reply::{Answer, Done, No, no}};
 use serde_json::{Map, Value, json};
 use std::{collections::{HashMap, hash_map::DefaultHasher}, hash::{Hash, Hasher}, sync::{Arc, LazyLock, Mutex}, time::{Duration, Instant}};
 use tokio::task::spawn_blocking;
@@ -145,7 +145,7 @@ pub async fn attempt(p: &Paths, id: &str, body: &Value) -> Answer {
     for key in k.in_order(who) {
         let began = Instant::now();
         let mut status = 0;
-        out = match ask(&format!("{}/chat/completions", k.base_url(who)), &k.who(who, &key), Some(ask_it.clone()), Duration::from_secs(40)).await.and_then(|a| if a.status < 300 { a.json().map(Ok) } else { Ok(Err(a)) }) {
+        out = match ask(&format!("{}/chat/completions", k.base_url(who)), &k.who(who, &key), Some(Body::Json(ask_it.clone())), Duration::from_secs(40)).await.and_then(|a| if a.status < 300 { a.json().map(Ok) } else { Ok(Err(a)) }) {
             Ok(Ok(v)) => json!({ "ok": true, "ms": began.elapsed().as_millis() as u64, "reply": v["choices"][0]["message"]["content"].as_str().unwrap_or("").trim().chars().take(80).collect::<String>() }),
             Ok(Err(a)) => { status = a.status; let (error, detail) = refusal(&who.name, status, &a.text()); json!({ "ok": false, "error": error, "detail": detail }) }
             Err(Trouble::Slow) => json!({ "ok": false, "error": "No answer in 40 seconds." }),

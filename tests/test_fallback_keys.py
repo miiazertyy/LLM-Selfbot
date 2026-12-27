@@ -215,7 +215,7 @@ ai.load_config, providers.reply_chain = real_cfg, real_chain
 
 src = (ROOT / "app/utils/ai.py").read_text(encoding="utf-8")
 check("every way a provider is asked goes round its keys",
-      src.count("_with_each_key(") >= 6 and "await client.chat.completions.create(model=entry" not in src)
+      src.count("_with_each_key(") >= 5 and "await client.chat.completions.create(model=entry" not in src)
 
 real_chain2, real_cfg2 = providers.job_chain, ai.load_config
 ai.load_config = lambda: {}

@@ -864,6 +864,27 @@ def _small_model_name() -> str:
     return model
 
 
+def _no_one_for(name: str, config: dict) -> bool:
+    """Whether a job has nobody that can be asked: no Groq key behind it, and none for the providers it is set to."""
+    from app.utils import providers
+    return not _groq_clients and not any(
+        e["provider"] != "groq" and _openai_client(e["provider"], config) for e in providers.job_chain(config, name))
+
+
+async def _by_whoever_replies(name: str, what: str, config: dict, messages, **kwargs):
+    """A job with nobody of its own (_no_one_for), done by the first model that writes replies and can be asked."""
+    from app.utils import providers, usage
+    token = usage.JOB.set(name)
+    try:
+        for entry in providers.reply_chain(config):
+            if entry["provider"] != "groq" and _openai_client(entry["provider"], config) is not None:
+                return await _with_each_key(entry["provider"], config, lambda c: c.chat.completions.create(
+                    model=entry["model"], messages=messages, **kwargs))
+        raise RuntimeError(f"No model is set up for {what}.")
+    finally:
+        usage.JOB.reset(token)
+
+
 async def _create_small_completion(messages, **kwargs):
     """Utility completion (memory, language, summaries): wherever background work is set to run, a small Groq model by default (frequent calls don't need a 120B), else the main chat model."""
     if not _initialised:
@@ -871,14 +892,9 @@ async def _create_small_completion(messages, **kwargs):
     from app.utils import providers
     config = load_config()
 
-    # No Groq key and background work left on Groq: it would fail every time, so it goes to whatever writes the replies instead.
-    if not _groq_clients and providers.job(config, "small")["provider"] == "groq":
-        for entry in providers.reply_chain(config):
-            client = _openai_client(entry["provider"], config) if entry["provider"] != "groq" else None
-            if client is not None:
-                return await _with_each_key(entry["provider"], config, lambda c: c.chat.completions.create(
-                    model=entry["model"], messages=messages, **kwargs))
-        raise RuntimeError("No model is set up for background work.")
+    # Nobody it is set to has a key: it would fail every time, so it goes to whatever writes the replies instead.
+    if _no_one_for("small", config):
+        return await _by_whoever_replies("small", "background work", config, messages, **kwargs)
 
     async def elsewhere(client, mid):
         return await client.chat.completions.create(model=mid, messages=messages, **kwargs)
@@ -910,18 +926,13 @@ async def _create_small_completion(messages, **kwargs):
 
 async def _create_web_completion(messages, **kwargs):
     """Looking things up (app/utils/web/agent.py): each step of a search, wherever that job is set to run under
-    Models. With no Groq key and the job left on Groq, whatever writes the replies does it instead."""
+    Models. With no key for any of those, whatever writes the replies does it instead."""
     if not _initialised:
         init_ai()
     from app.utils import providers
     config = load_config()
-    if not _groq_clients and providers.job(config, "web")["provider"] == "groq":
-        for entry in providers.reply_chain(config):
-            client = _openai_client(entry["provider"], config) if entry["provider"] != "groq" else None
-            if client is not None:
-                return await _with_each_key(entry["provider"], config, lambda c: c.chat.completions.create(
-                    model=entry["model"], messages=messages, **kwargs))
-        raise RuntimeError("No model is set up for looking things up.")
+    if _no_one_for("web", config):
+        return await _by_whoever_replies("web", "looking things up", config, messages, **kwargs)
 
     async def elsewhere(client, mid):
         return await client.chat.completions.create(model=mid, messages=messages, **kwargs)
@@ -985,15 +996,15 @@ def _reasoning_of(response) -> str:
         extra = getattr(msg, "model_extra", None) or {}
         text = extra.get("reasoning") or extra.get("reasoning_content")
     if not text:
-        m = re.search(r"<think>(.*?)</think>", msg.content or "", re.S)
+        m = re.search(r"<think>(.*?)(?:</think>|\Z)", msg.content or "", re.S)
         text = m.group(1) if m else ""
     return (text or "").strip()
 
 
 def _answer_of(response) -> str:
-    """The reply text, with any <think> block taken out of it."""
+    """The reply text, with any <think> block taken out of it: one that was cut off has no end, and is no answer either."""
     content = response.choices[0].message.content or ""
-    return re.sub(r"<think>.*?</think>\s*", "", content, flags=re.S)
+    return re.sub(r"<think>.*?(?:</think>\s*|\Z)", "", content, flags=re.S)
 
 
 def _out_of_room(response) -> bool:
@@ -1328,7 +1339,7 @@ async def extract_memory(user_message: str, assistant_reply: str, existing_memor
             max_tokens=200,
             temperature=0.1,
         )
-        text = response.choices[0].message.content.strip()
+        text = _answer_of(response).strip()
         text = text.replace("```json", "").replace("```", "").strip()
         if not text.startswith("{"):
             return {}
@@ -1339,7 +1350,9 @@ async def extract_memory(user_message: str, assistant_reply: str, existing_memor
         clean = {}
         for k, v in parsed.items():
             key = str(k).lower().replace(" ", "_").replace("-", "_")[:40]
-            val = str(v).strip()
+            if v is None:
+                continue
+            val = (", ".join(map(str, v)) if isinstance(v, list) else str(v)).strip()
             if key and val and len(val) >= 2:
                 clean[key] = val
         return clean
@@ -1386,7 +1399,7 @@ async def detect_memory_deletion(user_message: str, current_memory: dict) -> lis
             max_tokens=100,
             temperature=0.1,
         )
-        text = response.choices[0].message.content.strip()
+        text = _answer_of(response).strip()
         text = text.replace("```json", "").replace("```", "").strip()
         if not text.startswith("["):
             return []
@@ -1454,7 +1467,7 @@ async def detect_language(history: list, current_message: str) -> str:
             max_tokens=8,
             temperature=0.0,
         )
-        tag = response.choices[0].message.content.strip().lower().split("-")[0]
+        tag = _answer_of(response).strip().lower().split("-")[0]
         # Basic sanity check, reject anything that looks like a sentence
         if not tag.isalpha() or len(tag) > 5:
             return ""
@@ -1498,7 +1511,7 @@ async def summarize_history(history: list, instructions: str) -> list:
             max_tokens=200,
             temperature=0.3,
         )
-        summary_text = response.choices[0].message.content.strip()
+        summary_text = _answer_of(response).strip()
         summary_msg = {
             "role": "assistant",
             "content": "[Earlier in this conversation: " + summary_text + "]"
@@ -1548,7 +1561,7 @@ def summary_instructions(their_name: str, length: str = "medium",
 
 def _tidy_summary(text: str) -> str:
     """A summary as the Memory page draws it: a model's thinking, a code fence round the whole reply and its own preamble ("Here is the summary:") taken out, blank lines between points closed up, and "*" or "•" bullets made "-"."""
-    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
+    text = re.sub(r"<think>.*?(?:</think>|\Z)", "", text or "", flags=re.DOTALL).strip()
     text = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", text).strip()
     lines = []
     for raw in text.splitlines():
@@ -1630,7 +1643,7 @@ async def generate_nudge(original_message: str, days_elapsed: float, instruction
             {"role": "system", "content": instructions},
             {"role": "user", "content": prompt},
         ])
-        return response.choices[0].message.content.strip()
+        return _answer_of(response).strip()
     except Exception as e:
         if "429" not in str(e) and "rate" not in str(e).lower():
             print_error("Nudge Generate Error", e)
