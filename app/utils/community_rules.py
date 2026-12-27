@@ -466,7 +466,7 @@ ALLOWED = {
 
 # Kept out on purpose, said by area in the share form so nobody wonders where the rest went.
 NEVER = [
-    ("Models, providers and anything that costs", ("bot.groq", "bot.local", "bot.max_reply_tokens", "bot.tts.enabled",
+    ("Models, providers and anything that costs", ("bot.groq", "bot.providers", "bot.local", "bot.max_reply_tokens", "bot.tts.enabled",
                                                     "bot.videos", "bot.pictures", "bot.memory_summary", "bot.models")),
     ("How fast and how often it sends", ("bot.typing", "bot.read_delay", "bot.realistic_typing", "bot.batch",
                                          "bot.server_batch", "bot.global_cooldown", "bot.ignore_chance",

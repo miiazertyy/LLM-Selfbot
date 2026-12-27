@@ -103,6 +103,7 @@ _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 GLOBAL_ONLY = (
     "services", "notifications", *(f"{_id}.enabled" for _id in registry.IDS), "bot.owner_id",
     "bot.local.base_url", "bot.local.api_key", "bot.local.autostart", "bot.local.context_length",
+    "bot.providers",
     "bot.profile_cache", "bot.memory_summary", "bot.per_account_persona",
 )
 

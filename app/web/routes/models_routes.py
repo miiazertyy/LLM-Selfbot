@@ -12,7 +12,7 @@ import urllib.request
 import yaml
 from fastapi import APIRouter, HTTPException, Request
 
-from app.utils import providers
+from app.utils import ownproviders, providers
 from app.utils.helpers import invalidate_config_cache, load_config
 from app.web.envfile import read_env, reload_into_process, write_env
 from app.web.routes.env_routes import _family_values, _write_family
@@ -36,8 +36,18 @@ def _provider_rows(config: dict) -> list:
             "base_url": providers.base_url(pid, config),
             # Whether a key line exists at all, so "remove" knows there is something to remove.
             "stored": bool(p["env"]) and any(k == p["env"] or k.startswith(p["env"] + "_") for k in env),
+            **(_own_row(p, env) if p.get("own") else {}),
         })
     return rows
+
+
+def _own_row(p: dict, env: dict) -> dict:
+    """What the form needs to change one someone added. Its headers by name only: a value may be a secret, and those
+    are never sent back."""
+    headers = ownproviders.headers_from(env.get(ownproviders.headers_env(p["id"]), ""))
+    return {"own": True, "cost": "", "cost_note": "", "color": p["color"], "key_header": p["key_header"],
+            "no_key": p["no_key"], "models": p["models"], "headers": list(headers),
+            "in_the_open": ownproviders.in_the_open(p["base_url"])}
 
 
 def _scoped(persona: str) -> tuple:
@@ -59,6 +69,144 @@ def list_providers(request: Request, persona: str = ""):
     return {"providers": _provider_rows(config), "plan": providers.plan(config), "defaults": defaults,
             "explicit": bool(((config.get("bot") or {}).get("models") or {}).get("replies")),
             "max_reply_tokens": (config.get("bot") or {}).get("max_reply_tokens", 320)}
+
+
+# ── Providers of your own ─────────────────────────────────────────────────────
+
+def _ask_models(row: dict, key: str, headers: dict):
+    """Asks one address for its models, as ownproviders.find wants it. Not through BY_ID: it is not in there yet, and
+    an address that turns out wrong should not have been, even for a moment."""
+    named = row["key_header"]
+    auth = {} if row["no_key"] else ({named: key} if named else {"Authorization": f"Bearer {key}"})
+
+    def ask(base: str) -> tuple:
+        try:
+            data = providers._get_json(base + "/models", {**auth, **headers}, 8.0)
+        except urllib.error.HTTPError as e:
+            return [], {401: "It refused the key.", 403: "It refused the key.", 404: "It has no list of models there.",
+                        429: "It is rate limited right now."}.get(e.code, f"It answered {e.code}."), e.code
+        except ValueError:
+            return [], "What answered there is a web page, not an API.", 0
+        except Exception as e:
+            why = str(getattr(e, "reason", "") or e) or type(e).__name__
+            return [], f"Could not reach it: {why[:120]}", 0
+        items = data.get("data") if isinstance(data, dict) else data
+        names = [i["id"] for i in items if isinstance(i, dict) and i.get("id")] if isinstance(items, list) else None
+        if names is None:
+            return [], "What answered there is not a list of models.", 0
+        return names, "" if names else "It lists no models.", 200
+    return ask
+
+
+@router.post("/api/providers/own")
+async def save_own(request: Request):
+    """Add a provider of your own, or change one (with its id). The address is tried first and put right where it can
+    be; a provider that does not answer is saved all the same, with what it said, because it may just be off."""
+    body = await request.json()
+    from app.utils import configstore
+    from app.utils.helpers import load_base_config, load_base_config_copy
+    from app.web.routes.config_routes import CONFIG_PATH
+    load_base_config()
+    pid = str(body.get("id") or "").strip()
+    old = providers.BY_ID.get(pid) or {}
+    if pid and not old.get("own"):
+        raise HTTPException(status_code=404, detail="That provider is not one of yours.")
+    mine = [p for p in providers.PROVIDERS if p.get("own")]
+    if not pid:
+        if len(mine) >= ownproviders.MAX:
+            raise HTTPException(status_code=400, detail=f"{ownproviders.MAX} of your own is the most it takes.")
+        pid = ownproviders.new_id(str(body.get("name") or ""), [p["id"] for p in mine])
+    key = str(body.get("key") or "").strip()
+    if any(c.isspace() for c in key):
+        raise HTTPException(status_code=400, detail="A key has no spaces in it.")
+    env = read_env()
+    had = ownproviders.headers_from(env.get(ownproviders.headers_env(pid), "")) if old else {}
+    try:
+        row = ownproviders.clean(body, pid)
+        # A header sent with no value is one already here: its value never went to the page, so it cannot come back.
+        sent = body.get("headers")
+        headers = ownproviders.clean_headers(
+            {n: v or had.get(n, "") for n, v in sent.items()} if isinstance(sent, dict) else had)
+        headers = {n: v for n, v in headers.items() if v}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from None
+    if any(p["name"].lower() == row["name"].lower() and p["id"] != pid for p in providers.PROVIDERS):
+        raise HTTPException(status_code=400, detail=f"There is already a provider called {row['name']}.")
+
+    ask = _ask_models(row, key or (providers.key_now(pid) if old else ""), headers)
+    found = await asyncio.to_thread(ownproviders.find, row["base_url"], ask)
+    row["base_url"] = found["base_url"]
+
+    def write():
+        values = read_env()
+        stem = f"{ownproviders.env_stem(pid)}_API_KEY"
+        if key:
+            keys = _family_values_of(values, stem)
+            if key not in keys:
+                _write_family(values, stem, [*keys, key])
+        line = ownproviders.headers_line(headers)
+        if line or ownproviders.headers_env(pid) in values:
+            values[ownproviders.headers_env(pid)] = line
+        write_env(values)
+        reload_into_process(values)
+        cfg = load_base_config_copy()
+        bot = cfg.setdefault("bot", {})
+        kept = [p for p in bot.get("providers") or [] if isinstance(p, dict)]
+        at = next((i for i, p in enumerate(kept) if p.get("id") == pid), len(kept))
+        kept[at:at + 1] = [row]
+        bot["providers"] = kept
+        configstore.write_base(cfg, CONFIG_PATH)
+        invalidate_config_cache()
+        load_base_config()
+        providers.forget(pid)
+    await asyncio.to_thread(write)
+    from app.web import live
+    live.push(request, "config_update", {"key": "bot.providers"}, platforms=("discord",))
+    typed = [m for m in row["models"] if m not in found["models"]]
+    return {"ok": True, "id": pid, "base_url": row["base_url"], "answered": bool(found["models"]),
+            "models": len(found["models"]) + len(typed), "error": found["error"],
+            "in_the_open": ownproviders.in_the_open(row["base_url"])}
+
+
+def _family_values_of(values: dict, stem: str) -> list:
+    """The keys under this name in .env. The provider they are for may not be in the list yet, so its numbered ones
+    are read here the way providers.keys_for will."""
+    out = []
+    for name in [stem] + [f"{stem}_{i}" for i in range(1, 51)]:
+        value = values.get(name, "").strip()
+        if value and value not in out:
+            out.append(value)
+    return out
+
+
+@router.delete("/api/providers/own/{pid}")
+async def delete_own(pid: str, request: Request):
+    """Take one of your own away, its key and headers with it. Whatever used it goes on to the next model."""
+    from app.utils import configstore
+    from app.utils.helpers import load_base_config, load_base_config_copy
+    from app.web.routes.config_routes import CONFIG_PATH
+    load_base_config()
+    if not (providers.BY_ID.get(pid) or {}).get("own"):
+        raise HTTPException(status_code=404, detail="That provider is not one of yours.")
+
+    def write():
+        values = read_env()
+        stem = f"{ownproviders.env_stem(pid)}_API_KEY"
+        # Blank, not gone, for the accounts already running: see env_routes._write_family.
+        for name in [n for n in values if n == stem or n.startswith(stem + "_") or n == ownproviders.headers_env(pid)]:
+            values[name] = ""
+        write_env(values)
+        reload_into_process(values)
+        cfg = load_base_config_copy()
+        bot = cfg.setdefault("bot", {})
+        bot["providers"] = [p for p in bot.get("providers") or [] if isinstance(p, dict) and p.get("id") != pid]
+        configstore.write_base(cfg, CONFIG_PATH)
+        invalidate_config_cache()
+        load_base_config()
+    await asyncio.to_thread(write)
+    from app.web import live
+    live.push(request, "config_update", {"key": "bot.providers"}, platforms=("discord",))
+    return {"ok": True}
 
 
 @router.get("/api/providers/{pid}/models")
@@ -143,7 +291,7 @@ def _try_with(pid: str, model: str, config: dict, key: str) -> dict:
     body = json.dumps({"model": model, "max_tokens": cap,
                        "messages": [{"role": "user", "content": "Reply with just the word: ok"}]}).encode()
     req = urllib.request.Request(url, data=body, method="POST", headers={
-        "content-type": "application/json", "authorization": f"Bearer {key}",
+        "content-type": "application/json", **providers.auth_headers(pid, key),
         "user-agent": providers.user_agent()})
     t0 = time.perf_counter()
     try:

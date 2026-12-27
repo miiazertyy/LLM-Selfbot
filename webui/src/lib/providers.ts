@@ -20,9 +20,17 @@ export type Provider = {
   ready: boolean;
   base_url: string;
   stored: boolean;
-  /** "free" (a free tier or local), "some" (some free models) or "paid". */
-  cost: "free" | "some" | "paid";
+  /** "free" (a free tier or local), "some" (some free models) or "paid". Nothing is known about one of your own. */
+  cost: "free" | "some" | "paid" | "";
   cost_note: string;
+  /** One you added yourself, with what its form needs. Its headers by name: their values stay in the app. */
+  own?: boolean;
+  color?: string;
+  key_header?: string;
+  no_key?: boolean;
+  models?: string[];
+  headers?: string[];
+  in_the_open?: boolean;
 };
 
 export const COST_LABEL: Record<string, string> = { free: "Free", some: "Some free", paid: "Paid" };
@@ -90,6 +98,20 @@ export const TINT: Record<string, string> = {
   fish: "#5b8cff",
   rime: "#ff7a59",
   minimax: "#e8445a",
+  nvidia: "#76b900",
+  sambanova: "#ee7624",
+  zai: "#3f6fff",
+  qwen: "#7a5cff",
+  moonshot: "#5b9dff",
+  cohere: "#ff7759",
+  fireworks: "#8a4dff",
+  deepinfra: "#3aa0ff",
+  huggingface: "#ffcc33",
+  nebius: "#c8f04a",
+  novita: "#23d57c",
+  vercel: "#c9c9d6",
+  venice: "#e0503f",
+  opencode: "#d8d4cf",
   llamacpp: "#9a9ab0",
   vllm: "#30a2ff",
   // The servers on this computer, under This computer.
@@ -103,11 +125,23 @@ export const TINT: Record<string, string> = {
   sglang: "#e0674a",
 };
 
+/** A provider's colour: its own, or the one picked for it. */
+export const tintOf = (id: string, own?: Provider) => own?.color || TINT[id] || "var(--color-accent)";
+
+/** The letters for one of your own: the first of its first two words, or of the one it has. */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const letters = words.length > 1 ? [words[0], words[1]].map((w) => [...w][0]) : [...words[0]].slice(0, 2);
+  return letters.join("");
+}
+
 /** Two letters for the tile. This computer gets an icon instead. */
 export const MONOGRAM: Record<string, string> = {
   groq: "Gq", openai: "OA", anthropic: "An", gemini: "Ge", openrouter: "OR",
   mistral: "Mi", deepseek: "DS", xai: "xA", together: "To", cerebras: "Ce",
   deepgram: "Dg", cartesia: "Ca", fish: "Fi", rime: "Ri", minimax: "Mm", elevenlabs: "11",
+  nvidia: "NV", sambanova: "SN", zai: "Z", qwen: "Qw", moonshot: "Ki", cohere: "Co", fireworks: "Fw", deepinfra: "DI",
+  huggingface: "HF", nebius: "Nb", novita: "Nv", vercel: "Ve", venice: "Vn", opencode: "OC",
   llamacpp: "Ll", vllm: "vL",
   jan: "Ja", gpt4all: "G4", koboldcpp: "Kc", localai: "LA", textgen: "TG", tabbyapi: "Tb",
   docker: "Dk", sglang: "SG",

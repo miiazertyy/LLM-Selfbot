@@ -202,8 +202,9 @@ or a Pi. The phone apps run everything on the phone itself.
 
 **2. Get an AI key.** [Groq](https://console.groq.com/keys) is free and fast, so it's the default. Add a few keys and it
 moves to the next one whenever one hits a limit. OpenAI, Anthropic, Gemini, OpenRouter, Mistral, DeepSeek, xAI,
-Together and Cerebras work too, and you can mix them. For voice there's also ElevenLabs, Deepgram, Cartesia, Fish
-Audio, Rime and MiniMax.
+Together, Cerebras, NVIDIA, SambaNova, Z.ai, Qwen, Kimi, Cohere, Fireworks, DeepInfra, Hugging Face, Nebius, Novita,
+Vercel, Venice, MiniMax and OpenCode work too, and you can mix them. For voice there's also ElevenLabs, Deepgram,
+Cartesia, Fish Audio and Rime. **Add your own** takes any other service or server that speaks the OpenAI API.
 
 **3. Paste the key** in **Settings › Models › Providers**.
 

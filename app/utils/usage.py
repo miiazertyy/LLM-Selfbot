@@ -207,7 +207,11 @@ def http_client(provider: str, key: str = "", sdk: str = "openai"):
     else:
         from openai import DefaultAsyncHttpxClient
 
+    from app.utils import providers
+
     async def on_request(request):
+        if providers.own_auth(provider) and "authorization" not in {k.lower() for k in providers.extra_headers(provider)}:
+            request.headers.pop("authorization", None)
         request.extensions["llmselfbot_t0"] = time.monotonic()
         if request.url.path.endswith(_COUNTED):
             rid = f"{os.getpid()}-{id(request)}"

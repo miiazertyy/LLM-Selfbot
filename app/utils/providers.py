@@ -16,9 +16,10 @@ Now there is a list of providers, and a plan for each job:
 
 Every provider here except Groq is reached through its OpenAI-compatible
 endpoint, so one client covers all of them: OpenAI itself, Anthropic, Google,
-OpenRouter, Mistral, DeepSeek, xAI, Together, Cerebras, and any server on this
-machine (Ollama, LM Studio, llama.cpp, vLLM). Groq keeps its own client because
-of the key rotation it has always had.
+OpenRouter, Mistral, DeepSeek, xAI, Together, Cerebras and the rest, any server
+on this machine (Ollama, LM Studio, llama.cpp, vLLM), and whatever someone adds
+themselves (app/utils/ownproviders.py). Groq keeps its own client because of
+the key rotation it has always had.
 
 A config written before this existed has no `bot.models` block; plan() reads
 the old keys (groq_models, groq_*_model, bot.local.*) and gives the same
@@ -77,6 +78,63 @@ PROVIDERS = [
      "base_url": "https://api.cerebras.ai/v1",
      "site": "https://cloud.cerebras.ai", "jobs": ["chat"],
      "blurb": "Very fast open models."},
+    # Each of these answered at this address, and asked for a key there, when it was added.
+    {"id": "nvidia", "name": "NVIDIA", "env": "NVIDIA_API_KEY",
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "site": "https://build.nvidia.com", "jobs": ["chat", "vision"],
+     "blurb": "Lots of open models, free to try."},
+    {"id": "sambanova", "name": "SambaNova", "env": "SAMBANOVA_API_KEY",
+     "base_url": "https://api.sambanova.ai/v1",
+     "site": "https://cloud.sambanova.ai/apis", "jobs": ["chat", "vision"],
+     "blurb": "Very fast open models."},
+    {"id": "zai", "name": "Z.ai", "env": "ZAI_API_KEY",
+     "base_url": "https://api.z.ai/api/paas/v4",
+     "site": "https://z.ai/manage-apikey/apikey-list", "jobs": ["chat", "vision"],
+     "blurb": "GLM models. The Flash ones are cheap or free."},
+    {"id": "qwen", "name": "Qwen", "env": "DASHSCOPE_API_KEY",
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "site": "https://modelstudio.console.alibabacloud.com", "jobs": ["chat", "vision"],
+     "blurb": "Alibaba's Qwen models."},
+    {"id": "moonshot", "name": "Moonshot", "env": "MOONSHOT_API_KEY",
+     "base_url": "https://api.moonshot.ai/v1",
+     "site": "https://platform.moonshot.ai/console/api-keys", "jobs": ["chat", "vision"],
+     "blurb": "Kimi models."},
+    {"id": "cohere", "name": "Cohere", "env": "COHERE_API_KEY",
+     "base_url": "https://api.cohere.ai/compatibility/v1",
+     "site": "https://dashboard.cohere.com/api-keys", "jobs": ["chat", "vision"],
+     "blurb": "Command models, good at many languages."},
+    {"id": "fireworks", "name": "Fireworks", "env": "FIREWORKS_API_KEY",
+     "base_url": "https://api.fireworks.ai/inference/v1",
+     "site": "https://app.fireworks.ai/settings/users/api-keys", "jobs": ["chat", "vision"],
+     "blurb": "Fast open models."},
+    {"id": "deepinfra", "name": "DeepInfra", "env": "DEEPINFRA_API_KEY",
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "site": "https://deepinfra.com/dash/api_keys", "jobs": ["chat", "vision", "stt", "tts"],
+     "blurb": "Open models, cheap. Hears and speaks too."},
+    {"id": "huggingface", "name": "Hugging Face", "env": "HUGGINGFACE_API_KEY",
+     "base_url": "https://router.huggingface.co/v1",
+     "site": "https://huggingface.co/settings/tokens", "jobs": ["chat", "vision"],
+     "blurb": "Open models from many hosts, one key."},
+    {"id": "nebius", "name": "Nebius", "env": "NEBIUS_API_KEY",
+     "base_url": "https://api.tokenfactory.nebius.com/v1",
+     "site": "https://tokenfactory.nebius.com", "jobs": ["chat", "vision"],
+     "blurb": "Open models, hosted in Europe."},
+    {"id": "novita", "name": "Novita", "env": "NOVITA_API_KEY",
+     "base_url": "https://api.novita.ai/openai/v1",
+     "site": "https://novita.ai/settings/key-management", "jobs": ["chat", "vision"],
+     "blurb": "Open models, cheap."},
+    {"id": "vercel", "name": "Vercel AI Gateway", "env": "AI_GATEWAY_API_KEY",
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "site": "https://vercel.com/ai-gateway", "jobs": ["chat", "vision"],
+     "blurb": "Hundreds of models from every big name, one key."},
+    {"id": "venice", "name": "Venice", "env": "VENICE_API_KEY",
+     "base_url": "https://api.venice.ai/api/v1",
+     "site": "https://venice.ai/settings/api", "jobs": ["chat", "vision", "stt", "tts"],
+     "blurb": "Open and big-name models, with privacy first."},
+    {"id": "opencode", "name": "OpenCode Zen", "env": "OPENCODE_API_KEY",
+     "base_url": "https://opencode.ai/zen/v1",
+     "site": "https://opencode.ai/zen", "jobs": ["chat", "vision"],
+     "blurb": "Models OpenCode picked and tested."},
     {"id": "elevenlabs", "name": "ElevenLabs", "env": "ELEVENLABS_API_KEY",
      "base_url": "https://api.elevenlabs.io/v1",
      "site": "https://elevenlabs.io/app/settings/api-keys", "jobs": ["stt", "tts"],
@@ -100,14 +158,32 @@ PROVIDERS = [
      "blurb": "Natural voices."},
     {"id": "minimax", "name": "MiniMax", "env": "MINIMAX_API_KEY",
      "base_url": "https://api.minimax.io/v1",
-     "site": "https://platform.minimax.io", "jobs": ["tts"],
-     "blurb": "Expressive voices in many languages."},
+     "site": "https://platform.minimax.io", "jobs": ["chat", "tts"],
+     "blurb": "Expressive voices in many languages, and its own chat models."},
     {"id": "local", "name": "This computer", "env": "",
      "base_url": "",            # from bot.local.base_url
      "site": "https://ollama.com/download", "jobs": ["chat", "vision", "stt", "tts"],
      "blurb": "Ollama, LM Studio or any local server. Nothing leaves this computer."},
 ]
 BY_ID = {p["id"]: p for p in PROVIDERS}
+_BUILT_IN = tuple(PROVIDERS)
+
+
+def set_own(raw) -> None:
+    """The providers someone added themselves (bot.providers), put in the same list as the built-in ones. Called
+    whenever config.yaml is read (helpers.load_base_config), so every process has them, and has them right."""
+    from app.utils import ownproviders
+    own = ownproviders.rows(raw)
+    if own == PROVIDERS[len(_BUILT_IN):]:
+        return
+    changed = {p["id"] for p in own} | {p["id"] for p in PROVIDERS[len(_BUILT_IN):]}
+    # The new ones in before the old ones out: another thread may be looking one up right now.
+    BY_ID.update({p["id"]: p for p in own})
+    PROVIDERS[:] = [*_BUILT_IN, *own]
+    for pid in changed - {p["id"] for p in own}:
+        BY_ID.pop(pid, None)
+    for pid in changed:
+        forget(pid)
 
 # What each one costs, for the Free / Paid tags, so someone who does not know
 # these services can tell which to try first. Free tiers are rate limited and
@@ -130,6 +206,20 @@ COST = {
     "fish": ("some", "A free tier, then pay per use."),
     "rime": ("paid", "Paid. Its site has the current plans."),
     "minimax": ("paid", "Pay per use."),
+    "nvidia": ("free", "Free to try, with rate limits. Meant for testing, not for a business."),
+    "sambanova": ("free", "Free with small daily limits. A card on the account raises them."),
+    "zai": ("some", "A few Flash models are free, the rest are pay per use."),
+    "qwen": ("some", "New accounts get a free allowance for a while, then pay per use."),
+    "moonshot": ("paid", "Pay per use. The account needs credit."),
+    "cohere": ("some", "A free trial key with a monthly limit, not for a business. Then pay per use."),
+    "fireworks": ("paid", "Pay per use."),
+    "deepinfra": ("paid", "Pay per use, and cheap."),
+    "huggingface": ("paid", "Pay per use. Its Pro plan has some credit each month."),
+    "nebius": ("paid", "Pay per use."),
+    "novita": ("paid", "Pay per use."),
+    "vercel": ("some", "A small free credit each month for some models, then pay per use."),
+    "venice": ("paid", "Pay per use, or with its plan."),
+    "opencode": ("paid", "Pay per use. Its free models only work inside OpenCode itself."),
 }
 
 # The jobs besides replies, the capability each needs, and the old Groq key
@@ -186,7 +276,44 @@ def keys_for(pid: str) -> list:
         k = _env_value(f"{p['env']}_{i}")
         if k and k not in out:
             out.append(k)
+    if not out and p.get("no_key"):
+        from app.utils import ownproviders
+        return [ownproviders.NO_KEY]
     return out
+
+
+def extra_headers(pid: str) -> dict:
+    """The headers someone asked to have on every request to a provider of their own. Nothing for the others."""
+    if not (BY_ID.get(pid) or {}).get("own"):
+        return {}
+    from app.utils import ownproviders
+    return ownproviders.headers_from(_env_value(ownproviders.headers_env(pid)))
+
+
+def auth_headers(pid: str, key: str) -> dict:
+    """What says who is asking, for a request written out by hand."""
+    named = (BY_ID.get(pid) or {}).get("key_header")
+    if (BY_ID.get(pid) or {}).get("no_key"):
+        out = {}
+    else:
+        out = {named: key} if named else {"Authorization": f"Bearer {key}"}
+    if pid == "anthropic":
+        out.update({"x-api-key": key, "anthropic-version": "2023-06-01"})
+    return {**out, **extra_headers(pid)}
+
+
+def client_args(pid: str, key: str) -> dict:
+    """The same for OpenAI's library, on top of its base_url and api_key: nothing for a provider that takes a key the
+    usual way. The Authorization it adds by itself is taken off again on the way out, where it is not wanted
+    (own_auth, in usage.http_client)."""
+    headers = auth_headers(pid, key) if own_auth(pid) else extra_headers(pid)
+    return {"default_headers": headers} if headers else {}
+
+
+def own_auth(pid: str) -> bool:
+    """Whether this one is asked without "Authorization: Bearer": it wants its key in another header, or none."""
+    p = BY_ID.get(pid) or {}
+    return bool(p.get("key_header") or p.get("no_key"))
 
 
 # Keys that have just run out or been refused, and when each may be asked again: the provider's next one takes over.
@@ -375,6 +502,7 @@ def capabilities(pid: str, model_id: str) -> list:
         from app.utils import groqmodels
         return sorted(groqmodels.capabilities(model_id))
     low = (model_id or "").lower()
+    p = BY_ID.get(pid) or {}
     caps = set()
     # "tts" says speaking even where a hearing name is in it too (voxtral-mini-tts).
     if any(n in low for n in _STT) and "tts" not in low:
@@ -385,6 +513,9 @@ def capabilities(pid: str, model_id: str) -> list:
         caps.add("chat")
         if any(n in low for n in _VISION):
             caps.add("vision")
+    if p.get("own"):
+        # Whoever added it said what it does. A name that says otherwise, or nothing, does not outrank them.
+        return sorted(caps & set(p["jobs"]) or set(p["jobs"]))
     return sorted(caps)
 
 
@@ -589,11 +720,8 @@ def _models_with(pid: str, key: str, config: dict, timeout: float) -> tuple:
         except Exception as e:
             error = f"Could not reach ElevenLabs: {type(e).__name__}"
         return models, error, status
-    headers = {"Authorization": f"Bearer {key}"}
-    if pid == "anthropic":
-        headers.update({"x-api-key": key, "anthropic-version": "2023-06-01"})
     try:
-        data = _get_json(base_url(pid, config).rstrip("/") + "/models", headers, timeout)
+        data = _get_json(base_url(pid, config).rstrip("/") + "/models", auth_headers(pid, key), timeout)
         items = data.get("data") if isinstance(data, dict) else data
         for item in items or []:
             mid = item.get("id") if isinstance(item, dict) else None
@@ -614,6 +742,12 @@ def _models_with(pid: str, key: str, config: dict, timeout: float) -> tuple:
             error = "The key was refused."
     except Exception as e:
         error = f"Could not reach {BY_ID[pid]['name']}: {type(e).__name__}"
+    named = [m for m in BY_ID[pid].get("models") or [] if m not in {x["id"] for x in models}]
+    if named:
+        # Typed in by whoever added it. One that lists none is not in trouble, when these are all there is to list.
+        models += [{"id": m, "capabilities": capabilities(pid, m)} for m in named]
+        if status in (404, 405, 501):
+            error, status = "", 0
     return models, error, status
 
 

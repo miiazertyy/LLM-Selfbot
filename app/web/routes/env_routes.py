@@ -189,14 +189,26 @@ KEY_FAMILIES = {
 
 
 # Every provider on the Models tab takes several keys, each family named by the provider's id.
+def _provider_family(p: dict) -> dict:
+    return {"prefix": p["env"], "label": f"{p['name']} API key", "secret": True, "extras": []}
+
+
 for _p in providers.PROVIDERS:
     if _p["env"] and _p["id"] not in KEY_FAMILIES:
-        KEY_FAMILIES[_p["id"]] = {"prefix": _p["env"], "label": f"{_p['name']} API key", "secret": True, "extras": []}
+        KEY_FAMILIES[_p["id"]] = _provider_family(_p)
 _PROVIDER_PREFIXES = {_p["env"] for _p in providers.PROVIDERS if _p["env"]}
+
+
+def _of_a_provider(prefix: str) -> bool:
+    """Whether these keys are a provider's: a built-in one's, or one someone added since."""
+    return prefix in _PROVIDER_PREFIXES or any(p["env"] == prefix for p in providers.PROVIDERS)
 
 
 def _family(name: str) -> dict:
     fam = KEY_FAMILIES.get(name)
+    own = providers.BY_ID.get(name) or {}
+    if not fam and own.get("own"):
+        fam = _provider_family(own)
     if not fam:
         raise HTTPException(status_code=404, detail=f"unknown key family: {name}")
     return fam
@@ -205,7 +217,7 @@ def _family(name: str) -> dict:
 def _family_values(values: dict, prefix: str) -> list:
     """The numbered keys, in order. A legacy unsuffixed key counts as #1."""
     out = []
-    if prefix in _PROVIDER_PREFIXES:
+    if _of_a_provider(prefix):
         # Read just as providers.keys_for reads them, so nothing it uses is hidden here, or lost when this rewrites them:
         # the unnumbered one alongside the numbered, and past a gap in the numbers.
         for name in [prefix] + [f"{prefix}_{i}" for i in range(1, 51)]:
@@ -228,7 +240,7 @@ def _clear_numbered(values: dict, prefix: str) -> None:
         values.pop(f"{prefix}_{old}")
         old += 1
     values.pop(prefix, None)
-    if prefix in _PROVIDER_PREFIXES:
+    if _of_a_provider(prefix):
         for name in [k for k in values if re.fullmatch(re.escape(prefix) + r"_\d+", k)]:
             values.pop(name)
 
@@ -239,7 +251,7 @@ def _write_family(values: dict, prefix: str, keys: list) -> dict:
     _clear_numbered(values, prefix)
     for i, key in enumerate(keys, start=1):
         values[f"{prefix}_{i}"] = key
-    if prefix in _PROVIDER_PREFIXES:
+    if _of_a_provider(prefix):
         # Left blank rather than gone: an account already running loaded the old values into its environment and looks
         # there for a name the file does not have, so a removed key would go on being spent until it restarted.
         for name in before - set(values):

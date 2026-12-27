@@ -30,6 +30,11 @@ bot:
   # Voice used for voice messages. Groq offers an English and an Arabic voice.
   groq_tts_model: "canopylabs/orpheus-v1-english"
 
+  # Providers of your own, next to the built-in ones: anything that speaks the
+  # OpenAI API. Add them under Settings, Models, Providers, which checks the
+  # address for you. Their keys go in .env, never here.
+  providers: []
+
   # --- Running the brain on this machine ---
   # Point this at anything that speaks the OpenAI chat API: Ollama, LM Studio,
   # llama.cpp's server, vLLM. Turning it on means replies are written here, so

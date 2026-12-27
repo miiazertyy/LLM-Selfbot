@@ -18,10 +18,12 @@
 <script lang="ts">
   /** A provider's mark: its own logo, or its initials on its colour, or a screen for this computer. */
   import Icon from "./Icon.svelte";
-  import { MONOGRAM, TINT } from "../providers";
+  import { initials, MONOGRAM, providerList, tintOf } from "../providers";
 
   let { id, size = 34 }: { id: string; size?: number } = $props();
-  const tint = $derived(TINT[id] ?? "var(--color-accent)");
+  // One of your own: the colour picked for it, and its name's first letters.
+  const own = $derived($providerList.find((p) => p.id === id && p.own));
+  const tint = $derived(tintOf(id, own));
   // A logo that fails to load falls back to the initials rather than a broken image.
   let broken = $state(false);
   const hasLogo = $derived(!broken && LOGOS.has(id));
@@ -40,7 +42,7 @@
     {#if id === "local"}
       <Icon name="monitor" size={Math.round(size * 0.52)} />
     {:else}
-      {MONOGRAM[id] ?? id.slice(0, 2)}
+      {MONOGRAM[id] ?? (own ? initials(own.name) : id.slice(0, 2))}
     {/if}
   </span>
 {/if}

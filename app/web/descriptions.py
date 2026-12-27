@@ -1160,6 +1160,8 @@ HIDDEN = {
     "bot.local",
     # Which model does which job, in order: the Models tab is the editor, with a picker per provider and drag to reorder. As raw rows it would be a list of dicts in a JSON box.
     "bot.models",
+    # Added and changed under Models, Providers, which checks the address and keeps the key in .env.
+    "bot.providers",
     "bot.groq_models",
     "bot.groq_small_model",
     "bot.groq_image_model",

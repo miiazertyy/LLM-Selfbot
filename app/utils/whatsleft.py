@@ -75,9 +75,7 @@ def _models_to_ask(pid: str, config: dict) -> list:
 def _one_token(pid: str, config: dict, key: str, model: str) -> tuple:
     """(status, the limits its headers gave, what it said). An error comes with the same headers, so it is an answer too."""
     url = providers.base_url(pid, config).rstrip("/") + "/chat/completions"
-    headers = {"Authorization": f"Bearer {key}", "content-type": "application/json", "user-agent": providers.user_agent()}
-    if pid == "anthropic":
-        headers.update({"x-api-key": key, "anthropic-version": "2023-06-01"})
+    headers = {**providers.auth_headers(pid, key), "content-type": "application/json", "user-agent": providers.user_agent()}
     # Some of OpenAI's newest take the limit under another name, and say so.
     for field in ("max_tokens", "max_completion_tokens"):
         body = json.dumps({"model": model, field: 1, "messages": [{"role": "user", "content": "hi"}]}).encode()

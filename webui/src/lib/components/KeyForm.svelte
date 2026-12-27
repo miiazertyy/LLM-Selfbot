@@ -50,9 +50,11 @@
   />
   <div class="flex shrink-0 items-center gap-2">
     <Button size="sm" onclick={save} loading={saving} disabled={!key.trim()}>{label || "Save key"}</Button>
-    <a href={provider.site} target="_blank" rel="noopener noreferrer"
-       class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] text-muted hover:bg-white/[0.05] hover:text-ink">
-      Get a key <Icon name="external" size={11} />
-    </a>
+    {#if !provider.own}
+      <a href={provider.site} target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] text-muted hover:bg-white/[0.05] hover:text-ink">
+        Get a key <Icon name="external" size={11} />
+      </a>
+    {/if}
   </div>
 </div>

@@ -28,13 +28,16 @@ def _get_local():
     if not cfg:
         _local_client, _local_key = None, None
         return None
-    key = (cfg["base_url"], cfg["api_key"], cfg["model"])
+    from app.utils import providers
+    extra = providers.client_args(cfg.get("provider") or "", cfg["api_key"])
+    key = (cfg["base_url"], cfg["api_key"], cfg["model"], repr(extra))
     if _local_client is None or _local_key != key:
         from openai import AsyncOpenAI
         from app.utils import usage
         _local_client = AsyncOpenAI(base_url=cfg["base_url"],
                                     api_key=cfg["api_key"], timeout=180.0,
-                                    max_retries=1, http_client=usage.http_client("local"))
+                                    max_retries=1, http_client=usage.http_client(cfg.get("provider") or "local"),
+                                    **extra)
         _local_key = key
     return {"client": _local_client, "model": cfg["model"],
             "voice": cfg["voice"]}
@@ -175,13 +178,15 @@ _tts_clients: dict = {}
 
 def _client_for(target: dict):
     """One OpenAI-compatible client per speaker, kept, so a voice message does not open a new connection."""
-    key = (target["base_url"], target["api_key"])
+    from app.utils import providers
+    extra = providers.client_args(target.get("provider") or "", target["api_key"])
+    key = (target["base_url"], target["api_key"], repr(extra))
     client = _tts_clients.get(key)
     if client is None:
         from openai import AsyncOpenAI
         from app.utils import usage
         client = AsyncOpenAI(base_url=target["base_url"], api_key=target["api_key"], timeout=180.0, max_retries=1,
-                             http_client=usage.http_client(target.get("provider") or "openai"))
+                             http_client=usage.http_client(target.get("provider") or "openai"), **extra)
         _tts_clients[key] = client
     return client
 

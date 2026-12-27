@@ -49,6 +49,8 @@ def load_base_config():
     if os.path.exists(config_path):
         with open(config_path, "r", encoding="utf-8") as file:
             config = yaml.load(file, Loader=_YAML_LOADER)
+        from app.utils import providers
+        providers.set_own(((config or {}).get("bot") or {}).get("providers"))
         _config_cache.update(path=config_path, mtime=os.path.getmtime(config_path), data=config)
         return config
     print("Config file not found. Please provide a config file in config/config.yaml")

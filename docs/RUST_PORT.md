@@ -45,12 +45,35 @@ Every number above, and these:
 
 A goal that turns out wrong is changed here with the reason, not quietly.
 
+And it has to stay a pleasure to look at. The Svelte interface comes along whole, with every animation and transition it
+has today:
+
+- Frame times are measured in the same places before and after a change. An animation may not drop below the screen's own
+  rate while the bot works.
+- What moves is `transform` and `opacity`, which the graphics card does by itself. Anything that makes the page lay
+  itself out again while it moves gets rewritten.
+- Nothing is drawn while the window is hidden, and what the interface shows arrives by event, not by asking over and over.
+
 ### Call Bot
 
-Built and tested by the workflow "Call Bot". `Call Bot.exe` is 31.0 MB (13.0 MB to download) with `opt-level = 3`, full
-LTO, one codegen unit and no symbols. Most of it is the speech library. All 16 unit tests pass on Windows. Measured by
-hand on the owner's PC before this branch: 0% while quiet, 2 to 3% in a call, about 1 GB of memory with hearing and a
-voice loaded.
+Built and tested by the workflow "Call Bot": the unit tests, and real calls between two virtual speakers with stand-ins
+for Discord and OpenCode. Measured there, on a 4 core machine without a graphics card. Processor is a share of the whole
+machine:
+
+| | Processor | Memory |
+| --- | --- | --- |
+| Turned off | 0.00% | 22 MB |
+| On, quiet call | 0.08% | 929 MB |
+| On, people talk without a break | 9.3% | 1082 MB |
+| It answers three times in a row | 26% | 1152 MB |
+| On, nobody said anything for 5 minutes | 0.05% | 42 MB |
+
+The first version kept its gigabyte the whole time. On the owner's PC it took 2 to 3% in a call, and that has to be
+measured again there.
+
+`Call Bot.exe` is 31.1 MB (13.0 MB to download), and most of it is the speech library. `opt-level = 3` or `"s"`, by the
+numbers: `"s"` saves 2.0 MB, but a look at a 1440p stream then takes 96 ms of processor instead of 65. So it stays at 3,
+with full LTO, one codegen unit and no symbols.
 
 ## How it is built
 
@@ -154,7 +177,7 @@ Providers and their keys, hearing, speaking, pictures, models on this computer. 
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| ai | one HTTP client for every provider; the same order of keys and fallbacks | `utils/ai.py`, `utils/providers.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `web/routes/models_routes.py` | not started |
+| ai | one HTTP client for every provider, the owner's own ones included (`bot.providers` in config.yaml, described in `utils/ownproviders.py`); the same order of keys and fallbacks | `utils/ai.py`, `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `web/routes/models_routes.py` | not started |
 | local models | the same servers (Ollama, llama.cpp), started only when asked | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | not started |
 | speech | `sherpa-onnx` 1.13.8, already in Call Bot: no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | not started |
 | pictures | `image`; `ffmpeg` stays a program fetched when a video needs it | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | not started |

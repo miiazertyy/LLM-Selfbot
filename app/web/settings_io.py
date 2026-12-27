@@ -22,6 +22,7 @@ PERSONAL = {
 # Where things are sent, and who can reach this panel: imported only when ticked. 0.0.0.0 as the bind opens the panel to the whole network.
 CAREFUL = {
     "bot.local.base_url": "Where requests for this computer's models go",
+    "bot.providers": "Providers someone added: where messages go when one of them answers",
     "services.webui.bind": "Who can reach this panel",
     "services.webui.port": "The port this panel listens on",
     "services.webui.enabled": "Whether this panel runs",
@@ -34,6 +35,7 @@ _NAMES = {
     "bot.mood.moods": "Moods",
     "bot.late_reply.openers": "Late reply openers",
     "bot.groq_models": "Reply models",
+    "bot.providers": "Your own providers",
     "bot.reactions.emojis": "Reaction emojis",
 }
 

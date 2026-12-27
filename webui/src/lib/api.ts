@@ -802,6 +802,10 @@ export const api = {
     request(`/api/providers/${pid}/models${refresh ? "?refresh=true" : ""}`),
   providerKey: (pid: string, key: string) =>
     request(`/api/providers/${pid}/key`, { method: "POST", body: JSON.stringify({ key }) }),
+  // A provider of your own (components/OwnProvider.svelte): added, or changed when it has its id.
+  ownProvider: (body: Record<string, unknown>) =>
+    request("/api/providers/own", { method: "POST", body: JSON.stringify(body) }),
+  ownProviderRemove: (pid: string) => request(`/api/providers/own/${pid}`, { method: "DELETE" }),
   providerTry: (pid: string, model: string) =>
     request(`/api/providers/${pid}/try`, { method: "POST", body: JSON.stringify({ model }) }),
   savePlan: (plan: any, persona = "") =>

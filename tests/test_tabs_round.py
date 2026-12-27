@@ -180,7 +180,7 @@ check("the order a reply tries its models in is drawn: a line of light from each
       ".mp-row + .mp-row::before {" in mp and ".mp-chain > .mp-row:first-child {" in mp)
 pp = read("lib/components/ProvidersPanel.svelte")
 check("each provider lit in its own colour, a check on its mark once connected, the cards coming in one by one",
-      "--tint: {TINT[p.id] ?? 'var(--color-accent)'}" in pp and 'class="pp-ok"' in pp and pp.count("use:domino=") == 2)
+      "--tint: {tintOf(p.id, p)}" in pp and 'class="pp-ok"' in pp and pp.count("use:domino=") == 2)
 us = read("lib/components/UsagePanel.svelte")
 check("the providers' cards and the models' rows come in one by one, a note each",
       us.count("use:domino=") == 2 and 'sound: "pluck"' in us and 'sound: "wind"' in us)

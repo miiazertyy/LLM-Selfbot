@@ -8,7 +8,7 @@
   const LABEL: Record<string, string> = { free: "Free", some: "Some free", paid: "Paid" };
 </script>
 
-<span class="cost" class:is-small={small} data-cost={cost} title={note || undefined}>{LABEL[cost] ?? cost}</span>
+{#if cost}<span class="cost" class:is-small={small} data-cost={cost} title={note || undefined}>{LABEL[cost] ?? cost}</span>{/if}
 
 <style>
   .cost {

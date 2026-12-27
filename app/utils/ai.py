@@ -152,7 +152,8 @@ def _openai_client(pid: str, config: dict, key: str = ""):
         key = key or providers.key_now(pid)
     if not url or not key:
         return None
-    cache_key = (pid, url, key)
+    extra = providers.client_args(pid, key)
+    cache_key = (pid, url, key, repr(extra))
     client = _provider_clients.get(cache_key)
     if client is None:
         from openai import AsyncOpenAI
@@ -164,7 +165,7 @@ def _openai_client(pid: str, config: dict, key: str = ""):
         client = AsyncOpenAI(base_url=url, api_key=key,
                              timeout=240.0 if pid == "local" else 90.0,
                              max_retries=1 if pid == "local" else 0,
-                             http_client=usage.http_client(pid))
+                             http_client=usage.http_client(pid), **extra)
         _provider_clients[cache_key] = client
         if pid == "local":
             _local_client = client
