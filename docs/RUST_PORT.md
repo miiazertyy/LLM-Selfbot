@@ -102,6 +102,24 @@ The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` wi
 `tests/test_callapp_real.py` with the real one in the Windows build, and a whole call on virtual speakers in
 `callbot/examples/bridge.rs`.
 
+### The Rust half in front of the Python app
+
+The first piece (`rust/`): the page itself, the app's preferences, keys and `.env`, and the settings, everyone's and each
+persona's. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
+
+| | Python | Rust |
+| --- | --- | --- |
+| The page | 0.99 ms | 0.08 ms |
+| Its main code | 12.6 ms, 124 KB | 0.09 ms, 106 KB |
+| The settings | 1.3 ms | 0.2 ms |
+| Every setting described (the Settings page) | 10.3 ms | 1.9 ms |
+| Saving a setting | 15.1 ms | 1.7 ms |
+| Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
+| Memory | 69 MB | 5 to 8 MB |
+
+It costs nothing while nobody asks. Until the accounts move too it comes on top of the Python app, so it is off unless
+`LLMSELFBOT_RUST` is set: `1` for the one cargo built, or a path. `app/web/front.py` starts it and is told what it wrote.
+
 ## How it is built
 
 - **One program, async tasks.** `tokio` with two worker threads. An account is a task, not a process: a crash in one is
@@ -192,11 +210,13 @@ Folders, settings, database, logs, accounts, the web server with the UI inside. 
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| paths, settings | `serde-saphyr`; read and written whole with a backup first, as now | `utils/paths.py`, `utils/helpers.py`, `utils/configstore.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `web/envfile.py`, `web/schema.py`, `web/descriptions.py`, `web/settings_io.py`, `utils/setup.py` | not started |
+| keys, preferences | own reader, `src/env.rs`, `src/keys.rs`, `src/prefs.rs` | `web/envfile.py`, `web/routes/env_routes.py`, `web/routes/prefs_routes.py`, the lists of `utils/credentials.py` | same answers |
+| settings | `saphyr-parser` with Python's older YAML rules on top, and an own writer: `src/yaml.rs`, `src/config.rs`. What there is to set comes from the Python app's lists (`scripts/shared_tables.py`) | `utils/configstore.py`, `web/schema.py`, `web/descriptions.py`, `web/routes/config_routes.py` | same answers, but for importing and exporting |
+| paths, the rest | | `utils/paths.py`, `utils/helpers.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `web/settings_io.py`, `utils/setup.py` | being written |
 | db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | not started |
 | logs | `tracing`, into the same log files and the panel's live log | `utils/logger.py`, `web/logbus.py`, `utils/error_notifications.py`, `utils/apihealth.py` | not started |
 | accounts | one async task per account instead of one process; messages between tasks instead of files in `ipc/` | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | not started |
-| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/config_routes.py`, `web/routes/env_routes.py`, `web/routes/prefs_routes.py`, `web/routes/appearance_routes.py`, `web/routes/stats_routes.py`, `web/routes/health_routes.py`, `web/routes/people_routes.py`, `web/routes/chat_routes.py` | not started |
+| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/appearance_routes.py`, `web/routes/stats_routes.py`, `web/routes/health_routes.py`, `web/routes/people_routes.py`, `web/routes/chat_routes.py` | being written: the page, and passing the rest on |
 
 ### 2. The AI
 

@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.utils.paths import APP_DIR, seed_data_dir
+from app.web import front
 from app.web.logbus import bus
 from app.web.routes import (account_routes, appearance_routes, apptools_routes, chat_routes, community_routes,
                             mail_routes,
@@ -131,6 +132,7 @@ def create_app(supervisor=None):
     app.add_middleware(_InFlight)
 
     # account_routes FIRST: its literal /api/accounts/slots/... paths would otherwise be swallowed by status_routes' /api/accounts/{child_id}/{action}, which matches "slots" as a child id. FastAPI resolves in registration order.
+    app.include_router(front.router)
     app.include_router(account_routes.router)
     app.include_router(status_routes.router)
     app.include_router(config_routes.router)
@@ -340,4 +342,8 @@ def run_server(supervisor=None, port: int | None = None, no_web: bool = False, b
 
     import threading
     threading.Thread(target=_autostart_local, daemon=True, name="local-autostart").start()
+    # With the Rust half in front (app/web/front.py) it has the address, and this answers it on a port of its own.
+    inner = front.start(bind, port)
+    if inner:
+        bind, port = "127.0.0.1", inner
     uvicorn.run(create_app(supervisor), host=bind, port=port, log_level="warning")

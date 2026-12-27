@@ -1,0 +1,62 @@
+"""The Python panel alone on a port, with no account and nothing going out to the internet, for contract.py."""
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))
+from app import cli  # noqa: E402
+
+cli.bootstrap()
+import uvicorn  # noqa: E402
+from app.web import server  # noqa: E402
+
+
+async def _nothing(*_a, **_k):
+    return None
+
+server._warm_ai = server.chat_routes.warm_chats = _nothing
+from app.utils.web import freetime  # noqa: E402
+freetime.loop = _nothing
+# What the Rust half in front of this one shares with it.
+server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
+app = server.create_app()
+from app.utils import configstore  # noqa: E402
+from app.web import live  # noqa: E402
+from app.web.routes import config_routes  # noqa: E402
+# What the running accounts would have been told, for tests/test_front.py.
+told = []
+live.push = lambda _request, what, data, persona=None, platforms=(): told.append([what, data, persona])
+config_routes._apply_socials = lambda _request, before=None: told.append(["socials"])
+
+
+@app.post("/api/_echo_config")
+async def echo_config(request: server.front.Request):
+    """What this half has in memory, after setting something itself when asked to."""
+    ask = await request.json()
+    if "set" in ask:
+        configstore.set_value(ask["set"], ask["to"], ask.get("persona", ""))
+    out = {"value": configstore.get_nested(configstore.effective(ask.get("persona", "")), ask["key"]), "told": told[:]}
+    told.clear()
+    return out
+
+
+@app.websocket("/api/_echo/ws")
+async def echo_ws(ws: server.WebSocket):
+    """For tests/test_front.py: what reaches this side of a WebSocket."""
+    await ws.accept()
+    async for text in ws.iter_text():
+        await ws.send_json({"from": ws.client.host, "got": text})
+
+
+@app.api_route("/api/_echo/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+async def echo(rest: str, request: server.front.Request):
+    size = 0
+    async for piece in request.stream():
+        size += len(piece)
+    return {"method": request.method, "url": request.scope["raw_path"].decode() + "?" + request.url.query, "from": request.client.host, "size": size,
+            "headers": dict(request.headers), "key": os.environ.get("GROQ_API_KEY_1")}
+
+# Before the page, which takes every address that is left.
+app.router.routes[:0] = [app.router.routes.pop() for _ in range(3)]
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")

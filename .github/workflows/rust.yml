@@ -1,0 +1,118 @@
+name: Rust
+
+# The Rust half of the app (rust/, docs/RUST_PORT.md): its own tests, the same answers as the Python app's, and both
+# halves together. The full build for every platform is build-exe.yml.
+on:
+  push:
+    branches: [rust]
+    paths:
+      - "rust/**"
+      - "app/web/**"
+      - "webui/**"
+      - "tests/contract/**"
+      - "tests/test_front.py"
+      - "scripts/shared_tables.py"
+      - ".github/workflows/rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  test:
+    name: rust, ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest }
+          - { name: linux, os: ubuntu-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: The page
+        working-directory: webui
+        run: npm ci && npm run build
+
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal -c clippy --no-self-update && rustup default stable && rustc --version
+
+      - name: Keep what was compiled
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            rust/target
+          key: rust-${{ matrix.name }}-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
+
+      - name: Its own tests
+        working-directory: rust
+        run: cargo clippy --locked --all-targets -- -D warnings && cargo test --locked && cargo build --locked --release --bins --examples
+
+      - name: Python
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: The same settings files
+        run: python tests/contract/yaml_check.py rust/target/release/examples/yaml
+
+      - name: The same answers
+        run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot
+
+      - name: Both together
+        env:
+          RUST_REQUIRED: "1"
+          LLMSELFBOT_RUST: "1"
+        run: python tests/test_front.py
+
+      - name: Upload
+        uses: actions/upload-artifact@v6
+        with:
+          name: rust-half-${{ matrix.name }}
+          path: |
+            rust/target/release/llmselfbot
+            rust/target/release/llmselfbot.exe
+          if-no-files-found: error
+
+  # Nothing uses it on these yet, but what can't be compiled there has to be known before it is written, not after.
+  others:
+    name: rust compiles for Mac and phones
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+          rustup target add aarch64-apple-darwin aarch64-apple-ios aarch64-linux-android aarch64-unknown-linux-gnu
+
+      - name: Check
+        working-directory: rust
+        run: for t in aarch64-apple-darwin aarch64-apple-ios aarch64-linux-android aarch64-unknown-linux-gnu; do echo "== $t"; cargo check --locked --lib --bins --target $t || exit 1; done

@@ -234,7 +234,10 @@ def _family_values(values: dict, prefix: str) -> list:
     return out
 
 
-def _clear_numbered(values: dict, prefix: str) -> None:
+def _clear_numbered(values: dict, prefix: str, slots: int = 0) -> None:
+    # An extra belongs to a slot by its number, and not every slot has one: a gap there is not the end.
+    for i in range(1, slots + 1):
+        values.pop(f"{prefix}_{i}", None)
     old = 1
     while f"{prefix}_{old}" in values:
         values.pop(f"{prefix}_{old}")
@@ -262,9 +265,10 @@ def _write_family(values: dict, prefix: str, keys: list) -> dict:
 
 def _write_slots(values: dict, fam: dict, slots: list) -> dict:
     """Rewrite a whole family, extras included, keeping the slots aligned. Every field of a slot is renumbered from the same index, so a slot can be removed from the middle without its proxy or password ending up attached to somebody else's account."""
+    had = len(_family_values(values, fam["prefix"]))
     _write_family(values, fam["prefix"], [s["value"] for s in slots])
     for extra in fam.get("extras", []):
-        _clear_numbered(values, extra["prefix"])
+        _clear_numbered(values, extra["prefix"], had)
         for i, slot in enumerate(slots, start=1):
             value = (slot.get("extras") or {}).get(extra["prefix"], "").strip()
             if value:

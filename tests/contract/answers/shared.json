@@ -1,0 +1,51 @@
+[
+ {
+  "ask": "GET /api/nothing-here",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not found"
+  }
+ },
+ {
+  "ask": "POST /api/nothing-here",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not found"
+  }
+ },
+ {
+  "ask": "GET /api/",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not found"
+  }
+ },
+ {
+  "ask": "PUT /api/prefs",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not found"
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/groq",
+  "send": {
+   "value": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a value is required"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

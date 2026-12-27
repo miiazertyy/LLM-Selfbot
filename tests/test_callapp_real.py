@@ -28,6 +28,17 @@ def check(name, cond, extra=""):
     print(("  PASS  " if cond else "  FAIL  ") + name + (f"  [{extra}]" if extra and not cond else ""))
 
 
+def same(a, b):
+    """Call Bot keeps numbers in half the length, so 0.35 comes back as 0.3499999940395355."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    if isinstance(a, float) or isinstance(b, float):
+        return a is not None and b is not None and abs(a - b) < 1e-6
+    return a == b
+
+
 async def until(what, seconds=15):
     for _ in range(int(seconds * 20)):
         if what():
@@ -61,14 +72,20 @@ async def main():
                      {"acts": [{"name": "Bored cat", "text": "You're a cat.", "talks": None, "whole_call": False}]},
                      {"look": False, "react": False, "people": False, "discord": "DiscordPTB", "greet": False}):
             app.send({"t": "set", "settings": part})
-            check(f"takes {', '.join(part)}", await until(lambda: all(got().get(k) == v for k, v in part.items()), 5),
+            check(f"takes {', '.join(part)}", await until(lambda: all(same(got().get(k), v) for k, v in part.items()), 5),
                   json.dumps({k: got().get(k) for k in part}))
         check("a mix is one of its voices then", any(v["id"] == mix["id"] for v in app.view["settings"]["voices"]))
 
         saved = {}
-        for what, which in (("setup", ""), ("voice", mix["id"]), ("act", "Bored cat")):
+        for what, which in (("setup", ""), ("act", "Bored cat")):
             saved[what] = await app.export(what, which)
             check(f"a {what} goes in a file", saved[what]["name"].endswith(".json") and json.loads(saved[what]["text"]))
+        # A voice's file holds the sound itself, which is in the natural voices' download. There is none here.
+        try:
+            why = str(await app.export("voice", mix["id"]))
+        except RuntimeError as e:
+            why = str(e)
+        check("a voice that is not downloaded says so", why == "Download the natural voices first", why)
         app.send({"t": "set", "settings": {"acts": []}})
         await until(lambda: not got()["acts"], 5)
         spot = BOX / "act.json"

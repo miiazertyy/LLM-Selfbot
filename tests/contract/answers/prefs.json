@@ -1,0 +1,155 @@
+[
+ {
+  "ask": "GET /api/prefs",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefs": {
+    "theme": "midnight",
+    "snow": true,
+    "dashOrder": [
+     "stats",
+     "logs"
+    ]
+   }
+  }
+ },
+ {
+  "ask": "POST /api/prefs",
+  "send": {
+   "prefs": {
+    "theme": "dawn",
+    "chatDrafts": {
+     "discord:1": "salut é 🙂"
+    },
+    "customBgDim": 0.35
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "prefs": {
+    "theme": "dawn",
+    "snow": true,
+    "dashOrder": [
+     "stats",
+     "logs"
+    ],
+    "chatDrafts": {
+     "discord:1": "salut é 🙂"
+    },
+    "customBgDim": 0.35
+   }
+  }
+ },
+ {
+  "ask": "GET /api/prefs",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefs": {
+    "theme": "dawn",
+    "snow": true,
+    "dashOrder": [
+     "stats",
+     "logs"
+    ],
+    "chatDrafts": {
+     "discord:1": "salut é 🙂"
+    },
+    "customBgDim": 0.35
+   }
+  }
+ },
+ {
+  "ask": "POST /api/prefs",
+  "send": {
+   "prefs": {
+    "theme": null,
+    "motion": false
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "prefs": {
+    "theme": null,
+    "snow": true,
+    "dashOrder": [
+     "stats",
+     "logs"
+    ],
+    "chatDrafts": {
+     "discord:1": "salut é 🙂"
+    },
+    "customBgDim": 0.35,
+    "motion": false
+   }
+  }
+ },
+ {
+  "ask": "POST /api/prefs",
+  "send": {
+   "prefs": {
+    "zzz": 1,
+    "aaa": 2,
+    "font": "x"
+   }
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a panel preference: aaa, zzz"
+  }
+ },
+ {
+  "ask": "POST /api/prefs",
+  "send": {
+   "prefs": [
+    "theme"
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "prefs must be an object"
+  }
+ },
+ {
+  "ask": "POST /api/prefs",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "prefs must be an object"
+  }
+ },
+ {
+  "ask": "GET /api/prefs",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefs": {
+    "theme": null,
+    "snow": true,
+    "dashOrder": [
+     "stats",
+     "logs"
+    ],
+    "chatDrafts": {
+     "discord:1": "salut é 🙂"
+    },
+    "customBgDim": 0.35,
+    "motion": false
+   }
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/panel.json": "{\n  \"theme\": null,\n  \"snow\": true,\n  \"dashOrder\": [\n    \"stats\",\n    \"logs\"\n  ],\n  \"chatDrafts\": {\n    \"discord:1\": \"salut \\u00e9 \\ud83d\\ude42\"\n  },\n  \"customBgDim\": 0.35,\n  \"motion\": false\n}"
+  }
+ }
+]

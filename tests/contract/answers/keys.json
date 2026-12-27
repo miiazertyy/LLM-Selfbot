@@ -1,0 +1,459 @@
+[
+ {
+  "ask": "GET /api/env/keys/groq",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "GROQ_API_KEY",
+   "label": "Groq API key",
+   "secret": true,
+   "extras": [],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "gsk_…0001",
+     "set": true,
+     "extras": {}
+    },
+    {
+     "index": 2,
+     "preview": "gsk_…0003",
+     "set": true,
+     "extras": {}
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/discord",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "DISCORD_TOKEN",
+   "label": "Discord account",
+   "secret": true,
+   "extras": [
+    {
+     "prefix": "DISCORD_PROXY",
+     "label": "Proxy",
+     "secret": false,
+     "placeholder": "http://user:pass@host:port, optional"
+    }
+   ],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made…-one",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://user:pass@127.0.0.1:9",
+       "set": true
+      }
+     }
+    },
+    {
+     "index": 2,
+     "preview": "made…-two",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "",
+       "set": false
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/snapchat",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "SNAP_USERNAME",
+   "label": "Snapchat account",
+   "secret": false,
+   "extras": [
+    {
+     "prefix": "SNAP_PASSWORD",
+     "label": "Password",
+     "secret": true,
+     "placeholder": "password"
+    }
+   ],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made.up.one",
+     "set": true,
+     "extras": {
+      "SNAP_PASSWORD": {
+       "preview": "made…word",
+       "set": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/tiktok",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "TIKTOK_USERNAME",
+   "label": "TikTok account",
+   "secret": false,
+   "extras": [],
+   "keys": []
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/openrouter",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "OPENROUTER_API_KEY",
+   "label": "OpenRouter API key",
+   "secret": true,
+   "extras": [],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "••••",
+     "set": true,
+     "extras": {}
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/nothing",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown key family: nothing"
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/groq",
+  "send": {
+   "value": " gsk_made_up_key_four_0004 "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": [
+    {
+     "index": 1,
+     "preview": "gsk_…0001",
+     "set": true,
+     "extras": {}
+    },
+    {
+     "index": 2,
+     "preview": "gsk_…0003",
+     "set": true,
+     "extras": {}
+    },
+    {
+     "index": 3,
+     "preview": "gsk_…0004",
+     "set": true,
+     "extras": {}
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/groq",
+  "send": {
+   "value": " "
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a value is required"
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/discord",
+  "send": {
+   "value": "made-up-token-number-three",
+   "DISCORD_PROXY": "http://127.0.0.1:8"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made…-one",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://user:pass@127.0.0.1:9",
+       "set": true
+      }
+     }
+    },
+    {
+     "index": 2,
+     "preview": "made…-two",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "",
+       "set": false
+      }
+     }
+    },
+    {
+     "index": 3,
+     "preview": "made…hree",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://127.0.0.1:8",
+       "set": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "DELETE /api/env/keys/discord/2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made…-one",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://user:pass@127.0.0.1:9",
+       "set": true
+      }
+     }
+    },
+    {
+     "index": 2,
+     "preview": "made…hree",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://127.0.0.1:8",
+       "set": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "DELETE /api/env/keys/discord/9",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such key"
+  }
+ },
+ {
+  "ask": "DELETE /api/env/keys/discord/x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "path",
+      "index"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/snapchat/1",
+  "send": {
+   "keep": true,
+   "SNAP_PASSWORD": "another-made-up"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made.up.one",
+     "set": true,
+     "extras": {
+      "SNAP_PASSWORD": {
+       "preview": "anot…e-up",
+       "set": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/snapchat/1",
+  "send": {
+   "value": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a value is required"
+  }
+ },
+ {
+  "ask": "POST /api/env/keys/snapchat/4",
+  "send": {
+   "value": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such key"
+  }
+ },
+ {
+  "ask": "DELETE /api/env/keys/groq/1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "keys": [
+    {
+     "index": 1,
+     "preview": "gsk_…0003",
+     "set": true,
+     "extras": {}
+    },
+    {
+     "index": 2,
+     "preview": "gsk_…0004",
+     "set": true,
+     "extras": {}
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/groq",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "GROQ_API_KEY",
+   "label": "Groq API key",
+   "secret": true,
+   "extras": [],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "gsk_…0003",
+     "set": true,
+     "extras": {}
+    },
+    {
+     "index": 2,
+     "preview": "gsk_…0004",
+     "set": true,
+     "extras": {}
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/discord",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "DISCORD_TOKEN",
+   "label": "Discord account",
+   "secret": true,
+   "extras": [
+    {
+     "prefix": "DISCORD_PROXY",
+     "label": "Proxy",
+     "secret": false,
+     "placeholder": "http://user:pass@host:port, optional"
+    }
+   ],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made…-one",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://user:pass@127.0.0.1:9",
+       "set": true
+      }
+     }
+    },
+    {
+     "index": 2,
+     "preview": "made…hree",
+     "set": true,
+     "extras": {
+      "DISCORD_PROXY": {
+       "preview": "http://127.0.0.1:8",
+       "set": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/env/keys/snapchat",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "prefix": "SNAP_USERNAME",
+   "label": "Snapchat account",
+   "secret": false,
+   "extras": [
+    {
+     "prefix": "SNAP_PASSWORD",
+     "label": "Password",
+     "secret": true,
+     "placeholder": "password"
+    }
+   ],
+   "keys": [
+    {
+     "index": 1,
+     "preview": "made.up.one",
+     "set": true,
+     "extras": {
+      "SNAP_PASSWORD": {
+       "preview": "anot…e-up",
+       "set": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "# --- Discord ---\nDISCORD_TOKEN_1=made-up-token-number-one\nDISCORD_PROXY_1=http://user:pass@127.0.0.1:9\nDISCORD_TOKEN_2=made-up-token-number-three\n\n# --- Snapchat ---\n\nGROQ_API_KEY_1=gsk_made_up_key_three_0003\nGROQ_API_KEY_3=\nOPENROUTER_API_KEY=short\nMY_OWN=été = \"quoted\" # not a comment\nEMPTY=\nGROQ_API_KEY_2=gsk_made_up_key_four_0004\nDISCORD_PROXY_2=http://127.0.0.1:8\nSNAP_USERNAME_1=made.up.one\nSNAP_PASSWORD_1=another-made-up\n"
+  }
+ }
+]

@@ -1,0 +1,68 @@
+//! What Python does with values and files, where an answer or a file depends on it.
+use serde_json::Value;
+
+/// `str(value)`.
+pub fn text(v: &Value) -> String {
+    match v { Value::Null => "None".into(), Value::String(s) => s.clone(), Value::Bool(b) => if *b { "True".into() } else { "False".into() }, v => v.to_string() }
+}
+
+/// `str(value or "")`, and nothing for None.
+pub fn text_or_empty(v: &Value) -> String { if truthy(v) { text(v) } else { String::new() } }
+
+/// `bool(value)`.
+pub fn truthy(v: &Value) -> bool {
+    match v { Value::Null => false, Value::Bool(b) => *b, Value::String(s) => !s.is_empty(), Value::Array(a) => !a.is_empty(), Value::Object(o) => !o.is_empty(), Value::Number(n) => n.as_f64() != Some(0.0) }
+}
+
+fn number(v: &Value) -> Option<f64> { match v { Value::Bool(b) => Some(*b as u8 as f64), v => v.as_f64() } }
+
+/// `a == b`: 1, 1.0 and True are the same there.
+pub fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Array(a), Value::Array(b)) => a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b)),
+        (Value::Object(a), Value::Object(b)) => a.len() == b.len() && a.iter().all(|(k, a)| b.get(k).is_some_and(|b| same(a, b))),
+        // IDs are too long for a float to tell two of them apart.
+        (Value::Number(x), Value::Number(y)) if x == y => true,
+        (Value::Number(x), Value::Number(y)) if !x.is_f64() && !y.is_f64() => false,
+        _ => match (number(a), number(b)) { (Some(x), Some(y)) => x == y, _ => a == b },
+    }
+}
+
+/// `s.capitalize()`.
+pub fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c.as_str().to_lowercase().chars()).collect())
+}
+
+/// `json.dumps(value, indent=2)`: anything past ASCII as \u, so a file stays the same whichever app wrote it.
+pub fn json(v: &Value) -> String {
+    let mut out = String::new();
+    for c in serde_json::to_string_pretty(v).unwrap_or_default().chars() {
+        if c.is_ascii() { out.push(c) } else { for u in c.encode_utf16(&mut [0; 2]) { out += &format!("\\u{u:04x}") } }
+    }
+    out
+}
+
+/// A text file as Python reads it: any end of line is \n, and a byte that is not text is one odd character.
+pub fn read(path: &std::path::Path) -> Option<String> {
+    let s = String::from_utf8_lossy(&std::fs::read(path).ok()?).into_owned();
+    Some(if s.contains('\r') { s.replace("\r\n", "\n").replace('\r', "\n") } else { s })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn values() {
+        assert!(same(&json!({ "a": [1, true], "b": 2 }), &json!({ "b": 2.0, "a": [1.0, 1] })));
+        assert!(!same(&json!(123456789012345678u64), &json!(123456789012345679u64)));
+        assert!(!same(&json!("1"), &json!(1)) && !same(&json!(null), &json!(0)));
+        assert_eq!((capitalize("max DM words"), capitalize("")), ("Max dm words".into(), String::new()));
+        assert_eq!((text(&json!(true)), text_or_empty(&json!(null)), text_or_empty(&json!(0))), ("True".into(), String::new(), String::new()));
+    }
+    #[test]
+    fn dumps() {
+        assert_eq!(super::json(&json!({ "b": "é🙂", "a": [1, 0.35, null], "c": {} })), "{\n  \"b\": \"\\u00e9\\ud83d\\ude42\",\n  \"a\": [\n    1,\n    0.35,\n    null\n  ],\n  \"c\": {}\n}");
+    }
+}

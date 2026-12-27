@@ -1,0 +1,39 @@
+[package]
+name = "llmselfbot"
+version = "2.0.0"
+edition = "2024"
+description = "LLM-Selfbot, being moved from Python one piece at a time (docs/RUST_PORT.md)"
+license = "GPL-3.0-only"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "llmselfbot"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+brotli = { version = "9.1", default-features = false, features = ["std"] }
+flate2 = "1.1"
+indexmap = "2"
+hyper = { version = "1.13", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+regex-lite = "0.1"
+saphyr-parser = "0.5"
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+tokio = { version = "1.55", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
+
+[build-dependencies]
+brotli = "9.1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind" # one account that breaks must not take the others down
+
+# The compressing in build.rs, fast in a debug build too
+[profile.dev.build-override]
+opt-level = 3

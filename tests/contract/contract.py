@@ -1,0 +1,211 @@
+"""What the panel's routes answer, written down, so the Rust app can be checked against the Python one (docs/RUST_PORT.md).
+
+    python tests/contract/contract.py record               ask the Python app, keep the answers in answers/
+    python tests/contract/contract.py check                ask the Python app, compare with the kept ones
+    python tests/contract/contract.py check --rust <exe>   the same questions to the Rust app, with the Python one behind it
+
+Each group (cases.py) is a list of questions asked in order on a made-up data folder of its own, so a write and what is
+read after it are one story. An answer is its status, its type and its body, keys in their order: the page shows some
+lists in it. What can't be the same twice, folders and times, is replaced by a word.
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+ANSWERS = HERE / "answers"
+sys.path.insert(0, str(HERE))
+from cases import GROUPS, make_data  # noqa: E402
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def environment(data: Path) -> dict:
+    """The same on every computer: one made-up device, no keys of whoever runs this."""
+    keep = {k: v for k, v in os.environ.items()
+            if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "COMSPEC", "PATHEXT", "LANG")}
+    return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
+            "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret"}
+
+
+class Running:
+    """A panel on a data folder: Python's, or Rust's with Python's behind it."""
+
+    def __init__(self, data: Path, rust: str = ""):
+        self.data, self.procs = data, []
+        port = free_port()
+        env = environment(data)
+        self._start([sys.executable, str(HERE / "panel.py"), str(port)], env, port)
+        if rust:
+            front = free_port()
+            self._start([rust, "--port", str(front), "--backend", f"http://127.0.0.1:{port}"], env, front)
+            port = front
+        self.url = f"http://127.0.0.1:{port}"
+
+    def _start(self, cmd, env, port):
+        log = open(self.data.parent / f"{self.data.name}-{len(self.procs)}.log", "wb")
+        p = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+        self.procs.append(p)
+        for _ in range(600):
+            if p.poll() is not None:
+                break
+            try:
+                socket.create_connection(("127.0.0.1", port), 0.2).close()
+                return
+            except OSError:
+                time.sleep(0.05)
+        self.stop()
+        raise SystemExit(f"{cmd[0]} did not start: {Path(log.name).read_text(encoding='utf-8', errors='replace')[-1500:]}")
+
+    def stop(self):
+        for p in reversed(self.procs):
+            p.terminate()
+            try:
+                p.wait(5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+
+
+def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
+    data = None
+    headers = dict(headers or {})
+    if isinstance(body, (dict, list)):
+        data, headers["content-type"] = json.dumps(body).encode(), "application/json"
+    elif body is not None:
+        data = body.encode()
+    req = urllib.request.Request(url + path, data=data, method=method, headers=headers)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=30) as r:
+            return {"status": r.status, "head": r.headers, "raw": r.read()}
+    except urllib.error.HTTPError as e:
+        return {"status": e.code, "head": e.headers, "raw": e.read()}
+
+
+def answer(got: dict, data: Path, case: dict) -> dict:
+    """An answer as it is kept."""
+    kind = (got["head"].get("content-type") or "").split(";")[0]
+    out = {"status": got["status"], "type": kind}
+    for h in case.get("heads", ()):
+        out.setdefault("heads", {})[h] = got["head"].get(h)
+    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}")
+    if kind == "application/json":
+        value = json.loads(text)
+        for path in case.get("changes", ()):
+            blank(value, path.split("."))
+        out["json"] = value
+    elif case.get("body") != "length":
+        out["text"] = text
+    else:
+        out["length"] = len(got["raw"])
+    return out
+
+
+def blank(value, path) -> None:
+    """The value at a.b.* replaced by "*"."""
+    if not path:
+        return
+    head, rest = path[0], path[1:]
+    keys = (list(value) if isinstance(value, dict) else range(len(value))) if head == "*" else [head]
+    for k in keys:
+        if isinstance(value, dict) and k in value or isinstance(value, list) and isinstance(k, int):
+            if rest:
+                blank(value[k], rest)
+            else:
+                value[k] = "*"
+
+
+def files(data: Path, names) -> dict:
+    """What a story left in the data folder. A file that is not there is None."""
+    out = {}
+    for n in names:
+        p = data / n
+        text = p.read_text(encoding="utf-8") if p.is_file() else None
+        # The two write YAML with their own line breaks and quotes: what it says is what counts.
+        out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text
+    return out
+
+
+def tell(group: str, rust: str = "") -> list:
+    """One group's story, start to end."""
+    box = Path(tempfile.mkdtemp(prefix=f"contract-{group}-"))
+    data = box / "data"
+    try:
+        subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data()",
+                        str(HERE), str(ROOT)], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
+        on = Running(data, rust)
+        try:
+            out = []
+            for c in GROUPS[group]["cases"]:
+                got = ask(on.url, c.get("method", "GET"), c["path"], c.get("send"), c.get("headers"))
+                out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": c["send"]} if "send" in c else {}),
+                            **answer(got, data, c)})
+        finally:
+            on.stop()
+        out.append({"ask": "files", "files": files(data, GROUPS[group].get("files", ()))})
+        return out
+    finally:
+        shutil.rmtree(box, ignore_errors=True)
+
+
+def show(value) -> list:
+    return json.dumps(value, indent=1, ensure_ascii=False).split("\n")
+
+
+def compare(group: str, got: list) -> list:
+    kept = json.loads((ANSWERS / f"{group}.json").read_text(encoding="utf-8"))
+    wrong = []
+    if [k["ask"] for k in kept] != [g["ask"] for g in got]:
+        return ["the questions changed: record them again"]
+    for k, g in zip(kept, got):
+        # As text, so that the order of keys counts too.
+        if show(k) != show(g):
+            d = [x for x in difflib.unified_diff(show(k), show(g), "kept", "got", lineterm="", n=1)][2:26]
+            wrong.append(k["ask"] + "\n      " + "\n      ".join(d))
+    return wrong
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=("record", "check"))
+    ap.add_argument("groups", nargs="*")
+    ap.add_argument("--rust", default="")
+    a = ap.parse_args()
+    from concurrent.futures import ThreadPoolExecutor
+    names = a.groups or list(GROUPS)
+    bad = 0
+    with ThreadPoolExecutor(4) as pool:
+        for name, got in zip(names, pool.map(lambda n: tell(n, a.rust and str(Path(a.rust).resolve())), names)):
+            if a.what == "record":
+                (ANSWERS / f"{name}.json").write_text(json.dumps(got, indent=1, ensure_ascii=False) + "\n", encoding="utf-8",
+                                                      newline="\n")
+                print(f"  kept  {name}: {len(got) - 1} answers")
+                continue
+            wrong = compare(name, got)
+            bad += len(wrong)
+            print(f"  {'FAIL' if wrong else 'PASS'}  {name}: {len(got) - 1} answers" + (f", {len(wrong)} not the same" if wrong else ""))
+            for w in wrong:
+                print("    " + w)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
