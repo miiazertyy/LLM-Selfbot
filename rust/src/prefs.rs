@@ -33,6 +33,6 @@ pub fn set(p: &Paths, body: &Value) -> Answer {
     let mut now = read(p);
     for (k, v) in new { now.insert(k.clone(), v.clone()); }
     let now = Value::Object(now);
-    if let Err(e) = write_whole(&p.config("panel.json"), &py::json(&now)) { return no(500, e.to_string()) }
+    if let Err(e) = write_whole(&p.config("panel.json"), py::json(&now)) { return no(500, e.to_string()) }
     Ok(json!({ "ok": true, "prefs": now }).into())
 }

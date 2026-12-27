@@ -92,6 +92,11 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
     headers = dict(headers or {})
     if isinstance(body, (dict, list)):
         data, headers["content-type"] = json.dumps(body).encode(), "application/json"
+    elif isinstance(body, tuple):
+        # A form with one file in it: its field, its name, what is in it.
+        data = (f'--made-up-edge\r\nContent-Disposition: form-data; name="{body[0]}"; filename="{body[1]}"\r\n'
+                f"Content-Type: application/octet-stream\r\n\r\n{body[2]}\r\n--made-up-edge--\r\n").encode()
+        headers["content-type"] = "multipart/form-data; boundary=made-up-edge"
     elif body is not None:
         data = body.encode()
     # One that stays open, not urllib's: a server that answers without reading what it was sent closes that one with the

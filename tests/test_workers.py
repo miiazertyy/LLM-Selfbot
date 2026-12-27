@@ -205,6 +205,8 @@ def story(rust: str):
         print("  -- asking it something")
         check("it answers", a.act("discord_1", "pause") == {"ok": True, "did": "pause", "who": "discord_1"})
         check("and how it is", a.ask("GET", "/api/accounts/tiktok_1/details")[1] == {"live": True, "ok": True, "did": "get_status", "who": "tiktok_1"})
+        got = a.ask("GET", "/api/people/42")[1]
+        check("who someone is, when nothing here says", [got.get(k) for k in ("cached", "avatar", "username", "display_name")] == [True, "https://example.com/42.png", "made.up", "Made Up"], got)
         check("one that isn't there", a.ask("POST", "/api/accounts/tiktok_5/wipe") == (404, {"detail": "unknown account"}))
         got = a.ask("POST", "/api/services/kill_switch/now")[1]
         check("all of them at once", sorted(r["who"] for r in got["results"]) == ["discord_1", "discord_2", "tiktok_1"], got)

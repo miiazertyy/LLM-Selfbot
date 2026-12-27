@@ -89,6 +89,166 @@
   }
  },
  {
+  "ask": "POST /api/appearance/font",
+  "send": [
+   "file",
+   "My é.Face.TTF",
+   "not really a font"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "name": "font.ttf",
+   "size": 17,
+   "format": "truetype"
+  }
+ },
+ {
+  "ask": "GET /api/appearance/font",
+  "status": 200,
+  "type": "font/ttf",
+  "heads": {
+   "cache-control": "public, max-age=604800"
+  },
+  "text": "not really a font"
+ },
+ {
+  "ask": "POST /api/appearance/font",
+  "send": [
+   "file",
+   "b.woff",
+   "another"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "name": "font.woff",
+   "size": 7,
+   "format": "woff"
+  }
+ },
+ {
+  "ask": "GET /api/appearance",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "background": {
+    "present": true,
+    "name": "background.webp",
+    "size": 26
+   },
+   "font": {
+    "present": true,
+    "name": "font.woff",
+    "size": 7,
+    "format": "woff"
+   }
+  }
+ },
+ {
+  "ask": "POST /api/appearance/font",
+  "send": [
+   "file",
+   "b.woff",
+   ""
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that file is empty"
+  }
+ },
+ {
+  "ask": "POST /api/appearance/font",
+  "send": [
+   "file",
+   "b.exe",
+   "x"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that is not a font file - use .woff2, .woff, .ttf or .otf"
+  }
+ },
+ {
+  "ask": "POST /api/appearance/font",
+  "send": [
+   "file",
+   ".ttf",
+   "x"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that is not a font file - use .woff2, .woff, .ttf or .otf"
+  }
+ },
+ {
+  "ask": "POST /api/appearance/font",
+  "send": [
+   "other",
+   "b.ttf",
+   "x"
+  ],
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/appearance/font",
+  "send": {
+   "file": 1
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/appearance",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "background": {
+    "present": true,
+    "name": "background.webp",
+    "size": 26
+   },
+   "font": {
+    "present": true,
+    "name": "font.woff",
+    "size": 7,
+    "format": "woff"
+   }
+  }
+ },
+ {
   "ask": "files",
   "files": {
    "config/appearance/font.woff2": null

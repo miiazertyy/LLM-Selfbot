@@ -21,7 +21,7 @@ fn pick(exe: &Path, given: Option<String>, appdata: Option<PathBuf>, home: Optio
 }
 
 /// Written beside it and then put in its place: a crash or a full disk leaves the old file whole.
-pub fn write_whole(path: &Path, text: &str) -> io::Result<()> {
+pub fn write_whole(path: &Path, text: impl AsRef<[u8]>) -> io::Result<()> {
     if let Some(dir) = path.parent() { fs::create_dir_all(dir)? }
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(format!(".{}.tmp", std::process::id()));

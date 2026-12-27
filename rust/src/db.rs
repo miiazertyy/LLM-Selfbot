@@ -2,6 +2,7 @@
 //! a backup being put back has to be able to replace the file.
 use crate::paths::Paths;
 use rusqlite::{Connection, OpenFlags, Params, Row, types::ValueRef};
+use serde_json::Value;
 use std::time::Duration;
 
 pub struct Db(Option<Connection>);
@@ -29,6 +30,9 @@ impl Db {
     pub fn has_column(&self, table: &str, column: &str) -> bool { !self.rows("SELECT 1 FROM pragma_table_info(?) WHERE name = ?", (table, column), |_| Ok(())).is_empty() }
 }
 
+/// Forgets every profile that was looked up, and says how many there were.
+pub fn forget_profiles(p: &Paths) -> rusqlite::Result<usize> { open(p).0.map_or(Ok(0), |c| c.execute("DELETE FROM user_profiles", ())) }
+
 /// Replies stay with the account that sent them when one is taken out and the ones after it move up a number. Its own are
 /// nobody's from then on: in the totals, on no card.
 pub fn account_gone(p: &Paths, table: &str, gone: u32) {
@@ -39,6 +43,11 @@ pub fn account_gone(p: &Paths, table: &str, gone: u32) {
         t.execute(&format!("UPDATE message_log{table} SET account = account - 1 WHERE account > ?"), [gone])?;
         t.commit()
     })();
+}
+
+/// A value the way Python hands it to a page.
+pub fn value(r: &Row, i: usize) -> rusqlite::Result<Value> {
+    Ok(match r.get_ref(i)? { ValueRef::Integer(n) => n.into(), ValueRef::Real(f) => f.into(), ValueRef::Text(t) => String::from_utf8_lossy(t).into(), _ => Value::Null })
 }
 
 /// A person's id as text: Discord's are numbers in the database, and too long for a number in a page.

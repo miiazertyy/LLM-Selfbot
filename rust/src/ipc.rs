@@ -32,7 +32,7 @@ pub fn send(p: &Paths, target: &str, cmd: &str, with: Value) -> Option<String> {
     let _one = hold();
     let mut all = match read(&path) { Value::Array(a) => a, _ => Vec::new() };
     all.push(json!({ "id": id, "cmd": cmd, "payload": with, "ts": clock::now() }));
-    write_whole(&path, &Value::from(all).to_string()).ok().map(|_| id)
+    write_whole(&path, Value::from(all).to_string()).ok().map(|_| id)
 }
 
 /// Its answer, taken out of the file.
@@ -41,7 +41,7 @@ fn take(path: &Path, id: &str) -> Option<Value> {
     let Value::Object(mut all) = read(path) else { return None };
     let got = all.shift_remove(id)?;
     let skip = all.len().saturating_sub(ANSWERS);
-    let _ = write_whole(path, &Value::from(all.into_iter().skip(skip).collect::<Map<_, _>>()).to_string());
+    let _ = write_whole(path, Value::from(all.into_iter().skip(skip).collect::<Map<_, _>>()).to_string());
     Some(got)
 }
 

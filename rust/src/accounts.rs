@@ -29,6 +29,16 @@ impl Platform {
     pub fn stem(&self) -> String { match self.id { "discord" => "identity".into(), "snapchat" => "identity_snap".into(), id => format!("identity_{id}") } }
 }
 
+/// Which platform a person's id is of. Discord's are numbers alone, and a group's begin a little differently from a person's.
+pub fn of_person(id: &str) -> &'static Platform {
+    let on = match id.split_once('_').map_or("", |(start, _)| start) {
+        _ if !id.is_empty() && id.bytes().all(|c| c.is_ascii_digit()) => "discord",
+        "tt" => "tiktok", "ig" | "igg" => "instagram", "x" | "xg" => "x", "rd" | "rdg" => "reddit", "wa" | "wag" => "whatsapp",
+        "mc" | "mcs" => "minecraft", "im" | "img" => "imessage", "tg" | "tgg" => "telegram", _ => "snapchat",
+    };
+    platform(on).unwrap()
+}
+
 /// "tiktok_12" is TikTok's twelfth.
 pub fn account(id: &str) -> Option<(&'static Platform, u32)> {
     let (p, n) = id.split_once('_')?;

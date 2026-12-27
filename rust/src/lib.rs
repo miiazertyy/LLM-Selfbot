@@ -12,6 +12,7 @@ pub mod ipc;
 pub mod keys;
 pub mod link;
 pub mod logs;
+pub mod memory;
 pub mod paths;
 pub mod people;
 pub mod prefs;

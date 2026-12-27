@@ -182,7 +182,7 @@ pub fn read(path: &Path) -> Option<Result<Arc<Value>, String>> {
 }
 
 pub fn write(path: &Path, v: &Value, sorted: bool) -> std::io::Result<()> {
-    let done = crate::paths::write_whole(path, &dump(v, sorted));
+    let done = crate::paths::write_whole(path, dump(v, sorted));
     KEPT.lock().unwrap().remove(path);
     done
 }

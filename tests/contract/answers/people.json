@@ -1,0 +1,739 @@
+[
+ {
+  "ask": "GET /api/people/settings",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "cached": 1
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345008",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "123456789012345008",
+   "cached": true,
+   "bio": null,
+   "username": "made.up",
+   "display_name": "é",
+   "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+   "fetched_at": "*",
+   "facts": {
+    "likes": "coffee",
+    "job": "none"
+   },
+   "persona": "be kind",
+   "messages": 177,
+   "first_seen": 1784481260.6799579,
+   "last_seen": 1799999939.7036602,
+   "messages_7d": 56
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345008?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "123456789012345008",
+   "cached": true,
+   "bio": null,
+   "username": "made.up",
+   "display_name": null,
+   "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+   "fetched_at": "*",
+   "facts": {
+    "likes": "rain",
+    "job": "none"
+   },
+   "persona": "be kind",
+   "messages": 177,
+   "first_seen": 1784481260.6799579,
+   "last_seen": 1799999939.7036602,
+   "messages_7d": 56
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345008?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "123456789012345008",
+   "cached": true,
+   "bio": null,
+   "username": "made.up",
+   "display_name": null,
+   "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+   "fetched_at": "*",
+   "facts": {},
+   "persona": null,
+   "messages": 177,
+   "first_seen": 1784481260.6799579,
+   "last_seen": 1799999939.7036602,
+   "messages_7d": 56
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345008?persona=gone",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "123456789012345008",
+   "cached": true,
+   "bio": null,
+   "username": "made.up",
+   "display_name": "é",
+   "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+   "fetched_at": "*",
+   "facts": {
+    "likes": "coffee",
+    "job": "none"
+   },
+   "persona": "be kind",
+   "messages": 177,
+   "first_seen": 1784481260.6799579,
+   "last_seen": 1799999939.7036602,
+   "messages_7d": 56
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345003",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "123456789012345003",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "Only told",
+   "messages": 57,
+   "first_seen": 1784768437.5670328,
+   "last_seen": 1799999939.3506107,
+   "username": "Person 3 é",
+   "messages_7d": 22
+  }
+ },
+ {
+  "ask": "GET /api/people/99999999999999999999999",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "99999999999999999999999",
+   "cached": false,
+   "facts": {},
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/people/42",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "42",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/tt_two-x",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "tt_two-x",
+   "cached": false,
+   "facts": {
+    "likes": "coffee",
+    "job": "none"
+   },
+   "persona": null,
+   "display_name": "é",
+   "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+   "platform": "tiktok",
+   "messages": 23,
+   "first_seen": 1786125934.5980773,
+   "last_seen": 1799999918.1329088,
+   "messages_7d": 9,
+   "username": "two.x"
+  }
+ },
+ {
+  "ask": "GET /api/people/tt_two-x?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "tt_two-x",
+   "cached": false,
+   "facts": {
+    "likes": "rain",
+    "job": "none"
+   },
+   "persona": null,
+   "display_name": "é",
+   "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+   "platform": "tiktok",
+   "messages": 23,
+   "first_seen": 1786125934.5980773,
+   "last_seen": 1799999918.1329088,
+   "messages_7d": 9,
+   "username": "two.x"
+  }
+ },
+ {
+  "ask": "GET /api/people/tt_three",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "tt_three",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "é",
+   "avatar": "/api/chats/web-picture/tiktok/2/tt_three?v=1799990000",
+   "platform": "tiktok",
+   "messages": 39,
+   "first_seen": 1785334120.1984727,
+   "last_seen": 1799999735.762088,
+   "messages_7d": 19,
+   "username": "three",
+   "bio": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "followers": 12,
+   "verified": true,
+   "posts": [
+    {
+     "url": "https://example.com/1",
+     "caption": "one",
+     "views": "1200",
+     "cover": "https://example.com/1.jpg"
+    },
+    {
+     "url": "https://example.com/3",
+     "caption": "",
+     "views": "",
+     "cover": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/people/tt_nobody-here",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "tt_nobody-here",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@nobody.here",
+   "avatar": "",
+   "platform": "tiktok",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0,
+   "username": "nobody.here"
+  }
+ },
+ {
+  "ask": "GET /api/people/made-up-5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "made-up-5",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "é",
+   "avatar": "/api/chats/snap-picture/1/made-up-5?v=1799990000",
+   "platform": "snapchat",
+   "messages": 99,
+   "first_seen": 1784641482.082618,
+   "last_seen": 1799999938.5600615,
+   "messages_7d": 29
+  }
+ },
+ {
+  "ask": "GET /api/people/made-up-1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "made-up-1",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "",
+   "avatar": "",
+   "platform": "snapchat",
+   "messages": 23,
+   "first_seen": 1784706361.0678446,
+   "last_seen": 1799999039.4643486,
+   "messages_7d": 7
+  }
+ },
+ {
+  "ask": "GET /api/people/nobody",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "nobody",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "",
+   "avatar": "",
+   "platform": "snapchat",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/a%20b+c",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "a b+c",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "",
+   "avatar": "",
+   "platform": "snapchat",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/ig_a-b",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "ig_a-b",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@a.b",
+   "avatar": "",
+   "platform": "instagram",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0,
+   "username": "a.b"
+  }
+ },
+ {
+  "ask": "GET /api/people/igg_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "igg_1",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@",
+   "avatar": "",
+   "platform": "instagram",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/x_a",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "x_a",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "Person 0 é",
+   "avatar": "",
+   "platform": "x",
+   "messages": 9,
+   "first_seen": 1789775381.9769106,
+   "last_seen": 1799999740.07573,
+   "messages_7d": 5,
+   "username": "a"
+  }
+ },
+ {
+  "ask": "GET /api/people/xg_123",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "xg_123",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@",
+   "avatar": "",
+   "platform": "x",
+   "messages": 23,
+   "first_seen": 1786182779.8043478,
+   "last_seen": 1799998800.0,
+   "messages_7d": 6
+  }
+ },
+ {
+  "ask": "GET /api/people/rd_a-b",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "rd_a-b",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@a-b",
+   "avatar": "",
+   "platform": "reddit",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0,
+   "username": "a-b"
+  }
+ },
+ {
+  "ask": "GET /api/people/rdg_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "rdg_1",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@",
+   "avatar": "",
+   "platform": "reddit",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/wa_33612345678",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "wa_33612345678",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@33612345678",
+   "avatar": "",
+   "platform": "whatsapp",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0,
+   "username": "33612345678"
+  }
+ },
+ {
+  "ask": "GET /api/people/wag_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "wag_1",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@",
+   "avatar": "",
+   "platform": "whatsapp",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/mc_steve_99",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "mc_steve_99",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@steve_99",
+   "avatar": "",
+   "platform": "minecraft",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0,
+   "username": "steve_99"
+  }
+ },
+ {
+  "ask": "GET /api/people/mcs_play",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "mcs_play",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@",
+   "avatar": "",
+   "platform": "minecraft",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/tg_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "tg_1",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "Person 0 é",
+   "avatar": "",
+   "platform": "telegram",
+   "messages": 9,
+   "first_seen": 1789203634.3782737,
+   "last_seen": 1799999400.0,
+   "messages_7d": 3
+  }
+ },
+ {
+  "ask": "GET /api/people/tgg_5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "tgg_5",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "",
+   "avatar": "",
+   "platform": "telegram",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/im_p33612345678",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "im_p33612345678",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "+33612345678",
+   "avatar": "",
+   "platform": "imessage",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/im_12345",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "im_12345",
+   "cached": false,
+   "facts": {
+    "name": "Ann"
+   },
+   "persona": null,
+   "display_name": "12345",
+   "avatar": "",
+   "platform": "imessage",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/im_made_2e_up_40_example_2e_com",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "im_made_2e_up_40_example_2e_com",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "made.up@example.com",
+   "avatar": "",
+   "platform": "imessage",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/im_h0123456789abcdef01234567",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "im_h0123456789abcdef01234567",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "im_h0123456789abcdef01234567",
+   "avatar": "",
+   "platform": "imessage",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/img_5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "img_5",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "a group",
+   "avatar": "",
+   "platform": "imessage",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "DELETE /api/people/cache",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "removed": 1
+  }
+ },
+ {
+  "ask": "DELETE /api/people/cache",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "removed": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/settings",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "cached": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345008",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "123456789012345008",
+   "cached": false,
+   "facts": {
+    "likes": "coffee",
+    "job": "none"
+   },
+   "persona": "be kind",
+   "display_name": "é",
+   "messages": 177,
+   "first_seen": 1784481260.6799579,
+   "last_seen": 1799999939.7036602,
+   "username": "Person 8 é",
+   "messages_7d": 56
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.profile_cache.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/people/settings",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": false,
+   "cached": 0
+  }
+ },
+ {
+  "ask": "GET /api/people/123456789012345008",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

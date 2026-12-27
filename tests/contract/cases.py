@@ -4,7 +4,11 @@ import json
 import os
 import random
 import re
+import time
 
+# What a runner reads on someone's profile.
+KNOWN = {"tt_three": {"bio": "é" * 500, "followers": 12.0, "verified": True, "posts": [
+    {"url": "https://example.com/1", "caption": "one", "views": 1200, "cover": "https://example.com/1.jpg"}, {"url": "javascript:x"}, {"url": "https://example.com/3", "cover": "data:x"}, {"url": "https://example.com/4"}]}}
 # Shaped like the real things, and none of them is one.
 ENV = """# --- Discord ---
 DISCORD_TOKEN_1=made-up-token-number-one
@@ -112,12 +116,19 @@ def make_messages(data):
                 conn.execute(f"INSERT INTO {stats} ({col}, username, message_count, first_seen) VALUES (?,?,?,?)",
                              (who, name, len(times), min(times) if i % 3 else now - 5 * 86400))
     db.set_profile_details(123456789012345008, username="made.up", avatar="https://cdn.discordapp.com/avatars/1/a.png")
+    from app.utils import memory
+    for who, key, what, persona in ((123456789012345008, "name", "Made é", None), (123456789012345008, "likes", "tea", None), ("tt_two-x", "likes", "coffee", None), ("tt_two-x", "name", "é", None),
+                                    (123456789012345008, "likes", "rain", "zoe"), (123456789012345008, "job", "none", "zoe"), (123456789012345003, "name", "Only told", "max"), ("im_12345", "name", "Ann", None)):
+        memory.set_memory(who, key, what, persona)
+        time.sleep(0.002)
+    memory.set_persona(123456789012345008, "be kind", "zoe")
+    memory.link_people(123456789012345008, "tt_two-x")
     for folder, account, who in (("snap_people", 1, "made-up-5"), ("tiktok_people", 2, "tt_three"), ("tiktok_people", 1, "tt_two-x")):
         d = data / "cache" / folder
         d.mkdir(parents=True, exist_ok=True)
         (d / f"{account}_{who}.webp").write_bytes(b"x")
         os.utime(d / f"{account}_{who}.webp", (1799990000, 1799990000))
-        (d / f"contacts_{account}.json").write_text(json.dumps({who: {"name": "é", "file": f"{account}_{who}.webp"}, "made-up-4": {"file": "../x.webp"}}))
+        (d / f"contacts_{account}.json").write_text(json.dumps({who: {"name": "é", "file": f"{account}_{who}.webp", **KNOWN.get(who, {})}, "made-up-4": {"file": "../x.webp"}}))
 
 
 def get(path, **k):
@@ -282,6 +293,18 @@ GROUPS = {
         get("/api/appearance"), get("/api/appearance/font", heads=["cache-control"]), get("/api/appearance/background", heads=["cache-control"]),
         delete("/api/appearance/font"), delete("/api/appearance/other"), get("/api/appearance/font"), get("/api/appearance"),
         delete("/api/appearance/font"),
+        post("/api/appearance/font", ("file", "My é.Face.TTF", "not really a font")), get("/api/appearance/font", heads=["cache-control"]),
+        post("/api/appearance/font", ("file", "b.woff", "another")), get("/api/appearance"),
+        *[post("/api/appearance/font", f) for f in (("file", "b.woff", ""), ("file", "b.exe", "x"), ("file", ".ttf", "x"), ("other", "b.ttf", "x"))],
+        post("/api/appearance/font", {"file": 1}), get("/api/appearance"),
+    ]},
+    "people": {"files": [], "cases": [
+        get("/api/people/settings"), *[get(f"/api/people/{who}", changes=["fetched_at"]) for who in (
+            "123456789012345008", "123456789012345008?persona=zoe", "123456789012345008?persona=max", "123456789012345008?persona=gone", "123456789012345003", "99999999999999999999999", "42",
+            "tt_two-x", "tt_two-x?persona=zoe", "tt_three", "tt_nobody-here", "made-up-5", "made-up-1", "nobody", "a%20b+c", "ig_a-b", "igg_1", "x_a", "xg_123", "rd_a-b", "rdg_1", "wa_33612345678", "wag_1", "mc_steve_99",
+            "mcs_play", "tg_1", "tgg_5", "im_p33612345678", "im_12345", "im_made_2e_up_40_example_2e_com", "im_h0123456789abcdef01234567", "img_5")],
+        delete("/api/people/cache"), delete("/api/people/cache"), get("/api/people/settings"), get("/api/people/123456789012345008"),
+        post("/api/config/field", {"key": "bot.profile_cache.enabled", "value": False}), get("/api/people/settings"), get("/api/people/123456789012345008"),
     ]},
     "keys": {"files": ["config/.env"], "cases": [
         get("/api/env/keys/groq"), get("/api/env/keys/discord"), get("/api/env/keys/snapchat"), get("/api/env/keys/tiktok"),

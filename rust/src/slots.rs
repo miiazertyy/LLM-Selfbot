@@ -312,7 +312,7 @@ fn moved_up(p: &Paths, platform: &str, gone: u32, total: u32) {
         for key in ["picture", "background"] {
             if let Some(rest) = kept[key].as_str().and_then(|f| f.strip_prefix(&old)).filter(|r| r.starts_with(['.', '_'])).map(String::from) { kept[key] = format!("{new}{rest}").into() }
         }
-        let _ = write_whole(&who, &py::json(&kept));
+        let _ = write_whole(&who, py::json(&kept));
     }
 }
 

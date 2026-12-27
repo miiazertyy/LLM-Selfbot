@@ -63,5 +63,6 @@ while True:
                 sys.exit(0)
         else:
             new = results.with_suffix(".new")
-            new.write_text(json.dumps({c["id"]: {"ok": True, "did": c["cmd"], "who": me}}), encoding="utf-8")
+            who = {"avatar": f"https://example.com/{c['payload']['user_id']}.png", "username": "made.up", "display_name": "Made Up"} if c["cmd"] == "get_profile" else {}
+            new.write_text(json.dumps({c["id"]: {"ok": True, "did": c["cmd"], "who": me, **who}}), encoding="utf-8")
             os.replace(new, results)

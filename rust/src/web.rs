@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, logs::Logs, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, workers::Workers};
+use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, logs::Logs, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, workers::Workers};
 use axum::{Router, body::to_bytes, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -79,6 +79,12 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
             spawn_blocking(move || appearance::file(&app.paths, &k)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
         }
         ["appearance", kind @ ("background" | "font")] if m == Method::DELETE => { let k = kind.to_string(); ask.run(move |a| appearance::remove(&a.paths, &k)).await }
+        ["appearance", "font"] if post => match appearance::sent(r).await {
+            Ok((name, data)) => ask.run(move |a| appearance::set_font(&a.paths, &name, data.as_deref())).await,
+            Err(e) => reply::answer(Err(e), false),
+        },
+        ["people", "settings"] if get => ask.run(|a| people::settings(&a.paths)).await,
+        ["people", "cache"] if m == Method::DELETE => ask.run(|a| people::forget(&a.paths)).await,
         ["stats", "overview"] if get => ask.run(|a| stats::overview(&a.paths)).await,
         // An account that runs is asked itself, and that is Python's still.
         ["stats", "leaderboard"] if get && asked(&r, "target").is_empty() => { let f = asked(&r, "filter"); ask.run(move |a| stats::leaderboard(&a.paths, &f)).await }
@@ -128,6 +134,12 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
                 Some(Value::Object(m)) => { let mut all = json!({ "live": true }); for (k, v) in m { all[k] = v } all }
                 _ => json!({ "live": false, "reason": "the account is not running" }),
             })
+        }
+        ["people", id] if get => {
+            // A plus in a path is one.
+            let (id, persona) = (unescape(&id.replace('+', "%2B")), asked(&r, "persona"));
+            let on: Vec<String> = w.running().as_array().into_iter().flatten().filter_map(|c| account(c.as_str()?)).filter(|(p, _)| p.id == "discord").map(|(p, n)| p.target(n)).collect();
+            ask.finish(Ok(people::card(&app.paths, id, persona, on).await)).await
         }
         ["config", "import"] if post && app.backend.can_tell() => ask.body(r, move |a, b| {
             let done = settings_io::import(&a.paths, b)?;

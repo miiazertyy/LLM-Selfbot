@@ -15,6 +15,14 @@ fn settings(p: &Paths, id: &str) -> PathBuf { folder(p, id).join("settings.yaml"
 
 pub fn exists(p: &Paths, id: &str) -> bool { valid(id) && (id == DEFAULT || folder(p, id).join("persona.yaml").is_file()) }
 
+/// All there are: Default first, then in the order they were made.
+pub fn ids(p: &Paths) -> Vec<String> {
+    let mut all: Vec<_> = fs::read_dir(p.config("personas")).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|id| id != DEFAULT && exists(p, id))
+        .map(|id| (table(folder(p, &id).join("persona.yaml"))["created"].as_f64().unwrap_or(0.0), id)).collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    std::iter::once(DEFAULT.into()).chain(all.into_iter().map(|(_, id)| id)).collect()
+}
+
 /// A table that may be missing or broken: then nothing.
 fn table(path: PathBuf) -> Arc<Value> { yaml::read(&path).and_then(Result::ok).filter(|v| v.is_object()).unwrap_or_else(|| Arc::new(Map::new().into())) }
 
@@ -121,7 +129,7 @@ pub fn account_gone(p: &Paths, platform: &str, gone: u32) {
     let mut all: Vec<(String, Value)> = kept["accounts"].as_object().into_iter().flatten().map(|(a, id)| (a, py::text(id))).filter(|(a, id)| account(a).is_some() && valid(id))
         .filter_map(|(a, id)| Some((after(a, platform, gone)?, id.into()))).collect();
     all.sort_by(|a, b| a.0.cmp(&b.0));
-    if path.exists() { let _ = write_whole(&path, &serde_json::to_string_pretty(&serde_json::json!({ "accounts": all.into_iter().collect::<Map<_, _>>() })).unwrap_or_default()); }
+    if path.exists() { let _ = write_whole(&path, serde_json::to_string_pretty(&serde_json::json!({ "accounts": all.into_iter().collect::<Map<_, _>>() })).unwrap_or_default()); }
     for id in fs::read_dir(p.config("personas")).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|id| exists(p, id)) {
         let mut own = overrides(p, &id);
         let new: Vec<_> = LISTS.iter().filter_map(|k| Some((*k, renumbered(own.get(*k)?, platform, gone)?))).collect();

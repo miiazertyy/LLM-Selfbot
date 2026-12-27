@@ -80,7 +80,7 @@ impl Workers {
 
     fn mark(&self, id: &str, waits: bool) {
         let mut all = self.waiting();
-        if if waits { all.insert(id.into()) } else { all.remove(id) } { let _ = write_whole(&self.paths.data.join("needs_sign_in.json"), &json!(all).to_string()); }
+        if if waits { all.insert(id.into()) } else { all.remove(id) } { let _ = write_whole(&self.paths.data.join("needs_sign_in.json"), json!(all).to_string()); }
     }
 
     fn pid_file(&self, role: &str, account: Option<u32>) -> PathBuf { self.paths.data.join("ipc").join(format!("pid_{role}_{}", account.map_or("x".into(), |n| n.to_string()))) }
