@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"] // no console behind the window
-use callbot::{engine::{self, Engine}, ui};
+use callbot::{bridge, engine::{self, Engine}, ui};
 use eframe::egui;
 use std::{path::PathBuf, sync::{Arc, atomic::{AtomicBool, Ordering}}};
 use windows_sys::Win32::{Foundation::{ERROR_ALREADY_EXISTS, GetLastError, HWND, LPARAM}, System::Threading::*, UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*}};
@@ -16,10 +16,37 @@ unsafe extern "system" fn raise(w: HWND, _: LPARAM) -> i32 {
     0
 }
 
+/// Ctrl+Alt+M mutes from any window. Gives back whether it got that key.
+fn mute_key(e: Arc<Engine>) -> Arc<AtomicBool> {
+    let got = Arc::new(AtomicBool::new(false));
+    let ok = got.clone();
+    std::thread::spawn(move || unsafe {
+        if RegisterHotKey(std::ptr::null_mut(), 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'M' as u32) == 0 { return }
+        ok.store(true, Ordering::Relaxed);
+        let mut m: MSG = std::mem::zeroed();
+        while GetMessageW(&mut m, std::ptr::null_mut(), 0, 0) > 0 { if m.message == WM_HOTKEY { e.toggle_mute() } }
+    });
+    got
+}
+
+/// No window: LLM-Selfbot started it, and has its own pages for it.
+fn bridged(home: Option<PathBuf>, settings: Option<PathBuf>, test: bool) {
+    let fail = |why: String| println!("{}", serde_json::json!({ "t": "error", "of": "start", "text": why }));
+    let (Some(home), Some(settings)) = (home, settings) else { return fail("--bridge needs --home and --settings".into()) };
+    unsafe {
+        CreateMutexW(std::ptr::null(), 0, wide(if test { "CallBotTest" } else { "CallBot" }).as_ptr());
+        if GetLastError() == ERROR_ALREADY_EXISTS { return fail("Call Bot is already open in its own window. Close that one first.".into()) }
+        SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+    }
+    match std::fs::create_dir_all(&home).and_then(|_| Engine::new(&home, settings)) { Ok(e) => { if !test { mute_key(e.clone()); } bridge::run(e) } Err(e) => fail(format!("It couldn't start: {e}")) }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     engine::try_voice(&args);
-    let test = args.iter().position(|a| a == "--settings").and_then(|i| args.get(i + 1)).map(PathBuf::from);
+    let after = |what: &str| args.iter().position(|a| a == what).and_then(|i| args.get(i + 1)).map(PathBuf::from);
+    if args.iter().any(|a| a == "--bridge") { return bridged(after("--home"), after("--settings"), args.iter().any(|a| a == "--test")) }
+    let test = after("--settings");
     unsafe {
         CreateMutexW(std::ptr::null(), 0, wide(if test.is_some() { "CallBotTest" } else { "CallBot" }).as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS { EnumWindows(Some(raise), 0); return }
@@ -30,14 +57,7 @@ fn main() {
     if let Err(e) = std::fs::create_dir_all(&home) { return oops(&format!("The app couldn't make its folder:\n\n{}\n{e}", home.display())) }
     let engine = match Engine::new(&home, test.unwrap_or_else(|| home.join("settings.json"))) { Ok(e) => e, Err(e) => return oops(&format!("The app couldn't start:\n\n{e}")) };
 
-    let hotkey = Arc::new(AtomicBool::new(false));
-    let (e, ok) = (engine.clone(), hotkey.clone());
-    std::thread::spawn(move || unsafe { // Ctrl+Alt+M mutes from any window
-        if RegisterHotKey(std::ptr::null_mut(), 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'M' as u32) == 0 { return }
-        ok.store(true, Ordering::Relaxed);
-        let mut m: MSG = std::mem::zeroed();
-        while GetMessageW(&mut m, std::ptr::null_mut(), 0, 0) > 0 { if m.message == WM_HOTKEY { e.toggle_mute() } }
-    });
+    let hotkey = mute_key(engine.clone());
 
     let mut view = egui::ViewportBuilder::default().with_title("Call Bot").with_inner_size([1200.0, 780.0]).with_min_inner_size([960.0, 640.0]);
     if testing { view = view.with_position([-4000.0, 200.0]).with_active(false).with_taskbar(false) }

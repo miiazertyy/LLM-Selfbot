@@ -46,7 +46,8 @@ fn main() {
             until(6, || heard(&e).len() > n);
             until(8, || notes(&e).last().is_some_and(|x| x == "Nothing to add"));
             sleep(ms(1000));
-            check(e.shared().talking, "keeps going when nobody minds", format!("heard {:?}, notes {:?}", heard(&e).last(), notes(&e).last()));
+            let still = e.shared().talking; // by itself: the line below asks for the same thing again
+            check(still, "keeps going when nobody minds", format!("heard {:?}, notes {:?}", heard(&e).last(), notes(&e).last()));
         }
         "short" => {
             let mut words = vec![];

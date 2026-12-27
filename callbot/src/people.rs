@@ -13,6 +13,7 @@ pub struct Person {
     pub discord: String, // name on their call tile, empty if only known by voice
     pub nick: String,    // what the bot calls them, empty: the Discord name
     pub heard: u32,
+    pub account: String, // their Discord user ID, when LLM-Selfbot knows it
     print: Vec<f32>,
     learned: f32, // seconds of clean speech behind `print`
 }
@@ -21,12 +22,12 @@ impl Person {
     pub fn known(&self) -> bool { !self.discord.is_empty() || !self.nick.trim().is_empty() }
 }
 
-pub struct People { pub list: Vec<Person>, file: PathBuf, next: u64 }
+pub struct People { pub list: Vec<Person>, file: PathBuf, next: u64, accounts: Vec<(String, String)> }
 
 impl People {
     pub fn load(file: PathBuf) -> Self {
         let list: Vec<Person> = fs::read_to_string(&file).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-        Self { next: list.iter().map(|p| p.id).max().unwrap_or(0) + 1, list, file }
+        Self { next: list.iter().map(|p| p.id).max().unwrap_or(0) + 1, list, file, accounts: vec![] }
     }
     /// Only people with a name are kept for next time.
     pub fn save(&self) {
@@ -69,8 +70,25 @@ impl People {
         if save { self.save() }
         Some(name)
     }
+    /// Who's in the call, as the name on their tile and their Discord user ID. Someone who changed their name stays the same person.
+    pub fn link(&mut self, mut who: Vec<(String, String)>) {
+        let names: Vec<String> = who.iter().map(|w| w.0.clone()).collect();
+        who.retain(|(n, id)| !n.is_empty() && !id.is_empty() && names.iter().filter(|x| *x == n).count() == 1); // two people with one name: no way to tell
+        for (name, id) in &who {
+            let by_name = self.list.iter().position(|p| p.discord == *name && (p.account.is_empty() || p.account == *id));
+            match (self.list.iter().position(|p| p.account == *id), by_name) {
+                (Some(a), Some(b)) if a != b => { let old = self.list[b].heard; self.list[a].heard += old; self.list[a].discord = name.clone(); self.list.remove(b); }
+                (Some(a), _) => self.list[a].discord = name.clone(),
+                (None, Some(b)) => self.list[b].account = id.clone(),
+                (None, None) => {}
+            }
+        }
+        self.accounts = who;
+        self.save();
+    }
     fn add(&mut self, discord: &str) -> usize {
-        self.list.push(Person { id: self.next, discord: discord.into(), ..Default::default() });
+        let account = self.accounts.iter().find(|a| a.0 == discord).map(|a| a.1.clone()).unwrap_or_default();
+        self.list.push(Person { id: self.next, discord: discord.into(), account, ..Default::default() });
         self.next += 1;
         self.list.len() - 1
     }
@@ -119,7 +137,7 @@ mod tests {
     use super::*;
     fn looks(s: &str) -> Vec<Look> { s.split(' ').enumerate().map(|(i, w)| (i as u64 * 200, if w == "-" { vec![] } else { w.split('+').map(String::from).collect() })).collect() }
     fn voice(n: usize) -> Vec<f32> { let mut v = vec![0.1; 16]; v[n] = 1.0; unit(&mut v); v }
-    fn new() -> People { People { list: vec![], file: std::env::temp_dir().join("callbot-people-test.json"), next: 1 } }
+    fn new() -> People { People { list: vec![], file: std::env::temp_dir().join("callbot-people-test.json"), next: 1, accounts: vec![] } }
 
     #[test]
     fn follows_the_ring() {
@@ -143,6 +161,13 @@ mod tests {
         assert_eq!(p.hear(None, Some(&voice(9)), 1.0), None); // too short to be sure it's someone new
         p.rename(p.list[1].id, "Sammy");
         assert_eq!(p.hear(None, Some(&voice(5)), 1.0).as_deref(), Some("Sammy"));
+        // LLM-Selfbot says who has which account. A new name on Discord is still the same person.
+        p.link(vec![("lucas".into(), "11".into()), ("sam".into(), "22".into())]);
+        p.link(vec![("Lulu".into(), "11".into()), ("two".into(), "33".into()), ("two".into(), "44".into())]);
+        assert_eq!(p.hear(Some(("Lulu", true)), None, 1.0).as_deref(), Some("Lulu"));
+        assert_eq!((p.list.len(), p.list[0].account.as_str(), p.list[0].heard > 2), (2, "11", true));
+        p.hear(Some(("two", true)), None, 1.0);
+        assert_eq!(p.list[2].account, ""); // two people called that
         p.forget(None);
         assert!(p.list.is_empty());
     }

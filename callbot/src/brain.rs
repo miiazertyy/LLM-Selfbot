@@ -1,10 +1,11 @@
-//! Asks the model through a private OpenCode that belongs to this app and closes with it.
+//! Asks the model through a private OpenCode that belongs to this app and closes with it, or through LLM-Selfbot when
+//! that's what started this app.
 //! Every tool is denied, so whatever people say or show in the call, it can only answer with words.
 use serde_json::{Value, json};
-use std::{net::TcpListener, os::windows::{io::AsRawHandle, process::CommandExt}, path::{Path, PathBuf}, process::{Child, Command, Stdio}, sync::{Arc, Mutex, mpsc}, time::{Duration, Instant}};
+use std::{collections::HashMap, net::TcpListener, os::windows::{io::AsRawHandle, process::CommandExt}, path::{Path, PathBuf}, process::{Child, Command, Stdio}, sync::{Arc, Mutex, OnceLock, atomic::{AtomicBool, AtomicU64, Ordering::SeqCst}, mpsc}, time::{Duration, Instant}};
 use windows_sys::Win32::{Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom}, System::JobObjects::*};
 
-const RULES: &str = "You are an AI in a voice call. You get what was just said, transcribed automatically, so it is often \
+pub const RULES: &str = "You are an AI in a voice call. You get what was just said, transcribed automatically, so it is often \
 a bit wrong. Your name comes out wrong a lot: if something sounds like it, it's you, and don't comment on it. Your reply is \
 read out loud: write only the words you say, with no markdown, emoji or lists. You can act with your voice: put [shout], [loud], \
 [quiet], [whisper], [slow], [fast] or [normal] before the words it's for. Use them when it's funnier or fits the moment, not \
@@ -23,14 +24,33 @@ talk to you again.";
 #[derive(Clone, PartialEq, Debug)]
 pub struct Model { pub id: String, pub provider: String, pub name: String, pub chat: bool, pub sees: bool, pub efforts: Vec<String> }
 
-#[derive(Clone)]
-pub struct Question { pub model: String, pub effort: String, pub text: String, pub picture: Option<Arc<Vec<u8>>> }
+/// `about` is who the bot is and who it's talking to, `text` is the call.
+#[derive(Clone, Default)]
+pub struct Question { pub model: String, pub effort: String, pub about: String, pub text: String, pub picture: Option<Arc<Vec<u8>>> }
+
+/// LLM-Selfbot's own models start with this. The rest are OpenCode's.
+pub const HOST: &str = "app:";
+/// What goes to LLM-Selfbot: a question, or never mind that one.
+pub enum Ask<'a> { Question(u64, &'a Question), NeverMind(u64) }
+type Host = Box<dyn Fn(Ask) + Send + Sync>;
+type Answer = Result<String, String>;
 
 struct Server { child: Mutex<Child>, url: String, auth: String }
 impl Server { fn alive(&self) -> bool { matches!(self.child.lock().unwrap_or_else(|e| e.into_inner()).try_wait(), Ok(None)) } }
 impl Drop for Server { fn drop(&mut self) { let c = self.child.get_mut().unwrap_or_else(|e| e.into_inner()); let _ = c.kill(); let _ = c.wait(); } }
 
-pub struct Brain { dir: PathBuf, server: Mutex<Option<Arc<Server>>>, http: ureq::Agent }
+pub struct Brain {
+    dir: PathBuf,
+    server: Mutex<Option<Arc<Server>>>,
+    http: ureq::Agent,
+    host: OnceLock<Host>,
+    theirs: Mutex<Vec<Model>>, // LLM-Selfbot's models
+    waiting: Mutex<HashMap<u64, mpsc::Sender<Answer>>>,
+    next: AtomicU64,
+    pub opencode: AtomicBool, // list OpenCode's models too
+    pub why_not: Mutex<Option<String>>, // why OpenCode's models aren't in the list
+}
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
 
 impl Brain {
     pub fn new(home: &Path) -> std::io::Result<Self> {
@@ -42,9 +62,28 @@ impl Brain {
         let (file, text) = (dir.join("opencode.json"), serde_json::to_string_pretty(&cfg).unwrap_or_default());
         if std::fs::read_to_string(&file).ok().as_deref() != Some(&text) { std::fs::write(file, text)? }
         let http = ureq::Agent::config_builder().http_status_as_error(false).timeout_connect(Some(Duration::from_secs(3))).build().into();
-        Ok(Self { dir, server: Mutex::new(None), http })
+        Ok(Self { dir, server: Mutex::new(None), http, host: OnceLock::new(), theirs: Mutex::default(), waiting: Mutex::default(), next: 1.into(), opencode: true.into(), why_not: Mutex::default() })
     }
 
+    // ---------- LLM-Selfbot ----------
+    /// From now on LLM-Selfbot answers for its own models, and OpenCode only starts if it's asked for.
+    pub fn ask_through(&self, host: Host) { let _ = self.host.set(host); self.opencode.store(false, SeqCst) }
+    pub fn hosted(&self) -> bool { self.host.get().is_some() }
+    pub fn answered(&self, id: u64, a: Answer) { if let Some(tx) = lock(&self.waiting).remove(&id) { let _ = tx.send(a); } }
+    pub fn their_models(&self, l: Vec<Model>) { *lock(&self.theirs) = l }
+    fn ask_host(&self, q: &Question, id: u64, limit: u64) -> Answer {
+        let host = self.host.get().ok_or("that model belongs to LLM-Selfbot")?;
+        let (tx, rx) = mpsc::channel();
+        lock(&self.waiting).insert(id, tx);
+        host(Ask::Question(id, q));
+        let a = rx.recv_timeout(Duration::from_secs(limit));
+        lock(&self.waiting).remove(&id);
+        let text = clean(&a.map_err(|_| format!("no answer after {limit}s"))??);
+        if text.is_empty() { Err("it sent back nothing".into()) } else { Ok(text) }
+    }
+    fn never_mind(&self, id: u64) { if lock(&self.waiting).remove(&id).is_some() && let Some(h) = self.host.get() { h(Ask::NeverMind(id)) } }
+
+    // ---------- OpenCode ----------
     fn exe() -> Result<PathBuf, String> {
         std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
             .flat_map(|d| [d.join("node_modules/@opencode/cli/bin/opencode.exe"), d.join("opencode.exe")])
@@ -86,7 +125,8 @@ impl Brain {
         Err(why.lines().next().unwrap_or(why).chars().take(220).collect())
     }
 
-    fn once(&self, q: &Question, limit: u64) -> Result<String, String> {
+    fn once(&self, q: &Question, id: u64, limit: u64) -> Result<String, String> {
+        if q.model.starts_with(HOST) { return self.ask_host(q, id, limit) }
         let at = self.reach()?;
         let (provider, id) = q.model.split_once('/').ok_or("that model has no provider")?;
         let mut model = json!({ "providerID": provider, "id": id });
@@ -94,7 +134,7 @@ impl Brain {
         let s = self.send(&at, "POST", "/api/session", Some(&json!({ "agent": "caller", "model": model, "metadata": { "callbot": true }, "location": { "directory": self.dir } })), 10)?;
         let sid = s["data"]["id"].as_str().ok_or("OpenCode sent something odd")?.to_string();
         let files: Vec<Value> = q.picture.iter().map(|p| json!({ "uri": format!("data:image/jpeg;base64,{}", base64(p)), "name": "screen.jpg" })).collect();
-        let r = self.send(&at, "POST", &format!("/api/session/{sid}/generate"), Some(&json!({ "prompt": q.text, "files": files })), limit);
+        let r = self.send(&at, "POST", &format!("/api/session/{sid}/generate"), Some(&json!({ "prompt": format!("{}{}", q.about, q.text), "files": files })), limit);
         let _ = self.send(&at, "DELETE", &format!("/api/session/{sid}"), None, 5); // nothing from the call stays in OpenCode's history
         let text = clean(r?["data"]["text"].as_str().unwrap_or_default());
         if text.is_empty() { Err("it sent back nothing".into()) } else { Ok(text) }
@@ -104,26 +144,29 @@ impl Brain {
     pub fn ask(self: &Arc<Self>, q: Question, limit: u64, cancelled: &dyn Fn() -> bool) -> Result<(String, f32), String> {
         let slow = matches!(q.effort.as_str(), "medium" | "high" | "xhigh" | "max" | "thinking" | "persistent");
         let (limit, again) = if slow { (limit.max(120), Duration::from_secs(30)) } else { (limit, Duration::from_secs(7)) };
+        let again = if q.model.starts_with(HOST) { Duration::MAX } else { again }; // LLM-Selfbot has its own second choices
         let (tx, rx) = mpsc::channel();
         let (t, mut asked, mut failed) = (Instant::now(), 0, 0);
+        let id = self.next.fetch_add(1, SeqCst);
         loop {
             if asked == 0 || (asked == 1 && t.elapsed() > again) {
                 asked += 1;
                 let (me, q, tx) = (self.clone(), q.clone(), tx.clone());
-                std::thread::spawn(move || { let _ = tx.send(me.once(&q, limit)); });
+                std::thread::spawn(move || { let _ = tx.send(me.once(&q, id, limit)); });
             }
             match rx.recv_timeout(Duration::from_millis(25)) {
                 Ok(Ok(text)) => return Ok((text, t.elapsed().as_secs_f32())),
                 Ok(Err(e)) => { failed += 1; if failed == asked { return Err(e) } }
                 Err(_) => {}
             }
-            if cancelled() { return Err("cancelled".into()) }
+            if cancelled() { self.never_mind(id); return Err("cancelled".into()) }
             if t.elapsed() > Duration::from_secs(limit) { return Err(format!("no answer after {limit}s")) }
         }
     }
 
     /// Removes questions left behind if the app got killed mid-answer. Only ones marked as this app's, never anyone else's sessions.
     pub fn forget(&self) {
+        if self.hosted() && lock(&self.server).is_none() { return } // not worth starting it for
         let Ok(at) = self.reach() else { return };
         let path = format!("/api/session?limit=200&archived=false&directory={}", encode(&self.dir.to_string_lossy()));
         let Ok(v) = self.send(&at, "GET", &path, None, 15) else { return };
@@ -136,6 +179,13 @@ impl Brain {
     pub fn restart(&self) { *self.server.lock().unwrap_or_else(|e| e.into_inner()) = None }
 
     pub fn models(&self) -> Result<Vec<Model>, String> {
+        if !self.hosted() { return self.opencodes() }
+        let mut all = lock(&self.theirs).clone();
+        *lock(&self.why_not) = None;
+        if self.opencode.load(SeqCst) { match self.opencodes() { Ok(l) => all.extend(l), Err(e) => *lock(&self.why_not) = Some(e) } } // LLM-Selfbot's own still work
+        Ok(all)
+    }
+    fn opencodes(&self) -> Result<Vec<Model>, String> {
         let at = self.reach()?;
         let path = format!("/api/model?location%5Bdirectory%5D={}", encode(&self.dir.to_string_lossy()));
         let (t, mut many, mut since) = (Instant::now(), 0, Instant::now());

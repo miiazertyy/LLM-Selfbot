@@ -1,6 +1,6 @@
 //! The window: a face that shows what the bot is up to, a menu, and one page per thing you can change.
 //! Blue is always the people in the call, orange is always the bot.
-use crate::{acting::FX, audio, brain::Model, calls::Answer, commands::{self, Around}, credits::{self, CREDITS}, engine::{Engine, Event, Fix, Kind, State, Tab, Trial}, own::{self, Act, Made, Own}, people::{self, Person}, screen::Picture, settings::{Chatty, DISCORDS, SUPER, Settings, Tune, VOICES, Voice}};
+use crate::{acting::FX, audio, brain::Model, calls::Answer, commands::{self, Around}, credits::{self, CREDITS}, engine::{Engine, Event, Fix, Kind, State, Tab, Trial}, own::{self, Act, Made, Own}, people::{self, Person}, run::effort_name, screen::Picture, settings::{Chatty, DISCORDS, SUPER, Settings, Tune, VOICES, Voice}};
 use eframe::egui::{self, Align, Align2, Button, Color32, CornerRadius, CursorIcon, FontFamily, FontId, Frame, Id, Label, Layout, Margin, Painter, Panel, Pos2, Rect, Response, RichText, ScrollArea, Sense, Slider, Stroke, TextEdit, Ui, UiBuilder, pos2, vec2};
 use std::{collections::VecDeque, path::PathBuf, sync::{Arc, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
@@ -152,7 +152,6 @@ fn person_colour(list: &[Person], who: &str) -> Color32 {
     const C: [Color32; 6] = [c(0xa3d4e6), c(0xc8b8f7), c(0x9fe0c8), c(0xf2aed2), c(0xd5dc93), c(0x92b7f7)];
     list.iter().position(|p| p.name() == who).map_or(DIM, |i| C[i % C.len()])
 }
-fn effort_name(e: &str) -> String { match e { "" => "Auto".into(), "xhigh" => "Very high".into(), e => e[..1].to_uppercase() + &e[1..] } }
 
 /// The bot's face. Eyes shut when it's off, looking up when it thinks, mouth moving with its real voice.
 struct Face { on: bool, thinking: bool, talking: bool, muted: bool, bad: bool, call: f32, bot: f32, time: f32 }
@@ -465,83 +464,16 @@ impl App {
         if let Some(h) = hit { if h.ready { self.command(&h.fill) } else { self.fill(ui, &h.fill) } }
     }
 
-    /// Runs a slash command and says in the chat what it did.
+    /// Runs a slash command. It says in the chat what it did.
     fn command(&mut self, line: &str) {
-        self.line.clear();
+        let line = { let l = line.to_string(); self.line.clear(); l };
         self.pick = None;
-        let Some((name, arg)) = commands::parse(line) else { return };
-        let e = self.e.clone();
-        let done: String = match (name.as_str(), arg) {
-            ("stop", _) => { e.hush(); "Stopped talking".into() }
-            ("ask" | "say", "") => format!("Type something after /{name}"),
-            ("ask", t) => { e.ask(t); return }
-            ("say", t) => { e.say(t); return }
-            ("mute", _) => { e.mute(true); "Muted, still hearing".into() }
-            ("unmute", _) => { e.mute(false); "Unmuted".into() }
-            ("on", _) => { e.start(); return }
-            ("off", _) => { e.stop(); "Turned off".into() }
-            ("clear", _) => { e.clear(); return }
-            ("reload", _) => { e.load_models(true); "Getting your models again".into() }
-            ("model", "") => { self.page = Tab::Model; return }
-            ("model", q) => {
-                let list = match &e.shared().models { Some(Ok(l)) => l.clone(), _ => vec![] };
-                match list.iter().find(|m| m.id == q).or_else(|| commands::find(&list, q, |m| format!("{} {}", m.name, m.id)).into_iter().find(|m| m.chat)) {
-                    Some(m) => { e.try_model(m.id.clone()); format!("Trying {}", m.name) }
-                    None => format!("No model like “{q}”"),
-                }
-            }
-            ("effort", q) => {
-                let m = e.settings().model;
-                let have = self.model(&m).map(|m| m.efforts).unwrap_or_default();
-                let q = q.to_lowercase();
-                if q.is_empty() || q == "auto" { self.draft.effort.remove(&m); self.save(); "Effort: Auto".into() }
-                else if have.contains(&q) { let t = format!("Effort: {}", effort_name(&q)); self.draft.effort.insert(m, q); self.save(); t }
-                else if have.is_empty() { format!("{} has only one level", self.model_name(&m)) }
-                else { format!("{} has: auto, {}", self.model_name(&m), have.join(", ")) }
-            }
-            ("voice", "") => { self.page = Tab::Voice; return }
-            ("voice", q) => match commands::find(&self.draft.every_voice(), q, |v| format!("{} {} {}", v.name, v.about, v.lang)).first() {
-                Some(v) => { self.draft.voice = v.id.to_string(); self.save(); if !e.has_voice(&v.file) { e.get_voice(&v.file); format!("Voice: {}, downloading it", v.name) } else { format!("Voice: {}", v.name) } }
-                None => format!("No voice like “{q}”"),
-            },
-            ("volume", q) => match q.trim_end_matches('%').parse::<u32>() { Ok(v) if v <= 100 => { self.draft.volume = v; self.save(); format!("Volume: {v}") } _ => "Volume goes from 0 to 100".into() },
-            ("speed", q) => match q.replace(',', ".").trim_end_matches('x').parse::<f32>() { Ok(v) if (0.6..=1.6).contains(&v) => { self.draft.speed = v; self.save(); format!("Speed: {v}x") } _ => "Speed goes from 0.6 to 1.6".into() },
-            ("talk", q) => match q.to_lowercase().as_str() {
-                "called" => { self.draft.chatty = Chatty::Named; self.save(); "Talks only if called".into() }
-                "normal" => { self.draft.chatty = Chatty::Normal; self.save(); "Talks normally".into() }
-                "lots" | "a lot" => { self.draft.chatty = Chatty::Lots; self.save(); "Talks a lot".into() }
-                _ => "Pick called, normal or lots".into(),
-            },
-            ("act", "") => { self.page = Tab::Personality; return }
-            ("act", q) => {
-                let acts = self.draft.every_act();
-                let act = acts.iter().find(|p| p.name.eq_ignore_ascii_case(q));
-                let old = self.draft.persona.clone();
-                match act { Some(p) => self.draft.act_like(p), None => self.draft.persona = q.into() }
-                if !acts.iter().any(|p| p.text == old) { self.undo = Some(old) }
-                self.save();
-                format!("Acts like: {}", act.map_or(q, |p| &p.name))
-            }
-            ("name", "") => "Type a name after /name".into(),
-            ("name", q) => { self.draft.name = q.chars().take(40).collect(); self.save(); format!("It's called {} now", self.draft.name) }
-            ("look", _) => {
-                if !e.shared().screen.streams.iter().any(|s| s.watched) { "It isn't watching a stream right now".into() }
-                else if !e.sees(&e.settings().model) { "This model can't see pictures".into() }
-                else { e.ask("What do you see on the stream right now?"); return }
-            }
-            ("watch", q) => {
-                let l: Vec<String> = e.shared().screen.streams.iter().map(|s| s.who.clone()).collect();
-                match commands::find(&l, q, |s| s.clone()).first() { Some(w) => { e.watch(w, true); format!("Opening {w}'s stream") } None => "Nobody like that is sharing".into() }
-            }
-            ("unwatch", _) => match e.shared().screen.streams.iter().find(|s| s.watched).map(|s| s.who.clone()) { Some(w) => { e.watch(&w, false); format!("Closing {w}'s stream") } None => "It isn't watching a stream".into() },
-            ("call", q) => {
-                let (who, nick) = q.split_once('=').map(|(a, b)| (a.trim(), b.trim())).unwrap_or((q, ""));
-                let id = e.people().list.iter().find(|p| p.name().eq_ignore_ascii_case(who) || p.discord.eq_ignore_ascii_case(who)).map(|p| p.id);
-                match id { _ if who.is_empty() || nick.is_empty() => "Like this: /call lucas = Lulu".into(), Some(id) => { e.people().rename(id, nick); format!("It calls {who} {nick} now") } None => format!("It hasn't heard anyone called {who} yet") }
-            }
-            _ => format!("There's no /{name}. Type / to see them all."),
-        };
-        e.tell(done);
+        if self.dirty.is_some() { self.save() }
+        let old = self.draft.clone();
+        let page = self.e.command(&line);
+        self.draft = self.e.settings();
+        if self.draft.persona != old.persona && !old.every_act().iter().any(|p| p.text == old.persona) { self.undo = Some(old.persona) }
+        if let Some(p) = page { self.page = p }
     }
 
     /// Right side of the call: what you'd want to change without leaving it.

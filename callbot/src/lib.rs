@@ -1,6 +1,7 @@
 pub mod acting;
 pub mod audio;
 pub mod brain;
+pub mod bridge;
 pub mod calls;
 pub mod commands;
 pub mod credits;
@@ -9,6 +10,7 @@ pub mod files;
 pub mod own;
 pub mod people;
 pub mod piper;
+pub mod run;
 pub mod screen;
 pub mod settings;
 pub mod ui;

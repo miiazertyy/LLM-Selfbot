@@ -41,6 +41,7 @@ pub struct Shared {
     pub heard_once: bool, // since the app opened, even if it was turned off since
     pub talked_once: bool,
     pub outputs: Vec<String>, // every speaker on this PC
+    pub on_call: Option<String>, // who called, while it's in a call it picked up
     pub rang: Vec<String>, // buttons that showed up when something rang and it didn't know which one picks up
     pub on_since: Instant,
     pub events: VecDeque<Event>,
@@ -61,17 +62,19 @@ pub struct Shared {
 }
 
 struct Line { who: String, text: String, force: bool, react: bool }
-enum Eye { Watch(String), Unwatch(String), Snap(Sender<Option<Picture>>), Look, Sound }
+enum Eye { Watch(String), Unwatch(String), Snap(Sender<Option<Picture>>), Look, Sound, PickUp { who: String, minutes: u32 }, HangUp }
 enum Mouth { Say { text: String, cut: u64, id: u64 }, Preview(Box<Settings>, String), Warm, Rest, Nap }
 /// A call it picked up by itself, so it also has to end it.
-struct Call { since: Instant, said_bye: bool, alone: Option<Instant> }
+struct Call { since: Instant, minutes: u32, said_bye: bool, alone: Option<Instant> }
 
 pub struct Engine {
     home: PathBuf,
     settings_path: PathBuf,
     settings: Mutex<Settings>,
     shared: Mutex<Shared>,
-    brain: Arc<Brain>,
+    pub brain: Arc<Brain>,
+    about: Mutex<String>, // who it is and who it's talking to, when LLM-Selfbot says so
+    calmly: AtomicBool, // doesn't say hi when it turns on
     run: AtomicU64, // goes up on every start and stop, so old work gets dropped
     cut: AtomicU64, // goes up on every "shut up"
     level_call: AtomicU32,
@@ -113,9 +116,9 @@ impl Engine {
         let mut settings = Settings::load(&settings_path);
         if first && !french_pc() { settings.greeting = "Hi, it's {name}. I can hear the call, talk to me.".into() }
         let me = Arc::new(Self {
-            home: home.into(), settings: Mutex::new(settings), settings_path, brain: Arc::new(Brain::new(home)?),
+            home: home.into(), settings: Mutex::new(settings), settings_path, brain: Arc::new(Brain::new(home)?), about: Mutex::default(), calmly: false.into(),
             shared: Mutex::new(Shared {
-                state: State::Off, detail: String::new(), muted: false, thinking: false, talking: false, heard_any: false, heard_once: false, talked_once: false, outputs: vec![], rang: vec![], on_since: Instant::now(),
+                state: State::Off, detail: String::new(), muted: false, thinking: false, talking: false, heard_any: false, heard_once: false, talked_once: false, outputs: vec![], on_call: None, rang: vec![], on_since: Instant::now(),
                 events: VecDeque::new(), models: None, trials: HashMap::new(), downloads: HashMap::new(), saying: String::new(), saying_id: 0, reloading: false, reloaded: String::new(), screen: Found::default(), bringing: false, brought: None, before: None, preview: None, history: VecDeque::new(), next_id: 0,
             }),
             run: 0.into(), cut: 0.into(), level_call: 0.into(), level_bot: 0.into(), last_loud: 0.into(), called_at: 0.into(), spoke_at: 0.into(), peeking: 0.into(), eyes, people: Mutex::new(people), looks: Default::default(), rings_work: false.into(), rings_at: OnceLock::new(), sound_at: 0.into(), nap_after: 300_000.into(),
@@ -131,6 +134,7 @@ impl Engine {
 
     pub fn on_change(&self, f: impl Fn() + Send + Sync + 'static) { let _ = self.wake.set(Box::new(f)); }
     fn changed(&self) { if let Some(f) = self.wake.get() { f() } }
+    pub fn poke(&self) { self.changed() }
     pub fn shared(&self) -> MutexGuard<'_, Shared> { lock(&self.shared) }
     pub fn settings(&self) -> Settings { lock(&self.settings).clone() }
     /// Loudest moment since the last look: the call, then the bot.
@@ -169,7 +173,12 @@ impl Engine {
     fn remember(&self, line: String) { let keep = if self.settings().whole_call { 5000 } else { 30 }; let mut s = self.shared(); s.history.push_back(line); while s.history.len() > keep { s.history.pop_front(); } }
     pub fn clear(&self) { let mut s = self.shared(); s.events.clear(); s.history.clear() }
 
+    /// Who it is, in LLM-Selfbot's words.
+    pub fn about(&self, text: String) { *lock(&self.about) = text }
+
     // ---------- on / off ----------
+    /// `hello: false`: a call is about to be picked up, and it says hi then.
+    pub fn start_for(self: &Arc<Self>, hello: bool) { self.calmly.store(!hello, SeqCst); self.start() }
     pub fn start(self: &Arc<Self>) {
         {
             let mut s = self.shared();
@@ -221,7 +230,7 @@ impl Engine {
         let step = |name, ok, help: String, fix| Step { name, ok, help: if ok { String::new() } else { help }, fix: if ok { Fix::None } else { fix } };
         let ai = match &x.models {
             _ if s.latency.contains_key(&s.speed_key(&s.model)) => (true, String::new(), Fix::None),
-            None => (false, "Getting your models from OpenCode…".into(), Fix::None),
+            None => (false, "Getting your models…".into(), Fix::None),
             Some(Err(e)) => (false, e.clone(), Fix::Open(Tab::Model)),
             Some(Ok(l)) => match (l.iter().find(|m| m.id == s.model), x.trials.get(&s.model)) {
                 (_, Some(Trial::Trying(_))) => (false, "Trying it…".into(), Fix::None),
@@ -300,7 +309,7 @@ impl Engine {
             s.heard_any = false;
         }
         let s = self.settings();
-        if s.greet && !s.greeting.trim().is_empty() && !self.shared().muted { self.speak(s.greeting.replace("{name}", &s.name), false, 0.0, None) }
+        if !self.calmly.swap(false, SeqCst) { self.say_hi(&s, "You just joined the call.") }
         self.changed();
         let _ = self.eyes.send(Eye::Look);
 
@@ -484,14 +493,14 @@ impl Engine {
         } };
         let saying = self.shared().saying.clone();
         let still = if saying.is_empty() { String::new() } else { format!("\n\nYou are still talking, saying this out loud: “{saying}”") };
-        let msg = format!("Your name is {}. {}\nThe model running you is {}: say so if someone seriously asks.\n{how}\n\nEarlier in the call:\n{}\n\nJust said:\n{text}{still}\n\nYour reply{}:",
-            s.name, s.persona, s.model, if past.is_empty() { "(nothing yet)" } else { &past }, if force { "" } else if saying.is_empty() { ", or PASS" } else { ", or PASS, or STOP" });
+        let msg = format!("{how}\n\nEarlier in the call:\n{}\n\nJust said:\n{text}{still}\n\nYour reply{}:",
+            if past.is_empty() { "(nothing yet)" } else { &past }, if force { "" } else if saying.is_empty() { ", or PASS" } else { ", or PASS, or STOP" });
         self.remember(text);
         let (cut, run) = (self.cut.load(SeqCst), self.run.load(SeqCst));
         self.shared().thinking = true;
         self.changed();
         let (msg, picture, saw) = self.with_picture(s, msg);
-        let answer = self.brain.ask(Question { model: s.model.clone(), effort: s.effort_of(&s.model), text: msg, picture }, 40, &|| self.cut.load(SeqCst) != cut);
+        let answer = self.brain.ask(Question { model: s.model.clone(), effort: s.effort_of(&s.model), about: self.who_it_is(s), text: msg, picture }, 40, &|| self.cut.load(SeqCst) != cut);
         self.shared().thinking = false;
         self.changed();
         if self.cut.load(SeqCst) != cut || (!force && (!self.current(run) || self.shared().muted)) { return }
@@ -509,6 +518,12 @@ impl Engine {
         }
     }
 
+    fn who_it_is(&self, s: &Settings) -> String {
+        let model = match &self.shared().models { Some(Ok(l)) => l.iter().find(|m| m.id == s.model).map(|m| m.name.clone()), _ => None }.unwrap_or_else(|| s.model.clone());
+        let theirs = lock(&self.about).clone();
+        format!("Your name is {}. {}{}{}\nThe model running you is {model}: say so if someone seriously asks.\n", s.name, theirs, if theirs.is_empty() { "" } else { "\n" }, s.persona)
+    }
+
     /// Adds what's being shared in the call, if this model can see.
     fn with_picture(&self, s: &Settings, msg: String) -> (String, Option<Arc<Vec<u8>>>, Option<String>) {
         if !s.look || !self.sees(&s.model) || !self.shared().screen.streams.iter().any(|x| x.watched) { return (msg, None, None) }
@@ -522,12 +537,12 @@ impl Engine {
     /// Nobody's talking: says something about the stream, if it's worth it.
     fn react(&self, s: &Settings) {
         let past = self.shared().history.iter().rev().take(8).rev().cloned().collect::<Vec<_>>().join("\n");
-        let msg = format!("Your name is {}. {}\nNobody is talking right now, you're just watching along. If something funny, impressive or surprising is on the screen, say one short line about it, in the language of the call. If not, or if you'd repeat yourself, reply exactly PASS.\n\nEarlier in the call:\n{}\n\nYour line, or PASS:", s.name, s.persona, if past.is_empty() { "(nothing yet)" } else { &past });
+        let msg = format!("Nobody is talking right now, you're just watching along. If something funny, impressive or surprising is on the screen, say one short line about it, in the language of the call. If not, or if you'd repeat yourself, reply exactly PASS.\n\nEarlier in the call:\n{}\n\nYour line, or PASS:", if past.is_empty() { "(nothing yet)" } else { &past });
         let cut = self.cut.load(SeqCst);
         let (msg, picture, saw) = self.with_picture(s, msg);
         if picture.is_none() { return }
         let stop = || self.cut.load(SeqCst) != cut || self.quiet_for() < 400; // someone started talking: they go first
-        if let Ok((a, secs)) = self.brain.ask(Question { model: s.model.clone(), effort: s.effort_of(&s.model), text: msg, picture }, 30, &stop) && let (_, a) = brain::split_stop(&a) && !a.is_empty() && !brain::is_pass(a) && !stop() && !self.shared().muted { self.speak(a.into(), false, secs, saw) }
+        if let Ok((a, secs)) = self.brain.ask(Question { model: s.model.clone(), effort: s.effort_of(&s.model), about: self.who_it_is(s), text: msg, picture }, 30, &stop) && let (_, a) = brain::split_stop(&a) && !a.is_empty() && !brain::is_pass(a) && !stop() && !self.shared().muted { self.speak(a.into(), false, secs, saw) }
     }
 
     fn learn_speed(&self, asked: &Settings, secs: f32) {
@@ -560,7 +575,8 @@ impl Engine {
                 }
             }
             me.changed();
-            if !fresh { me.brain.forget() }
+            if me.brain.hosted() && me.settings().model.starts_with(brain::HOST) { me.brain.restart() } // OpenCode was only needed for its list
+            else if !fresh { me.brain.forget() }
         });
     }
 
@@ -571,7 +587,7 @@ impl Engine {
         std::thread::spawn(move || {
             let mut s = me.settings();
             s.model = id.clone();
-            let q = Question { model: id.clone(), effort: s.effort_of(&id), text: "Someone in the call says hi to you. Reply with one short sentence.".into(), picture: None };
+            let q = Question { model: id.clone(), effort: s.effort_of(&id), text: "Someone in the call says hi to you. Reply with one short sentence.".into(), ..Default::default() };
             match me.brain.ask(q, 60, &|| false) {
                 Ok((_, secs)) => { me.shared().trials.clear(); me.learn_speed(&s, secs); me.update(|s| s.model = id) }
                 Err(e) => { let mut s = me.shared(); s.trials.retain(|_, t| matches!(t, Trial::Trying(_))); s.trials.insert(id, Trial::Failed(e)); }
@@ -605,6 +621,17 @@ impl Engine {
                 }
                 Ok(Eye::Watch(who)) => { skip.remove(&who); eyes.watch(app, &who, true); std::thread::sleep(Duration::from_millis(1500)) }
                 Ok(Eye::Unwatch(who)) => { eyes.watch(app, &who, false); skip.insert(who); std::thread::sleep(Duration::from_millis(700)) }
+                Ok(Eye::PickUp { who, minutes }) => {
+                    let before: HashSet<String> = buttons.take().unwrap_or_default();
+                    let t = Instant::now();
+                    let ok = loop { if eyes.pick_up(app) { break true } if t.elapsed() > Duration::from_secs(5) { break false } std::thread::sleep(Duration::from_millis(400)) };
+                    if ok { call = Some(self.picked_up(&s, who, minutes)) } else {
+                        let new: Vec<String> = call_words(eyes.names(app)).filter(|n| !before.contains(n)).collect();
+                        self.shared().rang = new;
+                        self.note(format!("{who} is calling, but it couldn't find the button to pick up in {}. Is its window open?", crate::settings::discord_name(app)), Some(Tab::Setup));
+                    }
+                }
+                Ok(Eye::HangUp) => { if eyes.hang_up(app) { self.tell("Hung up") } }
                 Ok(Eye::Sound) if on && answers && !in_call && call.is_none() => call = self.ringing(&eyes, &s, buttons.get_or_insert_default(), &mut let_ring),
                 Ok(Eye::Sound) => { // wakes it up if it was looking less often
                     let t = Instant::now();
@@ -640,9 +667,10 @@ impl Engine {
                 (reacted, last) = (now(), p.rgba.clone());
                 let _ = self.inbox.send(Line { who: String::new(), text: String::new(), force: false, react: true });
             }
-            if let Some(c) = &mut call && self.should_hang_up(c, &f, s.calls.max_minutes) {
+            if let Some(c) = &mut call && self.should_hang_up(c, &f) {
                 if f.in_call { eyes.hang_up(app); f.in_call = false }
                 call = None;
+                self.shared().on_call = None;
             }
             { let mut x = self.shared(); x.screen = f; x.preview = if peeking { shot.map(Arc::new) } else { None }; }
             self.changed();
@@ -673,14 +701,27 @@ impl Engine {
         std::thread::sleep(Duration::from_secs_f32(s.calls.ring_for(chance)));
         if !eyes.pick_up(app) { self.tell(format!("{who} stopped calling")); return None }
         calls::count(&file, &day);
+        Some(self.picked_up(s, who, s.calls.max_minutes))
+    }
+    fn picked_up(&self, s: &Settings, who: String, minutes: u32) -> Call {
         self.tell(format!("Picked up, {who} is calling"));
         std::thread::sleep(Duration::from_millis(1500));
-        if s.greet && !s.greeting.trim().is_empty() && !self.shared().muted { self.speak(s.greeting.replace("{name}", &s.name), false, 0.0, None) }
-        Some(Call { since: Instant::now(), said_bye: false, alone: None })
+        self.say_hi(s, &format!("{who} is calling you, and you just picked up."));
+        self.shared().on_call = Some(who);
+        Call { since: Instant::now(), minutes, said_bye: false, alone: None }
     }
+    /// With no greeting of its own, the model finds one.
+    fn say_hi(&self, s: &Settings, why: &str) {
+        if !s.greet || self.shared().muted { return }
+        if s.greeting.trim().is_empty() { self.answer("Note to you", &format!("{why} Say hello the way you would, in a few words.")) } else { self.speak(s.greeting.replace("{name}", &s.name), false, 0.0, None) }
+    }
+    /// LLM-Selfbot knows who's calling, and decided to take it.
+    pub fn pick_up(&self, who: &str, minutes: u32) { let _ = self.eyes.send(Eye::PickUp { who: who.into(), minutes: minutes.clamp(1, 600) }); }
+    pub fn hang_up(&self) { let _ = self.eyes.send(Eye::HangUp); }
 
     /// Too long, or everyone left. Says goodbye first when time is nearly up.
-    fn should_hang_up(&self, c: &mut Call, f: &Found, minutes: u32) -> bool {
+    fn should_hang_up(&self, c: &mut Call, f: &Found) -> bool {
+        let minutes = c.minutes;
         let (left, age) = ((minutes as f32 * 60.0) - c.since.elapsed().as_secs_f32(), c.since.elapsed());
         if age < Duration::from_secs(8) || f.minimised { return left <= 0.0 }
         if !f.in_call { self.tell("The call ended"); return true }
@@ -967,7 +1008,9 @@ fn wants_quiet(text: &str, named: bool) -> bool {
     let n = t.split_whitespace().count();
     let line = format!(" {} ", t.trim());
     let has = |list: &[&str]| list.iter().any(|w| line.contains(&format!(" {w} ")));
-    (n <= 9 && (has(&["tais toi", "taisez vous", "ta gueule", "ferme ta gueule", "ferme ta bouche", "la ferme", "tg", "chut", "arrete de parler", "shut up", "shut the fuck up", "stfu", "be quiet", "stop talking"]) || line.ends_with(" ferme la ")))
+    // said fast, "ta gueule" and "tais-toi" come back as something shorter
+    (n <= 3 && ["tagle", "tagueul", "tageul", "tagueule", "tageule", "tagel", "tagueulle", "testoi", "tetoi", "taitoi", "taistoi"].contains(&t.replace(' ', "").as_str()))
+        || (n <= 9 && (has(&["tais toi", "taisez vous", "ta gueule", "ferme ta gueule", "ferme ta bouche", "la ferme", "tg", "chut", "arrete de parler", "shut up", "shut the fuck up", "stfu", "be quiet", "stop talking"]) || line.ends_with(" ferme la ")))
         || ((n <= 2 || (named && n <= 5)) && has(&["stop", "arrete", "silence", "quiet", "enough", "assez", "ca suffit"]))
 }
 
@@ -1059,7 +1102,7 @@ mod tests {
     use super::*;
     #[test]
     fn knows_when_to_shut_up() {
-        for t in ["Ta gueule !", "Stop.", "Tais-toi un peu, ChatGPT", "Arrête !", "shut up bro", "Oh ferme-la", "Mais arrête de parler", "chut chut"] { assert!(wants_quiet(t, false), "{t}") }
+        for t in ["Ta gueule !", "Tagle.", "T'es toi !", "Stop.", "Tais-toi un peu, ChatGPT", "Arrête !", "shut up bro", "Oh ferme-la", "Mais arrête de parler", "chut chut"] { assert!(wants_quiet(t, false), "{t}") }
         assert!(wants_quiet("ChatGPT, stop, stop", true));
         for t in ["Ferme la porte", "Arrête de tricher frère", "On s'arrête où ?", "Non-stop depuis hier", "Il m'a dit stop alors j'ai arrêté", "C'est bon"] { assert!(!wants_quiet(t, false), "{t}") }
     }

@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, rust]
     tags: ["v*"]
   workflow_dispatch:
 

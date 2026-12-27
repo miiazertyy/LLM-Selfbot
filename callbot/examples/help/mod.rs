@@ -45,14 +45,18 @@ pub fn let_it_talk(e: &Engine) { until(8, || e.shared().talking); until(20, || !
 pub struct Cast { voices: [OfflineTts; 2], ears: String }
 impl Cast {
     pub fn new(e: &Arc<Engine>, home: &Path) -> Self {
+        for v in ["fr_FR-siwis-medium", "fr_FR-upmc-medium"] { if !e.has_voice(v) { e.get_voice(v); until(180, || !matches!(e.shared().downloads.get(v), Some(Ok(_)))); } }
+        Self::open(home)
+    }
+    /// Their voices are already in the app folder.
+    pub fn open(home: &Path) -> Self {
         let load = |v: &'static str| {
-            if !e.has_voice(v) { e.get_voice(v); until(180, || !matches!(e.shared().downloads.get(v), Some(Ok(_)))); }
             let at = |p: String| Some(home.join(p).to_string_lossy().into_owned());
             let mut c = OfflineTtsConfig::default();
             c.model.vits.model = at(format!("voices/{v}/model.onnx"));
             c.model.vits.tokens = at(format!("voices/{v}/tokens.txt"));
             c.model.vits.data_dir = at("speech".into());
-            OfflineTts::create(&c).unwrap_or_else(|| panic!("no {v}: {:?}", e.shared().downloads.get(v)))
+            OfflineTts::create(&c).unwrap_or_else(|| panic!("no {v}"))
         };
         Self { voices: [load("fr_FR-siwis-medium"), load("fr_FR-upmc-medium")], ears: devices().0 }
     }
@@ -65,12 +69,13 @@ impl Cast {
     }
 }
 pub fn play(on: &str, x: &[f32], rate: u32) { let p = audio::Player::start(x, rate, Some(on), 0.4, |_| {}).unwrap(); while !p.done() { sleep(ms(10)) } }
-/// Middle pitch in Hz, by autocorrelation on loud frames.
+/// Middle pitch in Hz, by autocorrelation on the loud frames. The bot talks quietly, so loud is next to its loudest.
 pub fn pitch(x: &[f32], rate: usize) -> f32 {
     let (n, mut all) = (rate / 20, Vec::new());
+    let loud = x.chunks_exact(n).map(|f| f.iter().map(|v| v * v).sum::<f32>()).fold(0.0, f32::max);
     for f in x.chunks_exact(n).step_by(2) {
         let e: f32 = f.iter().map(|v| v * v).sum();
-        if e / (n as f32) < 0.0004 { continue }
+        if e < loud * 0.1 || e <= 0.0 { continue }
         let score = |lag: usize| f[lag..].iter().zip(f).map(|(a, b)| a * b).sum::<f32>() / e;
         let (best, s) = (rate / 400..rate / 65).map(|l| (l, score(l))).max_by(|a, b| a.1.total_cmp(&b.1)).unwrap();
         if s > 0.45 { all.push(rate as f32 / best as f32) }
