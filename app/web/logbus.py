@@ -47,6 +47,28 @@ class LogBus:
         # Held open rather than reopened per line, with the size tracked in memory so rotation costs no stat() on every write either.
         self._fh = None
         self._written = 0
+        # The Rust half, when it keeps the log (app/web/front.py): everything goes to it then.
+        self._rust = None
+
+    def hand_over(self, rust):
+        """The Rust half keeps the log from here on (rust/src/logs.rs), or with None this one does again."""
+        with self.lock:
+            if rust is not None:
+                rust.say({"earlier": list(self.buffer)})
+                self.buffer.clear()
+                if self._fh is not None:       # one of the two at a time: Windows won't move a file that is open
+                    self._fh.close()
+                    self._fh = None
+            self._rust = rust
+
+    def _told(self, what: dict) -> bool:
+        if self._rust is None:
+            return False
+        try:
+            self._rust.say(what)
+            return True
+        except (AttributeError, OSError, ValueError):
+            return False
 
     def _open(self):
         if self._fh is not None:
@@ -70,12 +92,25 @@ class LogBus:
         self._written = 0
 
     def append(self, source: str, text: str, level: str = None):
+        rust = self._rust
+        if self._told({"log": [source, str(text), level]}):
+            return
         text = _ANSI_RE.sub("", str(text)).rstrip()
         if not text:
             return
         # Callers that know the level pass it; captured worker output does not, so infer it rather than flattening everything to "info".
         if level is None:
             level = classify(text)
+        with self.lock:
+            moved = self._rust is not rust      # it changed hands just now
+            if not moved:
+                self._keep(source, text, level)
+        if moved:
+            self.append(source, text, level)
+
+    def _keep(self, source: str, text: str, level: str):
+        """One line, in the memory, the file and on every open page. The lock is held."""
+        # Its time once it is its turn: two that come at once would be the wrong way around otherwise.
         entry = {
             "ts": time.time(),
             "time": datetime.now().strftime("%H:%M:%S"),
@@ -83,18 +118,17 @@ class LogBus:
             "level": level,
             "text": text,
         }
-        with self.lock:
-            self.buffer.append(entry)
-            try:
-                self._rotate()
-                self._open()
-                line = json.dumps(entry, ensure_ascii=False) + "\n"
-                self._fh.write(line)
-                self._fh.flush()
-                self._written += len(line.encode("utf-8"))
-            except OSError:
-                # Losing the line on disk must not lose it for live viewers; the next append reopens.
-                self._fh = None
+        self.buffer.append(entry)
+        try:
+            self._rotate()
+            self._open()
+            line = json.dumps(entry, ensure_ascii=False) + "\n"
+            self._fh.write(line)
+            self._fh.flush()
+            self._written += len(line.encode("utf-8"))
+        except OSError:
+            # Losing the line on disk must not lose it for live viewers; the next append reopens.
+            self._fh = None
         self.publish(entry)
 
     def event(self, kind: str, payload: dict):
@@ -103,10 +137,14 @@ class LogBus:
         Not a log line: kept out of the buffer and the file, so it is never
         replayed to a page that connects later and never shows up in Logs.
         """
-        self.publish({"ts": time.time(), "source": "_event", "level": "event",
-                      "text": "", "kind": kind, "event": payload})
+        if not self._told({"event": [kind, payload]}):
+            self.publish({"ts": time.time(), "source": "_event", "level": "event",
+                          "text": "", "kind": kind, "event": payload})
 
     def tail(self, n: int = 100) -> list:
+        rust = self._rust
+        if rust is not None:
+            return rust.ask("last", wait=5, n=n) or []
         with self.lock:
             # islice over the deque's tail, rather than copying all MAX_BUFFER entries and then slicing: tail(50) copied 2000 of them.
             start = max(0, len(self.buffer) - n)

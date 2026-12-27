@@ -5,7 +5,7 @@ import threading
 import time
 from dataclasses import dataclass
 
-from app.core.launcher import spawn_role, clear_pid_file
+from app.core.launcher import clear_pid_file, own_argv, spawn_role
 from app.platforms import registry
 from app.web.logbus import bus
 
@@ -54,6 +54,47 @@ def _alert_crash(child, title: str, detail: str):
         ipc.send_command(target, "send_error_notification", {"title": title, "detail": detail, "kind": "crash"})
     except Exception:
         pass
+
+
+def chat_event(web_id: str, evt: dict) -> None:
+    """Something happened in a chat of this account, or in a call."""
+    evt["target"] = web_id
+    try:
+        # Someone ringing an account whose calls go through the Discord app, and who is in its call.
+        from app.voice.discordapp import APP
+        if APP.heard_from(web_id, evt):
+            return
+    except Exception:
+        pass
+    try:
+        from app.web.routes.chat_routes import apply_chat_event
+        apply_chat_event(web_id, evt)
+    except Exception:
+        pass
+    bus.event("chat", evt)
+
+
+def _is_ours(pid: int) -> bool:
+    """Whether this process is one of the app's: a number from a run before this one may be any program's by now."""
+    from app.utils.procs import quiet_kwargs
+    exe = os.path.basename(own_argv()[0]).lower()
+    ask = (["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"] if os.name == "nt"
+           else ["ps", "-o", "command=", "-p", str(pid)])
+    try:
+        said = subprocess.run(ask, capture_output=True, text=True, errors="replace", timeout=10, **quiet_kwargs()).stdout.lower()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return f'"{exe}"' in said if os.name == "nt" else " --role " in said
+
+
+def prepare() -> None:
+    """Before any account opens the database: the one-time change that gives each persona its own pictures and memory
+    runs with nobody else writing, and an old per-account persona setup is brought over."""
+    try:
+        from app.utils import personas
+        personas.startup()
+    except Exception as e:
+        print(f"[Supervisor] Personas could not be set up: {e}", flush=True)
 
 
 @dataclass
@@ -168,6 +209,8 @@ class Supervisor:
             if child.proc and child.proc.poll() is None:
                 return {"ok": True, "state": "running"}
             child._stop_requested = False
+            # Its crashes are counted afresh: after giving up on it, one more would have ended it for good at once.
+            child.restarts, child.backoff = 0, BACKOFF_BASE
             self._launch(child)
             return {"ok": True, "state": child.state}
 
@@ -247,22 +290,8 @@ class Supervisor:
             evt = json.loads(raw)
         except ValueError:
             return
-        if not isinstance(evt, dict):
-            return
-        evt["target"] = child.child_id
-        try:
-            # Someone ringing an account whose calls go through the Discord app, and who is in its call.
-            from app.voice.discordapp import APP
-            if APP.heard_from(child.child_id, evt):
-                return
-        except Exception:
-            pass
-        try:
-            from app.web.routes.chat_routes import apply_chat_event
-            apply_chat_event(child.child_id, evt)
-        except Exception:
-            pass
-        bus.event("chat", evt)
+        if isinstance(evt, dict):
+            chat_event(child.child_id, evt)
 
     def _ipc_target(self, child: Child):
         """The IPC name for this child, or None if it has no command channel."""
@@ -333,6 +362,12 @@ class Supervisor:
                 continue
             if pid in ours or pid <= 0:
                 continue
+            if not _is_ours(pid):
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+                continue
             try:
                 if os.name == "nt":
                     # No window: this runs in the windowed app itself, at launch,
@@ -365,13 +400,7 @@ class Supervisor:
         except Exception:
             self._socials_seen = None
         self._sweep_stale_pids()
-        # Before any account opens the database: the one-time change that gives each persona its own pictures and
-        # memory runs with nobody else writing, and an old per-account persona setup is brought over.
-        try:
-            from app.utils import personas
-            personas.startup()
-        except Exception as e:
-            print(f"[Supervisor] Personas could not be set up: {e}", flush=True)
+        prepare()
         waiting = self.needs_sign_in()
         for child_id, (role, account, label) in self._planned_children().items():
             with self.lock:

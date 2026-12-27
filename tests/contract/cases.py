@@ -57,6 +57,33 @@ def make_data() -> None:
     look.mkdir(parents=True)
     (look / "font.woff2").write_bytes(b"wOF2 not a real one")
     (look / "background.webp").write_bytes(b"RIFF not a real one either")
+    make_accounts(DATA_DIR)
+
+
+def make_accounts(data):
+    """What the accounts' runners leave behind: who each is, what it is doing, and whom it speaks as."""
+    def keep(path, what):
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(what), encoding="utf-8")
+    cfg, now = data / "config", float(os.environ["LLMSELFBOT_NOW"])
+    keep(cfg / "identity_1.json", {"username": "made.up", "display_name": "Made Up é", "id": 123456789012345678, "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+                                   "banner": "https://cdn.discordapp.com/banners/1/b.png", "accent": "#AABBCC"})
+    # Neither may end up in the page's own style.
+    keep(cfg / "identity_2.json", {"username": "other", "id": None, "banner": "https://cdn.discordapp.com/banners/1/b.png\"); x", "accent": "red; x"})
+    keep(cfg / "identity_snap_1.json", {"username": "made.up.one", "display_name": "One", "picture": "identity_snap_1.webp", "background": "identity_snap_1_bg.png", "picture_kind": "bitmoji"})
+    keep(cfg / "identity_tiktok_1.json", {"username": "made.up.tt", "display_name": None, "picture": "identity_tiktok_1.jpg"})
+    keep(cfg / "identity_tiktok_2.json", {"username": "made.up.tt2", "picture": "../config/.env"})
+    keep(cfg / "identity_x_1.json", {"display_name": "never signed in"})
+    for name in ("identity_snap_1.webp", "identity_snap_1_bg.png", "identity_tiktok_1.jpg"):
+        (cfg / name).write_bytes(b"a picture, or so it says")
+        os.utime(cfg / name, (1799990000, 1799990000))
+    ipc = data / "ipc"
+    keep(ipc / "snap_state.json", {"account": 1, "state": "ready", "detail": "", "at": now + 500})
+    keep(ipc / "tiktok_state_1.json", {"account": "1", "state": "code", "detail": "Type the code", "at": now - 500, "site": {"ok": False}, "game": "no"})
+    keep(ipc / "tiktok_state_2.json", {"account": 2, "state": "signing_in", "at": now + 400.5, "game": {"on": True}})
+    keep(ipc / "tiktok_state_old.json", {"account": 2, "state": "ready", "at": now - 9000})
+    (ipc / "x_state.json").write_text("{ half", encoding="utf-8")
+    keep(cfg / "personas.json", {"accounts": {"tiktok_1": "zoe", "x_1": "gone", "nothing_1": "zoe", "discord_2": "max"}})
 
 
 def make_messages(data):
@@ -174,6 +201,15 @@ GROUPS = {
         post("/api/config/field", {"key": "discord.enabled", "value": False}), post("/api/config/field", {"key": "tiktok.enabled", "value": False}),
         get("/api/socials"), get("/api/stats/overview"), get("/api/stats/detail?days=30", changes=["generated_at"]),
         get("/api/accounts/activity", changes=["generated_at"]),
+    ]},
+    "accounts": {"cases": [
+        get("/api/accounts"), get("/api/status", changes=["uptime", "port"]),
+        *[get(f"/api/accounts/{x}", heads=["cache-control"]) for x in ("snapchat_1/picture", "snapchat_1/banner", "tiktok_1/picture", "tiktok_1/banner",
+                                                                    "tiktok_2/picture", "discord_1/picture", "x_1/picture", "nobody_1/picture")],
+        post("/api/accounts/tiktok_9/start", {}), post("/api/accounts/tiktok_9/stop", {}), post("/api/accounts/tiktok_9/wipe", {}),
+        get("/api/accounts/tiktok_9/details"), post("/api/accounts/discord_1/dance", {}), post("/api/accounts/nobody_1/start", {}),
+        post("/api/services/webui/stop", {}), post("/api/services/nothing/start", {}), post("/api/services/telegram/dance", {}),
+        post("/api/config/field", {"key": "tiktok.enabled", "value": False}), post("/api/config/field", {"key": "discord.enabled", "value": False}), get("/api/accounts"),
     ]},
     "looks": {"files": ["config/appearance/font.woff2"], "cases": [
         get("/api/appearance"), get("/api/appearance/font", heads=["cache-control"]), get("/api/appearance/background", heads=["cache-control"]),

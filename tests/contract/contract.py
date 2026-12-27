@@ -44,7 +44,9 @@ def environment(data: Path) -> dict:
     return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
             "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret",
             # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
-            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5"}
+            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5",
+            # Never a real account.
+            "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")])}
 
 
 class Running:
@@ -57,13 +59,13 @@ class Running:
         self._start([sys.executable, str(HERE / "panel.py"), str(port)], env, port)
         if rust:
             front = free_port()
-            self._start([rust, "--port", str(front), "--backend", f"http://127.0.0.1:{port}"], env, front)
+            self._start([rust, "--with-parent", "--port", str(front), "--backend", f"http://127.0.0.1:{port}"], env, front)
             port = front
         self.url = f"http://127.0.0.1:{port}"
 
     def _start(self, cmd, env, port):
         log = open(self.data.parent / f"{self.data.name}-{len(self.procs)}.log", "wb")
-        p = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+        p = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log, stdin=subprocess.PIPE)
         self.procs.append(p)
         for _ in range(600):
             if p.poll() is not None:

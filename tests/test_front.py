@@ -42,6 +42,13 @@ for name, text in shared_tables.tables().items():
 rs = (ROOT / "rust" / "src" / "prefs.rs").read_text(encoding="utf-8")
 names = {w.strip().strip('"') for w in rs.split("const ALLOWED", 1)[1].split("= [", 1)[1].split("];", 1)[0].split(",") if w.strip()}
 check("the same panel preferences", names == set(prefs_routes.ALLOWED), str(names ^ set(prefs_routes.ALLOWED)))
+import re  # noqa: E402
+from app.core import ipc  # noqa: E402
+from app.platforms import registry  # noqa: E402
+rs = (ROOT / "rust" / "src" / "accounts.rs").read_text(encoding="utf-8")
+there = [m[:4] for m in re.findall(r'^    p\("(\w+)", "([^"]+)", "(#\w+)", "(\w*)",', rs, re.M)]
+here_ = [(p.id, p.name, p.tone, registry.TARGETS.get(p.id, "")) for p in registry.PLATFORMS]
+check("the same platforms, in the same order", there == here_, f"{there} {here_}")
 
 if given and given != "1":
     os.environ["LLMSELFBOT_RUST"] = given
@@ -141,7 +148,7 @@ try:
     on.procs[0].terminate()
     on.procs[0].wait(5)
     began = time.time()
-    s, got = ask("GET", "/api/status")
+    s, got = ask("GET", "/api/health")
     check("without the Python half it says so", s == 502 and "Try again" in got["detail"] and time.time() - began < 3, f"{s} {got}")
     check("and what is in Rust still answers", ask("GET", "/api/prefs")[0] == 200)
 finally:
@@ -151,16 +158,31 @@ finally:
 with socket.socket() as s:
     s.bind(("127.0.0.1", 0))
     port = s.getsockname()[1]
-inner = front.start("127.0.0.1", port)
-check("the app starts it, and gets a port of its own", bool(inner) and inner != port and len(front.SECRET) > 30)
-front.start.proc.stdin.close()
+from app.web.logbus import bus  # noqa: E402
+bus.append("panel", "said before it was there")
+heard = []
+half = front.start("127.0.0.1", port, lambda who, what: heard.append((who, what)))
+check("the app starts it, and gets a port of its own", bool(half) and half.inner != port and len(front.SECRET) > 30)
+bus.append("panel", "said to it, é \ud83d half an emoji")
+bus.append("panel", "a failure", "info")
+tail = [(e["text"], e["level"]) for e in bus.tail(3)]
+check("it keeps the log from then on, with what was there", tail == [("said before it was there", "info"), ("said to it, é ? half an emoji", "info"), ("a failure", "info")], str(tail))
+check("a question it doesn't know has an answer too", half.ask("no such thing") is None and half.ask("status") == [] and half.ask("running") == [])
+half.closing = True
+proc = half.proc
+proc.stdin.close()
 try:
-    front.start.proc.wait(5)
+    proc.wait(5)
     ended = True
 except subprocess.TimeoutExpired:
     ended = False
-    front.start.proc.kill()
+    proc.kill()
 check("it ends with the app", ended)
+began = time.time()
+while half.proc is not None and time.time() - began < 5:
+    time.sleep(0.02)
+bus.append("panel", "said when it was gone")
+check("the log goes on without it", [e["text"] for e in bus.tail(5)] == ["said when it was gone"] and half.ask("status") is None and time.time() - began < 2)
 with socket.socket() as s:
     s.bind(("127.0.0.1", 0))
     s.listen()

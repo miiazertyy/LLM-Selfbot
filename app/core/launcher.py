@@ -27,13 +27,14 @@ def pid_file(role: str, account: int | None) -> str:
     return str(IPC_DIR / f"pid_{role}_{account or 'x'}")
 
 
+def own_argv() -> list[str]:
+    """argv that starts THIS program again."""
+    return [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, str(APP_DIR / "main.py")]
+
+
 def role_argv(role: str, account: int | None = None) -> list[str]:
     """argv that re-invokes THIS program in a different role."""
-    if getattr(sys, "frozen", False):
-        base = [sys.executable]
-    else:
-        base = [sys.executable, str(APP_DIR / "main.py")]
-    argv = base + ["--role", role]
+    argv = own_argv() + ["--role", role]
     if account is not None:
         argv += ["--account", str(account)]
     return argv

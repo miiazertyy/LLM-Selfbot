@@ -285,8 +285,21 @@ def _mount_spa(app: FastAPI):
 DEFAULT_PORT = 8787
 
 
+def address(port: int | None = None, bind: str | None = None) -> tuple[int, str]:
+    """Where the panel is. Explicit args win over config.yaml, which wins over the built-in defaults."""
+    from app.utils.helpers import load_config
+    cfg_port, cfg_bind = None, None
+    try:
+        webui_cfg = (load_config().get("services", {}) or {}).get("webui", {}) or {}
+        cfg_port = int(webui_cfg["port"]) if webui_cfg.get("port") else None
+        cfg_bind = str(webui_cfg["bind"]) if webui_cfg.get("bind") else None
+    except Exception:
+        pass
+    return port or cfg_port or DEFAULT_PORT, bind or cfg_bind or "127.0.0.1"
+
+
 def run_server(supervisor=None, port: int | None = None, no_web: bool = False, bind: str | None = None):
-    """Serve the webui. Explicit args win over config.yaml, which wins over the built-in defaults."""
+    """Serve the webui, at address()."""
     import uvicorn
     from app.utils.helpers import load_config
 
@@ -301,20 +314,10 @@ def run_server(supervisor=None, port: int | None = None, no_web: bool = False, b
             pass
         return
 
-    cfg_port, cfg_bind = None, None
-    try:
-        webui_cfg = (load_config().get("services", {}) or {}).get("webui", {}) or {}
-        cfg_port = int(webui_cfg["port"]) if webui_cfg.get("port") else None
-        cfg_bind = str(webui_cfg["bind"]) if webui_cfg.get("bind") else None
-    except Exception:
-        pass
-
-    port = port or cfg_port or DEFAULT_PORT
-    bind = bind or cfg_bind or "127.0.0.1"
-
+    port, bind = address(port, bind)
     if supervisor is None:
-        from app.web.supervisor import Supervisor
-        supervisor = Supervisor(port=port)
+        from app.web import remote
+        supervisor = remote.supervisor(port, bind)
     supervisor.port = port
     from app.utils import mcpserver
     mcpserver.note_port(port, bind)
@@ -349,7 +352,7 @@ def run_server(supervisor=None, port: int | None = None, no_web: bool = False, b
     import threading
     threading.Thread(target=_autostart_local, daemon=True, name="local-autostart").start()
     # With the Rust half in front (app/web/front.py) it has the address, and this answers it on a port of its own.
-    inner = front.start(bind, port)
-    if inner:
-        bind, port = "127.0.0.1", inner
+    rust = getattr(supervisor, "rust", None)
+    if rust is not None:
+        bind, port = "127.0.0.1", rust.inner
     uvicorn.run(create_app(supervisor), host=bind, port=port, log_level="warning")

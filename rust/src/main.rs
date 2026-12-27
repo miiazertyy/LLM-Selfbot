@@ -1,11 +1,13 @@
-use llmselfbot::{paths::Paths, proxy::Backend, web::{App, serve}};
-use std::{io::{Read, Write}, net::IpAddr, process::ExitCode};
+use llmselfbot::{clock, link, logs::Logs, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
+use tokio::sync::Notify;
 
 const HELP: &str = "llmselfbot --backend http://127.0.0.1:PORT [--port 8787] [--bind 127.0.0.1] [--with-parent]
 
 The Rust part of LLM-Selfbot, in front of the Python app at --backend. The data folder is the Python app's:
 LLMSELFBOT_DATA_DIR, a folder called portable beside the program, or LLMSelfbot in AppData.
---with-parent: it says ready once it answers, and ends when its input closes, so it never outlives who started it.";
+--with-parent: started by the app, which it talks to over its input and output (link.rs), and which it never outlives. The
+accounts and the log are then its to look after.";
 
 struct Args { port: u16, bind: IpAddr, backend: String, with_parent: bool }
 
@@ -31,17 +33,28 @@ fn main() -> ExitCode {
     let a = match args() { Ok(a) => a, Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE } };
     // What the two halves know each other by, in the environment: a command line is there for every program to read.
     let backend = match Backend::new(&a.backend, std::env::var("LLMSELFBOT_FRONT").ok()) { Ok(b) => b, Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE } };
-    if a.with_parent {
-        std::thread::spawn(|| {
-            let mut skip = [0; 64];
-            while std::io::stdin().read(&mut skip).is_ok_and(|n| n > 0) {}
-            std::process::exit(0)
-        });
-    }
     // Two threads are plenty: nothing on them ever waits for a disk or computes for long.
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).max_blocking_threads(8).enable_all().build().expect("a runtime");
-    match rt.block_on(serve(App { paths: Paths::find(), backend }, a.bind, a.port, || { let mut out = std::io::stdout(); let _ = writeln!(out, "ready").and_then(|_| out.flush()); })) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(e) => { eprintln!("{e}"); ExitCode::FAILURE }
-    }
+    let (paths, began) = (Paths::find(), clock::now());
+    rt.block_on(async {
+        let over = Arc::new(Notify::new());
+        let own = a.with_parent.then(|| {
+            let logs = Arc::new(Logs::new(&paths.data));
+            // How the app starts itself as one of its accounts: said by the Python half, which is what it starts.
+            let argv = std::env::var("LLMSELFBOT_ARGV").ok().and_then(|a| serde_json::from_str(&a).ok()).filter(|a: &Vec<String>| !a.is_empty()).unwrap_or_else(|| vec!["llmselfbot".into()]);
+            let how = How { argv, cwd: std::env::current_dir().unwrap_or_default() };
+            let workers = Arc::new(Workers::new(paths.clone(), logs.clone(), how));
+            link::listen(logs.clone(), workers.clone(), over.clone());
+            Own { logs, workers }
+        });
+        let workers = own.as_ref().map(|o| o.workers.clone());
+        let app = App { paths, backend, port: a.port, began, own };
+        let served = tokio::select! {
+            r = serve(app, a.bind, a.port, || { let mut out = std::io::stdout().lock(); let _ = writeln!(out, "ready").and_then(|_| out.flush()); }) => r,
+            // Its input closed: who started it is gone. The port is let go of first, then the accounts are.
+            _ = over.notified() => Ok(()),
+        };
+        if let Some(w) = workers { w.stop_all().await }
+        match served { Ok(()) => ExitCode::SUCCESS, Err(e) => { eprintln!("{e}"); ExitCode::FAILURE } }
+    })
 }

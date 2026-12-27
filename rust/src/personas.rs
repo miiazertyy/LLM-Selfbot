@@ -1,7 +1,7 @@
 //! The personas, as far as the settings need them (app/utils/personas.py): which there are, and what each has of its own.
-use crate::{config::TABLES, paths::Paths, py, yaml};
+use crate::{accounts::account, config::TABLES, paths::Paths, py, yaml};
 use serde_json::{Map, Value};
-use std::{fs, io, path::PathBuf, sync::Arc};
+use std::{collections::HashMap, fs, io, path::PathBuf, sync::Arc};
 
 pub const DEFAULT: &str = "default";
 
@@ -19,6 +19,12 @@ pub fn exists(p: &Paths, id: &str) -> bool { valid(id) && (id == DEFAULT || fold
 fn table(path: PathBuf) -> Arc<Value> { yaml::read(&path).and_then(Result::ok).filter(|v| v.is_object()).unwrap_or_else(|| Arc::new(Map::new().into())) }
 
 fn hex(v: &Value) -> &str { v.as_str().filter(|s| s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|c| c.is_ascii_hexdigit())).unwrap_or("") }
+
+/// Which persona an account speaks as, for each that has another than Default.
+pub fn assigned(p: &Paths) -> HashMap<String, String> {
+    let kept = crate::people::written(&p.config("personas.json"));
+    kept["accounts"].as_object().into_iter().flatten().map(|(a, id)| (a.clone(), py::text(id))).filter(|(a, id)| account(a).is_some() && exists(p, id)).collect()
+}
 
 /// Its name and colour.
 pub fn named(p: &Paths, id: &str) -> (String, String) {

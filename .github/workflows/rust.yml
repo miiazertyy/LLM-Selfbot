@@ -88,7 +88,7 @@ jobs:
         env:
           RUST_REQUIRED: "1"
           LLMSELFBOT_RUST: "1"
-        run: python tests/test_front.py
+        run: python tests/test_front.py && python tests/test_workers.py
 
       - name: Upload
         uses: actions/upload-artifact@v6

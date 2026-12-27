@@ -105,7 +105,8 @@ The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` wi
 ### The Rust half in front of the Python app
 
 The first piece (`rust/`): the page itself, the app's preferences, keys and `.env`, the settings, everyone's and each
-persona's, and what the dashboard and the account cards count. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
+persona's, what the dashboard and the account cards count, the log, and the accounts' processes. What it doesn't have yet
+goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -117,11 +118,21 @@ persona's, and what the dashboard and the account cards count. What it doesn't h
 | The dashboard's numbers, 1,160 replies | 1.7 ms | 0.8 ms |
 | Behind one of them, 90 days | 4.3 ms | 2.3 ms |
 | Every account's week | 2.6 ms | 1.6 ms |
+| The Accounts page, five accounts running | 0.8 ms | 0.3 ms |
+| The log's last 500 lines | 0.6 ms | 0.2 ms |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
-| Memory | 69 to 82 MB | 5 to 10 MB |
+| Memory | 66 to 82 MB | 5 to 11 MB |
+| Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
 
 It costs nothing while nobody asks. Until the accounts move too it comes on top of the Python app, so it is off unless
 `LLMSELFBOT_RUST` is set: `1` for the one cargo built, or a path. `app/web/front.py` starts it and is told what it wrote.
+
+The two talk in lines of JSON, on the Rust half's input and output (`rust/src/link.rs`): what goes in the log, what
+happened in a chat, and what Python wants done with an account. `app/web/remote.py` gives the rest of the Python app the
+same supervisor as before, whoever has the accounts. If the app is killed, the Rust half has them log out before it ends
+too. If the Rust half is, it is started again and the accounts with it, but for the ones stopped on purpose.
+`tests/test_workers.py` tells one story to both, with pretend accounts that crash, won't stop and get their login
+refused, and expects the same answers.
 
 ## How it is built
 
@@ -218,9 +229,9 @@ Folders, settings, database, logs, accounts, the web server with the UI inside. 
 | paths, the rest | | `utils/paths.py`, `utils/helpers.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `web/settings_io.py`, `utils/setup.py` | being written |
 | db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | being written: reading, in `src/db.rs` |
 | stats, looks | `src/stats.rs`, `src/people.rs`, `src/appearance.rs` | `web/routes/stats_routes.py`, `web/routes/appearance_routes.py` | same answers, but for asking an account that runs, and for taking in a new picture or font |
-| logs | `tracing`, into the same log files and the panel's live log | `utils/logger.py`, `web/logbus.py`, `utils/error_notifications.py`, `utils/apihealth.py` | not started |
-| accounts | one async task per account instead of one process; messages between tasks instead of files in `ipc/` | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | not started |
-| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py`, `web/routes/people_routes.py`, `web/routes/chat_routes.py` | being written: the page, and passing the rest on |
+| logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; the last three not started |
+| accounts | today one async task that waits for each process, `src/workers.rs`, and the files in `ipc/`, `src/ipc.rs`; then the accounts themselves as tasks, with messages between them | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | same answers for `web/supervisor.py`, `core/ipc.py` and what `platforms/registry.py` lists; the rest not started |
+| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py`, `web/routes/people_routes.py`, `web/routes/chat_routes.py` | being written: the page, the accounts and their cards (`src/cards.rs`), and passing the rest on |
 
 ### 2. The AI
 

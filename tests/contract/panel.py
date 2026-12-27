@@ -35,7 +35,8 @@ from app.utils.web import freetime  # noqa: E402
 freetime.loop = _nothing
 # What the Rust half in front of this one shares with it.
 server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
-app = server.create_app()
+from app.web.supervisor import Supervisor  # noqa: E402
+app = server.create_app(Supervisor(port=int(sys.argv[1]), no_web=True))
 from app.utils import configstore  # noqa: E402
 from app.web import live  # noqa: E402
 from app.web.routes import config_routes  # noqa: E402

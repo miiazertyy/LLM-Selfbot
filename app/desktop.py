@@ -679,14 +679,15 @@ def main():
     port = int(os.environ.get("SELFBOT_PORT", "") or 0) or find_port()
     url = f"http://127.0.0.1:{port}/"
 
-    from app.web.server import run_server
-    from app.web.supervisor import Supervisor
+    from app.web import remote
+    from app.web.server import address, run_server
 
-    supervisor = Supervisor(port=port)
+    port, bind = address(port)
+    supervisor = remote.supervisor(port, bind)
 
     def _backend():
         supervisor.start_all()
-        run_server(supervisor=supervisor, port=port)
+        run_server(supervisor=supervisor, port=port, bind=bind)
 
     backend = threading.Thread(target=_backend, daemon=True, name="backend")
     backend.start()

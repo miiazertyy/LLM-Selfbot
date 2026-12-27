@@ -1,0 +1,465 @@
+[
+ {
+  "ask": "GET /api/accounts",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "accounts": [
+    {
+     "username": "made.up",
+     "display_name": "Made Up é",
+     "user_id": "123456789012345678",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "banner": "https://cdn.discordapp.com/banners/1/b.png",
+     "accent": "#aabbcc",
+     "id": "discord_1",
+     "platform": "discord",
+     "account": 1,
+     "target": 1,
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default"
+    },
+    {
+     "username": "other",
+     "display_name": "",
+     "user_id": "",
+     "avatar": "",
+     "banner": "",
+     "accent": "",
+     "id": "discord_2",
+     "platform": "discord",
+     "account": 2,
+     "target": 2,
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "max"
+    },
+    {
+     "username": "made.up.one",
+     "display_name": "One",
+     "avatar": "/api/accounts/snapchat_1/picture?v=1799990000",
+     "picture_kind": "bitmoji",
+     "banner": "/api/accounts/snapchat_1/banner?v=1799990000",
+     "accent": "",
+     "id": "snapchat_1",
+     "platform": "snapchat",
+     "account": 1,
+     "target": "snap",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "snap": {
+      "account": 1,
+      "state": "ready",
+      "detail": "",
+      "at": 1800000500.0,
+      "stale": false
+     },
+     "web": {
+      "account": 1,
+      "state": "ready",
+      "detail": "",
+      "at": 1800000500.0,
+      "stale": false
+     }
+    },
+    {
+     "username": "made.up.tt",
+     "display_name": "",
+     "avatar": "/api/accounts/tiktok_1/picture?v=1799990000",
+     "banner": "",
+     "accent": "",
+     "id": "tiktok_1",
+     "platform": "tiktok",
+     "account": 1,
+     "target": "tiktok",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "zoe",
+     "web": {
+      "account": "1",
+      "state": "code",
+      "detail": "Type the code",
+      "at": 1799999500.0,
+      "stale": true,
+      "site": {
+       "ok": false
+      }
+     }
+    },
+    {
+     "username": "made.up.tt2",
+     "display_name": "",
+     "avatar": "",
+     "banner": "",
+     "accent": "#fe2c55",
+     "id": "tiktok_2",
+     "platform": "tiktok",
+     "account": 2,
+     "target": "tiktok2",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "web": {
+      "account": 2,
+      "state": "signing_in",
+      "detail": "",
+      "at": 1800000400.5,
+      "stale": false,
+      "game": {
+       "on": true
+      }
+     }
+    },
+    {
+     "id": "x_1",
+     "platform": "x",
+     "account": 1,
+     "target": "x",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "web": null
+    },
+    {
+     "id": "telegram_1",
+     "platform": "telegram",
+     "account": 1,
+     "target": "tg",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "web": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "uptime": "*",
+   "children": [],
+   "port": "*"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/snapchat_1/picture",
+  "status": 200,
+  "type": "image/webp",
+  "heads": {
+   "cache-control": "private, max-age=86400"
+  },
+  "text": "a picture, or so it says"
+ },
+ {
+  "ask": "GET /api/accounts/snapchat_1/banner",
+  "status": 200,
+  "type": "image/png",
+  "heads": {
+   "cache-control": "private, max-age=86400"
+  },
+  "text": "a picture, or so it says"
+ },
+ {
+  "ask": "GET /api/accounts/tiktok_1/picture",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=86400"
+  },
+  "text": "a picture, or so it says"
+ },
+ {
+  "ask": "GET /api/accounts/tiktok_1/banner",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/tiktok_2/picture",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/discord_1/picture",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/x_1/picture",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/nobody_1/picture",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/tiktok_9/start",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "unknown child tiktok_9"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/tiktok_9/stop",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "unknown child tiktok_9"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/tiktok_9/wipe",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown account"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/tiktok_9/details",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown account"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/discord_1/dance",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown action dance"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/nobody_1/start",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "unknown child nobody_1"
+  }
+ },
+ {
+  "ask": "POST /api/services/webui/stop",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "cannot stop the server you are connected to"
+  }
+ },
+ {
+  "ask": "POST /api/services/nothing/start",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "unknown child nothing"
+  }
+ },
+ {
+  "ask": "POST /api/services/telegram/dance",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown action dance"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "discord.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/accounts",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "accounts": [
+    {
+     "username": "made.up.one",
+     "display_name": "One",
+     "avatar": "/api/accounts/snapchat_1/picture?v=1799990000",
+     "picture_kind": "bitmoji",
+     "banner": "/api/accounts/snapchat_1/banner?v=1799990000",
+     "accent": "",
+     "id": "snapchat_1",
+     "platform": "snapchat",
+     "account": 1,
+     "target": "snap",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "snap": {
+      "account": 1,
+      "state": "ready",
+      "detail": "",
+      "at": 1800000500.0,
+      "stale": false
+     },
+     "web": {
+      "account": 1,
+      "state": "ready",
+      "detail": "",
+      "at": 1800000500.0,
+      "stale": false
+     }
+    },
+    {
+     "id": "x_1",
+     "platform": "x",
+     "account": 1,
+     "target": "x",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "web": null
+    },
+    {
+     "id": "telegram_1",
+     "platform": "telegram",
+     "account": 1,
+     "target": "tg",
+     "state": "stopped",
+     "pid": null,
+     "restarts": 0,
+     "uptime": 0,
+     "retry_in": null,
+     "gave_up": false,
+     "enabled": true,
+     "last_error": null,
+     "persona": "default",
+     "web": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

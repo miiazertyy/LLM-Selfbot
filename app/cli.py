@@ -207,8 +207,8 @@ def run_supervisor(port=None, no_web=False):
         print("[LLMSelfbot] Refusing to start a supervisor inside a worker process.", flush=True)
         sys.exit(2)
 
-    from app.web.server import run_server
-    from app.web.supervisor import Supervisor
+    from app.web import remote
+    from app.web.server import address, run_server
 
     # A restart hands the port over, so the panel that asked for it reconnects to the address it is already on rather than to nothing.
     if port is None:
@@ -219,10 +219,11 @@ def run_supervisor(port=None, no_web=False):
     from app.utils.paths import apply_pending_restore
     if apply_pending_restore():
         load_env()
-    supervisor = Supervisor(port=port or 8787, no_web=no_web)
+    port, bind = address(port)
+    supervisor = remote.supervisor(port, bind, no_web)
     try:
         supervisor.start_all()
-        run_server(supervisor=supervisor, port=port, no_web=no_web)
+        run_server(supervisor=supervisor, port=port, no_web=no_web, bind=bind)
     finally:
         supervisor.stop_all()
         lock_file.close()

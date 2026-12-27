@@ -1,11 +1,13 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{appearance, config, env, keys, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_number, takes}, stats, ui};
-use axum::{Router, body::to_bytes, extract::{ConnectInfo, Request, State}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
-use serde_json::Value;
+use crate::{accounts::account, appearance, cards, clock, config, env, ipc, keys, logs::Logs, paths::Paths, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_number, takes}, stats, ui, workers::Workers};
+use axum::{Router, body::to_bytes, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
+use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
-use tokio::{net::TcpListener, task::{JoinError, spawn_blocking}, time::sleep};
+use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinError, JoinSet, spawn_blocking}, time::{sleep, timeout}};
 
-pub struct App { pub paths: Paths, pub backend: Backend }
+pub struct App { pub paths: Paths, pub backend: Backend, pub port: u16, pub began: f64, pub own: Option<Own> }
+/// The accounts and the log, when they are this program's to look after (link.rs).
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -80,7 +82,87 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["stats", "leaderboard"] if get && asked(&r, "target").is_empty() => { let f = asked(&r, "filter"); ask.run(move |a| stats::leaderboard(&a.paths, &f)).await }
         ["stats", "detail"] if get => match number(&r, "days", 30) { Ok(n) => ask.run(move |a| stats::detail(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
         ["accounts", "activity"] if get => match number(&r, "days", 7) { Ok(n) => ask.run(move |a| stats::activity(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
-        _ => proxy::pass(&app.backend, from.ip(), r).await,
+        _ => match &app.own { Some(own) => accounts(&app, own, ask, from.ip(), r, &parts).await, None => proxy::pass(&app.backend, from.ip(), r).await },
+    }
+}
+
+/// The routes of the accounts that run, and of the log.
+async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request, parts: &[&str]) -> Response {
+    let (get, post) = (r.method() == Method::GET, r.method() == Method::POST);
+    let (w, logs) = (own.workers.clone(), own.logs.clone());
+    match *parts {
+        ["status"] if get => { let up = (clock::now() - app.began).round_ties_even() as u64; ask.run(move |a| cards::status(&a.paths, &w, up, a.port)).await }
+        ["accounts"] if get => ask.run(move |a| cards::all(&a.paths, &w, &logs)).await,
+        ["accounts", id, kind @ ("picture" | "banner")] if get && account(id).is_some() => {
+            let (app, id, kind) = (app.clone(), id.to_string(), kind.to_string());
+            spawn_blocking(move || cards::file(&app.paths, &id, &kind)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+        }
+        ["accounts", id, what @ ("start" | "stop" | "restart")] if post && (account(id).is_some() || id == "telegram") => ask.done(own.act(id, what).await),
+        ["services", id, what] if post && id != "kill_switch" => match what {
+            "stop" if id == "webui" => ask.done(json!({ "ok": false, "reason": "cannot stop the server you are connected to" })),
+            "start" | "stop" | "restart" => ask.done(own.act(id, what).await),
+            _ => reply::answer(no(400, format!("unknown action {what}")), false),
+        },
+        // Pressed in a hurry: every account at once.
+        ["services", "kill_switch", _] if post => {
+            let mut each = JoinSet::new();
+            for t in targets(app).await { let app = app.clone(); each.spawn(async move { ipc::ask(&app.paths, &t, "pause", json!({}), Duration::from_secs(5)).await }); }
+            ask.done(json!({ "ok": true, "results": each.join_all().await.into_iter().flatten().filter(Value::is_object).collect::<Vec<_>>() }))
+        }
+        ["accounts", id, what @ ("pause" | "wipe" | "reload")] if post && account(id).is_some() => {
+            let Some(t) = target(app, id).await else { return reply::answer(no(404, "unknown account"), false) };
+            ask.done(told(ipc::ask(&app.paths, &t, what, json!({}), Duration::from_secs(15)).await))
+        }
+        ["accounts", id, "details"] if get && account(id).is_some() => {
+            let Some(t) = target(app, id).await else { return reply::answer(no(404, "unknown account"), false) };
+            ask.done(match ipc::ask(&app.paths, &t, "get_status", json!({}), Duration::from_secs(8)).await {
+                Some(Value::Object(m)) => { let mut all = json!({ "live": true }); for (k, v) in m { all[k] = v } all }
+                _ => json!({ "live": false, "reason": "the account is not running" }),
+            })
+        }
+        ["logs"] if get => {
+            let n = match number(&r, "n", 200) { Ok(n) => n, Err(e) => return reply::answer(Err(e), false) };
+            let source = asked(&r, "source");
+            ask.done(json!({ "lines": logs.last(n).into_iter().filter(|l| source.is_empty() || l["source"] == source).collect::<Vec<_>>() }))
+        }
+        ["ws"] if get => match WebSocketUpgrade::from_request_parts(&mut r.into_parts().0, &()).await {
+            Ok(ws) => ws.on_upgrade(move |ws| follow(ws, logs)),
+            Err(e) => e.into_response(),
+        },
+        _ => proxy::pass(&app.backend, from, r).await,
+    }
+}
+
+/// The names of the command files of the accounts there are, by the platform and the number.
+async fn targets(app: &Arc<App>) -> Vec<String> {
+    let app = app.clone();
+    spawn_blocking(move || crate::accounts::all(&app.paths).into_iter().flat_map(|(p, n)| (1..=n).map(|i| p.target(i))).collect()).await.unwrap_or_default()
+}
+async fn target(app: &Arc<App>, id: &str) -> Option<String> { let t = account(id).map(|(p, n)| p.target(n))?; targets(app).await.contains(&t).then_some(t) }
+fn told(got: Option<Value>) -> Value { got.filter(|v| v.as_object().is_none_or(|m| !m.is_empty()) && !v.is_null()).unwrap_or_else(|| json!({ "ok": false, "reason": "no response (runner not running?)" })) }
+
+impl Own {
+    async fn act(&self, id: &str, what: &str) -> Value {
+        match what { "start" => self.workers.start(id.into()).await, "stop" => self.workers.stop(id).await, _ => self.workers.restart(id.into()).await }
+    }
+}
+
+/// The log as it is written, for a page that is open.
+async fn follow(mut ws: WebSocket, logs: Arc<Logs>) {
+    let (last, mut then) = logs.follow(50);
+    for l in last { if ws.send(Message::Text(l.to_string().into())).await.is_err() { return } }
+    loop {
+        let line = tokio::select! {
+            got = timeout(Duration::from_secs(25), then.recv()) => match got {
+                Ok(Ok(l)) => l,
+                // A page too slow for it misses the oldest.
+                Ok(Err(RecvError::Lagged(_))) => continue,
+                Ok(Err(RecvError::Closed)) => return,
+                Err(_) => r#"{"ts": 0, "source": "_ping", "level": "ping", "text": "", "time": ""}"#.into(),
+            },
+            got = ws.recv() => match got { Some(Ok(_)) => continue, _ => return },
+        };
+        if ws.send(Message::Text(line)).await.is_err() { return }
     }
 }
 
@@ -125,6 +207,8 @@ impl Ask {
             Err(_) => reply::answer(no(400, "That is not valid JSON."), false),
         }
     }
+
+    fn done(self, v: Value) -> Response { reply::answer(Ok(v.into()), self.small) }
 
     async fn finish(self, got: Result<Answer, JoinError>) -> Response {
         match got {

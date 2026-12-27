@@ -17,8 +17,9 @@ default = ["sqlite"]
 sqlite = ["rusqlite/bundled"] # off only to check the code for a system there is no C compiler for here
 
 [dependencies]
-axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 brotli = { version = "9.1", default-features = false, features = ["std"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 flate2 = "1.1"
 indexmap = "2"
 hyper = { version = "1.13", features = ["client", "http1"] }
@@ -27,7 +28,10 @@ regex-lite = "0.1"
 rusqlite = "0.44"
 saphyr-parser = "0.5"
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
-tokio = { version = "1.55", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
+tokio = { version = "1.55", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [build-dependencies]
 brotli = "9.1"

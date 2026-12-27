@@ -2,11 +2,15 @@
 //! and everything else goes to Python as it came.
 pub mod accounts;
 pub mod appearance;
+pub mod cards;
 pub mod clock;
 pub mod config;
 pub mod db;
 pub mod env;
+pub mod ipc;
 pub mod keys;
+pub mod link;
+pub mod logs;
 pub mod paths;
 pub mod people;
 pub mod prefs;
@@ -17,4 +21,5 @@ pub mod reply;
 pub mod stats;
 pub mod ui;
 pub mod web;
+pub mod workers;
 pub mod yaml;

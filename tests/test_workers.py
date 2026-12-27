@@ -1,0 +1,335 @@
+"""The accounts' processes and the log, looked after by the app (app/web/supervisor.py) and by its Rust half
+(rust/src/workers.rs, logs.rs): the same story with both, asked over the panel's own routes, and the same answers.
+With no Rust half built, only the first; with RUST_REQUIRED=1 that is a failure."""
+import json
+import os
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "tests" / "contract")]
+import contract  # noqa: E402
+import yaml  # noqa: E402
+
+WINDOWS = os.name == "nt"
+passed = failed = 0
+
+
+def check(name, ok, extra=""):
+    global passed, failed
+    passed, failed = passed + bool(ok), failed + (not ok)
+    print(f"  {'PASS' if ok else 'FAIL'}  {name}" + (f"  ({str(extra)[:700]})" if extra != "" and not ok else ""), flush=True)
+
+
+def until(what, seconds=15.0):
+    """What it says once it says something, or what it says at the end."""
+    end = time.monotonic() + seconds
+    while True:
+        got = what()
+        if got or time.monotonic() > end:
+            return got
+        time.sleep(0.05)
+
+
+def alive(pid) -> bool:
+    if not pid:
+        return False
+    if WINDOWS:
+        return f'"{pid}"' in subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
+    try:
+        os.kill(pid, 0)
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z" if Path("/proc/self").exists() else True
+    except OSError:
+        return False
+
+
+def kill(pid):
+    if WINDOWS:
+        subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+    else:
+        os.kill(pid, signal.SIGKILL)
+
+
+class App:
+    def __init__(self, rust: str):
+        self.data = Path(tempfile.mkdtemp(prefix="workers-")) / "data"
+        (self.data / "play").mkdir(parents=True)
+        (self.data / "config").mkdir()
+        (self.data / "ipc").mkdir()
+        (self.data / "config" / ".env").write_text(
+            "DISCORD_TOKEN_1=made.up.token-one\nDISCORD_TOKEN_2=made.up.token-two\nSNAP_USERNAME_1=made_up_snap\nSNAP_PASSWORD_1=made-up-pass\n"
+            "TIKTOK_USERNAME_1=made.up.tok\nTELEGRAM_BOT_TOKEN=12345:made-up-bot-token\nTELEGRAM_OWNER_ID=4242\n", encoding="utf-8")
+        (self.data / "needs_sign_in.json").write_text('["snapchat_1"]', encoding="utf-8")
+        # Left behind by a run that was killed: one of the app's, and a program that has the number of one that is gone.
+        wait = "import time; time.sleep(120)"
+        self.stale = subprocess.Popen([sys.executable, "-c", wait, "--role", "discord"])
+        (self.data / "ipc" / "pid_discord_1").write_text(str(self.stale.pid))
+        self.other = None if WINDOWS else subprocess.Popen(["sleep", "120"])
+        if self.other:
+            (self.data / "ipc" / "pid_discord_9").write_text(str(self.other.pid))
+        port = contract.free_port()
+        self.url = f"http://127.0.0.1:{port}"
+        env = {k: v for k, v in contract.environment(self.data).items() if k not in ("LLMSELFBOT_NOW", "LLMSELFBOT_FRONT", "TZ")}
+        env["LLMSELFBOT_PACE"] = "0.1,0.4,1.5,3,2"
+        if rust:
+            env["LLMSELFBOT_RUST"] = rust
+        self.out = open(self.data.parent / "out.log", "wb")
+        self.proc = subprocess.Popen([sys.executable, str(ROOT / "tests" / "contract" / "whole.py"), str(port)], env=env, cwd=ROOT,
+                                     stdin=subprocess.PIPE, stdout=self.out, stderr=self.out)
+        self.heard, self.port = [], port
+
+    def ask(self, method, path, body=None):
+        try:
+            got = contract.ask(self.url, method, path, body)
+        except OSError:
+            return 0, {}
+        try:
+            return got["status"], json.loads(got["raw"])
+        except ValueError:
+            return got["status"], {}
+
+    def play(self, who, what=""):
+        (self.data / "play" / f"{who}.txt").write_text(what, encoding="utf-8")
+
+    def children(self) -> dict:
+        return {c["id"]: c for c in self.ask("GET", "/api/status")[1].get("children", [])}
+
+    def child(self, who) -> dict:
+        return self.children().get(who, {})
+
+    def lines(self, source="") -> list:
+        return self.ask("GET", f"/api/logs?n=2000&source={source}")[1].get("lines", [])
+
+    def said(self, text, source="supervisor") -> list:
+        return [e for e in self.lines(source) if text in e["text"]]
+
+    def act(self, who, what):
+        return self.ask("POST", f"/api/accounts/{who}/{what}")[1]
+
+    def listen(self):
+        from websockets.sync.client import connect
+        ws = connect(f"ws://127.0.0.1:{self.port}/api/ws", proxy=None)
+
+        def run():
+            try:
+                for text in ws:
+                    self.heard.append(json.loads(text))
+            except Exception:
+                pass
+        threading.Thread(target=run, daemon=True).start()
+        return ws
+
+    def end(self):
+        for p in (self.proc, self.stale, self.other):
+            if p and p.poll() is None:
+                p.kill()
+        for p in (self.proc, self.stale, self.other):
+            if p:
+                p.wait()
+        self.out.close()
+
+
+def story(rust: str):
+    a = App(rust)
+    try:
+        up = until(lambda: a.child("telegram").get("state") in ("starting", "running") and a.ask("GET", "/api/_nothing")[0] == 404, 40)
+        check("the app is up with its accounts", up, (a.data.parent / "out.log").read_text(encoding="utf-8", errors="replace")[-1500:])
+        if not up:
+            return
+        ws = a.listen()
+        now = a.children()
+        check("each account that is on, in order", list(now) == ["discord_1", "discord_2", "snapchat_1", "tiktok_1", "telegram"], list(now))
+        check("one waiting for a sign-in stays stopped, and it says so", now["snapchat_1"]["state"] == "stopped" and now["snapchat_1"]["pid"] is None
+              and [e["level"] for e in a.said("Snapchat #1 was left stopped: it needs you to sign it in again on Accounts, then start it.")] == ["warn"], now["snapchat_1"])
+        check("a process a killed run left behind is ended", until(lambda: a.stale.poll() is not None) and a.said(f"Killed stale worker from a previous run (pid {a.stale.pid})"))
+        if a.other:
+            check("a program that only has its number is left alone", a.other.poll() is None and not (a.data / "ipc" / "pid_discord_9").exists())
+        check("its number is on the disk", (a.data / "ipc" / "pid_discord_1").read_text() == str(now["discord_1"]["pid"])
+              and (a.data / "ipc" / "pid_telegram_x").exists())
+        check("steady for a while, it is running", until(lambda: all(c["state"] == "running" for i, c in a.children().items() if i != "snapchat_1")), a.children())
+        c = a.child("discord_1")
+        check("what the page is told of it", {**c, "pid": 0, "uptime": 0} == {
+            "id": "discord_1", "role": "discord", "account": 1, "label": "Discord #1", "state": "running", "pid": 0, "restarts": 0,
+            "uptime": 0, "retry_in": None, "gave_up": False} and c["uptime"] >= 1, c)
+
+        print("  -- what it says")
+        own = [(e["level"], e["text"]) for e in a.lines("discord_1")]
+        check("its lines, without the colours, each with its kind", ("recv", "← hello, é 🙂, from discord_1") in own and ("info", "discord_1 has a complaint") in own, own)
+        check("it knows whose it is, and not the secret of the two halves", ("info", "child 1, secret None, here True") in own, own)
+        check("its thinking is one entry", ("think", "Thinking (made-up)\none\ntwo") in own, own)
+        check("what it says to the app is no line", not any("MODEL" in t or "CHAT" in t or not t for _, t in own), own)
+        both = a.lines()
+        check("the app's own lines are among them, once", len([e for e in both if e["text"] == f"Web UI on {a.url}"]) == 1, [e["text"] for e in both if e["source"] == "supervisor"])
+        check("in the order they came", [e["ts"] for e in both] == sorted(e["ts"] for e in both) and set(both[0]) == {"ts", "time", "source", "level", "text"})
+        kept = [json.loads(x) for x in (a.data / "logs" / "app.jsonl").read_text(encoding="utf-8").splitlines()]
+        check("and all of them are on the disk", sorted((e["source"], e["text"]) for e in kept)[:len(both)] and
+              {(e["source"], e["text"]) for e in both} <= {(e["source"], e["text"]) for e in kept} and len(kept) - len(both) < 5, (len(kept), len(both)))
+        check("the last few of them", a.ask("GET", "/api/logs?n=2")[1]["lines"] == a.lines()[-2:] and a.ask("GET", "/api/logs?n=x")[0] == 422)
+
+        print("  -- stopping and starting")
+        old = a.child("discord_1")["pid"]
+        check("asked to stop, it logs out", a.act("discord_1", "stop") == {"ok": True, "clean": True} and not alive(old))
+        check("and it says so", a.said("Discord #1 stopped (logged out cleanly)") and a.child("discord_1")["state"] == "stopped" and a.child("discord_1")["uptime"] == 0)
+        check("its number is gone from the disk", not (a.data / "ipc" / "pid_discord_1").exists())
+        time.sleep(0.8)
+        check("it stays stopped", a.child("discord_1")["state"] == "stopped")
+        a.heard.clear()
+        check("started again", a.act("discord_1", "start") == {"ok": True, "state": "starting"} and a.child("discord_1")["pid"] not in (old, None))
+        check("twice is no matter", a.act("discord_1", "start") == {"ok": True, "state": "running"})
+        events = lambda: {e["kind"]: e["event"] for e in list(a.heard) if e["source"] == "_event" and e["event"].get("target") == "discord_1"}  # noqa: E731
+        until(lambda: len(events()) == 4)
+        check("an open page hears what happens as it does", events() == {
+            "model": {"model": "made-up", "target": "discord_1"}, "work": {"on": True, "target": "discord_1"},
+            "use": {"key": "bot.prefix", "target": "discord_1"}, "chat": {"t": "typing", "uid": "42", "at": 1, "target": "discord_1"}}, events())
+        check("and the log as it is written", any(e["text"].startswith("Discord #1 started (pid ") for e in list(a.heard)))
+        a.play("discord_2", "deaf")
+        a.act("discord_2", "restart")
+        until(lambda: a.child("discord_2")["state"] == "running")
+        old = a.child("discord_2")["pid"]
+        began = time.monotonic()
+        check("one that won't log out is ended", a.act("discord_2", "stop") == {"ok": True, "clean": False} and not alive(old) and a.said("Discord #2 stopped (forced)"))
+        check("after the time it had for it", 2.8 < time.monotonic() - began < 7, time.monotonic() - began)
+        a.play("discord_2")
+        a.act("discord_2", "start")
+        check("an account there is not", a.act("discord_7", "start") == {"ok": False, "reason": "unknown child discord_7"}
+              == a.act("discord_7", "stop"), a.act("discord_7", "stop"))
+        check("the services' own names", a.ask("POST", "/api/services/telegram/restart")[1] == {"ok": True, "state": "starting"}
+              and a.ask("POST", "/api/services/webui/stop")[1]["ok"] is False and a.ask("POST", "/api/services/telegram/dance") == (400, {"detail": "unknown action dance"}))
+
+        print("  -- asking it something")
+        check("it answers", a.act("discord_1", "pause") == {"ok": True, "did": "pause", "who": "discord_1"})
+        check("and how it is", a.ask("GET", "/api/accounts/tiktok_1/details")[1] == {"live": True, "ok": True, "did": "get_status", "who": "tiktok_1"})
+        check("one that isn't there", a.ask("POST", "/api/accounts/tiktok_5/wipe") == (404, {"detail": "unknown account"}))
+        got = a.ask("POST", "/api/services/kill_switch/now")[1]
+        check("all of them at once", sorted(r["who"] for r in got["results"]) == ["discord_1", "discord_2", "tiktok_1"], got)
+
+        print("  -- crashing")
+        old = a.child("discord_1")["pid"]
+        kill(old)
+        check("killed from outside, it starts again by itself", until(lambda: a.child("discord_1")["pid"] not in (old, None) and a.child("discord_1")["state"] in ("starting", "running"))
+              and a.said(f"Discord #1 exited (code {1 if WINDOWS else -9}), restart #1/10 in 0s"), [e["text"] for e in a.said("exited")])
+        a.play("tiktok_1", "crash 3")
+        a.act("tiktok_1", "restart")
+        seen = until(lambda: (lambda c: c if c["state"] == "crashing" else None)(a.child("tiktok_1")))
+        check("one that crashes says when it is tried again", bool(seen) and seen["retry_in"] in (0, 1) and seen["restarts"] >= 1 and seen["gave_up"] is False, seen)
+        gone = until(lambda: (lambda c: c if c["gave_up"] else None)(a.child("tiktok_1")), 30)
+        check("eleven in a row and it is left stopped", bool(gone) and gone["state"] == "stopped" and gone["restarts"] == 11 and a.said("TikTok #1 crashed 11 times, giving up."), gone)
+        check("it was counted", len(a.said("TikTok #1 exited (code 3), restart #")) == 10)
+        card = next(c for c in a.ask("GET", "/api/accounts")[1]["accounts"] if c["id"] == "tiktok_1")
+        check("its card has the error itself", card["last_error"]["text"] == "ValueError: made up", card)
+        check("a last line with no end is not lost", a.said("and no end to the last line", "tiktok_1"))
+        a.play("tiktok_1")
+        a.act("tiktok_1", "start")
+        alerts = until(lambda: (lambda f: f.exists() and [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()])(a.data / "play" / "alerts.jsonl"))
+        check("the control bot has something to tell, twice", [p["title"] for w, p in alerts or [] if w == "tiktok_1"] == ["TikTok #1 keeps restarting", "TikTok #1 stopped"]
+              and alerts[0][1]["kind"] == "crash", alerts)
+        kill(a.child("tiktok_1")["pid"])
+        check("started by hand, its crashes are counted afresh", until(lambda: a.child("tiktok_1")["restarts"] == 1), a.child("tiktok_1"))
+        a.play("discord_2", "crash 4")
+        a.act("discord_2", "restart")
+        until(lambda: a.child("discord_2")["state"] == "stopped")
+        time.sleep(1)
+        check("one whose login is refused is not tried again", a.child("discord_2")["state"] == "stopped" and a.child("discord_2")["gave_up"] is False and len(a.said("Discord #2 needs you to sign it in again.")) == 1)
+        marked = lambda: json.loads((a.data / "needs_sign_in.json").read_text(encoding="utf-8"))  # noqa: E731
+        check("and that is remembered", marked() == ["discord_2", "snapchat_1"], marked())
+        a.play("discord_2")
+        a.act("discord_2", "start")
+        check("until a person starts it", marked() == ["snapchat_1"], marked())
+
+        print("  -- the socials' switches")
+        a.ask("POST", "/api/config/field", {"key": "tiktok.enabled", "value": False})
+        check("one switched off stops its accounts", until(lambda: "tiktok_1" not in a.children() and a.said("Socials switched: stopped tiktok_1")), list(a.children()))
+        check("which are shown nowhere", not any(c["platform"] == "tiktok" for c in a.ask("GET", "/api/accounts")[1]["accounts"]))
+        before = a.child("telegram")["pid"]
+        a.ask("POST", "/api/config/field", {"key": "tiktok.enabled", "value": True})
+        check("switched on again, they are back", until(lambda: a.child("tiktok_1").get("state") in ("starting", "running") and a.said("Socials switched: started tiktok_1")), a.child("tiktok_1"))
+        check("and the control bot starts again, to count them", until(lambda: a.child("telegram")["pid"] not in (before, None)))
+        check("the settings are as they were", yaml.safe_load((a.data / "config" / "config.yaml").read_text(encoding="utf-8"))["tiktok"]["enabled"] is True)
+
+        print("  -- an account taken out")
+        a.ask("DELETE", "/api/accounts/slots/discord/2")
+        check("it stops", until(lambda: a.child("discord_2")["state"] == "stopped"))
+        check("and is not there any more", a.act("discord_2", "pause") == {"detail": "unknown account"} and [c["id"] for c in a.ask("GET", "/api/accounts")[1]["accounts"]]
+              == ["discord_1", "snapchat_1", "tiktok_1", "telegram"], a.ask("GET", "/api/accounts")[1])
+
+        if rust:
+            print("  -- the Rust half killed")
+            a.act("tiktok_1", "stop")
+            until(lambda: a.child("telegram")["state"] == "running")
+            half = next(int(p.name) for p in Path("/proc").iterdir() if p.name.isdigit() and (p / "cmdline").exists()
+                        and (p / "cmdline").read_bytes().split(b"\0")[0] == rust.encode() and f"\0{a.port}\0".encode() in (p / "cmdline").read_bytes()) if not WINDOWS else \
+                int(subprocess.run(["powershell", "-NoProfile", "-Command", f"(Get-CimInstance Win32_Process -Filter \"Name='llmselfbot.exe'\" | Where-Object CommandLine -like '*{a.port}*').ProcessId"],
+                                   capture_output=True, text=True).stdout.split()[0])
+            old = a.child("discord_1")["pid"]
+            kill(half)
+            check("it is started again, and the accounts with it", until(lambda: a.child("discord_1").get("state") in ("starting", "running") and a.child("discord_1")["pid"] != old, 30), a.children())
+            check("the ones from before are gone, not there twice", until(lambda: not alive(old)))
+            check("one that was stopped stays stopped", a.child("tiktok_1").get("state", "stopped") == "stopped" and a.child("snapchat_1")["state"] == "stopped", a.child("tiktok_1"))
+            check("the panel is whole again", a.ask("GET", "/api/prefs")[0] == 200 and a.ask("GET", "/api/_nothing")[0] == 404
+                  and a.said("The Rust half stopped by itself.", "panel"), [e["text"] for e in a.lines("panel")])
+        ws.close()
+
+        print("  -- the end")
+        pids = [c["pid"] for c in a.children().values() if c["state"] != "stopped"]
+        check("some are running", len(pids) >= 2 and all(alive(p) for p in pids), pids)
+        if rust:
+            # Not even asked: the app itself is killed. (Without a Rust half they are left behind for the next run to end.)
+            a.proc.kill()
+            a.proc.wait()
+        else:
+            a.proc.stdin.write(b"quit\n")
+            a.proc.stdin.flush()
+            check("the app ends", until(lambda: a.proc.poll() is not None, 20))
+        check("and its accounts with it", until(lambda: not any(alive(p) for p in pids), 15))
+        with socket.socket() as s:
+            check("and its port is free", until(lambda: s.connect_ex(("127.0.0.1", a.port)) != 0, 5))
+        if rust:
+            last = (a.data / "logs" / "app.jsonl").read_text(encoding="utf-8")
+            check("they logged out first", until(lambda: "Discord #1 stopped (logged out cleanly)" in (a.data / "logs" / "app.jsonl").read_text(encoding="utf-8").rsplit("stopped by itself", 1)[-1], 5), last[-500:])
+    finally:
+        a.end()
+
+
+def quit_with(rust: str):
+    """Quit the way the tray does it, with the Rust half there."""
+    a = App(rust)
+    try:
+        until(lambda: a.child("telegram").get("state") == "running", 40)
+        pids = [c["pid"] for c in a.children().values() if c["state"] != "stopped"]
+        began = time.monotonic()
+        a.proc.stdin.write(b"quit\n")
+        a.proc.stdin.flush()
+        check("the app ends", len(pids) == 4 and until(lambda: a.proc.poll() is not None, 20), pids)
+        check("all at once, not one after another", time.monotonic() - began < 4, time.monotonic() - began)
+        check("and its accounts with it", until(lambda: not any(alive(p) for p in pids), 5))
+        with socket.socket() as s:
+            check("and its port is free", until(lambda: s.connect_ex(("127.0.0.1", a.port)) != 0, 5))
+        log = (a.data / "logs" / "app.jsonl").read_text(encoding="utf-8")
+        check("each stopped once, and logged out", log.count("(logged out cleanly)") == 3 and log.count("Telegram stopped (forced)") == 1, log[-900:])
+    finally:
+        a.end()
+
+
+exe = os.environ.get("LLMSELFBOT_RUST", "")
+exe = str(ROOT / "rust" / "target" / "release" / ("llmselfbot.exe" if WINDOWS else "llmselfbot")) if exe in ("", "1") else exe
+which = sys.argv[1:] or ["python", "rust"]
+if "python" in which:
+    print("== looked after by Python ==")
+    story("")
+if "rust" in which:
+    if Path(exe).is_file():
+        print("== looked after by the Rust half ==")
+        story(exe)
+        quit_with(exe)
+    elif os.environ.get("RUST_REQUIRED") == "1":
+        check(f"the Rust half is at {exe}", False)
+    else:
+        print("  SKIP  the Rust half: cargo build --release in rust/ makes it")
+print(f"\n{passed} passed, {failed} failed")
+sys.exit(1 if failed else 0)

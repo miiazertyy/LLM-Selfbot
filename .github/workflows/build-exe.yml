@@ -123,8 +123,10 @@ jobs:
       - name: Call Bot is in both
         shell: bash
         run: |
-          test -s dist/LLMSelfbot/_internal/callbot/callbot.exe
-          pyi-archive_viewer -l dist/onefile/LLMSelfbot.exe | grep -i "callbot.callbot.exe"
+          test -s dist/LLMSelfbot/_internal/callbot/callbot.exe || { echo "::error::not in the installed one"; exit 1; }
+          # The list shows a backslash as two.
+          pyi-archive_viewer -l dist/onefile/LLMSelfbot.exe > listed.txt
+          grep -iE 'callbot[\\/]+callbot\.exe' listed.txt || { echo "::error::not in the portable one"; exit 1; }
 
       - name: Build installer
         shell: pwsh
