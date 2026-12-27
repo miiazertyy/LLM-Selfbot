@@ -11,8 +11,10 @@ pub fn outputs() -> Vec<String> {
 
 fn name(d: &cpal::Device) -> Option<String> { d.description().ok().map(|d| d.name().to_string()) }
 
+/// What went wrong, in words.
+fn plain(e: cpal::Error) -> String { if e.kind() == cpal::ErrorKind::DeviceBusy { "another app keeps that speaker for itself".into() } else { e.to_string() } }
 fn find(want: &str) -> Result<cpal::Device, String> {
-    let mut all = cpal::default_host().output_devices().map_err(|e| e.to_string())?;
+    let mut all = cpal::default_host().output_devices().map_err(plain)?;
     all.find(|d| name(d).as_deref() == Some(want)).ok_or_else(|| format!("can't find “{want}”. Pick another one in Sound."))
 }
 
@@ -67,14 +69,14 @@ impl Down {
 /// Hears whatever plays on a speaker. Windows sends nothing while it's silent.
 pub fn listen(want: &str, tx: Sender<Vec<f32>>, broken: Arc<AtomicBool>, on_level: impl Fn(f32) + Send + 'static) -> Result<(cpal::Stream, u32), String> {
     let dev = find(want)?;
-    let cfg = dev.default_output_config().map_err(|e| e.to_string())?.config();
+    let cfg = dev.default_output_config().map_err(plain)?.config();
     let (ch, rate) = (cfg.channels as usize, cfg.sample_rate);
     let stream = dev.build_input_stream(cfg, move |x: &[f32], _: &_| {
         let mono: Vec<f32> = x.chunks_exact(ch).map(|f| f.iter().sum::<f32>() / ch as f32).collect();
         on_level(rms(&mono));
         let _ = tx.send(mono);
-    }, move |e| if is_fatal(&e) { broken.store(true, Relaxed) }, None).map_err(|e| e.to_string())?;
-    stream.play().map_err(|e| e.to_string())?;
+    }, move |e| if is_fatal(&e) { broken.store(true, Relaxed) }, None).map_err(plain)?;
+    stream.play().map_err(plain)?;
     Ok((stream, rate))
 }
 
@@ -87,7 +89,7 @@ impl Player {
     /// `to: None` plays on your own default speakers.
     pub fn start(samples: &[f32], rate: u32, to: Option<&str>, gain: f32, on_level: impl Fn(f32) + Send + 'static) -> Result<Self, String> {
         let dev = match to { Some(n) => find(n)?, None => cpal::default_host().default_output_device().ok_or("no speakers found")? };
-        let cfg = dev.default_output_config().map_err(|e| e.to_string())?.config();
+        let cfg = dev.default_output_config().map_err(plain)?.config();
         let (ch, out_rate) = (cfg.channels as usize, cfg.sample_rate);
         let mut buf = vec![0.0; out_rate as usize / 5];
         let state = Arc::new(Playing { pos: AtomicUsize::new(0), len: AtomicUsize::new(buf.len()), gain: AtomicU32::new(gain.to_bits()), broken: AtomicBool::new(false) });
@@ -101,10 +103,10 @@ impl Player {
             on_level(rms(part));
             for (i, frame) in out.chunks_exact_mut(ch).enumerate() { frame.fill((part.get(i).unwrap_or(&0.0) * g).clamp(-1.0, 1.0)) }
             st.pos.store((p + n).min(buf.len()), Relaxed); // waits here if the next sentence isn't ready
-        }, move |e| if is_fatal(&e) { er.broken.store(true, Relaxed) }, None).map_err(|e| e.to_string())?;
+        }, move |e| if is_fatal(&e) { er.broken.store(true, Relaxed) }, None).map_err(plain)?;
         let me = Self { _stream: stream, state, more, out_rate };
         me.add(samples, rate);
-        me._stream.play().map_err(|e| e.to_string())?;
+        me._stream.play().map_err(plain)?;
         Ok(me)
     }
     /// Queues more sound right after what's already playing, with a short breath.

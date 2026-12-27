@@ -1,9 +1,15 @@
-//! For GitHub's Windows: picks two different virtual speakers for the call tests, and prints them as settings.
+//! For GitHub's Windows: finds the two virtual speakers of the call tests, and prints them as settings.
+use callbot::audio;
 fn main() {
-    let all = callbot::audio::outputs();
-    eprintln!("speakers: {all:?}\nthe app would pick: {:?}", callbot::audio::pick(&all));
-    // One cable has two ways in, and Windows mixes each by itself, so what goes into one isn't heard on the other.
-    let mut cables = all.iter().filter(|o| o.ends_with("(VB-Audio Virtual Cable)"));
-    let (one, two) = (cables.next().expect("a virtual cable"), cables.next().expect("its second way in"));
-    println!("CALLBOT_EARS={one}\nCALLBOT_MOUTH={two}");
+    let t = std::time::Instant::now();
+    let (all, found) = loop { // the second one takes a moment to show up
+        let all = audio::outputs();
+        let find = |name: &str| all.iter().find(|o| o.ends_with(name)).cloned();
+        let found = find("(VB-Audio Virtual Cable)").zip(find("(Scream (WDM))"));
+        if found.is_some() || t.elapsed().as_secs() > 20 { break (all, found) }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    };
+    eprintln!("speakers: {all:?}\nthe app would pick: {:?}", audio::pick(&all));
+    let (ears, mouth) = found.expect("two virtual speakers");
+    println!("CALLBOT_EARS={ears}\nCALLBOT_MOUTH={mouth}");
 }

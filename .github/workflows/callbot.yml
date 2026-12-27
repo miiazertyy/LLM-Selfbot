@@ -38,9 +38,6 @@ jobs:
             run: cargo test --locked --lib
           - name: exe
             run: cargo build --locked --release
-          # Once, to see which is better. Taken out again after.
-          - name: exe small
-            run: cargo build --locked --release --config 'profile.release.opt-level="s"'
     defaults:
       run:
         shell: bash
@@ -72,7 +69,7 @@ jobs:
         run: ${{ matrix.run }}
 
       - name: Name it
-        if: startsWith(matrix.name, 'exe')
+        if: matrix.name == 'exe'
         run: |
           mkdir out
           cp target/release/callbot.exe "out/Call Bot.exe"
@@ -87,7 +84,7 @@ jobs:
           path: callbot/out/Call Bot.exe
           if-no-files-found: error
 
-  # Real calls, on two virtual cables, with stand-ins for Discord and OpenCode (examples/discord.rs and opencode.rs).
+  # Real calls, on two virtual speakers, with stand-ins for Discord and OpenCode (examples/discord.rs and opencode.rs).
   call-tests-build:
     name: call tests, build
     runs-on: windows-latest
@@ -168,6 +165,8 @@ jobs:
         shell: bash
     env:
       MESA: 26.0.3
+      GALLIUM_DRIVER: llvmpipe
+      SCREAM_SHA256: FA33E25F9A46C61E4E0CD83362C51C3D2A45C6FE4091AAD7507E240E40F1A520
     steps:
       - name: The tests
         uses: actions/download-artifact@v6
@@ -177,6 +176,23 @@ jobs:
       # At the commit I read
       - name: A virtual cable
         uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
+
+      # A second one: only one of a cable's two speakers can be used at a time. Scream is open source, but the
+      # certificate it was signed with has run out, so this machine signs it again for itself and is then thrown away.
+      - name: And a second speaker
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Invoke-WebRequest "https://github.com/duncanthrax/scream/releases/download/4.0/Scream4.0.zip" -OutFile scream.zip -MaximumRetryCount 5 -RetryIntervalSec 3
+          if ((Get-FileHash scream.zip).Hash -ne $env:SCREAM_SHA256) { throw "not the Scream I know" }
+          Expand-Archive scream.zip scream
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Call tests" -CertStoreLocation Cert:\LocalMachine\My
+          Export-Certificate $cert -FilePath tests.cer | Out-Null
+          foreach ($store in "Root", "TrustedPublisher") { Import-Certificate tests.cer -CertStoreLocation "Cert:\LocalMachine\$store" | Out-Null }
+          $driver = "scream\Install\driver\x64"
+          Set-AuthenticodeSignature "$driver\scream.cat" $cert -HashAlgorithm SHA256 | Format-List Status, StatusMessage
+          & scream\Install\helpers\devcon-x64.exe install "$driver\Scream.inf" *Scream
+          Get-PnpDevice -Class MEDIA, AudioEndpoint | Format-Table -AutoSize Status, Class, FriendlyName
 
       - name: Its ears and voices
         uses: actions/cache/restore@v5
@@ -202,6 +218,11 @@ jobs:
           code=0; ${{ matrix.run }} | tee log.txt || code=$?
           { echo "### ${{ matrix.name }}"; echo; cat log.txt; } >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
+
+      - name: What Windows says about it
+        if: failure()
+        shell: pwsh
+        run: Get-WinEvent -LogName Application -MaxEvents 60 | Where-Object ProviderName -in "Application Error", "Windows Error Reporting", "Application Hang" | Format-List TimeCreated, Message
 
       - name: Pictures
         if: always() && matrix.name == 'window'
