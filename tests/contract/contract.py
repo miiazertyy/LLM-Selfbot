@@ -19,6 +19,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -31,10 +32,19 @@ sys.path.insert(0, str(HERE))
 from cases import GROUPS, make_data  # noqa: E402
 
 
+_given, _giving = set(), threading.Lock()
+
+
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """One nobody has, and never the same twice: groups run side by side, and one of them would talk to another's app."""
+    with _giving:
+        while True:
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", 0))
+                port = s.getsockname()[1]
+            if port not in _given:
+                _given.add(port)
+                return port
 
 
 def environment(data: Path) -> dict:
@@ -53,7 +63,7 @@ class Running:
     """A panel on a data folder: Python's, or Rust's with Python's behind it."""
 
     def __init__(self, data: Path, rust: str = ""):
-        self.data, self.procs = data, []
+        self.data, self.procs, self.logs = data, [], []
         port = free_port()
         env = environment(data)
         self._start([sys.executable, str(HERE / "panel.py"), str(port)], env, port)
@@ -65,6 +75,7 @@ class Running:
 
     def _start(self, cmd, env, port):
         log = open(self.data.parent / f"{self.data.name}-{len(self.procs)}.log", "wb")
+        self.logs.append(Path(log.name))
         p = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log, stdin=subprocess.PIPE)
         self.procs.append(p)
         for _ in range(600):
@@ -77,6 +88,11 @@ class Running:
                 time.sleep(0.05)
         self.stop()
         raise SystemExit(f"{cmd[0]} did not start: {Path(log.name).read_text(encoding='utf-8', errors='replace')[-1500:]}")
+
+    def said(self) -> str:
+        """Whether each still runs, and the end of what it wrote."""
+        return "\n".join(f"{log.name}, {'running' if p.poll() is None else f'ended with {p.poll()}'}: "
+                         + log.read_text(encoding="utf-8", errors="replace")[-1500:] for p, log in zip(self.procs, self.logs))
 
     def stop(self):
         for p in reversed(self.procs):
@@ -172,7 +188,10 @@ def tell(group: str, rust: str = "") -> list:
         try:
             out = []
             for c in GROUPS[group]["cases"]:
-                got = ask(on.url, c.get("method", "GET"), c["path"], c.get("send"), c.get("headers"))
+                try:
+                    got = ask(on.url, c.get("method", "GET"), c["path"], c.get("send"), c.get("headers"))
+                except OSError as e:
+                    raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
                 out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": c["send"]} if "send" in c else {}),
                             **answer(got, data, c)})
         finally:
