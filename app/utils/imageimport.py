@@ -1,4 +1,4 @@
-"""Turning whatever someone drops into a sendable picture. People have their selfies in a folder, or a zip straight off a phone, in every format a camera or a screenshot tool produces. The bot can only send a handful of those, so anything else has to be converted rather than refused. Two rules shape the whole module: if a file is already something the bot can send, it is written through untouched (re-encoding a JPEG loses quality for nothing, and re-encoding a GIF loses the animation), otherwise it is converted, preferring PNG, falling back to JPEG when the PNG comes out too large to attach. Nothing here trusts the names inside a zip: entries are read by handle and saved under a name this module generates, so a member called "../../.env" is just a picture called IMG_7.png."""
+"""Turning whatever someone drops into a sendable picture. People have their selfies in a folder, or a zip straight off a phone, in every format a camera or a screenshot tool produces. The bot can only send a handful of those, so anything else has to be converted rather than refused. Two rules shape the whole module: if a file is already something the bot can send, it is written through untouched (re-encoding a JPEG loses quality for nothing, and re-encoding a GIF loses the animation), otherwise it is converted: a photo to JPEG, anything else to PNG, or JPEG when the PNG comes out too large to attach. Nothing here trusts the names inside a zip: entries are read by handle and saved under a name this module generates, so a member called "../../.env" is just a picture called IMG_7.png."""
 
 import io
 import os
@@ -54,7 +54,7 @@ def convert(data: bytes, filename: str = "") -> tuple[bytes, str, str]:
         img = Image.open(io.BytesIO(data))
         img.load()
     except Exception as exc:
-        raise ValueError(f"not an image ({type(exc).__name__})") from exc
+        raise ValueError("not an image, or not one that can be read") from exc
 
     ext = os.path.splitext(filename or "")[1].lower()
     fmt = (img.format or "").upper()
@@ -89,26 +89,31 @@ def convert(data: bytes, filename: str = "") -> tuple[bytes, str, str]:
     if oversized:
         note = (note + ", " if note else "") + f"scaled to {img.width}x{img.height}"
 
-    # PNG first: lossless, and keeps transparency for stickers and screenshots.
+    # Which red its red is: a phone's photo looks dull without it.
+    colours = img.info.get("icc_profile") if img.mode in ("RGB", "RGBA", "P", "PA") else None
     flat = img.convert("RGBA") if img.mode in ("RGBA", "LA", "P", "PA") else img.convert("RGB")
-    out = io.BytesIO()
-    flat.save(out, format="PNG", optimize=True)
-    if out.tell() <= TARGET_MAX_BYTES:
-        return out.getvalue(), ".png", note
+    # PNG first: lossless, and keeps transparency for stickers and screenshots. Not for what was packed as a photo before:
+    # it took 15 s to find out that a phone's is too big as one.
+    photo = fmt in ("JPEG", "MPO", "HEIF", "AVIF") and flat.mode == "RGB"
+    if not photo:
+        out = io.BytesIO()
+        flat.save(out, format="PNG", optimize=True, icc_profile=colours)
+        if out.tell() <= TARGET_MAX_BYTES:
+            return out.getvalue(), ".png", note
 
-    # A photograph makes a huge PNG. JPEG is the right answer for those, so transparency is flattened onto white rather than turning black.
+    # Transparency is flattened onto white rather than turning black.
     if flat.mode == "RGBA":
         from PIL import Image as _Image
         bg = _Image.new("RGB", flat.size, (255, 255, 255))
         bg.paste(flat, mask=flat.split()[-1])
         flat = bg
-    else:
-        flat = flat.convert("RGB")
 
     for quality in (88, 75, 60):
         out = io.BytesIO()
-        flat.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
+        flat.save(out, format="JPEG", quality=quality, optimize=True, progressive=True, icc_profile=colours)
         if out.tell() <= TARGET_MAX_BYTES:
+            if photo and quality == 88:
+                return out.getvalue(), ".jpg", note
             return out.getvalue(), ".jpg", (note + ", " if note else "") + "compressed to fit"
 
     # Still too big at low quality: shrink until it fits.
@@ -116,7 +121,7 @@ def convert(data: bytes, filename: str = "") -> tuple[bytes, str, str]:
     for _ in range(4):
         shrunk = shrunk.resize((max(1, shrunk.width // 2), max(1, shrunk.height // 2)))
         out = io.BytesIO()
-        shrunk.save(out, format="JPEG", quality=80, optimize=True, progressive=True)
+        shrunk.save(out, format="JPEG", quality=80, optimize=True, progressive=True, icc_profile=colours)
         if out.tell() <= TARGET_MAX_BYTES:
             return out.getvalue(), ".jpg", (note + ", " if note else "") + "resized to fit"
     raise ValueError("image is too large to send even after resizing")

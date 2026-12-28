@@ -176,6 +176,31 @@ finally:
     ai.load_config = real_load
     os.environ.update(saved_env)
 
+print("\n== with no model at all ==")
+# An account that starts without one ends there. The panel asks too (a zip of pictures, trying a voice), and ending it
+# took every page down.
+saved_env = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith("GROQ_API_KEY")}
+saved, ai._initialised, real_init = ai._initialised, False, ai.init_ai
+
+
+def no_model():
+    raise SystemExit(1)
+
+
+ai.init_ai = no_model
+try:
+    try:
+        ai.groq_key_count()
+        said = ""
+    except RuntimeError as e:
+        said = str(e)
+    except SystemExit:
+        said = "it ended"
+    check("whoever asks is told, and the program goes on", said == "No model is set up yet. Add one under Settings > Models.", said)
+finally:
+    ai.init_ai, ai._initialised = real_init, saved
+    os.environ.update(saved_env)
+
 print("\n== what local cannot do says so ==")
 import asyncio
 

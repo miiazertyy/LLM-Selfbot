@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, looks, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, looks, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub health: health::Last }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub health: health::Last }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -88,8 +88,8 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
             spawn_blocking(move || appearance::file(&app.paths, &k)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
         }
         ["appearance", kind @ ("background" | "font")] if m == Method::DELETE => { let k = kind.to_string(); ask.run(move |a| appearance::remove(&a.paths, &k)).await }
-        ["appearance", "font"] if post => match appearance::sent(r).await {
-            Ok((name, data)) => ask.run(move |a| appearance::set_font(&a.paths, &name, data.as_deref())).await,
+        ["appearance", kind @ ("background" | "font")] if post => match appearance::sent(r).await {
+            Ok((name, data)) => { let font = kind == "font"; ask.run(move |a| if font { appearance::set_font(&a.paths, &name, data.as_deref()) } else { appearance::set_background(&a.paths, &name, data) }).await }
             Err(e) => reply::answer(Err(e), false),
         },
         ["providers"] if get => { let who = asked(&r, "persona"); ask.run(move |a| models::page(&a.paths, &who)).await }
@@ -143,7 +143,7 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         ["personas", id, "text"] if get => { let id = id.to_string(); ask.run(move |a| cast::text(&a.paths, &id)).await }
         ["personas", id, "text"] if post && app.backend.can_tell() => { let id = id.to_string(); ask.body(r, move |a, b| cast::set_text(&a.paths, &w, &id, b)).await }
         ["personas", id, "avatar"] if get => { let (app, id) = (app.clone(), id.to_string()); spawn_blocking(move || cast::face(&app.paths, &id)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()) }
-        ["personas", id, "avatar"] if post => cast::set_face(app, from, id, r).await,
+        ["personas", id, "avatar"] if post => ask.finish(Ok(cast::set_face(app.paths.clone(), id.to_string(), r).await)).await,
         ["personas", id, "avatar"] if r.method() == Method::DELETE => { let id = id.to_string(); ask.run(move |a| cast::remove_face(&a.paths, &id)).await }
         ["personas", id, "settings", ref key @ ..] if r.method() == Method::DELETE && !key.is_empty() && app.backend.can_tell() => {
             let (id, key) = (id.to_string(), named(&key.join("/")));
@@ -211,6 +211,12 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             ask.finish(got).await
         }
         ["pictures"] if get => { let who = asked(&r, "persona"); ask.run(move |a| gallery::list(&a.paths, &gallery::whose(&a.paths, &who)?)).await }
+        // Spawned, as below: a page that is closed in the middle of it leaves nothing half done.
+        ["pictures"] if post => { let (who, got) = (asked(&r, "persona"), adding::receive(&app.paths, r).await); ask.finish(tokio::spawn(own.adding.clone().add(who, got)).await).await }
+        ["pictures", "status"] if get => { let (who, on) = (asked(&r, "persona"), own.adding.clone()); ask.run(move |a| gallery::whose(&a.paths, &who).map(|_| on.status().into())).await }
+        ["pictures", "describe-missing"] if post => { let who = asked(&r, "persona"); let b = sent(r).await.unwrap_or_default(); ask.finish(Ok(own.adding.clone().missing(who, py::truthy(&b["long"])).await)).await }
+        ["pictures", "auto-look"] if post => ask.finish(Ok(own.adding.clone().dress_all(asked(&r, "persona")).await)).await,
+        ["pictures", name, "analyse"] if post => { let (who, name, id) = (asked(&r, "persona"), named(name), asked(&r, "id")); ask.finish(tokio::spawn(own.adding.clone().again(who, name, id)).await).await }
         ["pictures", "id", id] if get => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Whole, Part::of(r.headers())).await,
         ["pictures", "id", id, "poster"] if get => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Still, Part::of(r.headers())).await,
         ["pictures", "id", id, "thumb"] if get => match number(&r, "w", 160) { Ok(w) => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Small(w), Part::of(r.headers())).await, Err(e) => reply::answer(Err(e), false) },

@@ -644,6 +644,8 @@ _describe_task = None
 
 # Groq's limits are per key, so two keys are two separate allowances rather than one shared faster one. Describing ran strictly one picture at a time on whichever key happened to be active, only touching the others when that one hit its ceiling, so a second key did nothing for a big import except get used once the first was exhausted. One worker per key, each pinned to its own, turns them into real parallelism. Capped because the point is to use the keys, not to open an unbounded number of concurrent uploads: each call carries a base64 image.
 MAX_DESCRIBE_WORKERS = 4
+# How long its waits are, as a part of what they say: the tests' made-up providers need none.
+_PACE = 1.0
 
 
 async def _describe_worker(slot: int):
@@ -659,7 +661,7 @@ async def _describe_worker(slot: int):
             await _describe_one(slot, name)
         # Spacing keeps one key under its per minute ceiling instead of tripping it on the second picture. Each worker paces its own key, so more keys means more pictures in the same wall time, not a tighter gap on any one of them.
         if _describe_queue:
-            await asyncio.sleep(3)
+            await asyncio.sleep(3 * _PACE)
 
 
 async def _describe_one(slot: int, name: str):
@@ -677,7 +679,7 @@ async def _describe_one(slot: int, name: str):
                 if backoff:
                     _describe_state["reason"] = (
                         f"Waiting {backoff}s for the rate limit to clear.")
-                    await asyncio.sleep(backoff)
+                    await asyncio.sleep(backoff * _PACE)
                 description, reason = await _describe_file(name, client_index=slot)
                 if description or "rate" not in reason.lower():
                     break
@@ -904,16 +906,18 @@ async def _describe(name: str, data: bytes, ext: str, client_index=None, video: 
                 return "", "Nothing can look at the picture: no model is set up yet."
             if not vision_is_local():
                 return "", ("Nothing can look at the picture: no Groq key, and "
-                            "no local model set to read images.")
+                            "no other model picked for pictures under Settings > Models.")
 
-        from app.utils.ai import _create_image_completion
+        from app.utils.ai import _create_image_completion, _to_static_jpeg
         from app.utils.helpers import load_config
         from app.utils.pictures import DESCRIBE_MAX_TOKENS, clean_description, describe_messages
         await asyncio.to_thread(init_ai)
         model = load_config()["bot"].get(
             "groq_image_model", "meta-llama/llama-4-scout-17b-16e-instruct")
-        mime = "image/jpeg" if ext in (".jpg", ".jpeg") else f"image/{ext[1:]}"
-        data_url = f"data:{mime};base64,{base64.b64encode(data).decode()}"
+        if ext not in (".jpg", ".jpeg", ".png"):
+            # A GIF or a moving WebP is turned away as "invalid image data".
+            data, ext = await asyncio.to_thread(_to_static_jpeg, data), ".jpg"
+        data_url = f"data:image/{'png' if ext == '.png' else 'jpeg'};base64,{base64.b64encode(data).decode()}"
         messages = describe_messages(data_url)
         if video:
             from app.utils import videos
@@ -935,13 +939,12 @@ async def _describe(name: str, data: bytes, ext: str, client_index=None, video: 
             max_tokens=DESCRIBE_MAX_TOKENS,
             reasoning_effort="none",
         )
-        raw = (resp.choices[0].message.content or "")
-        description = clean_description(raw)
+        got = resp.choices[0].message
+        description = clean_description(got.content or "")
         if not description:
-            if raw.strip():
-                return "", (f"{model} spent its whole answer on internal reasoning "
-                            "before running out of room. Pick a different model "
-                            "under Settings, groq_image_model.")
+            if (got.content or "").strip() or getattr(got, "reasoning", None) or getattr(got, "reasoning_content", None):
+                return "", ("The model spent its whole answer thinking and ran out of room. "
+                            "Pick another one for pictures under Settings > Models.")
             return "", "The model answered with nothing."
         from app.utils.db import add_picture_description
         add_picture_description(name, description)

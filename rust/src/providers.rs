@@ -183,8 +183,11 @@ impl Known {
         self.groq_models().iter().map(|m| Entry::new("groq", m)).collect()
     }
 
+    /// Whether anyone at all can write a reply.
+    pub fn can_reply(&self) -> bool { self.replies().iter().any(|e| self.get(&e.provider).is_some_and(|p| !self.to_ask(p).is_empty())) }
+
     /// What was picked for a job, in order.
-    fn chosen(&self, job: &str) -> Vec<Entry> {
+    pub fn chosen(&self, job: &str) -> Vec<Entry> {
         let raw = self.bot(&format!("models.{job}"));
         let mut out: Vec<Entry> = Vec::new();
         for mut e in raw.as_array().map_or(std::slice::from_ref(raw), Vec::as_slice).iter().filter_map(|r| self.entry(r)) {
@@ -280,6 +283,8 @@ pub fn rest(p: &Provider, key: &str, secs: f64) {
 }
 
 /// Every key is worth asking again.
+/// Whether this key is left alone for now.
+pub fn resting(p: &Provider, key: &str) -> bool { RESTING.lock().unwrap_or_else(|e| e.into_inner()).get(&(p.id.clone(), key.into())).is_some_and(|until| *until > Instant::now()) }
 pub fn rested() { RESTING.lock().unwrap_or_else(|e| e.into_inner()).clear() }
 
 /// What a model can be used for, as far as its name says: generously towards chat, because a text model wrongly hidden from

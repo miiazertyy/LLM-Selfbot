@@ -70,7 +70,7 @@ def environment(data: Path, web: str = "", near: bool = False) -> dict:
     return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
             "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret",
             # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
-            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
+            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", "LLMSELFBOT_WAITS": "0.01", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
             # Never a real account.
             "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")]),
             **({"LLMSELFBOT_MACHINE": MACHINE, "PATH": str(data.parent / "programs"), "HOME": str(data.parent / "home"),
@@ -136,7 +136,7 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
     elif isinstance(body, tuple):
         # A form with one file in it: its field, its name, what is in it.
         data = (f'--made-up-edge\r\nContent-Disposition: form-data; name="{body[0]}"; filename="{body[1]}"\r\n'
-                f"Content-Type: application/octet-stream\r\n\r\n{body[2]}\r\n--made-up-edge--\r\n").encode()
+                "Content-Type: application/octet-stream\r\n\r\n").encode() + (body[2] if isinstance(body[2], bytes) else body[2].encode()) + b"\r\n--made-up-edge--\r\n"
         headers["content-type"] = "multipart/form-data; boundary=made-up-edge"
     elif body is not None:
         data = body.encode()
@@ -300,7 +300,7 @@ def tell(group: str, rust: str = "") -> tuple:
                         kept[f"<{name}>"] = value
                 except OSError as e:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
-                out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": f"{len(sent)} bytes" if isinstance(sent, bytes) else c["send"]} if "send" in c else {}),
+                out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": f"{len(sent)} bytes" if isinstance(sent, bytes) else list(sent[:2]) if isinstance(sent, tuple) and isinstance(sent[2], bytes) else c["send"]} if "send" in c else {}),
                             **answer(got, data, c, web.at)})
         finally:
             on.stop()
@@ -318,6 +318,14 @@ def show(value) -> list:
     return json.dumps(value, indent=1, ensure_ascii=False).split("\n")
 
 
+def alike(a: str, b: str) -> bool:
+    """The same picture for a model, by its colours in eighths: one that is right between two of them can go either way."""
+    if ": \"data:image/" not in a or re.sub(r"\d", "", a) != re.sub(r"\d", "", b):
+        return False
+    x, y = re.findall(r"\d+", a), re.findall(r"\d+", b)
+    return x[:-12] == y[:-12] and all(abs(int(m) - int(n)) <= 1 for m, n in zip(x[-12:], y[-12:]))
+
+
 def compare(group: str, got: list) -> list:
     kept = json.loads((ANSWERS / f"{group}.json").read_text(encoding="utf-8"))
     wrong = []
@@ -328,9 +336,12 @@ def compare(group: str, got: list) -> list:
         # Two packers never make quite the same of a picture.
         if len(a) == len(b) and all(abs(x - y) <= 12 for x, y in zip(a, b)) and a:
             g["picture"]["quarters"] = k["picture"]["quarters"]
+        was, now = show(k), show(g)
+        if len(was) == len(now):
+            now = [x if alike(x, y) else y for x, y in zip(was, now)]
         # As text, so that the order of keys counts too.
-        if show(k) != show(g):
-            d = [x for x in difflib.unified_diff(show(k), show(g), "kept", "got", lineterm="", n=1)][2:26]
+        if was != now:
+            d = [x for x in difflib.unified_diff(was, now, "kept", "got", lineterm="", n=1)][2:26]
             wrong.append(k["ask"] + "\n      " + "\n      ".join(d))
     return wrong
 

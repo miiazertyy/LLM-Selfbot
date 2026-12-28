@@ -31,6 +31,8 @@ pub struct For<'a> {
     pub hurry: bool,
     /// Asked before the job's own chain.
     pub first: Option<&'a Entry>,
+    /// Which of a provider's keys to begin with: several that work on the same thing at once each have their own.
+    pub turn: usize,
 }
 
 /// What a model said.
@@ -157,6 +159,22 @@ pub struct Ai { pub paths: Paths, logs: Arc<Logs>, learnt: Mutex<Learnt>, writin
 struct Writing<'a>(&'a AtomicUsize);
 impl Drop for Writing<'_> { fn drop(&mut self) { self.0.fetch_sub(1, Relaxed); } }
 
+/// Said when there is no one to ask for this.
+fn nobody(k: &Known, f: &For) -> Fail {
+    Fail::Nobody(match f.job {
+        "replies" => "No model is set up to write replies. Add one under Settings > Models.".into(),
+        "small" => "No model is set up for background work.".into(),
+        "web" => "No model is set up for looking things up.".into(),
+        _ if !k.can_reply() => "No model is set up yet. Add one under Settings > Models.".into(),
+        j => {
+            let mut names: Vec<String> = k.chain(j).iter().filter_map(|e| Some(k.get(&e.provider)?.name.clone())).collect();
+            names.sort();
+            names.dedup();
+            format!("{} cannot be asked (no key), and there is no Groq key to fall back to.", names.join(", "))
+        }
+    })
+}
+
 impl Ai {
     pub fn new(paths: Paths, logs: Arc<Logs>) -> Self { Ai { paths, logs, learnt: Mutex::default(), writing: AtomicUsize::new(0), count: AtomicU64::new(0), counting: Mutex::default() } }
 
@@ -249,17 +267,12 @@ impl Ai {
             }
         }
         // Too much for one of them comes first: that one can still be helped, by asking for less.
-        Err(room.or(last).unwrap_or_else(|| Fail::Nobody(match f.job {
-            "replies" => "No model is set up to write replies. Add one under Settings > Models.".into(),
-            "small" => "No model is set up for background work.".into(),
-            "web" => "No model is set up for looking things up.".into(),
-            j => {
-                let mut names: Vec<String> = k.chain(j).iter().filter_map(|e| Some(k.get(&e.provider)?.name.clone())).collect();
-                names.sort();
-                names.dedup();
-                format!("{} cannot be asked (no key), and there is no Groq key to fall back to.", names.join(", "))
-            }
-        })))
+        Err(room.or(last).unwrap_or_else(|| nobody(k, f)))
+    }
+
+    /// Why nobody can be asked at all, before anything is made ready for them.
+    pub async fn nobody_for(&self, f: &For<'_>) -> Option<Fail> {
+        match self.known(f.persona).await { Ok(k) => self.chain(&k, f).is_empty().then(|| nobody(&k, f)), Err(x) => Some(x) }
     }
 
     /// A model on this computer that failed to load: left alone, handed to Python's half to look into, and said once.
@@ -303,7 +316,9 @@ impl Ai {
             }
         }
         let Some(p) = k.get(&e.provider) else { return Err(Fail::Nobody("unknown provider".into())) };
-        let keys = k.to_ask(p);
+        let mut keys = k.to_ask(p);
+        let fresh = keys.iter().filter(|key| !providers::resting(p, key)).count();
+        if fresh > 1 { keys[..fresh].rotate_left(f.turn % fresh) }
         let mut last = None;
         for (i, key) in keys.iter().enumerate() {
             let fail = match self.with_key(k, f, p, e, key, ask).await { Ok(v) => return Ok(v), Err(x) => x };

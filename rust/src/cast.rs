@@ -1,9 +1,9 @@
 //! The personas' pages (app/web/routes/persona_routes.py): making them, giving them to accounts, and their text, face and settings.
 //! An account keeps one persona for as long as it runs, so one that is given another starts again.
-use crate::{accounts, apptools::TOOLS, appearance, clock, config, db::{self, Db}, paths::{Paths, write_whole}, personas::{self, DEFAULT, New}, pictures, proxy, py, reply::{self, Answer, Done, No, no}, web::{App, sent}, workers::Workers};
-use axum::{body::Body, extract::Request, http::{HeaderValue, StatusCode, header}, response::{IntoResponse, Response}};
+use crate::{accounts, apptools::TOOLS, appearance, clock, config, convert, db::{self, Db}, gallery::away, paths::{Paths, write_whole}, personas::{self, DEFAULT, New}, pictures, py, reply::{self, Answer, Done, No, no}, web::sent, workers::Workers};
+use axum::{extract::Request, http::{StatusCode, header}, response::{IntoResponse, Response}};
 use serde_json::{Map, Value, json};
-use std::{fs, io, net::IpAddr, sync::Arc, time::UNIX_EPOCH};
+use std::{fs, io, sync::Arc, time::UNIX_EPOCH};
 use tokio::task::{JoinSet, spawn_blocking};
 
 fn need(p: &Paths, id: &str) -> Result<(), No> { if personas::exists(p, id) { Ok(()) } else { no(404, "There is no such persona.") } }
@@ -143,23 +143,12 @@ pub fn face(p: &Paths, id: &str) -> Response {
 /// The biggest picture a face is made from.
 const MOST: usize = 30 << 20;
 
-/// Its face on the app's own pages: one of its pictures, by name, or a file that was sent. A kind of picture that can't be read
-/// here goes on to Python's half, which knows a phone's as well.
-pub async fn set_face(app: &Arc<App>, from: IpAddr, id: &str, r: Request) -> Response {
-    let (mut head, body) = r.into_parts();
-    let (p, one) = (app.paths.clone(), id.to_string());
-    let json = head.headers.get(header::CONTENT_TYPE).is_some_and(|t| t.as_bytes().starts_with(b"application/json"));
-    let r = Request::from_parts(head.clone(), body);
-    let picture = if json {
-        match sent(r).await { Ok(b) => Ok(py::text_or_empty(&b["picture"])), Err(e) => return reply::answer(Err(e), false) }
-    } else {
-        match appearance::sent(r).await {
-            Ok((_, data)) => Err(data),
-            Err(No(StatusCode::UNPROCESSABLE_ENTITY, _)) => return reply::answer(no(400, "file required"), false),
-            Err(e) => return reply::answer(Err(e), false),
-        }
+/// Its face on the app's own pages: one of its pictures, by name, or a file that was sent.
+pub async fn set_face(p: Paths, one: String, r: Request) -> Answer {
+    let picture = if r.headers().get(header::CONTENT_TYPE).is_some_and(|t| t.as_bytes().starts_with(b"application/json")) { Ok(py::text_or_empty(&sent(r).await?["picture"])) } else {
+        match appearance::sent(r).await { Ok((_, data)) => Err(data), Err(No(StatusCode::UNPROCESSABLE_ENTITY, _)) => return no(400, "file required"), Err(e) => return Err(e) }
     };
-    let done = spawn_blocking(move || {
+    away(move || {
         need(&p, &one)?;
         let unusable = || no(400, "That is not a picture that can be used.");
         let data = match picture {
@@ -168,21 +157,10 @@ pub async fn set_face(app: &Arc<App>, from: IpAddr, id: &str, r: Request) -> Res
             Err(data) => data,
         };
         let Some(data) = data.filter(|d| !d.is_empty() && d.len() <= MOST) else { return unusable() };
-        let Ok(jpeg) = pictures::face(&data) else { return Ok(Err(data)) };
+        let Ok(jpeg) = convert::read(&p, &data, 256).and_then(pictures::face) else { return unusable() };
         write_whole(&personas::avatar(&p, &one), jpeg).map_err(broke)?;
-        Ok(Ok(json!({ "ok": true, "avatar": face_at(&p, &one) })))
-    }).await.unwrap_or_else(|e| no(500, e.to_string()));
-    match done {
-        Ok(Ok(v)) => reply::answer(Ok(v.into()), false),
-        Ok(Err(data)) => {
-            const EDGE: &str = "a-picture-goes-on";
-            let form = [format!("--{EDGE}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"picture\"\r\n\r\n").as_bytes(), &data, format!("\r\n--{EDGE}--\r\n").as_bytes()].concat();
-            head.headers.remove(header::CONTENT_LENGTH);
-            head.headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("multipart/form-data; boundary=a-picture-goes-on"));
-            proxy::pass(&app.backend, from, Request::from_parts(head, Body::from(form))).await
-        }
-        Err(e) => reply::answer(Err(e), false),
-    }
+        Ok(json!({ "ok": true, "avatar": face_at(&p, &one) }).into())
+    }).await
 }
 
 pub fn remove_face(p: &Paths, id: &str) -> Answer {

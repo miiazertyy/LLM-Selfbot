@@ -249,9 +249,306 @@
   }
  },
  {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   "x.PNG"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "name": "background.jpg",
+   "size": "*"
+  }
+ },
+ {
+  "ask": "GET /api/appearance/background",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   "IMG_1.HEIC"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "name": "background.jpg",
+   "size": "*"
+  }
+ },
+ {
+  "ask": "GET /api/appearance/background",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    240,
+    320
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     224,
+     224,
+     33
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   ""
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "name": "background.png",
+   "size": "*"
+  }
+ },
+ {
+  "ask": "GET /api/appearance/background",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    4096,
+    819
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   "é"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "name": "background.webp",
+   "size": "*"
+  }
+ },
+ {
+  "ask": "GET /api/appearance/background",
+  "status": 200,
+  "type": "image/webp",
+  "picture": {
+   "kind": "WEBP",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   "a.jpg"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "could not read that image: not an image, or not one that can be read"
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   "a.jpg"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "could not read that image: not an image, or not one that can be read"
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "file",
+   "a.jpg"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that file is empty"
+  }
+ },
+ {
+  "ask": "POST /api/appearance/background",
+  "send": [
+   "other",
+   "a.jpg"
+  ],
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/appearance",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "background": {
+    "present": true,
+    "name": "background.webp",
+    "size": "*"
+   },
+   "font": {
+    "present": true,
+    "name": "font.woff",
+    "size": 7,
+    "format": "woff"
+   }
+  }
+ },
+ {
+  "ask": "DELETE /api/appearance/background",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "background": {
+    "present": false
+   }
+  }
+ },
+ {
+  "ask": "GET /api/appearance",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "background": {
+    "present": false
+   },
+   "font": {
+    "present": true,
+    "name": "font.woff",
+    "size": 7,
+    "format": "woff"
+   }
+  }
+ },
+ {
   "ask": "files",
   "files": {
-   "config/appearance/font.woff2": null
+   "config/appearance/*": [
+    "config/appearance/font.woff"
+   ]
   }
  }
 ]

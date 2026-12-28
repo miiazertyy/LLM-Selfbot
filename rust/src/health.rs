@@ -13,7 +13,7 @@ static LIMIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\(([A-Z]{3,6})\).{
 struct Event { kind: &'static str, by: String, model: String, message: String, raw: String, at: f64 }
 static EVENTS: Mutex<VecDeque<Event>> = Mutex::new(VecDeque::new());
 
-fn words(kind: &str, by: &str, fail: &Fail) -> String {
+pub fn words(kind: &str, by: &str, fail: &Fail) -> String {
     let text = fail.to_string().split_whitespace().collect::<Vec<_>>().join(" ");
     let low = text.to_lowercase();
     if kind == "rate_limit" {

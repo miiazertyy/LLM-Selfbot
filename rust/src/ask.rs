@@ -133,7 +133,7 @@ impl Box {
         let mut extra = Map::from_iter([("temperature".to_string(), json!(0.2))]);
         if native { extra.extend([("tools".to_string(), SPECS.clone()), ("tool_choice".to_string(), "auto".into())]) }
         // Someone is waiting: a limit hands over to the next key or model.
-        let f = For { job: "small", persona: "", account: "system", chat: "", hurry: true, first: first.as_ref() };
+        let f = For { job: "small", persona: "", account: "system", chat: "", hurry: true, first: first.as_ref(), turn: 0 };
         let ask = async |most| self.ai.chat(&f, messages, Some(most), extra.clone()).await.map_err(|e| e.to_string());
         let wants = |m: &Value| m["tool_calls"].as_array().is_some_and(|c| !c.is_empty());
         let mut got = ask(LENGTH).await?;

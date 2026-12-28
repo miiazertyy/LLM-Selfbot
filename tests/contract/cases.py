@@ -7,6 +7,7 @@ import re
 import time
 
 from nearby import FILES
+from sent import SENT
 
 # What a runner reads on someone's profile.
 KNOWN = {"tt_three": {"bio": "é" * 500, "followers": 12.0, "verified": True, "posts": [
@@ -256,6 +257,33 @@ def shared(**changes) -> str:
 FILMS = ("film", "short", "first", "song", "timeless", "unseen", "torn", "nothing")
 PICTURES = ["pictures.*.id", "pictures.*.size", "pictures.*.dupes.*"]
 LOGGED = ["lines.*.ts", "lines.*.time"]
+DONE = {"until": lambda s: not s["running"] and not s["looks"]["running"]}
+SEES = {"bot.groq_image_model": "talk-eyes", "bot.models": {"small": [{"provider": "mistral", "model": "talk-a"}]}}
+
+
+def put(what, name="", persona="max", **k):
+    """A file added on the Pictures page."""
+    return post(f"/api/pictures?persona={persona}", ("file", name or what.replace("_", "."), SENT[what]), **k)
+
+
+def status(**k):
+    return get("/api/pictures/status", **k)
+
+
+def told(n, **k):
+    """The last lines about the pictures in the log."""
+    return get(f"/api/logs?n={n}&source=pictures", changes=LOGGED, **k)
+
+
+def album(n, persona="max"):
+    """All that is in it by now, and each of them."""
+    return [get(f"/api/pictures?persona={persona}", changes=PICTURES, keep={f"p{i}": f"pictures.{i}.id" for i in range(n)}), *[get(f"/api/pictures/id/<p{i}>?persona={persona}", body="picture") for i in range(n)]]
+
+
+def config(key, value):
+    return post("/api/config/field", {"key": key, "value": value})
+
+
 IN_ALBUM = {n: f"pictures.{i}.id" for i, n in enumerate(("photo", "png", "webp", "side", "gif", "still", "moves", "grey", "black", "white", "clear", "tiny", "cmyk", "video"))}
 
 GROUPS = {
@@ -387,7 +415,7 @@ GROUPS = {
         *[delete(f"/api/accounts/slots/{x}", changes=["slots.*.relay"]) for x in ("discord/1", "tiktok/1", "x/1", "reddit/1", "snapchat/2", "minecraft/2", "discord/9", "discord/x", "nothing/1", "discord/2", "discord/1", "discord/1")],
         get("/api/accounts/slots", changes=["slots.*.relay"]), get("/api/accounts"), get("/api/accounts/activity", changes=["generated_at"]),
     ]},
-    "looks": {"files": ["config/appearance/font.woff2"], "cases": [
+    "looks": {"files": ["config/appearance/*"], "cases": [
         get("/api/appearance"), get("/api/appearance/font", heads=["cache-control"]), get("/api/appearance/background", heads=["cache-control"]),
         delete("/api/appearance/font"), delete("/api/appearance/other"), get("/api/appearance/font"), get("/api/appearance"),
         delete("/api/appearance/font"),
@@ -395,6 +423,8 @@ GROUPS = {
         post("/api/appearance/font", ("file", "b.woff", "another")), get("/api/appearance"),
         *[post("/api/appearance/font", f) for f in (("file", "b.woff", ""), ("file", "b.exe", "x"), ("file", ".ttf", "x"), ("other", "b.ttf", "x"))],
         post("/api/appearance/font", {"file": 1}), get("/api/appearance"),
+        *[c for w, n in (("jpg", "x.PNG"), ("side_heic", "IMG_1.HEIC"), ("wide_png", ""), ("moves_webp", "é")) for c in (post("/api/appearance/background", ("file", n, SENT[w]), changes=["size"]), get("/api/appearance/background", body="picture"))],
+        *[post("/api/appearance/background", (k, "a.jpg", SENT[w])) for k, w in (("file", "words"), ("file", "half_jpg"), ("file", "nothing"), ("other", "jpg"))], get("/api/appearance", changes=["background.size"]), delete("/api/appearance/background"), get("/api/appearance"),
     ]},
     "pictures": {"web": True, "album": "config/personas/max/pictures", "has": {f"cache/chat_media/{n}": "seen" for n in ("123_0.gif", "a-b_c_12.png", "123_0.exe", "123.png")},
                  "files": ["config/personas/*/pictures/*", "config/pictures_originals/*", "cache/thumbs/*", "cache/posters/*", "cache/stickers/*"], "cases": [
@@ -452,6 +482,56 @@ GROUPS = {
         post("/api/pictures/whatever/desc?persona=max", {"description": "A house at the sea", "id": "<photo>"}), post("/api/pictures/ai-look?persona=max", {"name": "x", "id": "<photo>"}),
         post("/api/config/field", {"key": "bot.models", "value": {"small": [{"provider": "mistral", "model": "talk-tiny"}]}}), post("/api/pictures/ai-look?persona=max", {"id": "<photo>"}),
     ]},
+    # Added: kept as it is when it can be sent, else made into something that can.
+    "uploads": {"web": True, "has": {"config/.env": "voices"}, "set": SEES, "files": ["config/personas/max/pictures/*", "config/pictures/*"], "cases": [
+        status(), put("nothing", "empty.png"), put("png", persona="nobody"), post("/api/pictures", ("other", "a.png", SENT["png"])), post("/api/pictures", {"file": 1}),
+        put("png", "One é.PNG"), put("jpg", "photo.png"), put("jpg", "x.jpeg"), put("webp"), put("gif", "noname"), *[put(w) for w in ("moves_gif", "moves_webp", "photo_heic", "side_heic", "still_avif", "moves_avif", "two_jpg")],
+        *[put(w) for w in ("bmp", "tif", "pages_tif", "clear_tif", "ico", "ppm", "tga", "qoi", "deep_png", "grey_bmp", "few_bmp", "wide_png", "wide_side_jpg", "side_jpg")],
+        *[put(w, n) for w, n in (("words", "a.jpg"), ("half_png", ""), ("svg", ""))],
+        *album(26), told(200), status(), get("/api/logs?n=1&source=ai", changes=LOGGED),
+        # Described again, or for the first time.
+        *[post(f"/api/pictures/{n}/analyse?persona=max{q}", None) for n, q in (("IMG_1.png", ""), ("IMG_99.png", ""), ("whatever", "&id=<p1>"), ("IMG_1.png", "&id=000000000000"), ("..%5Cpersona.yaml", ""))],
+        post("/api/pictures/describe-missing?persona=max", {}), post("/api/pictures/describe-missing?persona=max", None), post("/api/pictures/describe-missing?persona=nobody", {}),
+        *[post(f"/api/pictures/x/desc?persona=max&id=<p{i}>", {"description": d, "id": f"<p{i}>"}) for i, d in ((2, " "), (3, "é" * 321), (4, "é" * 320))],
+        post("/api/pictures/describe-missing?persona=max", {}), status(**DONE), post("/api/pictures/describe-missing?persona=max", {"long": True}), status(**DONE), get("/api/pictures?persona=max", changes=PICTURES), told(4),
+        # Nothing to be had from the model.
+        *[c for m in ("talk-cut-short", "talk-never-done", "talk-thinks-aloud") for c in (config("bot.groq_image_model", m), post("/api/pictures/IMG_1.png/analyse?persona=max", None))],
+        config("bot.groq_image_model", "talk-never-done"), post("/api/pictures/x/desc?persona=max&id=<p2>", {"description": "", "id": "<p2>"}), post("/api/pictures/describe-missing?persona=max", {}), status(**DONE), told(2),
+        config("bot.groq_image_model", "missing"), post("/api/pictures/IMG_1.png/analyse?persona=max", None, changes=["reason"]),
+    ]},
+    "zips": {"web": True, "has": {"config/.env": "voices"}, "set": SEES, "files": ["config/personas/max/pictures/*", "config/pictures/*"], "cases": [
+        put("zip", "My pictures.zip"), status(**DONE), *album(3), told(200), put("zip", "no ending", persona=""), status(**DONE), get("/api/pictures", changes=PICTURES),
+        *[put(w, n) for w, n in (("zip_of_nothing", "a.zip"), ("zip_of_words", "a.zip"), ("zip_empty", "a.zip"), ("jpg", "really.zip"))], *[put(w, "a.zip", changes=["detail"]) for w in ("half_zip", "words")],
+        told(200), status(), get("/api/pictures?persona=max", changes=PICTURES),
+    ]},
+    # What Settings puts on new ones, and on all of them.
+    "dressed": {"web": True, "has": {"config/.env": "voices"}, "set": {**SEES, "bot.pictures.auto_look": {"mode": "one", "look": "noir", "strength": 0.8, "vary": 0}}, "files": ["config/personas/max/pictures/*", "config/pictures_originals/*"], "cases": [
+        *[put(w) for w in ("png", "jpg", "gif", "moves_gif")], config("bot.pictures.auto_look", {"mode": "random", "looks": ["silver"], "strength": 1, "vary": 0}), put("webp"), put("zip"), status(**DONE), *album(8), told(200),
+        config("bot.pictures.auto_look", {"mode": "ai", "strength": 0.5, "vary": 0}), put("jpg"), put("gif"), put("moves_gif"), put("zip"), status(**DONE), *album(14), told(200),
+        config("bot.models", {"small": [{"provider": "mistral", "model": "talk-never-done"}]}), put("jpg"), told(200),
+        config("bot.models", {"small": [{"provider": "mistral", "model": "talk-a"}]}), post("/api/pictures/auto-look?persona=max", None), status(**DONE), *album(15), told(200),
+        config("bot.pictures.auto_look", {"mode": "one", "look": "mono", "strength": 1, "vary": 0}), post("/api/pictures/auto-look?persona=max", None), status(**DONE), *album(15), told(200),
+        config("bot.pictures.auto_look", {"mode": "off"}), *[post(f"/api/pictures/auto-look?persona={who}", None) for who in ("max", "nobody")], put("jpg"), told(200), status(),
+    ]},
+    # No key at all, none for whoever looks at pictures, and one that is over its limit.
+    "blind": {"web": True, "has": {"config/.env": "nothing"}, "cases": [put("png"), get("/api/pictures?persona=max", changes=PICTURES), post("/api/pictures/IMG_1.png/analyse?persona=max", None), told(3),
+        # Whatever asks a model says that there is none, and the panel is still there after it.
+        put("zip"), status(**DONE), told(200), post("/api/pictures/describe-missing?persona=max", {}), status(**DONE), post("/api/calls/preview", {"voice": "x"}), post("/api/providers/groq/try", {"model": "talk-a"}), get("/api/pictures?persona=max", changes=PICTURES)]},
+    "half_blind": {"web": True, "has": {"config/.env": "only_mistral"}, "set": {"bot.models": {"replies": [{"provider": "mistral", "model": "talk-a"}]}}, "cases": [
+        put("png"), config("bot.models", {"replies": [{"provider": "mistral", "model": "talk-a"}], "vision": [{"provider": "mistral", "model": "talk-eyes"}]}), put("png"),
+        config("bot.models", {"replies": [{"provider": "mistral", "model": "talk-a"}], "vision": [{"provider": "openai", "model": "talk-eyes"}]}), put("png", changes=["reason"]),
+    ]},
+    "limited": {"has": {"config/.env": "limited"}, "set": SEES, "cases": [
+        put("png", changes=["reason"]), post("/api/pictures/describe-missing?persona=max", {}), status(until=lambda s: not s["running"], changes=["reason"]), get("/api/pictures?persona=max", changes=PICTURES),
+    ]},
+    "films": {"web": True, "near": {"programs": ["ffmpeg", "ffprobe"], "there": []}, "has": {"config/.env": "voices"}, "set": SEES, "files": ["config/personas/max/pictures/*", "cache/convert/*"], "cases": [
+        *[put(w, n) for w, n in (("clip", "My clip é.mov"), ("clip", "a/b/clip.MP4"), ("speaks", "x.webm"), ("fast", "x.mkv"), ("phone", "x.3gp"), ("timeless", "x.ts"), ("big", "x.avi"), ("stubborn", "x.avi"), ("longish", "x.avi"))],
+        *[put(w, n) for w, n in (("never_fits", "x.mp4"), ("long", "x.mp4"), ("timeless_big", "x.mp4"), ("breaks", "x.mp4"), ("song", "x.mp4"), ("torn", "x.mp4"), ("nothing", "x.mp4"))],
+        config("bot.pictures.video_max_mb", 2), put("long", "x.mp4"), put("big", "x.mp4"), config("bot.pictures.video_max_mb", None), told(200), get("/api/pictures?persona=max", changes=PICTURES), status(),
+        put("zip_with_video", "all.zip"), status(**DONE), told(200), post("/api/pictures/IMG_1.mp4/analyse?persona=max", None), config("bot.pictures.auto_look", {"mode": "one", "look": "noir", "vary": 0}),
+        post("/api/pictures/auto-look?persona=max", None), status(**DONE), put("clip", "x.mp4"), get("/api/pictures?persona=max", changes=PICTURES),
+    ]},
+    "no_ffmpeg": {"near": {"programs": [], "there": []}, "cases": [put("clip", "x.mov"), put("zip_with_video", "all.zip"), status(**DONE, changes=["workers"])]},
     "videos": {"web": True, "near": {"programs": ["ffmpeg", "ffprobe"], "there": []}, "has": {f"config/personas/max/pictures/IMG_{i}.mp4": n for i, n in enumerate(FILMS, 1)}, "files": ["cache/thumbs/*", "cache/posters/*"], "cases": [
         get("/api/pictures?persona=max", changes=PICTURES[:1], keep={n: f"pictures.{i}.id" for i, n in enumerate(FILMS)}),
         *[get(f"/api/pictures/id/<{n}>/poster", heads=["cache-control"], **({"body": "picture"} if n in FILMS[:3] or n == "timeless" else {})) for n in FILMS],
@@ -579,7 +659,7 @@ GROUPS = {
             ("zoe", {"account": "tiktok_1"}), ("zoe", {"account": "discord_1"}), ("default", {"account": "tiktok_1"}), ("default", {"account": "x_1"}), ("max", {"account": "telegram_12"}), ("max", {"account": "discord_01"}), ("max", {}), ("nobody", {"account": "discord_1"}))],
         get("/api/personas/zoe/avatar"), get("/api/personas/nobody/avatar"),
         *[post("/api/personas/zoe/avatar", x, settled=True) for x in ({"picture": "wide.PNG"}, {}, {"picture": "../persona.yaml"}, {"picture": ".x"}, {"picture": "gone.jpg"}, {"picture": "notes.txt"})],
-        get("/api/personas/zoe/avatar", body="picture", heads=["cache-control"]), post("/api/personas/zoe/avatar", {"picture": "turned.jpg"}, settled=True), get("/api/personas/zoe/avatar", body="picture"),
+        get("/api/personas/zoe/avatar", body="picture", heads=["cache-control"]), *[c for w in ("side_heic", "clear_tif", "gif") for c in (post("/api/personas/zoe/avatar", ("file", "x", SENT[w]), settled=True), get("/api/personas/zoe/avatar", body="picture"))], post("/api/personas/zoe/avatar", {"picture": "turned.jpg"}, settled=True), get("/api/personas/zoe/avatar", body="picture"),
         post("/api/personas/zoe/avatar", ("file", "x.png", "not a picture")), post("/api/personas/zoe/avatar", ("other", "x.png", "not a picture")), post("/api/personas/zoe/avatar", ("file", "x.png", "")), post("/api/personas/nobody/avatar", ("file", "x.png", "x")),
         post("/api/personas/nobody/avatar", {"picture": "wide.PNG"}), post("/api/personas", {"name": "With a face", "copy_from": "zoe"}, settled=True), get("/api/personas/with-a-face/avatar", body="picture"),
         delete("/api/personas/zoe/avatar"), delete("/api/personas/zoe/avatar"), delete("/api/personas/nobody/avatar"), get("/api/personas/zoe/avatar"),

@@ -111,6 +111,18 @@ up = Image.open(io.BytesIO(blob))
 check("a big photo lying on its side comes out upright",
       up.size == (2048, 4096) and up.convert("RGB").getpixel((1000, 100))[2] > 150, f"{up.size} {note}")
 
+# It took 15 s to find out that a photo is too big as a PNG, and its colours came out dull.
+from PIL import ImageCms
+srgb = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+for kind, more in (("MPO", {}), ("HEIF", {}), ("AVIF", {})):
+    try:
+        src = img(kind, size=(5000, 200) if kind == "MPO" else (320, 240), icc_profile=srgb, **more)
+    except KeyError:
+        continue        # nothing here to write that kind with
+    blob, ext, note = convert(src, "photo")
+    check(f"a photo stays a photo ({kind})", ext == ".jpg" and "compressed" not in note, f"{ext} {note}")
+    check("and keeps its colours", bool(Image.open(io.BytesIO(blob)).info.get("icc_profile")), note)
+
 print("\n== junk is refused with a reason ==")
 try:
     convert(b"just some text, definitely not a picture", "notes.txt")

@@ -1,16 +1,19 @@
 //! LLM-Selfbot in Rust, as far as it is (docs/RUST_PORT.md). It stands in front of the Python app: what is here answers,
 //! and everything else goes to Python as it came.
 pub mod accounts;
+pub mod adding;
 pub mod address;
 pub mod ai;
 pub mod appearance;
 pub mod apptools;
 pub mod ask;
 pub mod calls;
+pub mod captions;
 pub mod cards;
 pub mod cast;
 pub mod clock;
 pub mod config;
+pub mod convert;
 pub mod db;
 pub mod env;
 pub mod gallery;

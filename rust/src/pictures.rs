@@ -2,11 +2,11 @@
 //! a moving one, as they come, are turned away as "invalid image data".
 use crate::{ai::{Ai, Fail, For}, http};
 use base64::{Engine, prelude::BASE64_STANDARD};
-use image::{AnimationDecoder, DynamicImage, GrayImage, ImageDecoder, ImageFormat, ImageReader, Limits, Rgb, RgbImage, RgbaImage, codecs::{gif::GifDecoder, jpeg::JpegEncoder, png::{CompressionType, FilterType as PngFilter, PngDecoder, PngEncoder}, webp::WebPDecoder}};
+use image::{AnimationDecoder, DynamicImage, GrayImage, ImageDecoder, ImageEncoder, ImageFormat, ImageReader, Limits, Rgb, RgbImage, RgbaImage, codecs::{gif::GifDecoder, jpeg::JpegEncoder, png::{CompressionType, FilterType as PngFilter, PngDecoder, PngEncoder}, webp::WebPDecoder}};
 use jpeg_decoder::PixelFormat;
 use jpeg_encoder::{ColorType, SamplingFactor};
 use serde_json::{Map, Value, json};
-use std::{io::{BufRead, Cursor, Seek}, time::Duration};
+use std::{io::{self, BufRead, Cursor, Seek, Write}, time::Duration};
 use tokio::task::spawn_blocking;
 
 /// The biggest that Groq takes.
@@ -14,7 +14,8 @@ const MOST: usize = 20 << 20;
 /// The longest side worth sending: the models make anything bigger smaller themselves, after all of it went up.
 const SIDE: u32 = 2048;
 /// What one may need in memory to be read: a tiny file can say it is as big as a house.
-const ROOM: u64 = 400 << 20;
+pub const ROOM: u64 = 400 << 20;
+pub const TOO_BIG: &str = "it is too big";
 /// Said along with a conversation whose picture was written into it.
 pub const SEEN: &str = " Images sent to you appear as '[Image of ...]', treat that description as an image you can actually see.";
 
@@ -41,16 +42,23 @@ pub fn still(data: &[u8]) -> Result<Vec<u8>, String> {
 
 /// A picture, the first of a moving one, turned the way it is looked at. When it is wanted small, with its shorter side at
 /// least this long, a photo is read small as well: in half the time, and in a little of the memory.
-pub fn open(data: &[u8], least: u32) -> Result<DynamicImage, String> {
+pub fn open(data: &[u8], least: u32) -> Result<DynamicImage, String> { open_as(data, least, None) }
+
+/// The same of a kind that doesn't say so itself.
+pub fn open_as(data: &[u8], least: u32, kind: Option<ImageFormat>) -> Result<DynamicImage, String> {
     let why = |e: image::ImageError| e.to_string();
-    let mut d = ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?.into_decoder().map_err(why)?;
-    if d.total_bytes() > ROOM { return Err("it is too big".into()) }
+    let r = match kind { Some(k) => ImageReader::with_format(Cursor::new(data), k), None => ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())? };
+    let mut d = r.into_decoder().map_err(why)?;
+    if d.total_bytes() > ROOM { return Err(TOO_BIG.into()) }
     let (turned, (w, h)) = (d.orientation().map_err(why)?, d.dimensions());
     let small = if data.starts_with(b"\xff\xd8") && w.min(h) / 2 >= least { a_part(data, (w, h), least) } else { None };
     let mut p = match small { Some(p) => p, None => DynamicImage::from_decoder(d).map_err(why)? };
     p.apply_orientation(turned);
     Ok(p)
 }
+
+/// How wide and high it says it is, without reading any more of it.
+pub fn size(data: &[u8]) -> Result<(u32, u32), String> { ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?.into_dimensions().map_err(|e| e.to_string()) }
 
 fn a_part(data: &[u8], (w, h): (u32, u32), least: u32) -> Option<DynamicImage> {
     let to = |n: u32| (n as u64 * least as u64).div_ceil(w.min(h) as u64) as u16;
@@ -64,8 +72,15 @@ fn a_part(data: &[u8], (w, h): (u32, u32), least: u32) -> Option<DynamicImage> {
     }
 }
 
+/// Which red its red is, when the file says so: a phone's photo looks dull without it. Not one for printing, which is another
+/// kind of picture than what is made of it here.
+pub fn colours(data: &[u8]) -> Option<Vec<u8>> {
+    let c = ImageReader::new(Cursor::new(data)).with_guessed_format().ok()?.into_decoder().ok()?.icc_profile().ok()??;
+    (c.get(16..20) == Some(b"RGB ")).then_some(c)
+}
+
 /// No longer than this on either side, in its own shape.
-fn within(p: &DynamicImage, side: u32) -> DynamicImage {
+pub fn within(p: &DynamicImage, side: u32) -> DynamicImage {
     let by = side as f64 / p.width().max(p.height()) as f64;
     shrink(p, (p.width() as f64 * by).round() as u32, (p.height() as f64 * by).round() as u32)
 }
@@ -120,13 +135,31 @@ wide! {
         out
     }
 
+    /// The same of points without see-through.
+    fn turned_whole(data: &[[u8; 3]], w: usize, h: usize) -> Vec<[u8; 4]> {
+        let mut out = vec![[255; 4]; data.len()];
+        for y in (0..h).step_by(16) { for x in (0..w).step_by(16) {
+            for y in y..(y + 16).min(h) { for (x, p) in (x..).zip(&data[y * w + x..y * w + (x + 16).min(w)]) { out[x * h + y] = [p[0], p[1], p[2], 255] } }
+        } }
+        out
+    }
+
     /// Each new row, out of the old ones that make it up.
     fn rows(data: &[[u8; 4]], w: usize, of: &[(usize, Vec<i32>)]) -> Vec<[u8; 4]> {
-        let (mut out, mut sum) = (vec![[0; 4]; w * of.len()], vec![[0i32; 4]; w]);
+        let mut out = vec![[0; 4]; w * of.len()];
         for ((first, k), to) in of.iter().zip(out.chunks_exact_mut(w)) {
-            sum.fill([1 << 21; 4]);
-            for (k, row) in k.iter().zip(data[first * w..].chunks_exact(w)) { for (s, p) in sum.iter_mut().zip(row) { for c in 0..4 { s[c] += k * p[c] as i32 } } }
-            for (to, s) in to.iter_mut().zip(&sum) { *to = s.map(|v| (v >> 22).clamp(0, 255) as u8) }
+            // A piece at a time, which stays near the processor.
+            for (n, to) in to.chunks_mut(256).enumerate() {
+                let (mut sum, many) = ([1i32 << 21; 1024], to.len());
+                let row = |i: usize| data[(first + i) * w + n * 256..][..many].as_flattened();
+                let (four, rest) = k.as_chunks::<4>();
+                for (i, k) in four.iter().enumerate() {
+                    let ((a, b), (c, d)) = ((row(i * 4), row(i * 4 + 1)), (row(i * 4 + 2), row(i * 4 + 3)));
+                    for ((((s, a), b), c), d) in sum.iter_mut().zip(a).zip(b).zip(c).zip(d) { *s += k[0] * *a as i32 + k[1] * *b as i32 + k[2] * *c as i32 + k[3] * *d as i32 }
+                }
+                for (i, k) in rest.iter().enumerate() { for (s, p) in sum.iter_mut().zip(row(four.len() * 4 + i)) { *s += k * *p as i32 } }
+                for (to, s) in to.as_flattened_mut().iter_mut().zip(&sum) { *to = (s >> 22).clamp(0, 255) as u8 }
+            }
         }
         out
     }
@@ -135,12 +168,22 @@ wide! {
 /// Made this big, as Pillow's LANCZOS does it.
 pub fn shrink(p: &DynamicImage, w: u32, h: u32) -> DynamicImage {
     if (w, h) == (p.width(), p.height()) { return p.clone() }
-    let (kind, w, h, mut from) = (p.color(), w.max(1) as usize, h.max(1) as usize, p.to_rgba8());
-    let (was, high) = (from.width() as usize, from.height() as usize);
-    // What can't be seen has a colour too, which is not to run into the rest.
-    if kind.has_alpha() { for p in from.pixels_mut() { let a = p.0[3] as u32; for c in &mut p.0[..3] { let v = *c as u32 * a + 128; *c = (((v >> 8) + v) >> 8) as u8 } } }
-    let across = rows(&turned(from.as_chunks().0, was, high), high, &stretch(was, w, 3.0, lanczos));
-    let mut to = rows(&turned(&across, high, w), w, &stretch(high, h, 3.0, lanczos));
+    let (kind, w, h) = (p.color(), w.max(1) as usize, h.max(1) as usize);
+    let (was, high, narrow) = (p.width() as usize, p.height() as usize, stretch(p.width() as usize, w, 3.0, lanczos));
+    let of = |p: &DynamicImage, y: usize| -> Vec<[u8; 4]> {
+        let of = |n: usize| was * n * y..was * n * (y + 64).min(high);
+        let n = (high - y).min(64);
+        if let Some(p) = p.as_rgb8() { return turned_whole(p.as_raw()[of(3)].as_chunks().0, was, n) }
+        let mut part = p.as_rgba8().expect("one or the other").as_raw()[of(4)].as_chunks().0.to_vec();
+        // What can't be seen has a colour too, which is not to run into the rest.
+        for p in part.iter_mut().filter(|p| p[3] < 255) { let a = p[3] as u32; for c in &mut p[..3] { let v = *c as u32 * a + 128; *c = (((v >> 8) + v) >> 8) as u8 } }
+        turned(&part, was, n)
+    };
+    let other = match p { DynamicImage::ImageRgb8(_) | DynamicImage::ImageRgba8(_) => None, _ if kind.has_alpha() => Some(p.to_rgba8().into()), _ => Some(p.to_rgb8().into()) };
+    // Narrower first, a few rows at a time: a photo of 48 megapixels is far more than stays near the processor.
+    let mut across = Vec::with_capacity(w * high);
+    for y in (0..high).step_by(64) { let n = (high - y).min(64); across.extend(turned(&rows(&of(other.as_ref().unwrap_or(p), y), n, &narrow), n, w)) }
+    let mut to = rows(&across, w, &stretch(high, h, 3.0, lanczos));
     if kind.has_alpha() { for p in &mut to { let a = p[3] as u32; if a > 0 && a < 255 { for c in &mut p[..3] { *c = (255 * *c as u32 / a).min(255) as u8 } } } }
     let to: DynamicImage = RgbaImage::from_raw(w as u32, h as u32, to.into_flattened()).expect("as big as it was asked for").into();
     if kind.has_alpha() { to } else if kind.has_color() { to.into_rgb8().into() } else { to.into_luma8().into() }
@@ -162,17 +205,18 @@ pub fn moves(from: impl BufRead + Seek) -> bool {
 }
 
 /// A JPEG, packed as tightly as it goes: a fifth smaller than the usual way.
-pub fn jpeg(p: &RgbImage, quality: u8) -> Result<Vec<u8>, String> { packed(p, quality, false, true) }
+pub fn jpeg(p: &RgbImage, quality: u8) -> Result<Vec<u8>, String> { packed(p, quality, false, true, None) }
 /// One to look at once, as fast as it goes.
-pub fn quick(p: &RgbImage, quality: u8) -> Result<Vec<u8>, String> { packed(p, quality, false, false) }
-/// One to send: it shows up blurry at once and gets sharp, and is a little smaller again.
-fn photo(p: &RgbImage, quality: u8) -> Result<Vec<u8>, String> { packed(p, quality, true, true) }
-fn packed(p: &RgbImage, quality: u8, bit_by_bit: bool, tight: bool) -> Result<Vec<u8>, String> {
+pub fn quick(p: &RgbImage, quality: u8) -> Result<Vec<u8>, String> { packed(p, quality, false, false, None) }
+/// One to send: it shows up blurry at once and gets sharp, and is a little smaller again. `colours`: which red its red is.
+pub fn photo(p: &RgbImage, quality: u8, colours: Option<&[u8]>) -> Result<Vec<u8>, String> { packed(p, quality, true, true, colours) }
+fn packed(p: &RgbImage, quality: u8, bit_by_bit: bool, tight: bool, colours: Option<&[u8]>) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
     let mut e = jpeg_encoder::Encoder::new(&mut out, quality);
     e.set_progressive(bit_by_bit);
     e.set_sampling_factor(SamplingFactor::R_4_2_0);
     e.set_optimized_huffman_tables(tight);
+    if let Some(c) = colours { e.add_icc_profile(c).map_err(|e| e.to_string())? }
     let side = |n: u32| u16::try_from(n).map_err(|_| "it is too big".to_string());
     e.encode(p, side(p.width())?, side(p.height())?, ColorType::Rgb).map_err(|e| e.to_string())?;
     Ok(out)
@@ -181,21 +225,42 @@ fn packed(p: &RgbImage, quality: u8, bit_by_bit: bool, tight: bool) -> Result<Ve
 /// The biggest file that is sure to be taken as an attachment.
 pub const SENT: usize = 8 << 20;
 
+/// Written down, until it is more than this.
+pub struct UpTo { pub all: Vec<u8>, most: usize, over: bool }
+impl UpTo { pub fn new(most: usize) -> Self { UpTo { all: Vec::new(), most, over: false } } }
+impl Write for UpTo {
+    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
+        if self.all.len() + b.len() > self.most { self.over = true; return Err(io::ErrorKind::StorageFull.into()) }
+        self.all.extend_from_slice(b);
+        Ok(b.len())
+    }
+    fn flush(&mut self) -> io::Result<()> { Ok(()) }
+}
+
+/// A PNG that can be sent: none when it would be too big, which shows long before all of it is written.
+pub fn png(p: &DynamicImage, colours: Option<&[u8]>) -> Result<Option<Vec<u8>>, String> {
+    let mut out = UpTo::new(SENT);
+    let mut e = PngEncoder::new_with_quality(&mut out, CompressionType::Default, PngFilter::Adaptive);
+    if let Some(c) = colours { let _ = e.set_icc_profile(c.to_vec()); }
+    match p.write_with_encoder(e) {
+        Ok(()) => Ok(Some(out.all)),
+        Err(_) if out.over => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 /// A picture as the kind of file it was, or as the one that can hold it, with that one's ending.
-pub fn save(p: DynamicImage, ending: &str) -> Result<(Vec<u8>, &'static str), String> {
+pub fn save(p: DynamicImage, ending: &str, colours: Option<&[u8]>) -> Result<(Vec<u8>, &'static str), String> {
     match ending {
-        "jpg" => return Ok((photo(&flat(p).into_rgb8(), 92)?, "jpg")),
-        "jpeg" => return Ok((photo(&flat(p).into_rgb8(), 92)?, "jpeg")),
+        "jpg" => return Ok((photo(&flat(p).into_rgb8(), 92, colours)?, "jpg")),
+        "jpeg" => return Ok((photo(&flat(p).into_rgb8(), 92, colours)?, "jpeg")),
         "webp" => if let Some(out) = webp(&p) { return Ok((out, "webp")) },
         _ => {}
     }
-    let mut out = Vec::new();
-    p.write_with_encoder(PngEncoder::new_with_quality(&mut out, CompressionType::Default, PngFilter::Adaptive)).map_err(|e| e.to_string())?;
-    if out.len() <= SENT { return Ok((out, "png")) }
-    drop(out);
+    if let Some(out) = png(&p, colours)? { return Ok((out, "png")) }
     let p = flat(p).into_rgb8();
     let mut quality = 90;
-    loop { let out = photo(&p, quality)?; if out.len() <= SENT || quality <= 70 { return Ok((out, "jpg")) } quality -= 10 }
+    loop { let out = photo(&p, quality, colours)?; if out.len() <= SENT || quality <= 70 { return Ok((out, "jpg")) } quality -= 10 }
 }
 
 #[cfg(feature = "webp")]
@@ -215,8 +280,7 @@ fn webp(p: &DynamicImage) -> Option<Vec<u8>> {
 fn webp(_: &DynamicImage) -> Option<Vec<u8>> { None }
 
 /// A square of it for a persona's face, a little above the middle, which is where a face is.
-pub fn face(data: &[u8]) -> Result<Vec<u8>, String> {
-    let p = open(data, 256)?;
+pub fn face(p: DynamicImage) -> Result<Vec<u8>, String> {
     let (w, h) = (p.width(), p.height());
     let side = w.min(h);
     let p = shrink(&p.crop_imm((w - side) / 2, ((h - side) as f64 * 0.3) as u32, side, side), 256, 256).into_rgb8();
@@ -254,7 +318,7 @@ async fn ready(url: &str) -> Result<String, String> {
     Ok(format!("data:image/jpeg;base64,{}", BASE64_STANDARD.encode(jpeg)))
 }
 
-fn with_picture(text: &str, picture: &str) -> Value { json!({ "role": "user", "content": [{ "type": "text", "text": text }, { "type": "image_url", "image_url": { "url": picture } }] }) }
+pub(crate) fn with_picture(text: &str, picture: &str) -> Value { json!({ "role": "user", "content": [{ "type": "text", "text": text }, { "type": "image_url", "image_url": { "url": picture } }] }) }
 
 impl Ai {
     /// A reply to a message with a picture: described first, and answered by the one that writes the replies. With the

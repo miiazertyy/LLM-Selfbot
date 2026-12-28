@@ -81,13 +81,14 @@ if _near:
     import computer  # noqa: E402,F401
 from app.web import live  # noqa: E402
 from app.web.routes import config_routes  # noqa: E402
-from app.web.routes import people_routes  # noqa: E402
+from app.web.routes import media_routes, people_routes  # noqa: E402
 
 
 async def _nobody(_uid):
     """No account runs here, and Python waits six seconds for each of them to say so."""
 
 people_routes._fetch_profile = _nobody
+media_routes._PACE = 0.01
 # What the running accounts would have been told, for tests/test_front.py.
 told = []
 live.push = lambda _request, what, data, persona=None, platforms=(): told.append([what, data, persona]) or []

@@ -1,0 +1,81 @@
+[
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_1.png",
+   "description": "",
+   "reason": "*",
+   "added": [
+    "IMG_1.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=max",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 1,
+   "running": true
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 1,
+   "done": 1,
+   "failed": 1,
+   "reason": "*",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

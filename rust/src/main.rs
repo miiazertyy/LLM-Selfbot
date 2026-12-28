@@ -1,4 +1,4 @@
-use llmselfbot::{ai::Ai, clock, link, local::{Here, machine}, logs::Logs, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use llmselfbot::{adding::Adding, ai::Ai, clock, link, local::{Here, machine}, logs::Logs, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
 use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
 use tokio::sync::Notify;
 
@@ -51,7 +51,8 @@ fn main() -> ExitCode {
             let local = Arc::new(Here::new(paths.clone(), logs.clone(), backend.clone()));
             link::listen(logs.clone(), workers.clone(), local.clone(), over.clone());
             let ai = Arc::new(Ai::new(paths.clone(), logs.clone()));
-            Own { logs, workers, ai, asked: Arc::default(), local, health: Default::default() }
+            let adding = Arc::new(Adding::new(paths.clone(), logs.clone(), ai.clone()));
+            Own { logs, workers, ai, adding, asked: Arc::default(), local, health: Default::default() }
         });
         let workers = own.as_ref().map(|o| o.workers.clone());
         let app = App { paths, backend, port: a.port, began, own };

@@ -28,15 +28,17 @@ brotli = { version = "9.1", default-features = false, features = ["std"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 flate2 = "1.1"
 getrandom = "0.3"
+heifer = { version = "1.11", default-features = false, features = ["avif", "heic"] } # what an iPhone keeps its photos as
 icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] } # what a web address needs anyway
 indexmap = "2"
-image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp"] }
 http-body-util = "0.1"
 hyper = { version = "1.13", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 jpeg-decoder = { version = "0.3", default-features = false } # the one that can read a photo small
 jpeg-encoder = { version = "0.6", features = ["simd"] }
 libwebp-sys = { version = "0.14", default-features = false, features = ["std"], optional = true } # to write one: image only writes them whole, five times as big
+memchr = "2.8"
 multer = "3.1"
 regex-lite = "0.1"
 reqwest = { version = "0.13.5", default-features = false, features = ["gzip", "rustls-no-provider", "socks", "system-proxy"] }
@@ -50,6 +52,7 @@ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
 
 tokio-util = { version = "0.7", features = ["io"] }
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

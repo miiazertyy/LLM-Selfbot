@@ -1,0 +1,4321 @@
+[
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 0,
+   "done": 0,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "empty.png"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that file is empty"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=nobody",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/pictures",
+  "send": [
+   "other",
+   "a.png"
+  ],
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures",
+  "send": {
+   "file": 1
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "One é.PNG"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_1.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_1.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "photo.png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_2.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_2.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.jpeg"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_3.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_3.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "webp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_4.webp",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_4.webp"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "noname"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_5.gif",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_5.gif"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "moves.gif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_6.gif",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_6.gif"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "moves.webp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_7.webp",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_7.webp"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "photo.heic"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_8.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_8.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "side.heic"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_9.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_9.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "still.avif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_10.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_10.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "moves.avif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_11.gif",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_11.gif"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "two.jpg"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_12.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_12.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "bmp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_13.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_13.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "tif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_14.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_14.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "pages.tif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_15.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_15.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "clear.tif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_16.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_16.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "ico"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_17.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_17.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "ppm"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_18.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_18.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "tga"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_19.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_19.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "qoi"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_20.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_20.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "deep.png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_21.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_21.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "grey.bmp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_22.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_22.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "few.bmp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_23.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_23.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "wide.png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_24.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_24.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "wide.side.jpg"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_25.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_25.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "side.jpg"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_26.jpg",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_26.jpg"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "a.jpg"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not an image, or not one that can be read"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "half.png"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not an image, or not one that can be read"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "svg"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not an image, or not one that can be read"
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.webp",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_5.gif",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.gif",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_7.webp",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_8.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_10.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_11.gif",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_12.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_13.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_14.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_15.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_16.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_17.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_18.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_19.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_20.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_21.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_22.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_23.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_24.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_25.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_26.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p0>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p1>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p2>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p3>?persona=max",
+  "status": 200,
+  "type": "image/webp",
+  "picture": {
+   "kind": "WEBP",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p4>?persona=max",
+  "status": 200,
+  "type": "image/gif",
+  "picture": {
+   "kind": "GIF",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p5>?persona=max",
+  "status": 200,
+  "type": "image/gif",
+  "picture": {
+   "kind": "GIF",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p6>?persona=max",
+  "status": 200,
+  "type": "image/webp",
+  "picture": {
+   "kind": "WEBP",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p7>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p8>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    240,
+    320
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     224,
+     224,
+     33
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p9>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     223,
+     33,
+     33
+    ],
+    [
+     33,
+     192,
+     30
+    ],
+    [
+     32,
+     31,
+     221
+    ],
+    [
+     223,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p10>?persona=max",
+  "status": 200,
+  "type": "image/gif",
+  "picture": {
+   "kind": "GIF",
+   "size": [
+    160,
+    120
+   ],
+   "quarters": [
+    [
+     223,
+     33,
+     33
+    ],
+    [
+     34,
+     193,
+     31
+    ],
+    [
+     32,
+     32,
+     221
+    ],
+    [
+     222,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p11>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "MPO",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     34
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p12>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p13>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p14>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p15>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    200,
+    100
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p16>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    64,
+    64
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     7,
+     1,
+     1
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     7,
+     1,
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p17>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p18>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p19>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    4,
+    2
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p20>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    30,
+    20
+   ],
+   "quarters": [
+    [
+     255,
+     255,
+     255
+    ],
+    [
+     255,
+     255,
+     255
+    ],
+    [
+     255,
+     255,
+     255
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p21>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     89,
+     89,
+     89
+    ],
+    [
+     126,
+     126,
+     126
+    ],
+    [
+     54,
+     54,
+     54
+    ],
+    [
+     202,
+     202,
+     202
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p22>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p23>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    4096,
+    819
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p24>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    819,
+    4096
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     224,
+     224,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<p25>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=200&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "photo.png: saved as .jpg"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.jpeg: saved as .jpg"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "webp: saved as .webp"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "noname: saved as .gif"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "photo.heic: converted from HEIF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "side.heic: converted from HEIF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "still.avif: converted from AVIF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "moves.avif: converted from AVIF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "bmp: converted from BMP"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "tif: converted from TIFF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "pages.tif: converted from TIFF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "clear.tif: converted from TIFF"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "ico: converted from ICO"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "ppm: converted from PPM"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "tga: converted from TGA"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "qoi: converted from QOI"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "grey.bmp: converted from BMP"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "few.bmp: converted from BMP"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "wide.png: scaled to 4096x819"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "wide.side.jpg: scaled to 819x4096"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 0,
+   "done": 0,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=1&source=ai",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.png/analyse?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_99.png/analyse?persona=max",
+  "send": null,
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/whatever/analyse?persona=max&id=<p1>",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.png/analyse?persona=max&id=000000000000",
+  "send": null,
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/..%5Cpersona.yaml/analyse?persona=max",
+  "send": null,
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=max",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 0,
+   "running": false
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 0,
+   "running": false
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=nobody",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/x/desc?persona=max&id=<p2>",
+  "send": {
+   "description": " ",
+   "id": "<p2>"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "description required"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/x/desc?persona=max&id=<p3>",
+  "send": {
+   "description": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "id": "<p3>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/x/desc?persona=max&id=<p4>",
+  "send": {
+   "description": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "id": "<p4>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=max",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 0,
+   "running": false
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 0,
+   "done": 0,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=max",
+  "send": {
+   "long": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 1,
+   "running": true
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 1,
+   "done": 1,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.webp",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_5.gif",
+     "id": "*",
+     "description": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.gif",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_7.webp",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_8.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_10.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_11.gif",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_12.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_13.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_14.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_15.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_16.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_17.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_18.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_19.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_20.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_21.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_22.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_23.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_24.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_25.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_26.jpg",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=4&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "wide.png: scaled to 4096x819"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "wide.side.jpg: scaled to 819x4096"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Described IMG_4.webp."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Finished describing the new pictures."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_image_model",
+   "value": "talk-cut-short"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "talk-cut-short",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.png/analyse?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "description": "",
+   "reason": "The model spent its whole answer thinking and ran out of room. Pick another one for pictures under Settings > Models."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_image_model",
+   "value": "talk-never-done"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "talk-never-done",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.png/analyse?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "description": "",
+   "reason": "The model spent its whole answer thinking and ran out of room. Pick another one for pictures under Settings > Models."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_image_model",
+   "value": "talk-thinks-aloud"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "talk-thinks-aloud",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.png/analyse?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_image_model",
+   "value": "talk-never-done"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "talk-never-done",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/x/desc?persona=max&id=<p2>",
+  "send": {
+   "description": "",
+   "id": "<p2>"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "description required"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/describe-missing?persona=max",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 0,
+   "running": false
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 1,
+   "done": 1,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=2&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Described IMG_4.webp."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Finished describing the new pictures."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_image_model",
+   "value": "missing"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "missing",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.png/analyse?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "description": "",
+   "reason": "*"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/personas/max/pictures/*": [
+    "config/personas/max/pictures/IMG_1.png",
+    "config/personas/max/pictures/IMG_10.jpg",
+    "config/personas/max/pictures/IMG_11.gif",
+    "config/personas/max/pictures/IMG_12.jpg",
+    "config/personas/max/pictures/IMG_13.png",
+    "config/personas/max/pictures/IMG_14.png",
+    "config/personas/max/pictures/IMG_15.png",
+    "config/personas/max/pictures/IMG_16.png",
+    "config/personas/max/pictures/IMG_17.png",
+    "config/personas/max/pictures/IMG_18.png",
+    "config/personas/max/pictures/IMG_19.png",
+    "config/personas/max/pictures/IMG_2.jpg",
+    "config/personas/max/pictures/IMG_20.png",
+    "config/personas/max/pictures/IMG_21.png",
+    "config/personas/max/pictures/IMG_22.png",
+    "config/personas/max/pictures/IMG_23.png",
+    "config/personas/max/pictures/IMG_24.png",
+    "config/personas/max/pictures/IMG_25.jpg",
+    "config/personas/max/pictures/IMG_26.jpg",
+    "config/personas/max/pictures/IMG_3.jpg",
+    "config/personas/max/pictures/IMG_4.webp",
+    "config/personas/max/pictures/IMG_5.gif",
+    "config/personas/max/pictures/IMG_6.gif",
+    "config/personas/max/pictures/IMG_7.webp",
+    "config/personas/max/pictures/IMG_8.jpg",
+    "config/personas/max/pictures/IMG_9.jpg"
+   ],
+   "config/pictures/*": []
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 160x120, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 240x320, [[1, 1, 7], [7, 1, 1], [7, 7, 1], [1, 6, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 819x4096, [[1, 1, 7], [7, 1, 1], [7, 7, 1], [1, 6, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, MPO 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 200x100, [[7, 1, 1], [0, 0, 0], [7, 1, 1], [0, 0, 0]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 30x20, [[8, 8, 8], [8, 8, 8], [8, 8, 8], [8, 8, 8]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[3, 3, 3], [4, 4, 4], [2, 2, 2], [6, 6, 6]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "missing",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-cut-short",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-never-done",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-thinks-aloud",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 4096x819, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 4x2, [[7, 1, 1], [7, 1, 1], [7, 1, 1], [7, 1, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 64x64, [[7, 1, 1], [0, 0, 0], [7, 1, 1], [0, 0, 0]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   }
+  ]
+ }
+]

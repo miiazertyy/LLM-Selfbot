@@ -124,7 +124,10 @@ if (!chromeExe) {
   const open = async (file) => {
     await send("Page.enable");
     await send("Page.navigate", { url: pathToFileURL(path.join(FIXTURES, file)).href });
-    await sleep(900);
+    // Until it is all there, not a set time: a busy Windows runner took longer than 900 ms (2026-12-28).
+    const there = `location.href.endsWith(${JSON.stringify(file)}) && document.readyState === "complete"`;
+    for (let i = 0; i < 150 && !(await run(there).catch(() => false)); i++) await sleep(100);
+    await sleep(200);
   };
 
   console.log("\n== the conversation list ==");

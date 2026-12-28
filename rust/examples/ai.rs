@@ -4,7 +4,7 @@ use llmselfbot::{ai::{Ai, Fail, For}, logs::Logs, paths::Paths, providers, py, s
 use serde_json::{Map, Value, json};
 use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::Arc};
 
-const F: For = For { job: "replies", persona: "", account: "discord-1", chat: "", hurry: false, first: None };
+const F: For = For { job: "replies", persona: "", account: "discord-1", chat: "", hurry: false, first: None, turn: 0 };
 
 fn talk(v: &Value) -> Vec<Value> { v.as_array().cloned().unwrap_or_default() }
 fn heard(s: &Sound) -> Value { json!([s.rate, BASE64_STANDARD.encode(&s.pcm)]) }

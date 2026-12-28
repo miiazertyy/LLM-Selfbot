@@ -1,0 +1,4208 @@
+[
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "My clip é.mov"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_1.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_1.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 850
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "a/b/clip.MP4"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_2.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_2.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 850
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.webm"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_3.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_3.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 400
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mkv"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_4.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_4.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 400
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.3gp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_5.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_5.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 400
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.ts"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_6.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_6.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 208
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.avi"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_7.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_7.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": true,
+   "size": 8827500
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.avi"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_8.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_8.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": true,
+   "size": 6172500
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.avi"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_9.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_9.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": true,
+   "size": 8812500
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That video could not be made small enough to send."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Too long to send at 10 MB: about 10 minutes fit. Trim it, or raise the largest video size in Settings."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That video is too big to send, and its length could not be read to make it smaller."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That video could not be converted: Error while decoding: é made up"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no picture in that file: it is sound only, or not a video."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That video could not be read."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that file is empty"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.video_max_mb",
+   "value": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": 2,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Too long to send at 2.0 MB: about 2 minutes fit. Trim it, or raise the largest video size in Settings."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_10.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_10.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": true,
+   "size": 1762500
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.video_max_mb",
+   "value": null
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": null,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=200&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "My clip é.mov: saved as IMG_1.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "clip.MP4: saved as IMG_2.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.webm: saved as IMG_3.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.mkv: saved as IMG_4.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.3gp: saved as IMG_5.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.ts: saved as IMG_6.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.avi: saved as IMG_7.mp4, made smaller to 8.8 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.avi: saved as IMG_8.mp4, made smaller to 6.2 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.avi: saved as IMG_9.mp4, made smaller to 8.8 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.mp4: saved as IMG_10.mp4, made smaller to 1.8 MB to send."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 8.5,
+     "dupes": []
+    },
+    {
+     "name": "IMG_2.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 8.5,
+     "dupes": []
+    },
+    {
+     "name": "IMG_3.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_4.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_6.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_7.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 60.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_8.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 60.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_9.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 500.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_10.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 60.0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 0,
+   "done": 0,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "all.zip"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "zip": true,
+   "added": [
+    "IMG_11.png",
+    "IMG_12.mp4"
+   ],
+   "skipped": [
+    {
+     "name": "c.mp4",
+     "reason": "That video could not be read."
+    }
+   ],
+   "describing": true
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 2,
+   "done": 2,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=200&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "My clip é.mov: saved as IMG_1.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "clip.MP4: saved as IMG_2.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.webm: saved as IMG_3.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.mkv: saved as IMG_4.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.3gp: saved as IMG_5.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.ts: saved as IMG_6.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.avi: saved as IMG_7.mp4, made smaller to 8.8 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.avi: saved as IMG_8.mp4, made smaller to 6.2 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.avi: saved as IMG_9.mp4, made smaller to 8.8 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "x.mp4: saved as IMG_10.mp4, made smaller to 1.8 MB to send."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "b.MOV: saved as IMG_12.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Imported 2 picture(s) from all.zip, skipped 1."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Described IMG_11.png."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Described IMG_12.mp4."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Finished describing the new pictures."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_1.mp4/analyse?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.auto_look",
+   "value": {
+    "mode": "one",
+    "look": "noir",
+    "vary": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "mode": "one",
+    "look": "noir",
+    "vary": 0
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/auto-look?persona=max",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": 1,
+   "running": true
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 2,
+   "done": 2,
+   "failed": 0,
+   "reason": "",
+   "workers": 1,
+   "looks": {
+    "running": false,
+    "total": 1,
+    "done": 1
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mp4"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_13.mp4",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_13.mp4"
+   ],
+   "skipped": [],
+   "video": true,
+   "smaller": false,
+   "size": 850
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 8.5,
+     "dupes": []
+    },
+    {
+     "name": "IMG_2.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 8.5,
+     "dupes": []
+    },
+    {
+     "name": "IMG_3.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_4.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_6.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_7.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 60.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_8.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 60.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_9.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 500.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_10.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 60.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_11.png",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "noir",
+     "strength": 0.7,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_12.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_13.mp4",
+     "id": "*",
+     "description": "A red house, é. Details. by the sea. it says \"Open\".",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": true,
+     "duration": 8.5,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/personas/max/pictures/*": [
+    "config/personas/max/pictures/IMG_1.mp4",
+    "config/personas/max/pictures/IMG_10.mp4",
+    "config/personas/max/pictures/IMG_11.png",
+    "config/personas/max/pictures/IMG_12.mp4",
+    "config/personas/max/pictures/IMG_13.mp4",
+    "config/personas/max/pictures/IMG_2.mp4",
+    "config/personas/max/pictures/IMG_3.mp4",
+    "config/personas/max/pictures/IMG_4.mp4",
+    "config/personas/max/pictures/IMG_5.mp4",
+    "config/personas/max/pictures/IMG_6.mp4",
+    "config/personas/max/pictures/IMG_7.mp4",
+    "config/personas/max/pictures/IMG_8.mp4",
+    "config/personas/max/pictures/IMG_9.mp4"
+   ],
+   "cache/convert/*": []
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "sound.mp3",
+      5000
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "These are frames from one short video, in order: left to right, then top to bottom. Describe the video like a short caption, in one or two sentences and under 40 words: who or what is in it, what happens, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The video\", \"These frames\" or \"The frames\". What is said in it: \"heard 5000 bytes\". Say briefly what that is about too."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 1952x744, [[3, 0, 3], [7, 0, 3], [8, 0, 3], [8, 0, 3]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "These are frames from one short video, in order: left to right, then top to bottom. Describe the video like a short caption, in one or two sentences and under 40 words: who or what is in it, what happens, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The video\", \"These frames\" or \"The frames\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 1952x744, [[3, 0, 3], [7, 0, 3], [8, 0, 3], [8, 0, 3]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "These are frames from one short video, in order: left to right, then top to bottom. Describe the video like a short caption, in one or two sentences and under 40 words: who or what is in it, what happens, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The video\", \"These frames\" or \"The frames\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 1952x744, [[5, 0, 3], [8, 0, 3], [8, 0, 3], [8, 0, 3]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "These are frames from one short video, in order: left to right, then top to bottom. Describe the video like a short caption, in one or two sentences and under 40 words: who or what is in it, what happens, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The video\", \"These frames\" or \"The frames\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 1952x744, [[8, 0, 3], [8, 0, 3], [8, 0, 3], [8, 0, 3]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "These are frames from one short video, in order: left to right, then top to bottom. Describe the video like a short caption, in one or two sentences and under 40 words: who or what is in it, what happens, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The video\", \"These frames\" or \"The frames\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/jpeg, JPEG 656x376, [[0, 0, 3], [0, 0, 3], [0, 0, 3], [0, 0, 3]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_6.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-vn",
+      "-t",
+      "90",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "libmp3lame",
+      "-b:a",
+      "48k",
+      "-f",
+      "mp3",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_6.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.240",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.240",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.240",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.240",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.510",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.510",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.510",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.944",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.944",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.944",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.944",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "1.648",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "1.648",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "1.648",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "1.648",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "118.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "14.160",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "14.160",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "14.160",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.006",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.006",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.006",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.352",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.352",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.352",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "2.352",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "206.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "24.720",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "24.720",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "24.720",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "294.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.056",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.056",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.056",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.056",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.502",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.502",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.502",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.600",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.600",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.600",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.760",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.760",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.760",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "3.760",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "30.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "35.280",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "35.280",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "35.280",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "382.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "4.998",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "4.998",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "4.998",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "45.840",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "45.840",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "45.840",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "470.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "56.400",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "56.400",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "56.400",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "6.494",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "6.494",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "6.494",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "7.990",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "7.990",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "7.990",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=480:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.3gp",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.MOV",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.MP4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.avi",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-an",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.avi",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.avi",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(426,iw)':h='min(426,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "141k",
+      "-maxrate",
+      "197k",
+      "-bufsize",
+      "282k",
+      "-an",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.avi",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(720,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "727k",
+      "-maxrate",
+      "1017k",
+      "-bufsize",
+      "1454k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.avi",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(960,iw)':h='min(960,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "1081k",
+      "-maxrate",
+      "1513k",
+      "-bufsize",
+      "2162k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.avi",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(960,iw)':h='min(960,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "886k",
+      "-maxrate",
+      "1240k",
+      "-bufsize",
+      "1772k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mkv",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-r",
+      "30",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-an",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mov",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(426,iw)':h='min(426,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "195k",
+      "-maxrate",
+      "273k",
+      "-bufsize",
+      "390k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "40k",
+      "-ac",
+      "1",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(720,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "727k",
+      "-maxrate",
+      "1017k",
+      "-bufsize",
+      "1454k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(960,iw)':h='min(960,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "1081k",
+      "-maxrate",
+      "1513k",
+      "-bufsize",
+      "2162k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(960,iw)':h='min(960,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "886k",
+      "-maxrate",
+      "1240k",
+      "-bufsize",
+      "1772k",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.ts",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "<file>.webm",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_10.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_12.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_13.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_6.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_9.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.3gp"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.MOV"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.MP4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.avi"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.mkv"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.mov"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.ts"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "<file>.webm"
+     ]
+    }
+   }
+  ]
+ }
+]

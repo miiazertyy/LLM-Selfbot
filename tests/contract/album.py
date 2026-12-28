@@ -17,6 +17,9 @@ def quarters(w: int, h: int, *colours) -> Image.Image:
 def packed(im: Image.Image, kind: str, **more) -> bytes:
     out = io.BytesIO()
     im.save(out, kind, **more)
+    # One that was saved as a JPEG remembers how, and can't be saved as a BMP or a TIFF after that.
+    for one in (im, *more.get("append_images", ())):
+        one.encoderconfig = ()
     return out.getvalue()
 
 

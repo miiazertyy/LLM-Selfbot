@@ -279,6 +279,19 @@ pub fn auto(p: &Paths, who: &str) -> Auto {
     }
 }
 
+impl Auto {
+    /// How strong it is this time: not every one the same.
+    pub fn varied(&self) -> f64 { py::rounded((self.strength + self.vary * (chance() * 2.0 - 1.0)).clamp(0.05, 1.0), 2) }
+    /// For a new one, when no model has to be asked.
+    pub fn pick(&self) -> Option<(&'static str, f64)> {
+        let by_id = |id: &str| LOOKS.iter().map(|l| l.0).find(|l| *l == id);
+        let look = match &self.mode[..] { "one" => by_id(&self.look), "random" if self.looks.is_empty() => Some(LOOKS[(chance() * LOOKS.len() as f64) as usize].0), "random" => by_id(&self.looks[(chance() * self.looks.len() as f64) as usize]), _ => None }?;
+        Some((look, self.varied()))
+    }
+}
+/// From 0 up to 1.
+fn chance() -> f64 { getrandom::u64().unwrap_or(1 << 63) as f64 / 18_446_744_073_709_551_616.0 * 0.999_999 }
+
 /// The filters there are, what the AI may add as it sends a picture, and what Settings says about both.
 pub fn list(p: &Paths, who: &str) -> Answer {
     let (auto, t) = (auto(p, who), config::scoped(p, who).map(|(_, c)| c["bot"]["pictures"]["touches"].clone()).unwrap_or_default());
@@ -356,21 +369,24 @@ fn keep(p: &Paths, data: &[u8], ending: &str) -> Result<String, String> {
     Ok(name)
 }
 
+/// One that has a look on it: it is another file now.
+pub struct Dressed { pub name: String, pub id: String, pub strength: f64 }
+
 /// Puts a look on one, made from the original, or takes it off again with "". It has another name afterwards only when it has
 /// to be another kind of file: a GIF comes out a PNG.
-pub fn put_on(p: &Paths, who: &str, file: &str, look: &str, strength: f64) -> Result<(String, f64), String> {
+pub fn dress(p: &Paths, who: &str, file: &str, look: &str, strength: f64) -> Result<Dressed, String> {
     let (folder, why) = (personas::pictures(p, who), |e: std::io::Error| py::os_error(&e));
     let path = folder.join(file);
     let Some(m) = fs::metadata(&path).ok().filter(|m| m.is_file()) else { return Err("picture not found".into()) };
     if gallery::is_video(file) { return Err("videos can't take a filter".into()) }
     let (id, row) = (gallery::id(&path, &m), db::pictures(&open(p), who).remove(file).unwrap_or_default());
     let before = original(p, &row.original);
-    if before.is_none() && look.is_empty() { return if row.look.is_empty() { Ok((file.into(), 0.0)) } else { Err("its original is gone, so the filter can't be removed".into()) } }
+    if before.is_none() && look.is_empty() { return if row.look.is_empty() { Ok(Dressed { name: file.into(), id, strength: 0.0 }) } else { Err("its original is gone, so the filter can't be removed".into()) } }
     let from: &Path = before.as_deref().unwrap_or(&path);
     let (data, kind) = (fs::read(from).map_err(why)?, ending(&from.to_string_lossy()));
     let made = if look.is_empty() { None } else {
         if pictures::moves(std::io::Cursor::new(&data)) { return Err("animated pictures can't take a filter".into()) }
-        Some(pictures::save(apply(pictures::open(&data, WHOLE)?, look, strength), &kind)?)
+        Some(pictures::save(apply(pictures::open(&data, WHOLE)?, look, strength), &kind, pictures::colours(&data).as_deref())?)
     };
     let original = if before.is_some() { row.original } else { keep(p, &data, &kind)? };
     let (data, kind) = made.map_or((data, kind), |(d, k)| (d, k.into()));
@@ -382,10 +398,12 @@ pub fn put_on(p: &Paths, who: &str, file: &str, look: &str, strength: f64) -> Re
     write_whole(&folder.join(&new), data).map_err(why)?;
     if new != now { let _ = fs::remove_file(folder.join(&now)); }
     gallery::forget(p, &id);
+    let id = fs::metadata(folder.join(&new)).map(|m| gallery::id(&folder.join(&new), &m)).map_err(why)?;
     let strength = if look.is_empty() { 0.0 } else { py::rounded(strength, 2) };
     db::picture_dressed(p, who, &now, &new, (look, strength, &original)).map_err(|e| e.to_string())?;
-    Ok((new, strength))
+    Ok(Dressed { name: new, id, strength })
 }
+pub fn put_on(p: &Paths, who: &str, file: &str, look: &str, strength: f64) -> Result<(String, f64), String> { dress(p, who, file, look, strength).map(|d| (d.name, d.strength)) }
 
 /// Puts a look on some of them, one after another.
 pub async fn put_on_these(p: Paths, logs: Arc<Logs>, who: String, b: Value) -> Answer {
@@ -434,7 +452,7 @@ pub async fn suits(ai: &Ai, who: &str, seen: &str) -> Option<&'static str> {
         json!({ "role": "system", "content": "You pick a photo filter. You answer with one JSON object and nothing else." }),
         json!({ "role": "user", "content": format!("A photo: {}\nWhich one of these filters suits it best: {all}?\nAnswer exactly: {{\"look\": \"<id>\"}}", if seen.is_empty() { "a selfie" } else { seen }) }),
     ];
-    let f = For { job: "small", persona: who, account: "pictures", chat: "", hurry: false, first: None };
+    let f = For { job: "small", persona: who, account: "pictures", chat: "", hurry: false, first: None, turn: 0 };
     let said = ai.chat(&f, &ask, Some(40), Map::from_iter([("temperature".into(), 0.8.into())])).await.ok()?;
     meant(&py::text_or_empty(py::object_in(&said.text)?.get("look")?))
 }
@@ -473,7 +491,7 @@ mod tests {
         let on = personas::pictures(&p, personas::DEFAULT);
         fs::create_dir_all(&on).unwrap();
         let im = DynamicImage::from(RgbImage::from_fn(60, 40, |x, y| Rgb([x as u8 * 4, y as u8 * 6, 90])));
-        for (n, kind) in ["png", "jpg", "webp"].iter().enumerate() { fs::write(on.join(format!("IMG_{}.{kind}", n + 1)), pictures::save(im.clone(), kind).unwrap().0).unwrap(); }
+        for (n, kind) in ["png", "jpg", "webp"].iter().enumerate() { fs::write(on.join(format!("IMG_{}.{kind}", n + 1)), pictures::save(im.clone(), kind, None).unwrap().0).unwrap(); }
         im.save(on.join("IMG_4.gif")).unwrap();
         // One that was put there by hand already has the name it would get.
         fs::write(on.join("IMG_4.png"), "mine").unwrap();

@@ -13,7 +13,7 @@ const TURN_OK_MS: i64 = 2500;
 /// What the page may set for a try, on top of what is saved.
 const ON_SCREEN: [&str; 9] = ["engine", "realtime_provider", "realtime_model", "realtime_voice", "speaker", "voice", "hear", "think", "speak"];
 
-fn on(persona: &str) -> For<'_> { For { job: "tts", persona, account: "system", chat: "", hurry: false, first: None } }
+fn on(persona: &str) -> For<'_> { For { job: "tts", persona, account: "system", chat: "", hurry: false, first: None, turn: 0 } }
 
 /// The persona a page is about, when there is one of that name.
 pub async fn who(ai: &Ai, raw: &str) -> Result<(String, Known), No> {

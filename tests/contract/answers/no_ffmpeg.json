@@ -1,0 +1,69 @@
+[
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "x.mov"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Videos need ffmpeg. Get it on the System page, then add the video again."
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "all.zip"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "zip": true,
+   "added": [
+    "IMG_1.png"
+   ],
+   "skipped": [
+    {
+     "name": "b.MOV",
+     "reason": "Videos need ffmpeg. Get it on the System page, then add the video again."
+    },
+    {
+     "name": "c.mp4",
+     "reason": "Videos need ffmpeg. Get it on the System page, then add the video again."
+    }
+   ],
+   "describing": true
+  }
+ },
+ {
+  "ask": "GET /api/pictures/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "running": false,
+   "total": 1,
+   "done": 1,
+   "failed": 0,
+   "reason": "",
+   "workers": "*",
+   "looks": {
+    "running": false,
+    "total": 0,
+    "done": 0
+   },
+   "video": {
+    "active": false,
+    "name": "",
+    "percent": 0,
+    "step": ""
+   }
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

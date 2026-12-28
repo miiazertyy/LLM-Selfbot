@@ -3,6 +3,7 @@ site first (rust/src/http.rs, panel.py). What it answers depends on the key and 
 was asked, so the two halves have to ask for the same things in the same way."""
 import base64
 import hashlib
+import io
 import json
 import math
 import re
@@ -58,6 +59,18 @@ ACCOUNTS = {
     "api.deepseek.com/user/balance": {"is_available": False, "balance_infos": [{"currency": "CNY", "total_balance": "110.50", "granted_balance": "10", "topped_up_balance": "x"}]},
     "api.elevenlabs.io/v1/user/subscription": {"tier": "free_trial", "character_count": 1200, "character_limit": 10000, "next_character_count_reset_unix": 1802592000},
 }
+
+
+def seen(url: str) -> str:
+    """A picture that is sent along, by what is on it: two packers never write quite the same bytes."""
+    from PIL import Image
+    kind, _, raw = url.partition(";base64,")
+    try:
+        with Image.open(io.BytesIO(base64.b64decode(raw))) as im:
+            four = im.convert("RGB").resize((2, 2), Image.Resampling.BOX)
+            return f"{kind}, {im.format} {im.width}x{im.height}, {[[(c + 16) // 32 for c in four.getpixel((x, y))] for y in (0, 1) for x in (0, 1)]}"
+    except OSError:
+        return url
 
 
 class Server(ThreadingHTTPServer):
@@ -173,6 +186,10 @@ class Internet:
                 # Which of its fields comes first says nothing here either.
                 return {**a, "sent": dict(sorted(a["sent"].items()))} if "response_format" in (a.get("sent") or {}) else a
             # Which of its fields comes first says nothing, the tools are the same each time, and a change's number never is.
+            for m in a["sent"]["messages"]:
+                for part in m["content"] if isinstance(m["content"], list) else ():
+                    if part.get("type") == "image_url" and part["image_url"]["url"].startswith("data:"):
+                        part["image_url"]["url"] = seen(part["image_url"]["url"])
             sent = {k: f"{len(v)} of them, {hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()[:12]}" if k == "tools" else v for k, v in sorted(a["sent"].items())}
             return {**a, "sent": json.loads(re.sub(r'(id\\*": \\*")[0-9a-f]{10}(?=\\*")', r"\1*", re.sub(r'(ts\\*": )[\d.]+', r"\1*", json.dumps(sent))))}
         with self._lock:
@@ -320,6 +337,7 @@ def form(body: bytes) -> dict:
 SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
+        ("like a short caption", "<think>a house</think>**The photo shows** a *red* house, `é`\n\n## Details\n- by the sea\n2. it says \"Open\"\n"),
         ("photo filter", 'Sure!\n```json\n{"look": "Golden Hour"}\n``` Enjoy'), ("Long one", "```markdown\n# Me\n\n- one\n```"))
 
 

@@ -1,0 +1,177 @@
+[
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_1.png",
+   "description": "",
+   "reason": "Nothing can look at the picture: no Groq key, and no other model picked for pictures under Settings > Models.",
+   "added": [
+    "IMG_1.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.models",
+   "value": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "vision": [
+     {
+      "provider": "mistral",
+      "model": "talk-eyes"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "vision": [
+     {
+      "provider": "mistral",
+      "model": "talk-eyes"
+     }
+    ]
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_2.png",
+   "description": "A red house, é. Details. by the sea. it says \"Open\".",
+   "reason": "",
+   "added": [
+    "IMG_2.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.models",
+   "value": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "vision": [
+     {
+      "provider": "openai",
+      "model": "talk-eyes"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "vision": [
+     {
+      "provider": "openai",
+      "model": "talk-eyes"
+     }
+    ]
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures?persona=max",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "name": "IMG_3.png",
+   "description": "",
+   "reason": "*",
+   "added": [
+    "IMG_3.png"
+   ],
+   "skipped": []
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 400,
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "type": "text",
+         "text": "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\"."
+        },
+        {
+         "type": "image_url",
+         "image_url": {
+          "url": "data:image/png, PNG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+         }
+        }
+       ]
+      }
+     ],
+     "model": "talk-eyes",
+     "reasoning_effort": "none"
+    }
+   }
+  ]
+ }
+]

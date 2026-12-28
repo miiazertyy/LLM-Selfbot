@@ -91,7 +91,7 @@ pub async fn let_go() {
 /// The programs that are there now.
 pub async fn running() -> Vec<u32> {
     let mut all = Vec::new();
-    for s in SEATS.iter() { all.extend(s.lock().await.helper.as_ref().and_then(|h| h.of.id())); }
+    for s in SEATS.iter() { all.extend(s.lock().await.helper.as_mut().and_then(|h| matches!(h.of.try_wait(), Ok(None)).then(|| h.of.id()).flatten())); }
     all
 }
 

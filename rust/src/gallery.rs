@@ -14,7 +14,7 @@ const WIDTHS: [u32; 6] = [96, 160, 240, 360, 480, 640];
 
 /// How many pictures are worked on at once: a page asks for a hundred small copies in one go, and a game has the rest.
 pub static WORK: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(hands()));
-fn hands() -> usize { thread::available_parallelism().map_or(1, |n| (n.get() / 2).clamp(1, 4)) }
+pub fn hands() -> usize { thread::available_parallelism().map_or(1, |n| (n.get() / 2).clamp(1, 4)) }
 
 pub fn ending(f: &str) -> String { Path::new(f).extension().unwrap_or_default().to_string_lossy().to_lowercase() }
 pub fn stem(f: &str) -> &str { Path::new(f).file_stem().and_then(|s| s.to_str()).unwrap_or("") }
@@ -29,7 +29,7 @@ pub fn whose(p: &Paths, id: &str) -> Result<String, No> {
 }
 
 /// The names in their order: by number, and what has none after those.
-fn names(folder: &Path) -> Vec<String> {
+pub fn names(folder: &Path) -> Vec<String> {
     let mut all: Vec<_> = fs::read_dir(folder).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|f| KINDS.contains(&&ending(f)[..])).collect();
     all.sort_by(|a, b| (numbered(a).unwrap_or(99999), a).cmp(&(numbered(b).unwrap_or(99999), b)));
     all

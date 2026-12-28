@@ -19,12 +19,43 @@ def tell(what: str, value: dict) -> socket.socket:
     return s
 
 
+def named(args: list) -> list:
+    """The same with files that only are there for a moment called by their kind: each has a name of its own."""
+    return [re.sub(r"^.*(?:llmselfbot-video-|[\\/]convert[\\/])\.?[0-9a-z_]+(?:\.part)?(?=\.)", "<file>", a) for a in args]
+
+
 def serve(port: str, value: dict) -> None:
     """Until it is ended, which nobody has to wait for."""
     (ME.parent / f"{os.getpid()}.pid").write_text(" ".join([ME.name, *sys.argv[1:]]))
     with tell("up", {"port": port, **value}) as s:
         while s.recv(100):
             pass
+
+
+def convert(args: list, given: dict) -> int:
+    """A made-up video as an MP4: what is said of it again, and as many spaces as make it as big as it would be."""
+    film = json.loads(Path(given["-i"]).read_text(encoding="utf-8"))
+    if film.get("breaks"):
+        print(film["breaks"], file=sys.stderr)
+        return 1
+    try:
+        seconds = float(film["format"]["duration"])
+    except ValueError:
+        seconds = 0
+    size = int(film["makes"] * (seconds or 1))
+    if "-b:v" in given:
+        size = int(sum(int(given.get(k, "0k")[:-1]) for k in ("-b:v", "-b:a")) * 125 * seconds)
+        # A shy one comes out twice as big as it was told to, the first times.
+        tries = ME.parent / f"{film['shy']}.tries" if film.get("shy") else None
+        if tries:
+            n = len(tries.read_text()) if tries.is_file() else 0
+            tries.write_text("x" * (n + 1))
+            size *= 2 if n < film["shy"] else 1
+    for at in ("N/A", int(seconds * 5e5), int(seconds * 1e6)):
+        print(f"frame=1\nout_time_us={at}\nprogress=continue")
+    said = json.dumps({**film, "streams": [{**s, "codec_name": "h264"} if s["codec_type"] == "video" else s for s in film["streams"]]})
+    Path(args[-1]).write_text(said.ljust(size), encoding="utf-8")
+    return 0
 
 
 def main(args: list) -> int:
@@ -38,13 +69,18 @@ def main(args: list) -> int:
                     pass
     elif ME.name == "ffprobe":
         # A made-up video is what is to be said of it.
-        tell("ran", {"args": args}).recv(100)
+        tell("ran", {"args": named(args)}).recv(100)
         sys.stdout.write(Path(args[-1]).read_text(encoding="utf-8"))
         return "x" in args[-1]
     elif ME.name == "ffmpeg":
         from PIL import Image
-        tell("ran", {"args": args}).recv(100)
+        tell("ran", {"args": named(args)}).recv(100)
         given = dict(zip(args, args[1:]))
+        if args[-1] != "pipe:1":
+            return convert(args, given)
+        if "-vn" in args:
+            sys.stdout.buffer.write(b"sound" * 1000 if '"says"' in Path(given["-i"]).read_text(encoding="utf-8") else b"")
+            return 0
         late = float(given["-ss"])
         if "never" in Path(given["-i"]).read_text(encoding="utf-8") or late and "only at once" in Path(given["-i"]).read_text(encoding="utf-8"):
             return 1

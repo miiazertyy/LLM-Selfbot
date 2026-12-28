@@ -73,8 +73,7 @@ def local_active() -> bool:
 
 def groq_key_count() -> int:
     """How many Groq keys are loaded: rate limits are per key, so two keys really are two separate allowances."""
-    if not _initialised:
-        init_ai()
+    _begin()
     return len(_groq_clients)
 
 
@@ -97,8 +96,7 @@ def stt_is_local() -> bool:
 
 def local_tts() -> dict:
     """What tts.py needs to speak through a provider other than Groq, or {} to use Groq. The name is from when the only other place was this computer; OpenAI's /audio/speech is the same call."""
-    if not _initialised:
-        init_ai()
+    _begin()
     from app.utils import providers
     config = load_config()
     chosen = providers.job(config, "tts")
@@ -115,8 +113,7 @@ def local_tts() -> dict:
 def tts_targets() -> list:
     """Every non-Groq speaker in the speaking chain, in order, with what tts.py needs for each.
     Groq comes after all of them, in tts.py."""
-    if not _initialised:
-        init_ai()
+    _begin()
     from app.utils import providers
     from app.voice import speech
     config = load_config()
@@ -210,6 +207,17 @@ async def _with_each_key(pid: str, config: dict, call):
                 log_system(f"{providers.BY_ID[pid]['name']}: key {n} of {len(keys)} "
                            f"{'hit its limit' if _is_rate_limit(e) else 'was refused'}, trying the next")
     raise last
+
+
+def _begin():
+    """Set up for whoever asks first. An account that starts with no model at all ends there (init_ai). Here that would
+    be the panel, and every page with it: it is only told."""
+    if _initialised:
+        return
+    try:
+        init_ai()
+    except SystemExit:
+        raise RuntimeError("No model is set up yet. Add one under Settings > Models.") from None
 
 
 def init_ai():
@@ -553,8 +561,7 @@ async def _create_completion_inner(messages, max_tokens=None):
     replies spread across the models that are set up rather than queueing behind
     one. Order is otherwise unchanged, so a single reply still uses the first."""
     global model, last_reply_model
-    if not _initialised:
-        init_ai()
+    _begin()
     from app.utils import providers, apihealth
     config = load_config()
     chain = providers.reply_chain(config)
@@ -735,8 +742,7 @@ async def _job_call_inner(name: str, call, groq_call, native=None):
 
 async def _create_image_completion(image_model, messages, client_index=None, **extra):
     """Image call, where pictures are set to be read; on Groq with key fallback (model fixed). `extra` holds optional params and a rejection of the params alone is retried without them. `client_index` pins a worker to its own key: no rotation, the caller does the backoff; None behaves like always."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     async def elsewhere(client, mid):
         try:
@@ -797,8 +803,7 @@ async def _groq_image_completion(image_model, messages, client_index=None, **ext
 
 async def _create_transcription(whisper_model, audio_file):
     """Transcription, where voice messages are set to be heard; on Groq with key fallback."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     async def elsewhere(client, mid):
         return await client.audio.transcriptions.create(model=mid, file=audio_file)
@@ -887,8 +892,7 @@ async def _by_whoever_replies(name: str, what: str, config: dict, messages, **kw
 
 async def _create_small_completion(messages, **kwargs):
     """Utility completion (memory, language, summaries): wherever background work is set to run, a small Groq model by default (frequent calls don't need a 120B), else the main chat model."""
-    if not _initialised:
-        init_ai()
+    _begin()
     from app.utils import providers
     config = load_config()
 
@@ -927,8 +931,7 @@ async def _create_small_completion(messages, **kwargs):
 async def _create_web_completion(messages, **kwargs):
     """Looking things up (app/utils/web/agent.py): each step of a search, wherever that job is set to run under
     Models. With no key for any of those, whatever writes the replies does it instead."""
-    if not _initialised:
-        init_ai()
+    _begin()
     from app.utils import providers
     config = load_config()
     if _no_one_for("web", config):
@@ -1023,8 +1026,7 @@ def _show_thinking(response):
 
 async def generate_response(prompt, instructions, history=None, max_tokens=None):
     """Completion request returning the response text; if history is passed the caller already appended the user turn as the last entry and prompt is NOT added again, otherwise prompt is the sole user message. max_tokens, for a reply that needs more room than a chat line (a Minecraft move, which a reasoning model thinks through first), else bot.max_reply_tokens."""
-    if not _initialised:
-        init_ai()
+    _begin()
     try:
         messages = [{"role": "system", "content": instructions}]
         if history:
@@ -1206,8 +1208,7 @@ async def _prepare_image_url(image_url: str) -> str:
 
 
 async def generate_response_image(prompt, instructions, image_url, history=None):
-    if not _initialised:
-        init_ai()
+    _begin()
     try:
         _cfg = load_config()
         _image_model = _cfg["bot"].get("groq_image_model", "meta-llama/llama-4-scout-17b-16e-instruct")
@@ -1269,8 +1270,7 @@ async def answer_to_picture(prompt, instructions, image_url):
     """A reply to something said about a picture, written by the model that looks at it: one request, for a call, where
     describing it first and answering after (generate_response_image) is a wait everyone hears. Without a model that
     can see, or when it fails, the words alone are answered."""
-    if not _initialised:
-        init_ai()
+    _begin()
     try:
         model_id = load_config()["bot"].get("groq_image_model", "meta-llama/llama-4-scout-17b-16e-instruct")
         response = await _create_image_completion(model_id, messages=[
@@ -1291,8 +1291,7 @@ async def answer_to_picture(prompt, instructions, image_url):
 
 async def extract_memory(user_message: str, assistant_reply: str, existing_memory: dict = None) -> dict:
     """Ask the LLM to decide what's worth remembering, free-form key/value."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     existing_block = ""
     if existing_memory:
@@ -1366,8 +1365,7 @@ async def extract_memory(user_message: str, assistant_reply: str, existing_memor
 
 async def detect_memory_deletion(user_message: str, current_memory: dict) -> list:
     """Ask the LLM to detect if the user is retracting, correcting, or joking about a stored fact."""
-    if not _initialised:
-        init_ai()
+    _begin()
     if not current_memory:
         return []
 
@@ -1417,8 +1415,7 @@ async def detect_memory_deletion(user_message: str, current_memory: dict) -> lis
 
 async def transcribe_voice(audio_bytes: bytes, filename: str = "voice.ogg") -> str:
     """Transcribe a voice message using Groq Whisper."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     try:
         import io
@@ -1435,8 +1432,7 @@ async def transcribe_voice(audio_bytes: bytes, filename: str = "voice.ogg") -> s
 
 async def detect_language(history: list, current_message: str) -> str:
     """Detect the user's language from recent history (last few turns, catches drift); returns a BCP-47 tag like 'fr' or '' on failure."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     # Compact view of recent user messages so the LLM can see drift
     recent_user_msgs = [
@@ -1479,8 +1475,7 @@ async def detect_language(history: list, current_message: str) -> str:
 
 async def summarize_history(history: list, instructions: str) -> list:
     """Compress long history into summary + recent messages to save tokens."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     KEEP_RECENT = 6
     if len(history) <= KEEP_RECENT + 2:
@@ -1609,8 +1604,7 @@ async def condense(prompt: str, instructions: str, max_tokens: int = 1100) -> st
 
 async def generate_nudge(original_message: str, days_elapsed: float, instructions: str) -> str:
     """Nudge for a conversation the bot never replied to; tone shifts with the gap: <1.5 days brief ack, 1.5-3 days casual brush-over, 3+ days just resume naturally."""
-    if not _initialised:
-        init_ai()
+    _begin()
 
     if days_elapsed < 1.5:
         tone_hint = (

@@ -1489,6 +1489,147 @@
  },
  {
   "ask": "POST /api/personas/zoe/avatar",
+  "send": [
+   "file",
+   "x"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "avatar": "/api/personas/zoe/avatar?v=*"
+  }
+ },
+ {
+  "ask": "GET /api/personas/zoe/avatar",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    256,
+    256
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     198,
+     198,
+     58
+    ],
+    [
+     58,
+     171,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/personas/zoe/avatar",
+  "send": [
+   "file",
+   "x"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "avatar": "/api/personas/zoe/avatar?v=*"
+  }
+ },
+ {
+  "ask": "GET /api/personas/zoe/avatar",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    256,
+    256
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/personas/zoe/avatar",
+  "send": [
+   "file",
+   "x"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "avatar": "/api/personas/zoe/avatar?v=*"
+  }
+ },
+ {
+  "ask": "GET /api/personas/zoe/avatar",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    256,
+    256
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/personas/zoe/avatar",
   "send": {
    "picture": "turned.jpg"
   },
