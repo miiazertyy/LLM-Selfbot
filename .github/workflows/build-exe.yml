@@ -185,8 +185,8 @@ jobs:
             name: macos-arm64
             asset: LLMSelfbot-macos-arm64
     # GitHub runs short of Macs, and gives up on a job after 15 minutes without one. Each version has machines of its
-    # own, so every new try (build-retry.yml) asks for another.
-    runs-on: ${{ matrix.os != 'macos-latest' && matrix.os || github.run_attempt == 2 && 'macos-15' || github.run_attempt == 3 && 'macos-26' || 'macos-latest' }}
+    # own, so every new try (build-retry.yml) asks for another: macos-latest last, being the one everybody asks for.
+    runs-on: ${{ matrix.os != 'macos-latest' && matrix.os || github.run_attempt == 2 && 'macos-26' || github.run_attempt == 3 && 'macos-latest' || 'macos-15' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5

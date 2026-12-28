@@ -1,6 +1,6 @@
 //! The accounts' processes (app/web/supervisor.py): started, asked to log out before they are ended, and started again when
 //! they crash, later each time. Nothing here looks around every second: a task waits for each one to end.
-use crate::{accounts::{self, real}, clock, config, env, ipc, link, logs::Logs, paths::{Paths, write_whole}, py};
+use crate::{accounts::{self, real}, clock, config, env, ipc, link, logs::Logs, paths::{Paths, write_whole}, personas, py};
 use indexmap::IndexMap;
 use serde_json::{Value, json};
 use std::{collections::{BTreeSet, HashSet}, fs, io::{self, Read}, path::PathBuf, process::{ExitStatus, Stdio}, sync::{Arc, Mutex, MutexGuard}, time::Duration};
@@ -366,6 +366,17 @@ impl Workers {
 
     /// Up, or on their way up.
     pub fn running(&self) -> Value { self.all().children.iter().filter(|(_, c)| c.state != State::Stopped).map(|(id, _)| id.clone()).collect() }
+
+    /// Says something to the accounts that run and speak as this persona, or to all of them. What they answer to it is nobody's.
+    pub fn tell(&self, p: &Paths, persona: Option<&str>, cmd: &'static str, with: &Value) {
+        let given = personas::assigned(p);
+        for id in self.running().as_array().into_iter().flatten().filter_map(Value::as_str) {
+            let Some((on, n)) = accounts::account(id) else { continue };
+            if persona.is_some_and(|who| given.get(id).map_or(personas::DEFAULT, String::as_str) != who) { continue }
+            let (p, t, with) = (p.clone(), on.target(n), with.clone());
+            tokio::spawn(async move { ipc::ask(&p, &t, cmd, with, Duration::from_secs(6)).await });
+        }
+    }
 
     pub fn status(&self) -> Value {
         let now = clock::now();

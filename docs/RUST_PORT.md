@@ -150,6 +150,8 @@ the pictures, and the Ask box with its tools. What it doesn't have yet goes on t
 | A PNG of 9.7 MB that has to become a JPEG | 4.3 s | 2.2 s |
 | A screenshot, PNG and BMP | 45 and 377 ms | 15 and 188 ms |
 | Memory while it adds those, at most, and once it is done | 657 MB, 199 MB | 356 MB, 55 MB |
+| The Memory page, 3,000 people and 18,000 things known of them | 296 ms | 76 ms |
+| One of them, writing something down about one | 1.5 and 2.3 ms | 0.6 and 0.5 ms |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
@@ -289,7 +291,8 @@ Personas, memory, moods, timing, typing, the web. 7,798 lines today.
 | --- | --- | --- | --- |
 | engine | plain Rust | `core/engine.py`, `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | not started |
 | personas | same files: `src/personas.rs`, their pages `src/cast.rs` | `utils/personas.py`, `web/routes/persona_routes.py` | same answers and the same files |
-| memory, a persona from chats | plain Rust, same tables | `utils/memory.py`, `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | not started; what is remembered is copied and forgotten along with a persona |
+| memory | plain Rust, same tables: `src/memory.rs`. What they talked about: `src/summary.rs` | `utils/memory.py`, the Memory page's part of `web/routes/chat_routes.py` | the page: same answers, and the accounts that run hear of every change. Learning while it talks comes with the engine |
+| a persona from chats | plain Rust | `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | not started |
 | the web | the HTTP client, an HTML reader (`scraper`), Chrome only when a page needs it | `utils/web/__init__.py`, `utils/web/agent.py`, `utils/web/browser.py`, `utils/web/freetime.py`, `utils/web/guard.py`, `utils/web/journal.py`, `utils/web/links.py`, `utils/web/lookup.py`, `utils/web/page.py`, `utils/web/search.py`, `web/routes/web_routes.py` | not started |
 | Ask box, MCP | the ten tools: `src/apptools.rs`. The box: `src/ask.rs`. What the tools say of themselves, what is locked and how the box is told to use them come from the Python app's lists (`src/tools.json`) | `utils/apptools.py`, `utils/appchat.py`, `utils/mcpserver.py`, `web/routes/apptools_routes.py` | same answers, the same settings written and the same questions to the models, with ones that take tools and ones that don't. The program an AI app starts, `utils/mcpserver.py`, is still Python and asks these |
 

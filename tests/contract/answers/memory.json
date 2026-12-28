@@ -1,0 +1,1963 @@
+[
+ {
+  "ask": "GET /api/memory",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "likes": "tea",
+      "name": "Made é"
+     },
+     "persona": "",
+     "learned_at": 1799995002.0,
+     "learned": "likes",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 2,
+     "same_as": [
+      "tt_two-x"
+     ]
+    },
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "likes": "coffee",
+      "name": "é"
+     },
+     "persona": "",
+     "learned_at": 1799995004.0,
+     "learned": "name",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 2,
+     "platform": "tiktok",
+     "same_as": [
+      "123456789012345008"
+     ]
+    },
+    {
+     "user_id": "im_12345",
+     "username": "",
+     "facts": {
+      "name": "Ann"
+     },
+     "persona": "",
+     "learned_at": 1799995008.0,
+     "learned": "name",
+     "display_name": "12345",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "imessage",
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "im_12345",
+    "name": "12345",
+    "key": "name",
+    "value": "Ann",
+    "at": 1799995008.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "job": "none",
+      "likes": "rain"
+     },
+     "persona": "be kind",
+     "learned_at": 1799995006.0,
+     "learned": "job",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 2,
+     "same_as": [
+      "tt_two-x"
+     ]
+    }
+   ],
+   "latest": {
+    "user_id": "123456789012345008",
+    "name": "made.up",
+    "key": "job",
+    "value": "none",
+    "at": 1799995006.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=%20max+",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345003",
+     "username": "Person 3 é",
+     "facts": {
+      "name": "Only told"
+     },
+     "persona": "",
+     "learned_at": 1799995007.0,
+     "learned": "name",
+     "display_name": "",
+     "avatar": "",
+     "messages": 57,
+     "first_seen": 1799568000.0,
+     "last_seen": 1799999939.3506107,
+     "fact_count": 1,
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "123456789012345003",
+    "name": "Person 3 é",
+    "key": "name",
+    "value": "Only told",
+    "at": 1799995007.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=gone",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=../x",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "name": "é",
+    "likes": "coffee"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "likes": "rain",
+    "job": "none",
+    "__persona__": "be kind"
+   },
+   "persona": "be kind"
+  }
+ },
+ {
+  "ask": "GET /api/memory/tt_two-x",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "name": "é",
+    "likes": "coffee"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/tt_two-x?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "likes": "rain",
+    "job": "none",
+    "__persona__": "be kind"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/42",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {},
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/nobody",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {},
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/a%20b+c",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {},
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/42?persona=gone",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "PUT /api/memory/123456789012345008",
+  "send": {
+   "key": "city",
+   "value": "Porto é"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/123456789012345008",
+  "send": {
+   "key": "likes",
+   "value": "water"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/tt_two-x",
+  "send": {
+   "key": "name",
+   "value": 12
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/tt_two-x?persona=zoe",
+  "send": {
+   "key": "age",
+   "value": null
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/x_new",
+  "send": {
+   "key": "ok",
+   "value": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7",
+  "send": {
+   "key": "seen"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7",
+  "send": {
+   "key": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7?persona=gone",
+  "send": {
+   "key": "a",
+   "value": "b"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/memory",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "city": "Porto é",
+      "likes": "water"
+     },
+     "persona": "",
+     "learned_at": 1799995002.0,
+     "learned": "likes",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 3,
+     "same_as": [
+      "tt_two-x"
+     ]
+    },
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "name": "12"
+     },
+     "persona": "",
+     "learned_at": 1799995004.0,
+     "learned": "name",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 3,
+     "platform": "tiktok",
+     "same_as": [
+      "123456789012345008"
+     ]
+    },
+    {
+     "user_id": "7",
+     "username": "",
+     "facts": {
+      "seen": ""
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "same_as": []
+    },
+    {
+     "user_id": "im_12345",
+     "username": "",
+     "facts": {
+      "name": "Ann"
+     },
+     "persona": "",
+     "learned_at": 1799995008.0,
+     "learned": "name",
+     "display_name": "12345",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "imessage",
+     "same_as": []
+    },
+    {
+     "user_id": "x_new",
+     "username": "",
+     "facts": {
+      "ok": "True"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "@new",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "x",
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "im_12345",
+    "name": "12345",
+    "key": "name",
+    "value": "Ann",
+    "at": 1799995008.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "job": "none",
+      "likes": "rain"
+     },
+     "persona": "be kind",
+     "learned_at": 1799995006.0,
+     "learned": "job",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 3,
+     "same_as": [
+      "tt_two-x"
+     ]
+    },
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "age": "None"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 3,
+     "platform": "tiktok",
+     "same_as": [
+      "123456789012345008"
+     ]
+    }
+   ],
+   "latest": {
+    "user_id": "123456789012345008",
+    "name": "made.up",
+    "key": "job",
+    "value": "none",
+    "at": 1799995006.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "city": "Porto é",
+    "likes": "water",
+    "name": "12"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/tt_two-x",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "city": "Porto é",
+    "likes": "water",
+    "name": "12"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7",
+  "send": {
+   "persona": "be brief"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7?persona=max",
+  "send": {
+   "persona": "be loud",
+   "key": "name",
+   "value": "Sev"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/memory/7",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "seen": "",
+    "__persona__": "be brief"
+   },
+   "persona": "be brief"
+  }
+ },
+ {
+  "ask": "GET /api/memory/7?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "name": "Sev",
+    "__persona__": "be loud"
+   },
+   "persona": "be loud"
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345003",
+     "username": "Person 3 é",
+     "facts": {
+      "name": "Only told"
+     },
+     "persona": "",
+     "learned_at": 1799995007.0,
+     "learned": "name",
+     "display_name": "",
+     "avatar": "",
+     "messages": 57,
+     "first_seen": 1799568000.0,
+     "last_seen": 1799999939.3506107,
+     "fact_count": 1,
+     "same_as": []
+    },
+    {
+     "user_id": "7",
+     "username": "",
+     "facts": {
+      "name": "Sev"
+     },
+     "persona": "be loud",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "123456789012345003",
+    "name": "Person 3 é",
+    "key": "name",
+    "value": "Only told",
+    "at": 1799995007.0
+   }
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7",
+  "send": {
+   "persona": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "PUT /api/memory/7",
+  "send": {
+   "persona": null
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/memory/7",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "seen": ""
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which two?"
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {
+   "user_id": "7"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which two?"
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {
+   "user_id": " 7 ",
+   "other_id": 7
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that is the same account"
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {
+   "user_id": 7,
+   "other_id": "x_new"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "group": [
+    "7",
+    "x_new"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {
+   "user_id": "x_new",
+   "other_id": "tt_two-x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "group": [
+    "x_new",
+    "123456789012345008",
+    "tt_two-x",
+    "7"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {
+   "user_id": "made-up-5",
+   "other_id": "7"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "group": [
+    "made-up-5",
+    "123456789012345008",
+    "tt_two-x",
+    "7",
+    "x_new"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/memory/link",
+  "send": {
+   "user_id": "7",
+   "other_id": "made-up-5"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "group": [
+    "7",
+    "123456789012345008",
+    "tt_two-x",
+    "x_new",
+    "made-up-5"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/memory",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "city": "Porto é",
+      "likes": "water"
+     },
+     "persona": "",
+     "learned_at": 1799995002.0,
+     "learned": "likes",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 5,
+     "same_as": [
+      "tt_two-x",
+      "7",
+      "x_new",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "name": "12"
+     },
+     "persona": "",
+     "learned_at": 1799995004.0,
+     "learned": "name",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 5,
+     "platform": "tiktok",
+     "same_as": [
+      "123456789012345008",
+      "7",
+      "x_new",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "7",
+     "username": "",
+     "facts": {
+      "seen": ""
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 5,
+     "same_as": [
+      "123456789012345008",
+      "tt_two-x",
+      "x_new",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "x_new",
+     "username": "",
+     "facts": {
+      "ok": "True"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "@new",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 5,
+     "platform": "x",
+     "same_as": [
+      "123456789012345008",
+      "tt_two-x",
+      "7",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "im_12345",
+     "username": "",
+     "facts": {
+      "name": "Ann"
+     },
+     "persona": "",
+     "learned_at": 1799995008.0,
+     "learned": "name",
+     "display_name": "12345",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "imessage",
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "im_12345",
+    "name": "12345",
+    "key": "name",
+    "value": "Ann",
+    "at": 1799995008.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory/7",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "seen": "",
+    "city": "Porto é",
+    "ok": "True",
+    "likes": "water",
+    "name": "12"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "seen": "",
+    "city": "Porto é",
+    "ok": "True",
+    "likes": "water",
+    "name": "12"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/people/7",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "7",
+   "cached": false,
+   "facts": {
+    "seen": "",
+    "city": "Porto é",
+    "ok": "True",
+    "likes": "water",
+    "age": "None",
+    "job": "none"
+   },
+   "persona": "be loud",
+   "display_name": "12",
+   "messages_7d": 0
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which one?"
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {
+   "user_id": " "
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which one?"
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {
+   "user_id": "nobody"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {
+   "user_id": "7"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {
+   "user_id": 7
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/memory",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "city": "Porto é",
+      "likes": "water"
+     },
+     "persona": "",
+     "learned_at": 1799995002.0,
+     "learned": "likes",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 4,
+     "same_as": [
+      "tt_two-x",
+      "x_new",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "name": "12"
+     },
+     "persona": "",
+     "learned_at": 1799995004.0,
+     "learned": "name",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 4,
+     "platform": "tiktok",
+     "same_as": [
+      "123456789012345008",
+      "x_new",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "x_new",
+     "username": "",
+     "facts": {
+      "ok": "True"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "@new",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 4,
+     "platform": "x",
+     "same_as": [
+      "123456789012345008",
+      "tt_two-x",
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "7",
+     "username": "",
+     "facts": {
+      "seen": ""
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "same_as": []
+    },
+    {
+     "user_id": "im_12345",
+     "username": "",
+     "facts": {
+      "name": "Ann"
+     },
+     "persona": "",
+     "learned_at": 1799995008.0,
+     "learned": "name",
+     "display_name": "12345",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "imessage",
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "im_12345",
+    "name": "12345",
+    "key": "name",
+    "value": "Ann",
+    "at": 1799995008.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory/7",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "seen": ""
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/x_new",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "facts": {
+    "city": "Porto é",
+    "ok": "True",
+    "likes": "water",
+    "name": "12"
+   },
+   "persona": null
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {
+   "user_id": "tt_two-x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/memory/unlink",
+  "send": {
+   "user_id": "x_new"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/memory",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "123456789012345008",
+     "username": "Person 8 é",
+     "facts": {
+      "city": "Porto é",
+      "likes": "water"
+     },
+     "persona": "",
+     "learned_at": 1799995002.0,
+     "learned": "likes",
+     "display_name": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "first_seen": 1784481260.6799579,
+     "last_seen": 1799999939.7036602,
+     "fact_count": 2,
+     "same_as": [
+      "made-up-5"
+     ]
+    },
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "name": "12"
+     },
+     "persona": "",
+     "learned_at": 1799995004.0,
+     "learned": "name",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 1,
+     "platform": "tiktok",
+     "same_as": []
+    },
+    {
+     "user_id": "7",
+     "username": "",
+     "facts": {
+      "seen": ""
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "same_as": []
+    },
+    {
+     "user_id": "im_12345",
+     "username": "",
+     "facts": {
+      "name": "Ann"
+     },
+     "persona": "",
+     "learned_at": 1799995008.0,
+     "learned": "name",
+     "display_name": "12345",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "imessage",
+     "same_as": []
+    },
+    {
+     "user_id": "x_new",
+     "username": "",
+     "facts": {
+      "ok": "True"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "@new",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "x",
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "im_12345",
+    "name": "12345",
+    "key": "name",
+    "value": "Ann",
+    "at": 1799995008.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Tea.",
+   "generated_at": 1799993000.0,
+   "count": 3,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": true,
+   "reason": "No account speaking as Default is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Rain, and why.",
+   "generated_at": 1799999900.0,
+   "count": 12,
+   "source": "recent",
+   "recent": [
+    {
+     "mine": true,
+     "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "mine": false,
+     "text": "ok"
+    }
+   ],
+   "cached": true,
+   "stale": false
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account speaking as Max is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=gone",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?cached=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Rain, and why.",
+   "generated_at": 1799999900.0,
+   "count": 12,
+   "source": "recent",
+   "recent": [
+    {
+     "mine": true,
+     "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "mine": false,
+     "text": "ok"
+    }
+   ],
+   "cached": true,
+   "stale": false
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?cached=1&persona=default",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Tea.",
+   "generated_at": 1799993000.0,
+   "count": 3,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": true
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?cached=1&persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "missing": true,
+   "reason": "No summary written yet."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=zoe&force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Rain, and why.",
+   "generated_at": 1799999900.0,
+   "count": 12,
+   "source": "recent",
+   "recent": [
+    {
+     "mine": true,
+     "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "mine": false,
+     "text": "ok"
+    }
+   ],
+   "cached": true,
+   "stale": true,
+   "reason": "No account speaking as Zoé is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=zoe&force=1&cached=1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Rain, and why.",
+   "generated_at": 1799999900.0,
+   "count": 12,
+   "source": "recent",
+   "recent": [
+    {
+     "mine": true,
+     "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "mine": false,
+     "text": "ok"
+    }
+   ],
+   "cached": true,
+   "stale": true,
+   "reason": "No account speaking as Zoé is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/tt_three/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Old one.",
+   "generated_at": 1799993000.0,
+   "count": 20,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": true,
+   "reason": "No account speaking as Default is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/tt_three/summary?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account speaking as Zoé is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/tt_three/summary?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account speaking as Max is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Another length.",
+   "generated_at": 1799993000.0,
+   "count": 5,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": true,
+   "reason": "No account is running to read this conversation."
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5/summary?cached=yes",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "missing": true,
+   "reason": "No summary written yet."
+  }
+ },
+ {
+  "ask": "GET /api/memory/ig_a/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account is running to read this conversation."
+  }
+ },
+ {
+  "ask": "GET /api/memory/42/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account speaking as Default is running."
+  }
+ },
+ {
+  "ask": "GET /api/memory/42/summary?cached=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "missing": true,
+   "reason": "No summary written yet."
+  }
+ },
+ {
+  "ask": "GET /api/memory/42/summary?cached=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "query",
+      "cached"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/memory/42/summary?force=",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "query",
+      "force"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.messages",
+   "value": 5
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": 5,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.length",
+   "value": "short"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "short",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.language",
+   "value": "fr"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "fr",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.include_my_messages",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Another length.",
+   "generated_at": 1799993000.0,
+   "count": 5,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": true,
+   "reason": "No account is running to read this conversation."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Rain, and why.",
+   "generated_at": 1799999900.0,
+   "count": 12,
+   "source": "recent",
+   "recent": [
+    {
+     "mine": true,
+     "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "mine": false,
+     "text": "ok"
+    }
+   ],
+   "cached": true,
+   "stale": true,
+   "reason": "No account speaking as Zoé is running."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.refresh_minutes",
+   "value": 0
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": 0,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Another length.",
+   "generated_at": 1799993000.0,
+   "count": 5,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": true,
+   "reason": "No account is running to read this conversation."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.refresh_minutes",
+   "value": 100000
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": 100000,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "summary": "Another length.",
+   "generated_at": 1799993000.0,
+   "count": 5,
+   "source": "",
+   "recent": [],
+   "cached": true,
+   "stale": false
+  }
+ },
+ {
+  "ask": "DELETE /api/memory/123456789012345008",
+  "send": {
+   "key": "city"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "DELETE /api/memory/123456789012345008",
+  "send": {
+   "key": "never there"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "DELETE /api/memory/123456789012345008?persona=zoe",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "DELETE /api/memory/made-up-5",
+  "send": {
+   "key": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "DELETE /api/memory/42",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "DELETE /api/memory/42?persona=gone",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/memory",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "name": "12"
+     },
+     "persona": "",
+     "learned_at": 1799995004.0,
+     "learned": "name",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 1,
+     "platform": "tiktok",
+     "same_as": []
+    },
+    {
+     "user_id": "7",
+     "username": "",
+     "facts": {
+      "seen": ""
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "same_as": []
+    },
+    {
+     "user_id": "im_12345",
+     "username": "",
+     "facts": {
+      "name": "Ann"
+     },
+     "persona": "",
+     "learned_at": 1799995008.0,
+     "learned": "name",
+     "display_name": "12345",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "imessage",
+     "same_as": []
+    },
+    {
+     "user_id": "x_new",
+     "username": "",
+     "facts": {
+      "ok": "True"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "@new",
+     "avatar": "",
+     "messages": 0,
+     "first_seen": 0,
+     "last_seen": 0,
+     "fact_count": 1,
+     "platform": "x",
+     "same_as": []
+    }
+   ],
+   "latest": {
+    "user_id": "im_12345",
+    "name": "12345",
+    "key": "name",
+    "value": "Ann",
+    "at": 1799995008.0
+   }
+  }
+ },
+ {
+  "ask": "GET /api/memory?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "user_id": "tt_two-x",
+     "username": "",
+     "facts": {
+      "age": "None"
+     },
+     "persona": "",
+     "learned_at": 0,
+     "learned": "",
+     "display_name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 23,
+     "first_seen": 1786125934.5980773,
+     "last_seen": 1799999918.1329088,
+     "fact_count": 1,
+     "platform": "tiktok",
+     "same_as": []
+    }
+   ],
+   "latest": null
+  }
+ },
+ {
+  "ask": "GET /api/memory/made-up-5/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account is running to read this conversation."
+  }
+ },
+ {
+  "ask": "GET /api/memory/123456789012345008/summary?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": true,
+   "reason": "No account speaking as Zoé is running."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.memory_summary.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/memory/42/summary",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": false
+  }
+ },
+ {
+  "ask": "GET /api/memory/42/summary?persona=gone",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "enabled": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

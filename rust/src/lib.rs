@@ -44,6 +44,7 @@ pub mod slots;
 pub mod sound;
 pub mod speech;
 pub mod stats;
+pub mod summary;
 pub mod tasks;
 pub mod ui;
 pub mod usage;

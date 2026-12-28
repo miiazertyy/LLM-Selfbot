@@ -60,7 +60,7 @@ fn address(id: &str) -> String {
 fn first(s: &str, n: usize) -> String { s.chars().take(n).collect() }
 
 /// Someone who isn't on Discord, from the chat lists and the log, which knows people the platform no longer lists.
-fn described(p: &Paths, d: &Db, id: &str) -> Map<String, Value> {
+pub fn described(p: &Paths, d: &Db, id: &str) -> Map<String, Value> {
     let on = of_person(id);
     let (mut name, mut out) = (String::new(), Map::new());
     out.insert("avatar".into(), "".into());

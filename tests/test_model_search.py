@@ -9,6 +9,7 @@ import threading
 import time
 import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -270,7 +271,13 @@ files = [{"name": "m-Q2_K.gguf", "size": 3 * GB}, {"name": "m-Q4_K_M.gguf", "siz
 localfix.repo_files = lambda repo: files
 folder = localai.app_models_dir()
 (folder / "m-Q2_K.gguf").write_bytes(b"x")
+real_disk = hfsearch.shutil.disk_usage
+hfsearch.shutil.disk_usage = lambda _: SimpleNamespace(free=100 * GB)       # a full disk where the tests run says nothing about it
 s = hfsearch.sizes("maker/M-GGUF")
+hfsearch.shutil.disk_usage = lambda _: SimpleNamespace(free=7 * GB)
+small = hfsearch.sizes("maker/M-GGUF")
+hfsearch.shutil.disk_usage = real_disk
+check("a small disk: only what fits on it", [r["fits"] for r in small["sizes"]] == [True, False, False, False], str(small["sizes"]))
 check("smallest first, each once, the model's only", [r["tag"] for r in s["sizes"]] == ["Q2_K", "Q4_K_M", "Q8_0", "F16"], str(s["sizes"]))
 check("the usual size is the one to pick", [r["tag"] for r in s["sizes"] if r["best"]] == ["Q4_K_M"])
 check("what would run badly says so", [r["fits"] for r in s["sizes"]] == [True, True, False, False], str(s["sizes"]))

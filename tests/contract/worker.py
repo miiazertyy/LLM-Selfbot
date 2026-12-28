@@ -64,7 +64,15 @@ while True:
                 say(f"{me} logs out")
                 sys.exit(0)
         else:
+            if c["cmd"] in ("memory_changed", "summarize_user"):
+                with open(data / "play" / "told.jsonl", "a", encoding="utf-8") as f:
+                    f.write(json.dumps([me, c["cmd"], c["payload"]]) + "\n")
             new = results.with_suffix(".new")
             who = {"avatar": f"https://example.com/{c['payload']['user_id']}.png", "username": "made.up", "display_name": "Made Up"} if c["cmd"] == "get_profile" else {}
+            if c["cmd"] == "summarize_user":
+                if do == ["speechless"]:
+                    who = {"ok": False, "reason": "The model returned nothing."}
+                else:
+                    who = {"summary": f"By {me}, é.", "count": 7, "source": "live", "recent": [{"mine": i % 2 == 0, "text": f"{i} " + "x" * 400} for i in range(6)] + [{"mine": True, "text": ""}]}
             new.write_text(json.dumps({c["id"]: {"ok": True, "did": c["cmd"], "who": me, **who}}), encoding="utf-8")
             os.replace(new, results)

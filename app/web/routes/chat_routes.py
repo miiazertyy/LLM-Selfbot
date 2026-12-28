@@ -1133,11 +1133,12 @@ def _memory_persona(persona: str) -> str:
     return pid
 
 
-def _memory_changed(request: Request, uid: str, persona: str) -> None:
+def _memory_changed(request: Request, whole: list, persona: str) -> None:
     """The running accounts speaking as this persona read this person's memory again on their next message: they
-    hold it, and an edit here never reached them before."""
+    hold it, whichever platform they are on, under each id the person writes from (`whole`)."""
     from app.web import live
-    live.push(request, "memory_changed", {"user_id": uid}, persona=persona)
+    for uid in whole:
+        live.push(request, "memory_changed", {"user_id": uid}, persona=persona, platforms=_EVERY_PLATFORM)
 
 
 @router.get("/api/memory")
@@ -1340,9 +1341,9 @@ async def memory_put(request: Request, uid: str, persona: str = ""):
                 set_persona(uid, tone, persona=pid)
             else:
                 clear_persona(uid, persona=pid)
+        return person_ids(uid) or [uid]
 
-    await _aio.to_thread(write)
-    _memory_changed(request, uid, pid)
+    _memory_changed(request, await _aio.to_thread(write), pid)
     return {"ok": True}
 
 
@@ -1361,7 +1362,7 @@ async def memory_delete(request: Request, uid: str, persona: str = ""):
         if key:
             for one in whole:
                 delete_memory(one, key, persona=pid)
-            return
+            return whole
         from app.utils.memory import clear_memory
         for one in whole:
             clear_memory(one, persona=pid)
@@ -1371,10 +1372,10 @@ async def memory_delete(request: Request, uid: str, persona: str = ""):
                 delete_summary(one, persona=pid)
             except Exception:
                 pass
+        return whole
 
     # A write to the database, on a thread rather than holding the event loop while it waits for the lock.
-    await _aio.to_thread(forget)
-    _memory_changed(request, uid, pid)
+    _memory_changed(request, await _aio.to_thread(forget), pid)
     return {"ok": True}
 
 
@@ -1491,10 +1492,12 @@ async def memory_summary(request: Request, uid: str, force: bool = False, cached
             "include_mine": bool(s["include_my_messages"]),
         }
         reason = "No account is running to read this conversation."
+        from app.web import live
         try:
             targets = ipc.discover_targets()
         except Exception:
             targets = {}
+        up = await _aio.to_thread(live.running_accounts, request)
         for web_id, meta in targets.items():
             target = meta["target"]
             if ipc.platform_of(target) != want_platform:
@@ -1503,6 +1506,9 @@ async def memory_summary(request: Request, uid: str, force: bool = False, cached
             if personas.persona_of(web_id) != pid:
                 if reason.startswith("No account"):
                     reason = f"No account speaking as {(personas.get(pid) or {}).get('name', pid)} is running."
+                continue
+            # One that is stopped can't answer: asked all the same, the card waited a minute and a half for it.
+            if web_id not in up:
                 continue
             result = await ipc.send_and_wait(target, "summarize_user", payload, timeout=90.0)
             if result and result.get("ok") and result.get("summary"):

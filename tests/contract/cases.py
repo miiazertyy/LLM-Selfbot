@@ -172,6 +172,15 @@ def make_messages(data):
         time.sleep(0.002)
     memory.set_persona(123456789012345008, "be kind", "zoe")
     memory.link_people(123456789012345008, "tt_two-x")
+    sig = "v2|20|medium|auto|1"
+    for who, about, count, how, lines, persona in ((123456789012345008, "Rain, and why.", 12, sig, [{"mine": 1, "text": "é" * 310}, {"text": ""}, {"text": "ok"}], "zoe"), (123456789012345008, "Tea.", 3, sig, None, None),
+                                                   ("tt_three", "Old one.", 20, sig, None, None), ("made-up-5", "Another length.", 5, "v2|5|short|fr|0", None, None)):
+        db.set_summary(who, about, count, how, "recent" if lines else "", lines, persona)
+    with db._connect() as conn:
+        # When each was learned and written, the same every time.
+        conn.execute("UPDATE user_memory SET learned_at = ? + rowid WHERE learned_at > 0", (now - 5000,))
+        conn.execute("UPDATE user_summaries SET generated_at = ? - (CASE persona WHEN 'zoe' THEN 100 ELSE 7000 END)", (now,))
+        conn.execute("UPDATE user_summaries SET recent = 'not json' WHERE user_key = 'made-up-5'")
     for folder, account, who in (("snap_people", 1, "made-up-5"), ("tiktok_people", 2, "tt_three"), ("tiktok_people", 1, "tt_two-x")):
         d = data / "cache" / folder
         d.mkdir(parents=True, exist_ok=True)
@@ -194,6 +203,10 @@ def delete(path, **k):
 
 def patch(path, send, **k):
     return {"method": "PATCH", "path": path, "send": send, **k}
+
+
+def write(path, send, **k):
+    return {"method": "PUT", "path": path, "send": send, **k}
 
 
 def tool(name, args=None, who=None, **k):
@@ -545,6 +558,37 @@ GROUPS = {
             "mcs_play", "tg_1", "tgg_5", "im_p33612345678", "im_12345", "im_made_2e_up_40_example_2e_com", "im_h0123456789abcdef01234567", "img_5")],
         delete("/api/people/cache"), delete("/api/people/cache"), get("/api/people/settings"), get("/api/people/123456789012345008"),
         post("/api/config/field", {"key": "bot.profile_cache.enabled", "value": False}), get("/api/people/settings"), get("/api/people/123456789012345008"),
+    ]},
+    "memory": {"files": [], "cases": [
+        *[get(f"/api/memory{q}") for q in ("", "?persona=zoe", "?persona=%20max+", "?persona=gone", "?persona=../x")],
+        *[get(f"/api/memory/{who}") for who in ("123456789012345008", "123456789012345008?persona=zoe", "tt_two-x", "tt_two-x?persona=zoe", "42", "nobody", "a%20b+c", "42?persona=gone")],
+        # A fact by hand, one that was there, one of another account of theirs, and what is no text.
+        *[write("/api/memory/" + who, b) for who, b in (
+            ("123456789012345008", {"key": "city", "value": "Porto é"}), ("123456789012345008", {"key": "likes", "value": "water"}), ("tt_two-x", {"key": "name", "value": 12}), ("tt_two-x?persona=zoe", {"key": "age", "value": None}),
+            ("x_new", {"key": "ok", "value": True}), ("7", {"key": "seen"}), ("7", {"key": ""}), ("7", {}), ("7?persona=gone", {"key": "a", "value": "b"}))],
+        get("/api/memory"), get("/api/memory?persona=zoe"), get("/api/memory/123456789012345008"), get("/api/memory/tt_two-x"),
+        write("/api/memory/7", {"persona": "be brief"}), write("/api/memory/7?persona=max", {"persona": "be loud", "key": "name", "value": "Sev"}), get("/api/memory/7"), get("/api/memory/7?persona=max"), get("/api/memory?persona=max"),
+        write("/api/memory/7", {"persona": ""}), write("/api/memory/7", {"persona": None}), get("/api/memory/7"),
+        # Who is whom.
+        *[post("/api/memory/link", b) for b in ({}, {"user_id": "7"}, {"user_id": " 7 ", "other_id": 7}, {"user_id": 7, "other_id": "x_new"}, {"user_id": "x_new", "other_id": "tt_two-x"}, {"user_id": "made-up-5", "other_id": "7"},
+                                                {"user_id": "7", "other_id": "made-up-5"})],
+        get("/api/memory"), get("/api/memory/7"), get("/api/memory/made-up-5"), get("/api/people/7", changes=["fetched_at"]),
+        *[post("/api/memory/unlink", b) for b in ({}, {"user_id": " "}, {"user_id": "nobody"}, {"user_id": "7"}, {"user_id": 7})],
+        get("/api/memory"), get("/api/memory/7"), get("/api/memory/x_new"),
+        post("/api/memory/unlink", {"user_id": "tt_two-x"}), post("/api/memory/unlink", {"user_id": "x_new"}), get("/api/memory"),
+        # What they talked about: kept, old, written another way, and nobody to write a new one.
+        *[get(f"/api/memory/{q}") for q in (
+            "123456789012345008/summary", "123456789012345008/summary?persona=zoe", "123456789012345008/summary?persona=max", "123456789012345008/summary?persona=gone", "123456789012345008/summary?cached=true",
+            "123456789012345008/summary?cached=1&persona=default", "123456789012345008/summary?cached=1&persona=max", "123456789012345008/summary?persona=zoe&force=true", "123456789012345008/summary?persona=zoe&force=1&cached=1",
+            "tt_three/summary", "tt_three/summary?persona=zoe", "tt_three/summary?persona=max", "made-up-5/summary", "made-up-5/summary?cached=yes", "ig_a/summary", "42/summary", "42/summary?cached=true", "42/summary?cached=x", "42/summary?force=")],
+        post("/api/config/field", {"key": "bot.memory_summary.messages", "value": 5}), post("/api/config/field", {"key": "bot.memory_summary.length", "value": "short"}), post("/api/config/field", {"key": "bot.memory_summary.language", "value": "fr"}),
+        post("/api/config/field", {"key": "bot.memory_summary.include_my_messages", "value": False}), get("/api/memory/made-up-5/summary"), get("/api/memory/123456789012345008/summary?persona=zoe"),
+        post("/api/config/field", {"key": "bot.memory_summary.refresh_minutes", "value": 0}), get("/api/memory/made-up-5/summary"), post("/api/config/field", {"key": "bot.memory_summary.refresh_minutes", "value": 100000}), get("/api/memory/made-up-5/summary"),
+        # Forgotten: one thing, then all of it with what they talked about.
+        *[{"method": "DELETE", "path": f"/api/memory/{who}", "send": b} for who, b in (
+            ("123456789012345008", {"key": "city"}), ("123456789012345008", {"key": "never there"}), ("123456789012345008?persona=zoe", {}), ("made-up-5", {"key": ""}), ("42", {}), ("42?persona=gone", {}))],
+        get("/api/memory"), get("/api/memory?persona=zoe"), get("/api/memory/made-up-5/summary"), get("/api/memory/123456789012345008/summary?persona=zoe"),
+        post("/api/config/field", {"key": "bot.memory_summary.enabled", "value": False}), get("/api/memory/42/summary"), get("/api/memory/42/summary?persona=gone"),
     ]},
     "models": {"web": True, "files": ["config/.env", "config/groq_models.json"], "cases": [
         get("/api/providers"), get("/api/providers?persona=zoe"), get("/api/providers?persona=nobody"),

@@ -31,6 +31,7 @@ DATA = Path(tempfile.mkdtemp(prefix="llmbot_videos_"))
 (DATA / "config").mkdir(parents=True)
 shutil.copy(ROOT / "resources" / "config.yaml", DATA / "config" / "config.yaml")
 os.environ["LLMSELFBOT_DATA_DIR"] = str(DATA)
+tempfile.tempdir = str(DATA)        # its own, so another test's files are never taken for ones left behind
 
 PASS, FAIL = [], []
 

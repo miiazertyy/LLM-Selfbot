@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, looks, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, looks, memory, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -242,6 +242,15 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         }
         ["media", "chat", name] if get => gallery::from_chat(&app.paths, &named(name), Part::of(r.headers())).await,
         ["media", "sticker", id] if get && id.ends_with(".json") => gallery::sticker(&app.paths, id.trim_end_matches(".json"), Part::of(r.headers())).await,
+        ["memory"] if get => { let who = asked(&r, "persona"); ask.run(move |a| memory::list(&a.paths, &who)).await }
+        ["memory", what @ ("link" | "unlink")] if post => { let link = what == "link"; ask.body(r, move |a, b| if link { memory::link(&a.paths, &w, b) } else { memory::unlink(&a.paths, &w, b) }).await }
+        ["memory", id] if get => { let (id, who) = (named(id), asked(&r, "persona")); ask.run(move |a| memory::one(&a.paths, &id, &who)).await }
+        ["memory", id] if r.method() == Method::PUT => { let (id, who) = (named(id), asked(&r, "persona")); ask.body(r, move |a, b| memory::write(&a.paths, &w, &id, &who, b)).await }
+        ["memory", id] if r.method() == Method::DELETE => { let (id, who) = (named(id), asked(&r, "persona")); ask.body(r, move |a, b| memory::forget(&a.paths, &w, &id, &who, b)).await }
+        ["memory", id, "summary"] if get => match (flag(&r, "force"), flag(&r, "cached")) {
+            (Ok(force), Ok(cached)) => ask.finish(Ok(summary::of(&app.paths, &w, named(id), asked(&r, "persona"), force, cached).await)).await,
+            (Err(e), _) | (_, Err(e)) => reply::answer(Err(e), false),
+        },
         ["people", id] if get => {
             let (id, persona) = (named(id), asked(&r, "persona"));
             let on: Vec<String> = w.running().as_array().into_iter().flatten().filter_map(|c| account(c.as_str()?)).filter(|(p, _)| p.id == "discord").map(|(p, n)| p.target(n)).collect();

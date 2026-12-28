@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -211,6 +212,39 @@ def story(rust: str):
         got = a.ask("GET", "/api/people/42")[1]
         check("who someone is, when nothing here says", [got.get(k) for k in ("cached", "avatar", "username", "display_name")] == [True, "https://example.com/42.png", "made.up", "Made Up"], got)
         check("one that isn't there", a.ask("POST", "/api/accounts/tiktok_5/wipe") == (404, {"detail": "unknown account"}))
+        told = lambda: sorted((json.loads(x) for x in (a.data / "play" / "told.jsonl").read_text(encoding="utf-8").splitlines()), key=str) if (a.data / "play" / "told.jsonl").exists() else []  # noqa: E731
+        a.ask("PUT", "/api/memory/42", {"key": "likes", "value": "tea"})
+        check("what is written about someone reaches every account that runs, on every platform", until(lambda: told() == [
+            [w, "memory_changed", {"user_id": "42"}] for w in ("discord_1", "discord_2", "tiktok_1")]), told())
+        (a.data / "play" / "told.jsonl").unlink()
+        a.ask("POST", "/api/memory/link", {"user_id": "42", "other_id": "tt_made-up"})
+        until(lambda: len(told()) == 6)
+        (a.data / "play" / "told.jsonl").unlink()
+        a.ask("DELETE", "/api/memory/tt_made-up", {"key": "likes"})
+        check("and of someone linked, under each of their names", until(lambda: told() == [
+            [w, "memory_changed", {"user_id": i}] for w in ("discord_1", "discord_2", "tiktok_1") for i in ("42", "tt_made-up")]), told())
+        check("it is gone from both", a.ask("GET", "/api/memory/42")[1] == {"facts": {}, "persona": None}, a.ask("GET", "/api/memory/42"))
+        (a.data / "play" / "told.jsonl").unlink()
+        got = a.ask("GET", "/api/memory/tt_made-up/summary")[1]
+        check("what they talked about, by an account of that platform", {**got, "generated_at": 0} == {
+            "ok": True, "enabled": True, "summary": "By tiktok_1, é.", "generated_at": 0, "count": 7, "source": "live", "cached": False, "stale": False,
+            "recent": [{"mine": i % 2 == 0, "text": (f"{i} " + "x" * 400)[:300]} for i in range(2, 6)]} and told() == [
+            ["tiktok_1", "summarize_user", {"user_id": "tt_made-up", "count": 20, "length": "medium", "language": "auto", "include_mine": True}]], (got, told()))
+        check("kept, and not written again", a.ask("GET", "/api/memory/tt_made-up/summary")[1] == {**got, "cached": True} and len(told()) == 1)
+        with ThreadPoolExecutor(4) as pool:
+            four = list(pool.map(lambda _: a.ask("GET", "/api/memory/42/summary")[1], range(4)))
+        check("asked four times at once, it is written once", [f["summary"] for f in four] == ["By discord_1, é."] * 4 and len({f["generated_at"] for f in four}) == 1 and len(told()) == 2
+              and told()[0][2]["user_id"] == 42, (four, told()))
+        a.play("tiktok_1", "speechless")
+        a.act("tiktok_1", "restart")
+        got = a.ask("GET", "/api/memory/tt_made-up/summary?force=1")[1]
+        check("one that can't write a new one: the old one, and why", (got.get("summary"), got.get("stale"), got.get("reason")) == ("By tiktok_1, é.", True, "The model returned nothing."), got)
+        a.play("tiktok_1")
+        a.act("tiktok_1", "stop")
+        began = time.monotonic()
+        got = a.ask("GET", "/api/memory/tt_other/summary")[1]
+        check("one that is stopped is not waited for", got == {"ok": False, "enabled": True, "reason": "No account is running to read this conversation."} and time.monotonic() - began < 3, (got, time.monotonic() - began))
+        a.act("tiktok_1", "start")
         got = a.ask("POST", "/api/services/kill_switch/now")[1]
         check("all of them at once", sorted(r["who"] for r in got["results"]) == ["discord_1", "discord_2", "tiktok_1"], got)
 

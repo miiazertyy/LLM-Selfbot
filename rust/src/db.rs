@@ -1,7 +1,7 @@
 //! The database, the same file as the Python app's (app/utils/db.py). Opened for each question and closed after it, as there:
 //! a backup being put back has to be able to replace the file.
 use crate::paths::Paths;
-use rusqlite::{Connection, OpenFlags, Params, Row, types::ValueRef};
+use rusqlite::{Connection, OpenFlags, Params, Row, Transaction, TransactionBehavior, types::ValueRef};
 use serde_json::Value;
 use std::{collections::HashMap, time::Duration};
 
@@ -28,6 +28,14 @@ impl Db {
     pub fn run(&self, sql: &str, with: impl Params) { let _ = self.try_run(sql, with); }
 
     pub fn try_run(&self, sql: &str, with: impl Params) -> rusqlite::Result<usize> { self.0.as_ref().map_or(Ok(0), |c| c.execute(sql, with)) }
+
+    /// Several changes, made together or not at all.
+    pub fn together<T>(&self, f: impl FnOnce(&Self) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
+        let Some(c) = &self.0 else { return Err(rusqlite::Error::InvalidQuery) };
+        let t = Transaction::new_unchecked(c, TransactionBehavior::Immediate)?;
+        let got = f(self)?;
+        t.commit().map(|_| got)
+    }
 
     /// One number: 0 when there is nothing to count.
     pub fn number(&self, sql: &str, with: impl Params) -> i64 { self.rows(sql, with, |r| r.get::<_, Option<i64>>(0)).first().copied().flatten().unwrap_or(0) }

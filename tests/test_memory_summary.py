@@ -93,6 +93,10 @@ from fastapi.testclient import TestClient
 from app.web.server import create_app
 
 client = TestClient(create_app(supervisor=None))
+# Both accounts are up, until a check says otherwise.
+from app.web import live  # noqa: E402
+UP = {"discord_1", "snapchat_1"}
+live.running_accounts = lambda request: UP
 UID = "1234567890123456789"          # a real-shaped snowflake
 SNAP = "3f1c9a2e-5b7d-4e8f-a1b2-c3d4e5f6a7b8"
 
@@ -313,6 +317,14 @@ check("the model is asked once", calls["n"] == 1, str(calls["n"]))
 check("and both clicks get the answer", a.get("summary") == b.get("summary") == "Once.",
       f"{a.get('summary')} / {b.get('summary')}")
 chat_routes.ipc.send_and_wait = fake_send_and_wait
+
+print("\n== an account that is stopped ==")
+settings()
+asked.clear()
+UP.clear()
+r = _aio.run(chat_routes.memory_summary(None, "778"))
+check("is not asked, and it says so", asked == [] and r == {"ok": False, "enabled": True, "reason": "No account is running to read this conversation."}, str((asked, r)))
+UP.update(("discord_1", "snapchat_1"))
 
 print("\n== the Discord reader: who said what, in order ==")
 # Pulled out of the runner and run against a stand-in bot, because the runner
