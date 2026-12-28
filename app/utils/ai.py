@@ -1248,7 +1248,6 @@ async def generate_response_image(prompt, instructions, image_url, history=None)
                 history.append({"role": "user", "content": prompt_with_image})
             messages = [{"role": "system", "content": instructions + IMAGE_SEEN}, *history]
         else:
-            history = [{"role": "user", "content": prompt_with_image}]
             messages = [
                 {"role": "system", "content": instructions},
                 {"role": "user", "content": prompt_with_image},
@@ -1256,11 +1255,8 @@ async def generate_response_image(prompt, instructions, image_url, history=None)
 
         response = await _create_completion(messages)
         _show_thinking(response)
-        answer = _answer_of(response)
-        # Append the assistant turn only when history was created locally.
-        if len(history) == 1 and history[0].get("content") == prompt_with_image:
-            history.append({"role": "assistant", "content": answer})
-        return answer
+        # The caller adds the answer to its history: added here too, a chat that began with a picture had it twice.
+        return _answer_of(response)
     except Exception as e:
         print_error("AI image Error", e)
         raise

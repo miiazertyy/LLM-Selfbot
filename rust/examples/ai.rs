@@ -1,6 +1,6 @@
 //! For tests/contract/ai_check.py: a JSON line in is something to do with a model, a line out is what came of it.
-use base64::{Engine, prelude::BASE64_STANDARD};
-use llmselfbot::{ai::{Ai, Fail, For}, logs::Logs, paths::Paths, providers, py, sound::Sound, speech};
+use base64::{Engine as _, prelude::BASE64_STANDARD};
+use llmselfbot::{accounts, ai::{Ai, Fail, For}, engine::{self, Engine, Message, With}, logs::Logs, minecraft, paths::Paths, providers, py, sound::Sound, speech};
 use serde_json::{Map, Value, json};
 use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::Arc};
 
@@ -9,6 +9,22 @@ const F: For = For { job: "replies", persona: "", account: "discord-1", chat: ""
 fn talk(v: &Value) -> Vec<Value> { v.as_array().cloned().unwrap_or_default() }
 fn heard(s: &Sound) -> Value { json!([s.rate, BASE64_STANDARD.encode(&s.pcm)]) }
 fn facts(v: &Value) -> Map<String, Value> { v.as_object().cloned().unwrap_or_default() }
+
+/// A message to the persona, and everything that is different afterwards (engine.rs).
+async fn message(e: &Arc<Engine>, a: &Value) -> Value {
+    let (s, x) = (|k: &str| a[k].as_str().unwrap_or("").to_string(), &a["extra"]);
+    let (t, on) = (|k: &str| x[k].as_str().unwrap_or("").to_string(), |k: &str| x[k] == true);
+    let (who, channel) = (s("who"), s("channel"));
+    let with = With {
+        persona: x["instructions"].as_str().map(String::from), context: t("context"), language: t("language"), tapbacks: providers::strings(&x["tapbacks"]), effects: on("effects"), acts: on("can_act"),
+        no_pictures: on("no_pictures"), no_memory: on("no_memory"), no_stats: on("no_stats"), hurry: false, account: x["account"].as_i64(),
+    };
+    let m = Message { on: accounts::platform(&s("on")).unwrap(), who: who.clone(), name: s("name"), channel: channel.clone(), text: s("text"), picture: a["picture"].as_str().map(String::from), private: a["private"] != false, waited: a["waited"].as_f64().unwrap_or(0.0), with };
+    let out = e.answer(&m).await;
+    e.settle().await;
+    let sent = out.map(|r| json!([r.text, r.react, r.effect, r.picture.map(|p| p.file_name().unwrap().to_string_lossy().into_owned())]));
+    json!([sent, e.talk(&who, &channel), e.waits(&who, &channel)])
+}
 
 async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
     let s = |k: &str| a[k].as_str().unwrap_or("");
@@ -73,6 +89,7 @@ fn main() -> ExitCode {
     if std::env::args().nth(1).as_deref() == Some("--voice") { return llmselfbot::voice::run() }
     let p = Paths::find();
     let mut ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
+    let mut engine = Arc::new(Engine::new(p.clone(), ai.clone(), "discord_1"));
     let run = tokio::runtime::Builder::new_multi_thread().enable_all().worker_threads(2).build().unwrap();
     for line in std::io::stdin().lock().lines() {
         let v: Value = serde_json::from_str(&line.unwrap()).unwrap();
@@ -84,6 +101,18 @@ fn main() -> ExitCode {
             speech::forget();
             ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
             Value::Null
+        } else if what == "as" {
+            engine = Arc::new(Engine::new(p.clone(), ai.clone(), a["account"].as_str().unwrap()).lucky(a["luck"].as_array().unwrap().iter().filter_map(Value::as_f64).collect()));
+            Value::Null
+        } else if what == "message" {
+            run.block_on(message(&engine, a))
+        } else if what == "waiting" {
+            engine.heard("w", "c", "hey");
+            engine.heard("w", "c", a["text"].as_str().unwrap());
+            json!([engine.waits("w", "c"), engine.waiting("w", "c"), engine.waits("w", "c"), engine.talk("w", "c")])
+        } else if what == "refuses" {
+            let cfg = llmselfbot::config::scoped(&p, "").unwrap_or_else(|_| panic!()).1;
+            a["all"].as_array().unwrap().iter().map(|t| { let t = t.as_str().unwrap(); json!([engine::refuses(&cfg, t), engine::wants_picture(t), engine::wants_video(t), engine::effect(t), minecraft::taken(t)]) }).collect()
         } else {
             match run.block_on(act(&ai, what, a)) {
                 Ok(v) => json!({ "ok": v }),

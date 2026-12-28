@@ -1,6 +1,6 @@
 //! The database, the same file as the Python app's (app/utils/db.py). Opened for each question and closed after it, as there:
 //! a backup being put back has to be able to replace the file.
-use crate::paths::Paths;
+use crate::{accounts::Platform, clock, paths::Paths};
 use rusqlite::{Connection, OpenFlags, Params, Row, Transaction, TransactionBehavior, types::ValueRef};
 use serde_json::Value;
 use std::{collections::HashMap, time::Duration};
@@ -70,6 +70,16 @@ pub fn originals(p: &Paths) -> Option<Vec<String>> {
 /// What is written down about a picture.
 #[derive(Clone, Default)]
 pub struct Picture { pub description: String, pub look: String, pub strength: f64, pub original: String }
+
+/// Counts a message of theirs that got an answer, and which of the platform's accounts it came in on.
+pub fn answered(p: &Paths, on: &Platform, who: &str, name: &str, account: Option<i64>) {
+    let (t, id) = (on.table, if on.id == "discord" { "user_id" } else { "chat_id" });
+    let who: rusqlite::types::Value = if on.id == "discord" { let Ok(n) = who.trim().parse::<i64>() else { return }; n.into() } else { who.to_string().into() };
+    let _ = open(p).together(|d| {
+        d.try_run(&format!("INSERT INTO user_stats{t} ({id}, username, message_count, first_seen) VALUES (?, ?, 1, ?) ON CONFLICT({id}) DO UPDATE SET message_count = message_count + 1, username = excluded.username"), (&who, name, clock::now()))?;
+        d.try_run(&format!("INSERT INTO message_log{t} ({id}, username, ts, account) VALUES (?, ?, ?, ?)"), (&who, name, clock::now(), account))
+    });
+}
 
 /// Those of a persona, by their names.
 pub fn pictures(d: &Db, who: &str) -> HashMap<String, Picture> {

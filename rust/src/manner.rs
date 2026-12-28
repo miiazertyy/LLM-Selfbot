@@ -1,10 +1,13 @@
 //! How it writes, so that it reads like someone texting: how fast it types, when it stops to think, what it taps on a message,
 //! a slip now and then, a long answer in a few messages. The numbers are Settings', AI behaviour.
 use crate::{config::get, dice::Dice, py};
+use icu_normalizer::DecomposingNormalizerBorrowed;
 use serde_json::Value;
 use std::sync::LazyLock;
 
-static TABLES: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("manner.json")).expect("manner.json"));
+pub static TABLES: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("manner.json")).expect("manner.json"));
+/// Letters without what is on them: "tete" and "tête" are the same to look for.
+pub fn folded(text: &str) -> String { if text.is_ascii() { text.into() } else { DecomposingNormalizerBorrowed::new_nfd().normalize(text).chars().filter(|c| !matches!(c, '\u{300}'..='\u{36f}')).collect() } }
 /// The ones a persona comes with.
 fn usual() -> Vec<String> { TABLES["emoji"].as_array().into_iter().flatten().map(py::text).collect() }
 

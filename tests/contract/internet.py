@@ -413,6 +413,9 @@ def talk(how: str, sent: dict, more: dict):
     if how == "browses":
         return 400, {"error": {"message": "Tool choice is none, but model called a tool", "code": "tool_use_failed", "failed_generation": '{"name": "browser.search", "arguments": {"q": "it\'s"}}'}}, more
     said = next((said for word, said in SAYS if word in told), f"{how} says hi")
+    if how == "parrot":
+        # Whatever comes after "say:" in the last thing said to it.
+        said = str(sent["messages"][-1]["content"]).partition("say:")[2].partition(" [Image of ")[0] or said
     m, end = {"role": "assistant", "content": said}, "stop"
     if how.startswith("writes") and "[STYLE]" in told:
         # Shy: it does not say their name, nor who they are.

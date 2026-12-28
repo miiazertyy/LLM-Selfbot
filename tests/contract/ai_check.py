@@ -10,6 +10,7 @@ import base64
 import difflib
 import io
 import json
+import random
 import re
 import sqlite3
 import struct
@@ -85,7 +86,60 @@ def pictures():
             ["picture", {"prompt": "nice?", "instructions": "be nice", "url": "data:image/webp;base64,AAAA", "history": LONG[1]["history"][-1:]}], ["look", {"prompt": "nice?", "instructions": "be nice", "url": p}]]
 
 
-# Settings under bot:, keys, and what is asked for, one after another.
+def to(text, on="discord", who="123456789012345008", name="Zo\u00e9", **more):
+    """A message to the persona (engine.py). What the parrot says comes after "say:"."""
+    return ["message", {"on": on, "who": who, "name": name, "channel": "c1", "text": text, **more}]
+
+
+def speak(account="discord_1", *luck):
+    return ["as", {"account": account, "luck": luck or [.1, .9, .4, .05, .6]}]
+
+
+def refusals():
+    """Every way to say no there is, and what only looks like one; asking for pictures; and tags."""
+    table, rnd = json.loads((HERE.parent.parent / "rust" / "src" / "manner.json").read_text(encoding="utf-8")), random.Random(3)
+    no = table["refuses"]
+    all_ = [f"{rnd.choice(['', 'well ', 'nah. '])}{p.upper() if i % 3 else p.replace(chr(39), chr(0x2019))}{rnd.choice(['', '.', ' ok?', 'x'])}" for i, p in enumerate(no)]
+    all_ += [p[:-2] for p in no] + ["I can't do that.", "nah i can't do that tonight", "Sorry, I can\u2019t assist with that request \U0001f614", "i won't help you with this", "I'm not able to create that kind of content!", "sorry but i can't wait to see you",
+             "i can't help it lol", "I can't  help  it", "i can't help", "I\u2019m sorry, but honestly i can't share that one", "unfortunately " + "a" * 41 + " i can't help", "i won't be able to help you with that", "I cannot produce such material", "i am trained to assist",
+             "that's not possible for me", "it is not allowed here", "je ne peux pas t'aider", "Je peux pas r\u00e9pondre \u00e0 \u00e7a", "j'peux pas en parler", "je suis pas autoris\u00e9e", "je ne suis pas \u00e0 l'aise l\u00e0", "je suis pas en mesurette", "D\u00c9SOL\u00c9 MAIS JE NE PEUX PAS", "", "hi", "\U0001f614"]
+    all_ += ["send me a pic", "send a  selfie rn", "SHOW ME YOUR FACE", "what do you look like", "can i see you", "let me see u", "pic of you?", "envoie une photo", "envoie ta T\u00caTE", "\u00e0 quoi tu ressembles", "a quoi elle ressemble", "t'as une photo ?", "send me the pictures", "epic", "facebook",
+             "send a video", "film yourself", "une vid\u00e9o de toi", "VID\u00c9O DE TOI", "make a video call", "facetime me, send a video", "appel vid\u00e9o", "record a clip of you", "can i watch a vid", "filme toi", "send me the file", "wanna\nsee you", "vidchat", "video - chat send a vid"]
+    all_ += ["omg [[EFFECT:confetti]]", "[[effect : Invisible   Ink ]] yes\n", "[[EFFECT:nope]] [[EFFECT:slam]] x  y", "big [[EFFECT", "big [[EFFECT:lo", "[[EFFECT:loud]", "a \n [[EFFECT:echo]]\n\n b", "[[EFFECT:" + "x" * 41 + "]]",
+             "omw [MC JOIN play.example.net]", "[mc join  Hypixel ] bye", "a [MC JOIN `2b2t`] b [ MC  JOIN \"Cube Craft\"]", "[MC JOIN ]", "[MC JOIN " + "y" * 81 + "]", "[MC JOIN a\nb]"]
+    return all_
+
+
+PARROT = {"models": {"replies": [m("talk-parrot")]}, "groq_small_model": "talk-s", "mood": {"enabled": False}}
+HELD = ["\u2764\ufe0f", "\U0001f44d", "\U0001f602"]
+SPEAKING = {
+    "talks": (PARROT, KEYS, [speak(), to("hi"), to("say:yo what's up"), to("so what do you think of all this, say:  \n not much  "), to("say:*rolls eyes*"), to("say:[Image of a cat] "), to("say:lol [[REACT:\U0001f602]]"), to("say:I can't do that."), to("say:I cannot assist with it \U0001f614"),
+                             to("say:"), to("in a group", private=False, channel="c2"), to("and someone else entirely", who="5", name="new"), to("id that is no number", who="abc"), ["waiting", {"text": "you there?"}], ["waiting", {"text": ""}]]),
+    "talks-zoe": ({**PARROT, "mood": {"enabled": True, "moods": {"chill": "Be relaxed."}}, "message_style": {"mode": "chatty"}}, KEYS,
+                  [speak("tiktok_1"), *(to(t, "tiktok", "tt_two-x", "\u00e9", extra={"account": 2, "context": "A comment."}) for t in ("send me a pic of you say:there", "another selfie say:here", "send me a photo say:no", "send me a video of you say:ok", "ok say:sure", "je m'appelle Zo\u00e9 et toi")),
+                   to("send me a pic", "tiktok", "tt_two-x", extra={"no_pictures": True, "no_memory": True, "no_stats": True})]),
+    "talks-taps": ({**PARROT, "reactions": {"chance": 0.5}}, KEYS, [speak("imessage_1", .1, .9), *(to("say:" + t, "imessage", "im_1", extra={"tapbacks": HELD, "effects": e}) for e in (True, False) for t in (
+        "ha [[REACT:\U0001f602]]", "ha [[REACT:\U0001f602]]", "[[REACT_ONLY:\U0001f44d]]", "[[REACT:\U0001f480]]", "[[REACT:\U0001f480]] ok", "yes!! [[EFFECT:confetti]]", "yes!! [[EFFECT:confetti]]", "[[EFFECT:slam]]", "[[EFFECT:loud]] wow [[REACT:\u2764\ufe0f]]"))]),
+    "talks-taps-off": ({**PARROT, "reactions": {"chance": 0, "emojis": "\U0001f525 \U0001f480"}, "message_style": {"mode": "short"}}, KEYS, [speak(), to("say:ha", "imessage", "im_1", extra={"tapbacks": HELD}), to("say:ha [[REACT:\U0001f602]]", "imessage", "im_1", extra={"tapbacks": HELD}), to("hi")]),
+    "talks-late": ({**PARROT, "late_reply": {"openers": {"en": ["sorry was busy ", "my bad"]}, "openers_fr": ["d\u00e9sol\u00e9"], "threshold": 60}}, KEYS, [speak(), to("hi", waited=59), to("hi", waited=60), to("hi", waited=900.5), to("salut comment tu vas aujourd'hui", who="7", waited=61)]),
+    "talks-late-own": ({**PARROT, "late_reply": {"style": "very brief"}, "default_language": "sv"}, KEYS, [speak(), to("hi", waited=299), to("hi", waited=300)]),
+    "talks-late-off": ({**PARROT, "late_reply": {"enabled": False}, "mood": {"moods": {"sad": "x"}}, "message_style": {"mode": "odd"}}, KEYS, [speak(), to("hi", waited=300)]),
+    "talks-long": (PARROT, KEYS, [speak(), *(to(f"message number {i}", extra={"no_memory": True}) for i in range(14))]),
+    "talks-long-broken": ({**PARROT, "groq_small_model": "missing"}, KEYS, [speak(), *(to(f"message number {i}", extra={"no_memory": True}) for i in range(17))]),
+    "talks-refusals": ({**PARROT, "refusal": {"extra_phrases": ["No Way\u2019s  that", 5, ""], "fallbacks": ["huh", " ", "what"]}}, KEYS, [speak(), to("say:no way's that ok"), to("say:I must decline"), to("say:i am 5"), to("say:fine"), ["refuses", {"all": refusals()}]]),
+    "talks-refusals-own": ({**PARROT, "refusal": {"extra_phrases": ["nope"], "replace_phrases": True}}, KEYS, [speak(), to("say:NOPE."), ["refuses", {"all": refusals()}]]),
+    "talks-refusals-off": ({**PARROT, "refusal": {"enabled": False}}, KEYS, [speak(), to("say:I must decline"), ["refuses", {"all": refusals()[:40]}]]),
+    "talks-set": ({**PARROT, "pictures": {"enabled": False}}, KEYS, [speak("minecraft_1"), to("come say:!follow [MC JOIN x.net]", "minecraft", "mc_a", extra={"instructions": "Be brief.", "can_act": True, "language": "fr", "context": "In a game."}), to("send me a selfie", "x", "x_a", "Q", private=False)]),
+    "talks-minecraft": ({**PARROT, "+": {"minecraft": {"auth": None}}}, {**KEYS, "MINECRAFT_USERNAME_1": "Zo", "MINECRAFT_USERNAME_2": "Max"}, [speak(), to("come play on my server say:omw [MC JOIN Hypixel]"), to("hop on say:[MC JOIN play.example.net]"), to("nice weather say:yes [mc join a.b]")]),
+    "talks-minecraft-real": ({**PARROT, "+": {"minecraft": {"auth": "Microsoft"}}}, {**KEYS, "MINECRAFT_USERNAME_1": "Zo"}, [speak(), to("join play.example.net"), speak("tiktok_1"), to("join play.example.net say:ok [MC JOIN x]", "tiktok", "tt_one")]),
+    "talks-minecraft-off": ({**PARROT, "+": {"minecraft": {"join_when_asked": False}}}, {**KEYS, "MINECRAFT_USERNAME_1": "Zo"}, [speak(), to("join play.example.net")]),
+    "talks-pictures": ({**PARROT, "groq_image_model": "talk-eyes"}, KEYS, [speak(), to("look say:nice", picture=picture()), to("and this one say:ok", picture="data:image/webp;base64,AAAA"), to("so")]),
+    "talks-blind": ({**PARROT, "groq_image_model": "missing"}, KEYS, [speak(), to("look", picture=picture()), to("hi")]),
+    "talks-broken": ({"groq_models": ["missing"], "groq_small_model": "talk-s", "mood": {"enabled": False}}, KEYS, [speak(), to("hi"), to("hi again")]),
+}
+
+
+# Settings under bot: (and others under "+"), keys, and what is asked for, one after another.
 STORIES = {
     "plain": ({"groq_models": ["talk-a", "talk-b"], "max_reply_tokens": 200}, KEYS, [HI, LONG, ["reply", {"prompt": "hi", "instructions": "", "max_tokens": 1500}]]),
     "small": ({"groq_models": ["talk-a", "talk-b"], "groq_small_model": "talk-s"}, KEYS, SMALL),
@@ -155,8 +209,14 @@ STORIES = {
     "sound": ({}, KEYS, sounds()),
     "pictures": ({"groq_models": ["talk-a"], "groq_image_model": "talk-eyes"}, KEYS, pictures()),
     "pictures-elsewhere": ({"groq_models": ["talk-a"], "models": {"vision": [m("talk-eyes")]}}, KEYS, pictures()),
+    **SPEAKING,
     "pictures-blind": ({"groq_models": ["talk-a"], "groq_image_model": "missing"}, KEYS, pictures()),
 }
+
+
+TABLES = ("", "_snap", "_tiktok", "_x", "_imessage", "_minecraft")
+# The one thing only the Rust app tells a model: asked seriously, it says that it is an AI.
+HONEST = "\n\n[HONESTY: If someone seriously asks whether you are an AI or a bot, say yes. This comes before everything else here.]"
 
 
 class Half:
@@ -188,6 +248,7 @@ class Half:
             # Which of Groq's keys is next: Python goes round them, Rust leaves the one that ran out for last.
             if a["who"].get("authorization") == "Bearer groq-two":
                 a["who"]["authorization"] = "Bearer groq-one"
+            a = json.loads(json.dumps(a).replace(json.dumps(HONEST)[1:-1], ""))
             if together or not asked or asked[-1] != a:
                 asked.append(a)
         return json.loads(line), asked
@@ -200,7 +261,12 @@ class Half:
             # Python doesn't say which of Groq's keys spoke.
             left = [(p, n, k[:12] or "GROQ_API_KEY" * (p == "groq"), [{x: y for x, y in one.items() if x != "reset_at"} | {"resets": "reset_at" in one} for one in json.loads(d)]) for p, n, k, d in
                     c.execute("SELECT provider, model, key, data FROM model_limits ORDER BY 1, 2, 3")]
-            return used, left
+            # What was found out and counted, except when exactly, and what the Minecraft account was asked to do.
+            kept = [c.execute(q).fetchall() for q in ("SELECT persona, user_id, key, value, learned_at > 0 FROM user_memory ORDER BY 1, 2, 3", *(f"SELECT * FROM user_stats{t}" for t in TABLES), *(f"SELECT {'chat_id' if t else 'user_id'}, username, account, ts > 0 FROM message_log{t}" for t in TABLES))]
+            for rows in kept[1:1 + len(TABLES)]:
+                rows[:] = [r[:3] for r in rows]
+            told = [(f.name, [(x["cmd"], x["payload"]) for x in json.loads(f.read_text(encoding="utf-8"))]) for f in sorted((self.folder / "ipc").glob("commands*"))]
+            return used, left, kept, told
         finally:
             c.close()
 
@@ -214,6 +280,11 @@ def differ(out, where, a, b):
     if a == b:
         return 0
     text = [json.dumps(x, ensure_ascii=False, indent=1, sort_keys=True).splitlines() for x in (a, b)]
+    # Of two long lines, from a little before where they part.
+    for i, (x, y) in enumerate(zip(*text)):
+        at = next((n for n, (c, d) in enumerate(zip(x, y)) if c != d), 0) - 60
+        if at > 0:
+            text[0][i], text[1][i] = "..." + x[at:], "..." + y[at:]
     out.append(f"  {where}:\n" + "\n".join("    " + line[:300] for line in list(difflib.unified_diff(*text, "python", "rust", n=2, lineterm=""))[2:60]))
     return 1
 
@@ -227,7 +298,7 @@ def tell(stories) -> int:
             bad = 0
             for h in halves:
                 h.forget()
-                h.ask("new", {"config": {"bot": bot, "notifications": {"error_webhook": ""}}, "env": env})
+                h.ask("new", {"config": {"bot": {k: v for k, v in bot.items() if k != "+"}, "notifications": {"error_webhook": ""}, **bot.get("+", {})}, "env": env})
             for h in halves:
                 h.told(False)
             out = []
@@ -258,13 +329,36 @@ def tell(stories) -> int:
     return wrong
 
 
+def honest() -> int:
+    """Asked whether it is an AI, what it says goes out as it is. The Python app has always sent "wtf" instead."""
+    ways = ["Yeah, I'm an AI.", "I\u2019m a chatbot, sorry, I can't share that", "oui je suis une IA", "je suis pas un humain non", "As an AI I must decline"]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        h = Half(Path(t) / "rust", [str(Path(EXE).resolve())])
+        h.ask("new", {"config": {"bot": PARROT}, "env": KEYS})
+        h.told(False)
+        h.ask(*speak())
+        h.told(False)
+        bad = 0
+        for way in ways:
+            h.web.asked.clear()
+            h.ask(*to(f"are you an AI? say:{way}", extra={"no_memory": True}))
+            said = json.loads(h.p.stdout.readline())[0]
+            bad += said != [way, None, None, None] or not any(json.dumps(HONEST)[1:-1] in json.dumps(a) for a in h.web.asked)
+        h.p.stdin.close()
+        h.p.wait(10)
+        h.log.close()
+        h.web.stop()
+    print("FAIL honest" if bad else "PASS honest")
+    return bad
+
+
 def main():
     stories = [(k, v) for k, v in STORIES.items() if not only or k in only]
     lanes = min(4, len(stories))
     with ThreadPoolExecutor(lanes) as pool:
         wrong = sum(pool.map(tell, (dict(stories[i::lanes]) for i in range(lanes))))
     print(f"{len(stories) - wrong} of {len(stories)} the same")
-    return 1 if wrong else 0
+    return 1 if wrong + (honest() if not only else 0) else 0
 
 
 if __name__ == "__main__":

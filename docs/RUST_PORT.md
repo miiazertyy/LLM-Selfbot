@@ -229,6 +229,15 @@ are young and hardly used:
 2. `azalea` 0.17 (December 2026), a Rust bot library that is alive, but it speaks one Minecraft version at a time (26.4 now)
    and has none of mindcraft's skills: those would have to be written again.
 
+### Saying it is an AI
+
+Today, a reply that says "I'm an AI" counts as a model refusing to answer: `core/engine.py` sends "wtf" or "??" in its
+place, and `resources/instructions.txt` tells the persona never to say it. So someone who sincerely asks is told no.
+
+The Rust engine follows the rule Call Bot has: if someone seriously asks, it says yes. The instructions end with that, and
+a reply that says so goes out as it is. Real refusals ("I can't help with that") still get the short replacement. Python's
+side is as it was, so nothing changes until the accounts are in Rust.
+
 ### Phones (stage 9)
 
 Python runs there through Briefcase. `tauri` 2 builds the same Rust and Svelte for Android and iPhone. It gets a plan of its
@@ -294,9 +303,9 @@ Personas, memory, moods, timing, typing, the web. 7,798 lines today.
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | how it writes | plain Rust: `src/manner.rs` (typing, waiting, reactions, slips, splitting, moods), `src/careful.rs` (careful mode), `src/hours.rs` (night hours and time zones, a 9 KB table in place of a library), `src/dice.rs` (chance) | `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | the same on 38,000 made-up texts and settings with the same luck (`tests/contract/manner_check.py`). Used once the accounts are in Rust. Left: a browser account's own settings in careful mode (stage 6) |
-| engine | plain Rust | `core/engine.py` | not started |
+| engine | plain Rust: `src/engine.rs`, its Minecraft invitations `src/minecraft.rs` | `core/engine.py`, the rule and the invitation of `platforms/minecraft/link.py` | the same replies, the same questions to the models, the same things remembered and counted, over 19 made-up conversations (`talks...` in `tests/contract/ai_check.py`), but for one thing on purpose: see "Saying it is an AI" below. Used once the accounts are in Rust. Left: links and videos people send, and looking things up, which come with the web |
 | personas | same files: `src/personas.rs`, their pages `src/cast.rs` | `utils/personas.py`, `web/routes/persona_routes.py` | same answers and the same files |
-| memory | plain Rust, same tables: `src/memory.rs`. What they talked about: `src/summary.rs` | `utils/memory.py`, the Memory page's part of `web/routes/chat_routes.py` | the page: same answers, and the accounts that run hear of every change. Learning while it talks comes with the engine |
+| memory | plain Rust, same tables: `src/memory.rs`. What they talked about: `src/summary.rs` | `utils/memory.py`, the Memory page's part of `web/routes/chat_routes.py` | the page: same answers, and the accounts that run hear of every change. Learning while it talks is in the engine |
 | a persona from chats | plain Rust: reading the exports `src/exports.rs`, the rest `src/from_chats.rs` | `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | same answers, the same questions to the model and the same persona. Every kind of export is also compared on 11,000 made-up ones (`tests/contract/exports_check.py`) |
 | the web | the HTTP client, an HTML reader (`scraper`), Chrome only when a page needs it | `utils/web/__init__.py`, `utils/web/agent.py`, `utils/web/browser.py`, `utils/web/freetime.py`, `utils/web/guard.py`, `utils/web/journal.py`, `utils/web/links.py`, `utils/web/lookup.py`, `utils/web/page.py`, `utils/web/search.py`, `web/routes/web_routes.py` | not started |
 | Ask box, MCP | the ten tools: `src/apptools.rs`. The box: `src/ask.rs`. What the tools say of themselves, what is locked and how the box is told to use them come from the Python app's lists (`src/tools.json`) | `utils/apptools.py`, `utils/appchat.py`, `utils/mcpserver.py`, `web/routes/apptools_routes.py` | same answers, the same settings written and the same questions to the models, with ones that take tools and ones that don't. The program an AI app starts, `utils/mcpserver.py`, is still Python and asks these |

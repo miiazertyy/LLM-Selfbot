@@ -18,38 +18,12 @@ if hasattr(time, "tzset"):
     time.tzset()
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from app.utils import behavior, helpers, humanize, languages, mood, split_response, stealth  # noqa: E402
+from luck import Luck  # noqa: E402
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 EXE, rnd = args[0], random.Random(int(args[1]) if len(args) > 1 else 28)
 pick = rnd.choice
 many = lambda one, most: [one() for _ in range(rnd.randrange(most + 1))]
-
-
-class Luck:
-    """Python's own random, except that what comes up is written down beforehand: dice.rs has the same."""
-    def __init__(self, rolls):
-        self.rolls, self.at = rolls, 0
-
-    def random(self):
-        self.at += 1
-        return self.rolls[(self.at - 1) % len(self.rolls)]
-
-    def uniform(self, low, high):
-        return low + (high - low) * self.random()
-
-    def randint(self, low, high):
-        return low + int(self.random() * (high - low + 1))
-
-    def choice(self, of):
-        return of[int(self.random() * len(of))]
-
-    def choices(self, of, weights=None, k=1):
-        if weights is None:
-            return [self.choice(of)]
-        if sum(weights) <= 0:
-            raise ValueError("Total of weights must be greater than zero")
-        mark, total = self.random() * sum(weights), 0
-        return [next((o for o, w in zip(of, weights) if mark < (total := total + w)), of[-1])]
 
 
 WORDS = ["yo", "Hello", "wsp", "nah", "school", "Tomorrow", "l'école", "https://example.com/a_b", "12:30", "é", "😭", "👍🏽", "ok.", "what?!", "Mrs.", "no...", "a" * 40, "@sam", "u", "ptdr", "\u2014", "\u2013", "it’s", "*really*", "(lol)", "[5]", "Ñandú", "İstanbul", "x2",

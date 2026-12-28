@@ -7,12 +7,16 @@
 import asyncio
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "rust" / "src"
+# Of the engine's refusals, the ones that say what it is: "I'm an AI", "je ne suis pas humain".
+SAYS_WHAT = re.compile(r"\b(ai|ia|artificial|artificielle|language model|mod\u00e8le|just a (program|chat)|chatbot|virtual assistant|un assistant|robot|machine|programme|real person|"
+                       r"vraie personne|human|humain|body|corps|feelings|sentiments)\b")
 
 
 def one_a_line(value) -> str:
@@ -28,7 +32,8 @@ def one_a_line(value) -> str:
 
 
 def tables() -> dict:
-    from app.utils import appchat, apptools, behavior, credentials, groqmodels, languages, localai, localfix, personas, providers, socials, stealth, whatsleft
+    from app.core import engine
+    from app.utils import appchat, apptools, behavior, credentials, groqmodels, languages, localai, localfix, personas, pictures, providers, socials, stealth, whatsleft
     from app.voice import onboard, speech, voices
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
@@ -50,7 +55,15 @@ def tables() -> dict:
         "local.json": one_a_line({"servers": localai.KNOWN_SERVERS, "sizes": list(localfix.QUANTS),
                                   "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "name": m["name"], "folder": m["folder"]}
                                                for k, m in onboard.MODELS.items()]}),
-        "manner.json": one_a_line({"languages": languages.LANGUAGE_NAMES, "emoji": behavior.DEFAULT_REACTION_EMOJI}),
+        "manner.json": one_a_line({
+            "languages": languages.LANGUAGE_NAMES, "emoji": behavior.DEFAULT_REACTION_EMOJI, "effects": engine.IMESSAGE_EFFECTS,
+            # The Rust app never swaps a reply that says what it is for another one: those are a list of their own.
+            "refuses": [p for p in dict.fromkeys(engine.REFUSAL_PHRASES) if not SAYS_WHAT.search(p)],
+            "says_what": [p for p in dict.fromkeys(engine.REFUSAL_PHRASES) if SAYS_WHAT.search(p)],
+            "refusing": [p.pattern for p in engine._REFUSAL_PATTERNS], "refusal": [engine._BARE_REFUSAL.pattern],
+            "picture": [p.pattern for p in pictures._PICTURE_REQUEST_PATTERNS],
+            "video": [p.pattern for p in pictures._VIDEO_REQUEST_PATTERNS], "call": [pictures._CALL.pattern],
+        }),
         "programs.json": one_a_line({"browsers": {system: [(name, at.replace(local, "%LOCALAPPDATA%")) for name, at in all_] for system, all_ in _BROWSER_CANDIDATES.items()},
                                      "on_path": _BROWSER_ON_PATH, "puppeteer": [_PUPPETEER_PATH_JS]}),
         "providers.json": one_a_line({

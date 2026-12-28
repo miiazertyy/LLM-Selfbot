@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 
 /// How it talks to one person is kept among what it knows of them, under this name.
-const TONE: &str = "__persona__";
+pub const TONE: &str = "__persona__";
 
 /// Every id this person writes from, this one first.
 fn ids(d: &Db, who: &str) -> Vec<String> {
@@ -16,7 +16,7 @@ fn ids(d: &Db, who: &str) -> Vec<String> {
 }
 
 /// All that is written down about them, the newest where two of their accounts say different things.
-fn all(d: &Db, persona: &str, who: &str) -> Map<String, Value> {
+pub fn all(d: &Db, persona: &str, who: &str) -> Map<String, Value> {
     let ids = ids(d, who);
     let sql = format!("SELECT key, value FROM user_memory WHERE persona = ? AND user_id IN ({})", vec!["?"; ids.len()].join(","));
     let with = || params_from_iter(std::iter::once(persona).chain(ids.iter().map(String::as_str)));
@@ -33,13 +33,13 @@ pub fn tone(d: &Db, persona: &str, who: &str) -> Value {
 }
 
 /// Writes one thing down. What the bot found out has the time it did, unless it knew that already; what a person wrote keeps the time there was.
-fn set(d: &Db, persona: &str, who: &str, key: &str, what: &str, learned: bool) -> rusqlite::Result<usize> {
+pub fn set(d: &Db, persona: &str, who: &str, key: &str, what: &str, learned: bool) -> rusqlite::Result<usize> {
     d.try_run("INSERT INTO user_memory (persona, user_id, key, value, learned_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(persona, user_id, key) DO UPDATE SET value = excluded.value, \
         learned_at = CASE WHEN excluded.learned_at > 0 AND user_memory.value IS NOT excluded.value THEN excluded.learned_at ELSE user_memory.learned_at END", (persona, who, key, what, if learned { clock::now() } else { 0.0 }))
         .or_else(|_| d.try_run("INSERT OR REPLACE INTO user_memory (persona, user_id, key, value) VALUES (?, ?, ?, ?)", (persona, who, key, what)))
 }
 
-fn unset(d: &Db, persona: &str, who: &str, key: &str) -> rusqlite::Result<usize> { d.try_run("DELETE FROM user_memory WHERE persona = ? AND user_id = ? AND key = ?", (persona, who, key)) }
+pub fn unset(d: &Db, persona: &str, who: &str, key: &str) -> rusqlite::Result<usize> { d.try_run("DELETE FROM user_memory WHERE persona = ? AND user_id = ? AND key = ?", (persona, who, key)) }
 
 /// The persona a question is about: Default when none is named.
 pub fn whose(p: &Paths, persona: &str) -> Result<String, No> {

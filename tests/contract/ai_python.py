@@ -5,16 +5,24 @@ import contextlib
 import json
 import os
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 import elsewhere  # noqa: E402,F401
+
+# The made-up time goes on from where it is, as in the Rust half.
+_now, _began = time.time, time.time()
+time.time = lambda: float(os.environ["LLMSELFBOT_NOW"]) + _now() - _began
 import yaml  # noqa: E402
-from app.utils import ai, helpers, providers, tts, tts_trigger  # noqa: E402
+from app.core import engine  # noqa: E402
+from app.platforms.minecraft import link  # noqa: E402
+from app.utils import ai, helpers, mood, pictures, providers, tts, tts_trigger  # noqa: E402
 from app.utils.paths import DATA_DIR  # noqa: E402
 from app.voice import audio, speech  # noqa: E402
 from app.voice.speak import Speaker  # noqa: E402
+from luck import Luck  # noqa: E402
 
 counting = ThreadPoolExecutor(2)  # where usage.py writes down what was used
 FOLDER, OUT, had = DATA_DIR / "config", sys.stdout, set()
@@ -31,6 +39,7 @@ def new(config, env):
         os.environ.pop(name, None)
     had.clear()
     had.update(env)
+    os.environ.update(env)  # as a runner reads them when it starts
     (FOLDER / "config.yaml").write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
     (FOLDER / ".env").write_text("".join(f"{k}={v}\n" for k, v in env.items()), encoding="utf-8")
     helpers.invalidate_config_cache()
@@ -39,6 +48,43 @@ def new(config, env):
         kept.clear()
     tts._client = None
     ai._initialised = False
+
+
+class Then(helpers.datetime):
+    """What time it is in Paris, at the made-up time."""
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fromtimestamp(time.time(), tz)
+
+helpers.datetime = Then
+
+
+def speak_as(account, luck):
+    """The runner of this account, just started."""
+    os.environ["LLMSELFBOT_ACCOUNT"] = account
+    engine.random = pictures.random = mood.random = Luck(luck)
+    mood.current_mood = "chill"
+    for kept in (engine._memory_cache, engine._lang_cache, engine.message_history, pictures._last_sent):
+        kept.clear()
+
+
+async def message(a):
+    x = {**a.get("extra", {}), "no_web": True}
+    said = await engine.generate_ai_response(engine.IncomingMessage(a["on"], a["who"], a["name"], a["channel"], a["text"], a.get("picture"), a.get("private", True), a.get("waited", 0), x))
+    await asyncio.gather(*engine._memory_tasks)
+    sent = None if said is None else [said, x.get("react"), x.get("effect"), x.get("picture_to_send") and Path(x["picture_to_send"]).name]
+    return [sent, engine.get_history(a["who"], a["channel"]), engine.has_pending(a["who"], a["channel"])]
+
+
+def waiting(text):
+    for t in ("hey", text):
+        engine.add_user_message("w", "c", t)
+    return [engine.has_pending("w", "c"), engine.pop_pending_user_messages("w", "c"), engine.has_pending("w", "c"), engine.get_history("w", "c")]
+
+
+def looks_like(t):
+    said, effect = engine.take_effect(t)
+    return [engine.is_refusal(t), pictures.is_picture_request(t), pictures.is_video_request(t), [said, effect or None], link.take_tags(t)]
 
 
 def heard(pcm, rate):
@@ -113,6 +159,14 @@ async def main():
         if what == "new":
             new(a["config"], a["env"])
             out = None
+        elif what == "as":
+            out = speak_as(**a)
+        elif what == "message":
+            out = await message(a)
+        elif what == "waiting":
+            out = waiting(**a)
+        elif what == "refuses":
+            out = [looks_like(t) for t in a["all"]]
         else:
             try:
                 out = {"ok": await do(what, a)}
