@@ -21,6 +21,7 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -70,7 +71,9 @@ def environment(data: Path, web: str = "", near: bool = False) -> dict:
     return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
             "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret",
             # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
-            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", "LLMSELFBOT_WAITS": "0.01", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
+            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", "LLMSELFBOT_WAITS": "0.01",
+            # How long an account is waited for that says nothing.
+            "LLMSELFBOT_PATIENCE": "2", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
             # Never a real account.
             "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")]),
             **({"LLMSELFBOT_MACHINE": MACHINE, "PATH": str(data.parent / "programs"), "HOME": str(data.parent / "home"),
@@ -197,6 +200,11 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(str(data.parent), "{BOX}").replace(web, "{WEB}")
     # A length that was looked for and not found is the same nothing.
     text = re.sub(r'(?<="duration":)( ?)0\.0(?=[,}])', r"\g<1>0", text)
+    # Each system has its own number for the same thing.
+    text = re.sub(r"\[(?:Errno (?:61|111)|WinError 10061)\] ", "[Errno 111] ", text)
+    if case.get("when"):
+        # By this computer's own clock, which on Windows is not to be moved for one program.
+        text = re.sub(r"\[\d{4}-\d\d-\d\d \d\d:\d\d\] ", "[when] ", text)
     # The seconds a story has been running for.
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
@@ -250,7 +258,7 @@ def files(data: Path, names, web: str = "\0") -> dict:
         text = text and re.sub(r'"at": [\d.]+', '"at": "*"', text)
         text = settled(text) if text and n.endswith(("ai_changes.json", "web_journal.json")) else text
         # The two write YAML with their own line breaks and quotes: what it says is what counts.
-        out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text
+        out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text.splitlines() if text and n.startswith("play/") else text
         if n.endswith("persona.yaml") and out[n] and out[n].get("created"):
             out[n]["created"] = "*"
     return out
@@ -265,8 +273,8 @@ def tell(group: str, rust: str = "") -> tuple:
         if near:
             (box / "home").mkdir()
             programs(box, GROUPS[group]["near"]["programs"])
-        subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data()",
-                        str(HERE), str(ROOT)], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data(); [__import__(m).fill() for m in sys.argv[3:]]",
+                        str(HERE), str(ROOT), *([GROUPS[group]["filled"]] if "filled" in GROUPS[group] else [])], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
         for name, what in GROUPS[group].get("has", {}).items():
             (data / name).parent.mkdir(parents=True, exist_ok=True)
             (data / name).write_bytes(FILES[what])
@@ -275,9 +283,15 @@ def tell(group: str, rust: str = "") -> tuple:
             fill(data / GROUPS[group]["album"])
         for key, value in GROUPS[group].get("set", {}).items():
             setting(data, key, value)
+        says = GROUPS[group].get("says", {})
+        if says:
+            (data / "play").mkdir()
+            (data / "play" / "says.json").write_text(json.dumps(says), encoding="utf-8")
         on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")))
         try:
             out, kept = [], {"{WEB}": web.at}
+            for who in says:
+                ask(on.url, "POST", f"/api/accounts/{who}/start")
 
             def filled(text):
                 for name, value in kept.items():
@@ -306,6 +320,9 @@ def tell(group: str, rust: str = "") -> tuple:
                 out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": f"{len(sent)} bytes" if isinstance(sent, bytes) else list(sent[:2]) if isinstance(sent, tuple) and isinstance(sent[2], bytes) else c["send"]} if "send" in c else {}),
                             **answer(got, data, c, web.at)})
         finally:
+            if says:
+                with ThreadPoolExecutor(len(says)) as each:
+                    list(each.map(lambda who: ask(on.url, "POST", f"/api/accounts/{who}/stop"), says))
             on.stop()
         left = re.findall(r"^asked: (.+)$", on.logs[0].read_text(encoding="utf-8", errors="replace"), re.M) if rust else []
         out.append({"ask": "files", "files": files(data, GROUPS[group].get("files", ()), web.at)})
@@ -355,7 +372,6 @@ def main() -> int:
     ap.add_argument("groups", nargs="*")
     ap.add_argument("--rust", default="")
     a = ap.parse_args()
-    from concurrent.futures import ThreadPoolExecutor
     # The made-up programs are scripts, which only the others can start.
     names = a.groups or [g for g in GROUPS if not (sys.platform == "win32" and GROUPS[g].get("near"))]
     bad = 0

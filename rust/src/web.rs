@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
+use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub health: health::Last }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub health: health::Last }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -259,6 +259,9 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             let (online, persona, at) = (own.online.clone(), named(persona), named(at));
             ask.run(move |_| match at.trim().parse::<f64>() { Ok(t) => online.forget(&persona, t), Err(_) => Err(not_a_float("path", "ts", &at)) }).await
         }
+        // The cards for a link to another social are Python's still.
+        ["chats", "tiktok-card" | "reddit-card" | "x-card" | "instagram-card"] => proxy::pass(&app.backend, from, r).await,
+        ["chats", ..] | ["friends", ..] | ["gifts", ..] | ["live", ..] if get || post => chats(app, own.chats.clone(), ask, from, r, parts).await,
         ["memory"] if get => { let who = asked(&r, "persona"); ask.run(move |a| memory::list(&a.paths, &who)).await }
         ["memory", what @ ("link" | "unlink")] if post => { let link = what == "link"; ask.body(r, move |a, b| if link { memory::link(&a.paths, &w, b) } else { memory::unlink(&a.paths, &w, b) }).await }
         ["memory", id] if get => { let (id, who) = (named(id), asked(&r, "persona")); ask.run(move |a| memory::one(&a.paths, &id, &who)).await }
@@ -287,6 +290,41 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             Ok(ws) => ws.on_upgrade(move |ws| follow(ws, logs)),
             Err(e) => e.into_response(),
         },
+        _ => proxy::pass(&app.backend, from, r).await,
+    }
+}
+
+/// What the Chats page asks.
+async fn chats(app: &Arc<App>, on: Arc<Page>, ask: Ask, from: IpAddr, r: Request, parts: &[&str]) -> Response {
+    /// Pictures that are kept for a day by whoever shows them, and what was said on a LIVE for an hour.
+    const DAY: &str = "public, max-age=604800";
+    if r.method() == Method::POST {
+        let what = match *parts {
+            ["chats", "ignore", "set"] => "ignore/set".into(),
+            ["chats", what @ ("reply" | "cancel" | "react" | "message" | "history" | "search" | "search-discord" | "search-all" | "shared" | "around" | "export" | "send" | "ignore" | "reply-all")] => what.to_string(),
+            ["friends", "accept" | "decline" | "add"] | ["gifts", "accept"] => parts.join("/"),
+            _ => return proxy::pass(&app.backend, from, r).await,
+        };
+        // Four files of eight megabytes, written as text.
+        let most = if what == "send" { 48 << 20 } else { BODY };
+        // Spawned: what an account was told to do is done, and the list made afresh, also when the page goes away meanwhile.
+        return match sent_up_to(r, most).await { Ok(b) => ask.finish(tokio::spawn(on.post(what, b)).await).await, Err(e) => reply::answer(Err(e), false) }
+    }
+    let target = asked(&r, "target");
+    match *parts {
+        ["chats"] => match flag(&r, "fresh") { Ok(fresh) => ask.finish(tokio::spawn(async move { on.waiting(target, fresh).await }).await).await, Err(e) => reply::answer(Err(e), false) },
+        ["chats", "archive"] => match number(&r, "limit", 40) { Ok(n) => ask.finish(Ok(on.archive(target, n).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["chats", "servers"] => ask.finish(Ok(on.servers(target).await)).await,
+        ["chats", "voice"] => ask.finish(Ok(on.voice(target, asked(&r, "guild"), asked(&r, "first")).await)).await,
+        ["chats", "ignored"] => ask.finish(Ok(on.ignored(target).await)).await,
+        ["friends"] => ask.finish(Ok(on.friends(target).await)).await,
+        ["live", id] => ask.finish(Ok(on.live(named(id)).await)).await,
+        ["live", id, "audio", name] => match on.audio(&named(id), &named(name)) { Ok(f) => reply::file(f, Part::of(r.headers()), "private, max-age=3600").await, Err(e) => reply::answer(Err(e), false) },
+        ["chats", "snap-picture", n, id] | ["chats", "web-picture", _, n, id] => {
+            let platform = match *parts { [_, "web-picture", p, ..] => named(p), _ => "snapchat".into() };
+            let Ok(n) = n.trim().parse::<u32>() else { return reply::answer(Err(not_a_number("path", "account", n)), false) };
+            match on.picture(&platform, n, named(id)).await { Ok(f) => reply::file(f, Part::of(r.headers()), DAY).await, Err(e) => reply::answer(Err(e), false) }
+        }
         _ => proxy::pass(&app.backend, from, r).await,
     }
 }
@@ -325,8 +363,9 @@ async fn follow(mut ws: WebSocket, logs: Arc<Logs>) {
 }
 
 /// What came with a question: an object, as every page sends.
-pub async fn sent(r: Request) -> Result<Value, No> {
-    let Ok(raw) = to_bytes(r.into_body(), BODY).await else { return no(413, "That is too big.") };
+pub async fn sent(r: Request) -> Result<Value, No> { sent_up_to(r, BODY).await }
+async fn sent_up_to(r: Request, most: usize) -> Result<Value, No> {
+    let Ok(raw) = to_bytes(r.into_body(), most).await else { return no(413, "That is too big.") };
     match serde_json::from_slice::<Value>(&raw) { Ok(b) if b.is_object() => Ok(b), Ok(_) => no(400, "That has to be an object."), Err(_) => no(400, "That is not valid JSON.") }
 }
 

@@ -1,4 +1,5 @@
 """The Python panel alone on a port, with no account and nothing going out to the internet, for contract.py."""
+import json
 import os
 import sys
 from pathlib import Path
@@ -82,7 +83,14 @@ class _Then(datetime.datetime):
 agent.datetime = freetime.datetime = _Then
 # What the Rust half in front of this one shares with it.
 server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
+from app.core import ipc, launcher  # noqa: E402
+from app.web import supervisor  # noqa: E402
 from app.web.supervisor import Supervisor  # noqa: E402
+
+# Never a real account.
+supervisor.own_argv = launcher.own_argv = lambda: json.loads(os.environ["LLMSELFBOT_ARGV"])
+_wait = ipc.wait_for_result
+ipc.wait_for_result = lambda target, cmd_id, timeout=10.0: _wait(target, cmd_id, min(timeout, float(os.environ["LLMSELFBOT_PATIENCE"])))
 app = server.create_app(Supervisor(port=int(sys.argv[1]), no_web=True))
 from app.utils import appchat, configstore, providers  # noqa: E402
 if _near:

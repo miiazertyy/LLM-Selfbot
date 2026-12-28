@@ -1,6 +1,6 @@
 //! The accounts' processes (app/web/supervisor.py): started, asked to log out before they are ended, and started again when
 //! they crash, later each time. Nothing here looks around every second: a task waits for each one to end.
-use crate::{accounts::{self, real}, clock, config, env, ipc, link, logs::Logs, paths::{Paths, write_whole}, personas, py};
+use crate::{accounts::{self, real}, chats::Chats, clock, config, env, ipc, link, logs::Logs, paths::{Paths, write_whole}, personas, py};
 use indexmap::IndexMap;
 use serde_json::{Value, json};
 use std::{collections::{BTreeSet, HashSet}, fs, io::{self, Read}, path::PathBuf, process::{ExitStatus, Stdio}, sync::{Arc, Mutex, MutexGuard}, time::Duration};
@@ -49,13 +49,13 @@ struct All {
     off: HashSet<String>,
 }
 
-pub struct Workers { paths: Paths, logs: Arc<Logs>, how: How, pace: Pace, all: Mutex<All> }
+pub struct Workers { paths: Paths, logs: Arc<Logs>, chats: Arc<Chats>, how: How, pace: Pace, all: Mutex<All> }
 
 impl Workers {
-    pub fn new(paths: Paths, logs: Arc<Logs>, how: How) -> Self {
+    pub fn new(paths: Paths, logs: Arc<Logs>, chats: Arc<Chats>, how: How) -> Self {
         let set: Vec<f64> = std::env::var("LLMSELFBOT_PACE").unwrap_or_default().split(',').filter_map(|n| n.parse().ok()).collect();
         let pace = match set[..] { [first, most, stable, log_out, end] => Pace { first, most, stable, log_out, end }, _ => Pace { first: 5.0, most: 300.0, stable: 60.0, log_out: 6.0, end: 5.0 } };
-        Workers { paths, logs, how, pace, all: Mutex::default() }
+        Workers { paths, logs, chats, how, pace, all: Mutex::default() }
     }
 
     fn all(&self) -> MutexGuard<'_, All> { self.all.lock().unwrap_or_else(|e| e.into_inner()) }
@@ -173,8 +173,7 @@ impl Workers {
                 let model = py::text_or_empty(&v["model"]);
                 self.logs.add(id, &format!("Thinking{}\n{text}", if model.is_empty() { String::new() } else { format!(" ({model})") }), Some("think"));
             },
-            // The calls and the chats are Python's.
-            "CHAT" => if v.is_object() { link::say(&json!({ "chat": [id, v] })) },
+            "CHAT" => self.chats.heard(id, v),
             "MODEL" | "WORK" | "USE" => if let Value::Object(mut e) = v { e.insert("target".into(), id.into()); self.logs.event(&what.to_lowercase(), &e.into()) },
             _ => self.logs.add(id, line, None),
         }
@@ -366,6 +365,8 @@ impl Workers {
 
     /// Up, or on their way up.
     pub fn running(&self) -> Value { self.all().children.iter().filter(|(_, c)| c.state != State::Stopped).map(|(id, _)| id.clone()).collect() }
+
+    pub fn runs(&self, id: &str) -> bool { self.all().children.get(id).is_some_and(|c| c.state != State::Stopped) }
 
     /// Says something to the accounts that run and speak as this persona, or to all of them. What they answer to it is nobody's.
     pub fn tell(&self, p: &Paths, persona: Option<&str>, cmd: &'static str, with: &Value) {

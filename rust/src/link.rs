@@ -3,6 +3,7 @@
 //! It says  {"log": [source, text, level]}, {"earlier": [lines]}, {"event": [kind, what]}, {"id": 1, "do": "start", "child": "discord_1"}
 //!          {"refused": a provider's no, as app/utils/apihealth.py keeps it}, {"browser": whether there is one}
 //! We say   {"id": 1, "got": ...}, {"chat": [child, what]}, {"down": [children]},
+//!          {"paused": [child, whether it is]},
 //!          {"local": {"start": ..., "seen": {address: server}}}
 use crate::{health, local::Here, logs::Logs, workers::Workers};
 use serde_json::{Value, json};

@@ -2,23 +2,24 @@
 use crate::{env::{self, Env}, keys, paths::Paths};
 
 /// `key` names one of its accounts in .env, `target` starts the names of its command files, `table` is what a chat's
-/// messages are kept under, and `tone` is its own colour, for a card with no picture.
-pub struct Platform { pub id: &'static str, pub name: &'static str, pub tone: &'static str, pub target: &'static str, key: &'static str, pub table: &'static str, pub people: &'static str }
+/// messages are kept under, `log` what its accounts are counted from in the chat log, and `tone` is its own colour, for a card
+/// with no picture.
+pub struct Platform { pub id: &'static str, pub name: &'static str, pub tone: &'static str, pub target: &'static str, key: &'static str, pub table: &'static str, pub people: &'static str, pub log: i64 }
 
-const fn p(id: &'static str, name: &'static str, tone: &'static str, target: &'static str, key: &'static str, table: &'static str, people: &'static str) -> Platform { Platform { id, name, tone, target, key, table, people } }
+const fn p([id, name, tone, target]: [&'static str; 4], key: &'static str, [table, people]: [&'static str; 2], log: i64) -> Platform { Platform { id, name, tone, target, key, table, people, log } }
 
 /// In the order they are shown (app/platforms/registry.py; tests/test_front.py compares them).
 pub const PLATFORMS: [Platform; 10] = [
-    p("discord", "Discord", "#5865f2", "", "DISCORD_TOKEN", "", ""),
-    p("snapchat", "Snapchat", "#fffc00", "snap", "SNAP_USERNAME", "_snap", "snap_people"),
-    p("tiktok", "TikTok", "#fe2c55", "tiktok", "TIKTOK_USERNAME", "_tiktok", "tiktok_people"),
-    p("instagram", "Instagram", "#e1306c", "insta", "INSTAGRAM_USERNAME", "_instagram", "instagram_people"),
-    p("x", "X", "#e7e9ea", "x", "X_USERNAME", "_x", "x_people"),
-    p("reddit", "Reddit", "#ff4500", "reddit", "REDDIT_USERNAME", "_reddit", "reddit_people"),
-    p("whatsapp", "WhatsApp", "#25d366", "wa", "WHATSAPP_NUMBER", "_whatsapp", "whatsapp_people"),
-    p("minecraft", "Minecraft", "#5b8731", "mc", "MINECRAFT_USERNAME", "_minecraft", "minecraft_people"),
-    p("imessage", "iMessage", "#0a84ff", "imsg", "IMESSAGE_SERVER", "_imessage", "imessage_people"),
-    p("telegram", "Telegram", "#2aabee", "tg", "TELEGRAM_SESSION", "_telegram", "telegram_people"),
+    p(["discord", "Discord", "#5865f2", ""], "DISCORD_TOKEN", ["", ""], 0),
+    p(["snapchat", "Snapchat", "#fffc00", "snap"], "SNAP_USERNAME", ["_snap", "snap_people"], 1000),
+    p(["tiktok", "TikTok", "#fe2c55", "tiktok"], "TIKTOK_USERNAME", ["_tiktok", "tiktok_people"], 2000),
+    p(["instagram", "Instagram", "#e1306c", "insta"], "INSTAGRAM_USERNAME", ["_instagram", "instagram_people"], 3000),
+    p(["x", "X", "#e7e9ea", "x"], "X_USERNAME", ["_x", "x_people"], 7000),
+    p(["reddit", "Reddit", "#ff4500", "reddit"], "REDDIT_USERNAME", ["_reddit", "reddit_people"], 8000),
+    p(["whatsapp", "WhatsApp", "#25d366", "wa"], "WHATSAPP_NUMBER", ["_whatsapp", "whatsapp_people"], 9000),
+    p(["minecraft", "Minecraft", "#5b8731", "mc"], "MINECRAFT_USERNAME", ["_minecraft", "minecraft_people"], 4000),
+    p(["imessage", "iMessage", "#0a84ff", "imsg"], "IMESSAGE_SERVER", ["_imessage", "imessage_people"], 5000),
+    p(["telegram", "Telegram", "#2aabee", "tg"], "TELEGRAM_SESSION", ["_telegram", "telegram_people"], 6000),
 ];
 
 impl Platform {

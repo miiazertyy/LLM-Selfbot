@@ -121,10 +121,13 @@ def snapshot() -> dict:
         pass
     paused = {}
     try:
-        from app.web.routes.chat_routes import _CHATS_CACHE, _ipc_target_for
-        for c in kids:
-            hit = _CHATS_CACHE.get(_ipc_target_for(c["id"]))
-            paused[c["id"]] = bool(hit and (hit.get("body") or {}).get("paused"))
+        if hasattr(sup, "paused"):          # the Rust half looks after the chats
+            paused = {c["id"]: bool(sup.paused.get(c["id"])) for c in kids}
+        else:
+            from app.web.routes.chat_routes import _CHATS_CACHE, _ipc_target_for
+            for c in kids:
+                hit = _CHATS_CACHE.get(_ipc_target_for(c["id"]))
+                paused[c["id"]] = bool(hit and (hit.get("body") or {}).get("paused"))
     except Exception:
         pass
     running = [c for c in kids if c.get("state") == "running"]

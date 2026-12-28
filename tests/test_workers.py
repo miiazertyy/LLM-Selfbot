@@ -78,6 +78,8 @@ class App:
         self.url = f"http://127.0.0.1:{port}"
         env = {k: v for k, v in contract.environment(self.data, "127.0.0.1:1").items() if k not in ("LLMSELFBOT_NOW", "LLMSELFBOT_FRONT", "TZ")}
         env["LLMSELFBOT_PACE"] = "0.1,0.4,1.5,3,2"
+        # An account is waited for as long as it takes, and only asked what somebody asks.
+        env["LLMSELFBOT_PATIENCE"] = "60"
         if rust:
             env["LLMSELFBOT_RUST"] = rust
         self.out = open(self.data.parent / "out.log", "wb")

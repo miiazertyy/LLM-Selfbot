@@ -58,6 +58,14 @@ pub fn object_in(text: &str) -> Option<Map<String, Value>> { serde_json::from_st
 /// Anything as a number, the way float() takes it.
 pub fn float(v: &Value) -> Option<f64> { match v { Value::Bool(b) => Some(*b as u8 as f64), Value::String(s) => s.trim().parse().ok(), v => v.as_f64() } }
 
+/// `int(value)`, of one that fits.
+pub fn int(v: &Value) -> Option<i64> {
+    match v {
+        Value::String(s) => s.trim().parse().ok(),
+        v => v.as_i64().or_else(|| float(v).filter(|f| f.abs() < 9e18).map(|f| f as i64)),
+    }
+}
+
 /// `round(x, n)`.
 pub fn rounded(x: f64, n: usize) -> f64 { format!("{x:.n$}").parse().unwrap_or(x) }
 

@@ -21,6 +21,18 @@ def play() -> list:
         return []
 
 
+def reply(to: str, with_what: dict) -> None:
+    new = results.with_suffix(".new")
+    new.write_text(json.dumps({to: with_what}), encoding="utf-8")
+    for last in [False] * 100 + [True]:
+        try:
+            return os.replace(new, results)
+        except PermissionError:          # Windows, while somebody reads the one that is there
+            if last:
+                raise
+            time.sleep(0.01)
+
+
 def say(text: str) -> None:
     print(text, flush=True)
 
@@ -48,8 +60,13 @@ n = args.get("--account", "1")
 target = me if me == "telegram" else (n if not target else target + ("" if n == "1" else n))
 folder = data / ("config" if target[:1].isdigit() else "ipc")
 commands, results = folder / f"tg_commands_{target}.json", folder / f"tg_results_{target}.json"
-while True:
-    time.sleep(0.05)
+# What it says to what it is asked, for contract.py: one after the other, the last again and again, and None is nothing.
+try:
+    says = json.loads((data / "play" / "says.json").read_text(encoding="utf-8")).get(me)
+except OSError:
+    says = None
+while data.is_dir():
+    time.sleep(0.05 if says is None else 0.01)
     try:
         asked = json.loads(commands.read_text(encoding="utf-8"))
         commands.unlink()
@@ -63,16 +80,25 @@ while True:
             if do != ["deaf"]:
                 say(f"{me} logs out")
                 sys.exit(0)
+        elif says is not None:
+            with open(data / "play" / "asked.jsonl", "a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps([me, c["cmd"], c["payload"]], ensure_ascii=False) + "\n")
+            left = says.get(c["cmd"]) or [None]
+            answer = left.pop(0) if len(left) > 1 else left[0]
+            # What happens in its chats meanwhile. They come another way than the answer does: given time to be there first.
+            for e in (happens := (answer or {}).pop("happens", ())):
+                say("\x1eCHAT " + json.dumps(e))
+            time.sleep(0.3 if happens else 0)
+            if answer is not None:
+                reply(c["id"], answer)
         else:
             if c["cmd"] in ("memory_changed", "summarize_user"):
                 with open(data / "play" / "told.jsonl", "a", encoding="utf-8") as f:
                     f.write(json.dumps([me, c["cmd"], c["payload"]]) + "\n")
-            new = results.with_suffix(".new")
             who = {"avatar": f"https://example.com/{c['payload']['user_id']}.png", "username": "made.up", "display_name": "Made Up"} if c["cmd"] == "get_profile" else {}
             if c["cmd"] == "summarize_user":
                 if do == ["speechless"]:
                     who = {"ok": False, "reason": "The model returned nothing."}
                 else:
                     who = {"summary": f"By {me}, é.", "count": 7, "source": "live", "recent": [{"mine": i % 2 == 0, "text": f"{i} " + "x" * 400} for i in range(6)] + [{"mine": True, "text": ""}]}
-            new.write_text(json.dumps({c["id"]: {"ok": True, "did": c["cmd"], "who": me, **who}}), encoding="utf-8")
-            os.replace(new, results)
+            reply(c["id"], {"ok": True, "did": c["cmd"], "who": me, **who})

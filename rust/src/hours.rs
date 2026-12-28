@@ -7,6 +7,9 @@ use serde_json::Value;
 /// How far ahead of London a zone is at this moment, in seconds.
 pub fn offset(zone: &str, at: i64) -> Option<i64> {
     let rule = include_str!("zones.txt").lines().find_map(|l| { let (rule, places) = l.split_once(' ')?; places.split(' ').any(|p| p == zone).then_some(rule) })?;
+    let (rule, besides) = rule.split_once(';').unwrap_or((rule, ""));
+    // Once in a while a country does something else for a winter.
+    for time in besides.split(';') { if let [from, to, ahead] = time.split('/').filter_map(|n| n.parse::<i64>().ok()).collect::<Vec<_>>()[..] && (from..to).contains(&at) { return Some(ahead) } }
     let mut parts = rule.split(',');
     let (_, rest) = name(parts.next()?);
     let (ahead, rest) = time(rest);
@@ -73,6 +76,9 @@ mod tests {
     use super::*;
     #[test]
     fn clocks_change() {
+        // Cuba left its clocks alone in the winter of 2026, and has older names as well.
+        assert_eq!(["America/Havana", "Cuba", "US/Eastern", "Asia/Calcutta"].map(|z| offset(z, 1_800_000_000)), [Some(-4 * 3600), Some(-4 * 3600), Some(-5 * 3600), Some(19800)]);
+        assert_eq!(offset("Cuba", 1_831_000_000), Some(-5 * 3600));
         let at = |s: &str| NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M").unwrap().and_utc().timestamp();
         for (zone, when, ahead) in [("Europe/Paris", "2026-03-29 00:59", 60), ("Europe/Paris", "2026-03-29 01:00", 120), ("Europe/Paris", "2026-10-25 00:59", 120), ("Europe/Paris", "2026-10-25 01:00", 60),
             ("Australia/Sydney", "2026-01-01 00:00", 660), ("Australia/Sydney", "2026-07-01 00:00", 600), ("Asia/Kathmandu", "2026-07-01 00:00", 345), ("America/St_Johns", "2026-07-01 00:00", -150)] {

@@ -1,0 +1,8039 @@
+[
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "cafe"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    }
+   ],
+   "total": 5,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "CAFÉ",
+    "strasse"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "σισυφος"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "full",
+    "FINE"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "\"no\""
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "\\"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "istanbul"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "%"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "_"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    }
+   ],
+   "total": 2,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "😭"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "card"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "wave"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "shot e"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    }
+   ],
+   "total": 2,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "a\nand"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 0,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    " "
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": []
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "nowhere"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 0,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "same",
+    5
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 0,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "cafe"
+   ],
+   "sort": "relevant"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    }
+   ],
+   "total": 5,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "cafe"
+   ],
+   "sort": "oldest",
+   "limit": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    }
+   ],
+   "total": 5,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "cafe"
+   ],
+   "sort": "oldest",
+   "limit": 2,
+   "offset": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    }
+   ],
+   "total": 5,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "sort": "nothing",
+   "limit": "3"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": 0
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": -4
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": 2.9,
+   "offset": 1.9
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": 5000
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "offset": 5000
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "link"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    }
+   ],
+   "total": 4,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "image"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    }
+   ],
+   "total": 3,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "video"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "file"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    }
+   ],
+   "total": 3,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "sound"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "sticker"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "embed"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "else"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": [
+    "sound",
+    "sticker"
+   ],
+   "words": [
+    "wave"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "has": "image"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 26,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mine": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 9,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mine": false,
+   "words": [
+    "cafe"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?"
+    }
+   ],
+   "total": 5,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mine": 0,
+   "limit": 3
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    }
+   ],
+   "total": 17,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "before": 1798358400,
+   "after": 1798279200
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5015",
+     "mine": true,
+     "ts": 1798326003.75,
+     "text": "halfway"
+    },
+    {
+     "mid": "5014",
+     "mine": false,
+     "ts": 1798322403.5,
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5013",
+     "mine": false,
+     "ts": 1798318803.25,
+     "text": "http://"
+    },
+    {
+     "mid": "5012",
+     "mine": true,
+     "ts": 1798315203.0,
+     "text": "😭👍🏽"
+    },
+    {
+     "mid": "5011",
+     "mine": false,
+     "ts": 1798311602.75,
+     "text": "100% sure_ly"
+    },
+    {
+     "mid": "5010",
+     "mine": false,
+     "ts": 1798308002.5,
+     "text": "tab\there\nand a line"
+    },
+    {
+     "mid": "5009",
+     "mine": true,
+     "ts": 1798304402.25,
+     "text": "İstanbul is far"
+    },
+    {
+     "mid": "5008",
+     "mine": false,
+     "ts": 1798300802.0
+    },
+    {
+     "mid": "5007",
+     "mine": false,
+     "ts": 1798297201.75,
+     "text": "she said \"no\" \\ then"
+    },
+    {
+     "mid": "5006",
+     "mine": true,
+     "ts": 1798293601.5,
+     "text": "ΣΊΣΥΦΟΣ"
+    },
+    {
+     "mid": "5005",
+     "mine": false,
+     "ts": 1798290001.25,
+     "text": "ＦＵＬＬ width ﬁne"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE"
+    },
+    {
+     "mid": "5003",
+     "mine": true,
+     "ts": 1798282800.75,
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    }
+   ],
+   "total": 14,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "before": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "before must be a time in seconds"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "after": []
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "after must be a time in seconds"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "before": "1798272001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "5000",
+     "mine": true,
+     "ts": 1798272000.0,
+     "text": "hey"
+    }
+   ],
+   "total": 1,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "before": 0
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 0,
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id must be an integer for Discord"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "ch900000000000000001"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "only one-to-one chats can be searched"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "user_id": 123456789012345002,
+   "words": [
+    "cafe"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7011",
+     "mine": true,
+     "ts": 1799995115.5,
+     "text": "cafe number 11"
+    },
+    {
+     "mid": "7010",
+     "mine": false,
+     "ts": 1799995105.0,
+     "text": "cafe number 10"
+    },
+    {
+     "mid": "7009",
+     "mine": true,
+     "ts": 1799995094.5,
+     "text": "cafe number 9"
+    },
+    {
+     "mid": "7008",
+     "mine": false,
+     "ts": 1799995084.0,
+     "text": "cafe number 8"
+    },
+    {
+     "mid": "7007",
+     "mine": true,
+     "ts": 1799995073.5,
+     "text": "cafe number 7"
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6"
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2"
+    },
+    {
+     "mid": "7001",
+     "mine": true,
+     "ts": 1799995010.5,
+     "text": "cafe number 1"
+    },
+    {
+     "mid": "7000",
+     "mine": false,
+     "ts": 1799995000.0,
+     "text": "cafe number 0"
+    }
+   ],
+   "total": 11,
+   "kept": 12,
+   "since": 1799995000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_9",
+   "user_id": 1
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target discord_9"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "reddit_1",
+   "user_id": "r_1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 0,
+   "kept": 0,
+   "since": null
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": 1,
+   "user_id": 1
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target 1"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "words": [
+    "TOK 2"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-29",
+     "mine": true,
+     "ts": 1799999358.0,
+     "text": "tok 29 https://example.com/29"
+    },
+    {
+     "mid": "t-28",
+     "mine": false,
+     "ts": 1799999356.0,
+     "text": "tok 28 https://example.com/28"
+    },
+    {
+     "mid": "t-27",
+     "mine": true,
+     "ts": 1799999354.0,
+     "text": "tok 27 https://example.com/27"
+    },
+    {
+     "mid": "t-26",
+     "mine": false,
+     "ts": 1799999352.0,
+     "text": "tok 26 https://example.com/26"
+    },
+    {
+     "mid": "t-25",
+     "mine": true,
+     "ts": 1799999350.0,
+     "text": "tok 25 https://example.com/25"
+    },
+    {
+     "mid": "t-24",
+     "mine": false,
+     "ts": 1799999348.0,
+     "text": "tok 24 https://example.com/24"
+    },
+    {
+     "mid": "t-23",
+     "mine": true,
+     "ts": 1799999346.0,
+     "text": "tok 23 https://example.com/23"
+    },
+    {
+     "mid": "t-22",
+     "mine": false,
+     "ts": 1799999344.0,
+     "text": "tok 22 https://example.com/22"
+    },
+    {
+     "mid": "t-21",
+     "mine": true,
+     "ts": 1799999342.0,
+     "text": "tok 21 https://example.com/21"
+    },
+    {
+     "mid": "t-20",
+     "mine": false,
+     "ts": 1799999340.0,
+     "text": "tok 20 https://example.com/20"
+    },
+    {
+     "mid": "t-2",
+     "mine": false,
+     "ts": 1799999304.0,
+     "text": "tok 2 https://example.com/2",
+     "attachments": [
+      {
+       "type": "image/jpeg",
+       "url": "/api/media/chat/t-2_0.jpg",
+       "remote": ""
+      }
+     ]
+    }
+   ],
+   "total": 11,
+   "kept": 30,
+   "since": 1799999300.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "snapchat_1",
+   "user_id": "made-up-5",
+   "words": [
+    "cafe 3"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "s3",
+     "mine": true,
+     "ts": 1799999103.0,
+     "text": "snap café 3"
+    }
+   ],
+   "total": 1,
+   "kept": 5,
+   "since": 1799999100.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345003",
+   "words": [
+    "line 1"
+   ],
+   "limit": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "80199",
+     "mine": false,
+     "ts": 1799921940.0,
+     "text": "line 199 words words words "
+    },
+    {
+     "mid": "80198",
+     "mine": false,
+     "ts": 1799921880.0,
+     "text": "line 198 words words "
+    }
+   ],
+   "total": 111,
+   "kept": 540,
+   "since": 1799910000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345003",
+   "words": [
+    "words"
+   ],
+   "sort": "relevant",
+   "limit": 3
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "80539",
+     "mine": false,
+     "ts": 1799942340.0,
+     "text": "line 539 words words words "
+    },
+    {
+     "mid": "80535",
+     "mine": true,
+     "ts": 1799942100.0,
+     "text": "line 535 words words words "
+    },
+    {
+     "mid": "80531",
+     "mine": false,
+     "ts": 1799941860.0,
+     "text": "line 531 words words words "
+    }
+   ],
+   "total": 405,
+   "kept": 540,
+   "since": 1799910000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Only Discord has a search of its own: what is kept is searched"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "nothing to search for"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "discord_1",
+   "user_id": "ch900000000000000001",
+   "words": [
+    "x"
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "only one-to-one chats can be searched"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "people": {}
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "words": [
+    "cafe"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7011",
+     "mine": true,
+     "ts": 1799995115.5,
+     "text": "cafe number 11",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7010",
+     "mine": false,
+     "ts": 1799995105.0,
+     "text": "cafe number 10",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7009",
+     "mine": true,
+     "ts": 1799995094.5,
+     "text": "cafe number 9",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7008",
+     "mine": false,
+     "ts": 1799995084.0,
+     "text": "cafe number 8",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7007",
+     "mine": true,
+     "ts": 1799995073.5,
+     "text": "cafe number 7",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0,
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7001",
+     "mine": true,
+     "ts": 1799995010.5,
+     "text": "cafe number 1",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7000",
+     "mine": false,
+     "ts": 1799995000.0,
+     "text": "cafe number 0",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0,
+     "uid": "123456789012345001"
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ],
+     "uid": "123456789012345001"
+    },
+    {
+     "mid": "5004",
+     "mine": false,
+     "ts": 1798286401.0,
+     "text": "cafe cafe CAFE",
+     "uid": "123456789012345001"
+    },
+    {
+     "mid": "5002",
+     "mine": false,
+     "ts": 1798279200.5,
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b).",
+     "uid": "123456789012345001"
+    },
+    {
+     "mid": "5001",
+     "mine": false,
+     "ts": 1798275600.25,
+     "text": "Café tomorrow?",
+     "uid": "123456789012345001"
+    }
+   ],
+   "people": {
+    "123456789012345001": {
+     "display_name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png"
+    },
+    "123456789012345002": {
+     "display_name": "",
+     "username": "bob.made.up",
+     "avatar": ""
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "words": [
+    "cafe"
+   ],
+   "limit": 3
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7011",
+     "mine": true,
+     "ts": 1799995115.5,
+     "text": "cafe number 11",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7010",
+     "mine": false,
+     "ts": 1799995105.0,
+     "text": "cafe number 10",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7009",
+     "mine": true,
+     "ts": 1799995094.5,
+     "text": "cafe number 9",
+     "uid": "123456789012345002"
+    }
+   ],
+   "people": {
+    "123456789012345002": {
+     "display_name": "",
+     "username": "bob.made.up",
+     "avatar": ""
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "has": [
+    "image",
+    "sound"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0,
+     "uid": "123456789012345001"
+    },
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ],
+     "uid": "123456789012345001"
+    },
+    {
+     "mid": "6001",
+     "mine": false,
+     "ts": 1799568000.0,
+     "text": "look",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6001_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      },
+      {
+       "name": "clip.MOV",
+       "url": "https://cdn.example.com/clip.MOV"
+      },
+      {
+       "type": "audio/ogg; codecs=opus",
+       "name": "voice.ogg",
+       "url": "https://cdn.example.com/v",
+       "duration": 2.5
+      }
+     ],
+     "uid": "123456789012345001"
+    }
+   ],
+   "people": {
+    "123456789012345001": {
+     "display_name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png"
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "words": [
+    "line"
+   ],
+   "limit": 1000,
+   "mine": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "80535",
+     "mine": true,
+     "ts": 1799942100.0,
+     "text": "line 535 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80530",
+     "mine": true,
+     "ts": 1799941800.0,
+     "text": "line 530 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80525",
+     "mine": true,
+     "ts": 1799941500.0,
+     "text": "line 525 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80520",
+     "mine": true,
+     "ts": 1799941200.0,
+     "text": "line 520 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80515",
+     "mine": true,
+     "ts": 1799940900.0,
+     "text": "line 515 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80510",
+     "mine": true,
+     "ts": 1799940600.0,
+     "text": "line 510 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80505",
+     "mine": true,
+     "ts": 1799940300.0,
+     "text": "line 505 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80500",
+     "mine": true,
+     "ts": 1799940000.0,
+     "text": "line 500 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80495",
+     "mine": true,
+     "ts": 1799939700.0,
+     "text": "line 495 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80490",
+     "mine": true,
+     "ts": 1799939400.0,
+     "text": "line 490 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80485",
+     "mine": true,
+     "ts": 1799939100.0,
+     "text": "line 485 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80480",
+     "mine": true,
+     "ts": 1799938800.0,
+     "text": "line 480 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80475",
+     "mine": true,
+     "ts": 1799938500.0,
+     "text": "line 475 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80470",
+     "mine": true,
+     "ts": 1799938200.0,
+     "text": "line 470 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80465",
+     "mine": true,
+     "ts": 1799937900.0,
+     "text": "line 465 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80460",
+     "mine": true,
+     "ts": 1799937600.0,
+     "text": "line 460 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80455",
+     "mine": true,
+     "ts": 1799937300.0,
+     "text": "line 455 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80450",
+     "mine": true,
+     "ts": 1799937000.0,
+     "text": "line 450 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80445",
+     "mine": true,
+     "ts": 1799936700.0,
+     "text": "line 445 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80440",
+     "mine": true,
+     "ts": 1799936400.0,
+     "text": "line 440 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80435",
+     "mine": true,
+     "ts": 1799936100.0,
+     "text": "line 435 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80430",
+     "mine": true,
+     "ts": 1799935800.0,
+     "text": "line 430 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80425",
+     "mine": true,
+     "ts": 1799935500.0,
+     "text": "line 425 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80420",
+     "mine": true,
+     "ts": 1799935200.0,
+     "text": "line 420 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80415",
+     "mine": true,
+     "ts": 1799934900.0,
+     "text": "line 415 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80410",
+     "mine": true,
+     "ts": 1799934600.0,
+     "text": "line 410 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80405",
+     "mine": true,
+     "ts": 1799934300.0,
+     "text": "line 405 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80400",
+     "mine": true,
+     "ts": 1799934000.0,
+     "text": "line 400 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80395",
+     "mine": true,
+     "ts": 1799933700.0,
+     "text": "line 395 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80390",
+     "mine": true,
+     "ts": 1799933400.0,
+     "text": "line 390 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80385",
+     "mine": true,
+     "ts": 1799933100.0,
+     "text": "line 385 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80380",
+     "mine": true,
+     "ts": 1799932800.0,
+     "text": "line 380 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80375",
+     "mine": true,
+     "ts": 1799932500.0,
+     "text": "line 375 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80370",
+     "mine": true,
+     "ts": 1799932200.0,
+     "text": "line 370 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80365",
+     "mine": true,
+     "ts": 1799931900.0,
+     "text": "line 365 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80360",
+     "mine": true,
+     "ts": 1799931600.0,
+     "text": "line 360 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80355",
+     "mine": true,
+     "ts": 1799931300.0,
+     "text": "line 355 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80350",
+     "mine": true,
+     "ts": 1799931000.0,
+     "text": "line 350 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80345",
+     "mine": true,
+     "ts": 1799930700.0,
+     "text": "line 345 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80340",
+     "mine": true,
+     "ts": 1799930400.0,
+     "text": "line 340 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80335",
+     "mine": true,
+     "ts": 1799930100.0,
+     "text": "line 335 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80330",
+     "mine": true,
+     "ts": 1799929800.0,
+     "text": "line 330 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80325",
+     "mine": true,
+     "ts": 1799929500.0,
+     "text": "line 325 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80320",
+     "mine": true,
+     "ts": 1799929200.0,
+     "text": "line 320 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80315",
+     "mine": true,
+     "ts": 1799928900.0,
+     "text": "line 315 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80310",
+     "mine": true,
+     "ts": 1799928600.0,
+     "text": "line 310 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80305",
+     "mine": true,
+     "ts": 1799928300.0,
+     "text": "line 305 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80300",
+     "mine": true,
+     "ts": 1799928000.0,
+     "text": "line 300 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80295",
+     "mine": true,
+     "ts": 1799927700.0,
+     "text": "line 295 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80290",
+     "mine": true,
+     "ts": 1799927400.0,
+     "text": "line 290 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80285",
+     "mine": true,
+     "ts": 1799927100.0,
+     "text": "line 285 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80280",
+     "mine": true,
+     "ts": 1799926800.0,
+     "text": "line 280 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80275",
+     "mine": true,
+     "ts": 1799926500.0,
+     "text": "line 275 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80270",
+     "mine": true,
+     "ts": 1799926200.0,
+     "text": "line 270 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80265",
+     "mine": true,
+     "ts": 1799925900.0,
+     "text": "line 265 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80260",
+     "mine": true,
+     "ts": 1799925600.0,
+     "text": "line 260 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80255",
+     "mine": true,
+     "ts": 1799925300.0,
+     "text": "line 255 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80250",
+     "mine": true,
+     "ts": 1799925000.0,
+     "text": "line 250 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80245",
+     "mine": true,
+     "ts": 1799924700.0,
+     "text": "line 245 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80240",
+     "mine": true,
+     "ts": 1799924400.0,
+     "text": "line 240 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80235",
+     "mine": true,
+     "ts": 1799924100.0,
+     "text": "line 235 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80230",
+     "mine": true,
+     "ts": 1799923800.0,
+     "text": "line 230 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80225",
+     "mine": true,
+     "ts": 1799923500.0,
+     "text": "line 225 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80220",
+     "mine": true,
+     "ts": 1799923200.0,
+     "text": "line 220 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80215",
+     "mine": true,
+     "ts": 1799922900.0,
+     "text": "line 215 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80210",
+     "mine": true,
+     "ts": 1799922600.0,
+     "text": "line 210 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80205",
+     "mine": true,
+     "ts": 1799922300.0,
+     "text": "line 205 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80200",
+     "mine": true,
+     "ts": 1799922000.0,
+     "text": "line 200 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80195",
+     "mine": true,
+     "ts": 1799921700.0,
+     "text": "line 195 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80190",
+     "mine": true,
+     "ts": 1799921400.0,
+     "text": "line 190 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80185",
+     "mine": true,
+     "ts": 1799921100.0,
+     "text": "line 185 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80180",
+     "mine": true,
+     "ts": 1799920800.0,
+     "text": "line 180 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80175",
+     "mine": true,
+     "ts": 1799920500.0,
+     "text": "line 175 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80170",
+     "mine": true,
+     "ts": 1799920200.0,
+     "text": "line 170 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80165",
+     "mine": true,
+     "ts": 1799919900.0,
+     "text": "line 165 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80160",
+     "mine": true,
+     "ts": 1799919600.0,
+     "text": "line 160 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80155",
+     "mine": true,
+     "ts": 1799919300.0,
+     "text": "line 155 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80150",
+     "mine": true,
+     "ts": 1799919000.0,
+     "text": "line 150 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80145",
+     "mine": true,
+     "ts": 1799918700.0,
+     "text": "line 145 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80140",
+     "mine": true,
+     "ts": 1799918400.0,
+     "text": "line 140 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80135",
+     "mine": true,
+     "ts": 1799918100.0,
+     "text": "line 135 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80130",
+     "mine": true,
+     "ts": 1799917800.0,
+     "text": "line 130 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80125",
+     "mine": true,
+     "ts": 1799917500.0,
+     "text": "line 125 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80120",
+     "mine": true,
+     "ts": 1799917200.0,
+     "text": "line 120 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80115",
+     "mine": true,
+     "ts": 1799916900.0,
+     "text": "line 115 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80110",
+     "mine": true,
+     "ts": 1799916600.0,
+     "text": "line 110 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80105",
+     "mine": true,
+     "ts": 1799916300.0,
+     "text": "line 105 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80100",
+     "mine": true,
+     "ts": 1799916000.0,
+     "text": "line 100 ",
+     "deleted": 1799999950.0,
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80095",
+     "mine": true,
+     "ts": 1799915700.0,
+     "text": "line 95 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80090",
+     "mine": true,
+     "ts": 1799915400.0,
+     "text": "line 90 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80085",
+     "mine": true,
+     "ts": 1799915100.0,
+     "text": "line 85 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80080",
+     "mine": true,
+     "ts": 1799914800.0,
+     "text": "line 80 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80075",
+     "mine": true,
+     "ts": 1799914500.0,
+     "text": "line 75 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80070",
+     "mine": true,
+     "ts": 1799914200.0,
+     "text": "line 70 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80065",
+     "mine": true,
+     "ts": 1799913900.0,
+     "text": "line 65 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80060",
+     "mine": true,
+     "ts": 1799913600.0,
+     "text": "line 60 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80055",
+     "mine": true,
+     "ts": 1799913300.0,
+     "text": "line 55 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80050",
+     "mine": true,
+     "ts": 1799913000.0,
+     "text": "line 50 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80045",
+     "mine": true,
+     "ts": 1799912700.0,
+     "text": "line 45 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80040",
+     "mine": true,
+     "ts": 1799912400.0,
+     "text": "line 40 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80035",
+     "mine": true,
+     "ts": 1799912100.0,
+     "text": "line 35 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80030",
+     "mine": true,
+     "ts": 1799911800.0,
+     "text": "line 30 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80025",
+     "mine": true,
+     "ts": 1799911500.0,
+     "text": "line 25 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80020",
+     "mine": true,
+     "ts": 1799911200.0,
+     "text": "line 20 ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80015",
+     "mine": true,
+     "ts": 1799910900.0,
+     "text": "line 15 words words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80010",
+     "mine": true,
+     "ts": 1799910600.0,
+     "text": "line 10 words words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80005",
+     "mine": true,
+     "ts": 1799910300.0,
+     "text": "line 5 words ",
+     "uid": "123456789012345003"
+    },
+    {
+     "mid": "80000",
+     "mine": true,
+     "ts": 1799910000.0,
+     "text": "line 0 ",
+     "uid": "123456789012345003"
+    }
+   ],
+   "people": {}
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "has": [
+    "what"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "people": {}
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "words": [
+    "cafe"
+   ],
+   "after": 1799913600
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7011",
+     "mine": true,
+     "ts": 1799995115.5,
+     "text": "cafe number 11",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7010",
+     "mine": false,
+     "ts": 1799995105.0,
+     "text": "cafe number 10",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7009",
+     "mine": true,
+     "ts": 1799995094.5,
+     "text": "cafe number 9",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7008",
+     "mine": false,
+     "ts": 1799995084.0,
+     "text": "cafe number 8",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7007",
+     "mine": true,
+     "ts": 1799995073.5,
+     "text": "cafe number 7",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0,
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7001",
+     "mine": true,
+     "ts": 1799995010.5,
+     "text": "cafe number 1",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7000",
+     "mine": false,
+     "ts": 1799995000.0,
+     "text": "cafe number 0",
+     "uid": "123456789012345002"
+    }
+   ],
+   "people": {
+    "123456789012345002": {
+     "display_name": "",
+     "username": "bob.made.up",
+     "avatar": ""
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_1",
+   "words": [
+    "cafe"
+   ],
+   "before": "soon"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "before must be a time in seconds"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "tiktok_2",
+   "words": [
+    "tok 1"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-19",
+     "mine": true,
+     "ts": 1799999338.0,
+     "text": "tok 19 https://example.com/19",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-18",
+     "mine": false,
+     "ts": 1799999336.0,
+     "text": "tok 18 https://example.com/18",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-17",
+     "mine": true,
+     "ts": 1799999334.0,
+     "text": "tok 17 https://example.com/17",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-16",
+     "mine": false,
+     "ts": 1799999332.0,
+     "text": "tok 16 https://example.com/16",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-15",
+     "mine": true,
+     "ts": 1799999330.0,
+     "text": "tok 15 https://example.com/15",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-14",
+     "mine": false,
+     "ts": 1799999328.0,
+     "text": "tok 14 https://example.com/14",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-13",
+     "mine": true,
+     "ts": 1799999326.0,
+     "text": "tok 13 https://example.com/13",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-12",
+     "mine": false,
+     "ts": 1799999324.0,
+     "text": "tok 12 https://example.com/12",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-11",
+     "mine": true,
+     "ts": 1799999322.0,
+     "text": "tok 11 https://example.com/11",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-10",
+     "mine": false,
+     "ts": 1799999320.0,
+     "text": "tok 10 https://example.com/10",
+     "uid": "tt_three"
+    },
+    {
+     "mid": "t-1",
+     "mine": true,
+     "ts": 1799999302.0,
+     "text": "tok 1 https://example.com/1",
+     "uid": "tt_three"
+    }
+   ],
+   "people": {
+    "tt_three": {
+     "display_name": "é",
+     "username": "",
+     "avatar": "/api/chats/web-picture/tiktok/2/tt_three?v=1799990000"
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "target": "discord_2",
+   "words": [
+    "cafe"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "people": {}
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-all",
+  "send": {
+   "words": [
+    "number 1"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7011",
+     "mine": true,
+     "ts": 1799995115.5,
+     "text": "cafe number 11",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7010",
+     "mine": false,
+     "ts": 1799995105.0,
+     "text": "cafe number 10",
+     "uid": "123456789012345002"
+    },
+    {
+     "mid": "7001",
+     "mine": true,
+     "ts": 1799995010.5,
+     "text": "cafe number 1",
+     "uid": "123456789012345002"
+    }
+   ],
+   "people": {
+    "123456789012345002": {
+     "display_name": "",
+     "username": "bob.made.up",
+     "avatar": ""
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "kind": "media"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "items": [
+    {
+     "mid": "6007",
+     "ts": 1799568004.0,
+     "mine": false,
+     "deleted": 1799999950.0,
+     "type": "image/png",
+     "name": "shot é.png",
+     "url": "/api/media/chat/6007_0.png",
+     "remote": "https://cdn.example.com/shot.png?x=1",
+     "kind": "image"
+    },
+    {
+     "mid": "6002",
+     "ts": 1799568001.0,
+     "mine": true,
+     "url": "https://cdn.example.com/no-name.webp?a=b",
+     "kind": "image"
+    },
+    {
+     "mid": "6001",
+     "ts": 1799568000.0,
+     "mine": false,
+     "type": "image/png",
+     "name": "shot é.png",
+     "url": "/api/media/chat/6001_0.png",
+     "remote": "https://cdn.example.com/shot.png?x=1",
+     "kind": "image"
+    },
+    {
+     "mid": "6001",
+     "ts": 1799568000.0,
+     "mine": false,
+     "name": "clip.MOV",
+     "url": "https://cdn.example.com/clip.MOV",
+     "kind": "video"
+    }
+   ],
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "kind": "files"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "items": [
+    {
+     "mid": "6002",
+     "ts": 1799568001.0,
+     "mine": true,
+     "type": "",
+     "name": "plan.pdf",
+     "url": "https://cdn.example.com/plan.pdf",
+     "size": 12,
+     "kind": "file"
+    },
+    {
+     "mid": "6002",
+     "ts": 1799568001.0,
+     "mine": true,
+     "name": null,
+     "kind": "file"
+    },
+    {
+     "mid": "6001",
+     "ts": 1799568000.0,
+     "mine": false,
+     "type": "audio/ogg; codecs=opus",
+     "name": "voice.ogg",
+     "url": "https://cdn.example.com/v",
+     "duration": 2.5,
+     "kind": "sound"
+    }
+   ],
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "kind": "links"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "items": [
+    {
+     "mid": "6003",
+     "ts": 1799568002.0,
+     "mine": false,
+     "url": "https://example.com/card",
+     "text": "https://example.com/card"
+    },
+    {
+     "mid": "6003",
+     "ts": 1799568002.0,
+     "mine": false,
+     "url": "https://example.com/other",
+     "title": "Café card",
+     "image": "https://example.com/i.png",
+     "text": "https://example.com/card"
+    },
+    {
+     "mid": "5014",
+     "ts": 1798322403.5,
+     "mine": false,
+     "url": "https://example.com/in",
+     "text": "see <https://example.com/in>"
+    },
+    {
+     "mid": "5003",
+     "ts": 1798282800.75,
+     "mine": true,
+     "url": "https://example.com/a",
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5003",
+     "ts": 1798282800.75,
+     "mine": true,
+     "url": "HTTPS://EXAMPLE.org/é?q=1",
+     "text": "x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!"
+    },
+    {
+     "mid": "5002",
+     "ts": 1798279200.5,
+     "mine": false,
+     "url": "https://example.com/a_(b",
+     "text": "the CAFÉ on Straße 5 https://example.com/a_(b)."
+    }
+   ],
+   "kept": 26,
+   "since": 1798272000.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "kind": "all"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "kind is media, files or links"
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "kind": null
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "kind is media, files or links"
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "kind": "links"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "items": [
+    {
+     "mid": "t-29",
+     "ts": 1799999358.0,
+     "mine": true,
+     "url": "https://example.com/29",
+     "text": "tok 29 https://example.com/29"
+    },
+    {
+     "mid": "t-28",
+     "ts": 1799999356.0,
+     "mine": false,
+     "url": "https://example.com/28",
+     "text": "tok 28 https://example.com/28"
+    },
+    {
+     "mid": "t-27",
+     "ts": 1799999354.0,
+     "mine": true,
+     "url": "https://example.com/27",
+     "text": "tok 27 https://example.com/27"
+    },
+    {
+     "mid": "t-26",
+     "ts": 1799999352.0,
+     "mine": false,
+     "url": "https://example.com/26",
+     "text": "tok 26 https://example.com/26"
+    },
+    {
+     "mid": "t-25",
+     "ts": 1799999350.0,
+     "mine": true,
+     "url": "https://example.com/25",
+     "text": "tok 25 https://example.com/25"
+    },
+    {
+     "mid": "t-24",
+     "ts": 1799999348.0,
+     "mine": false,
+     "url": "https://example.com/24",
+     "text": "tok 24 https://example.com/24"
+    },
+    {
+     "mid": "t-23",
+     "ts": 1799999346.0,
+     "mine": true,
+     "url": "https://example.com/23",
+     "text": "tok 23 https://example.com/23"
+    },
+    {
+     "mid": "t-22",
+     "ts": 1799999344.0,
+     "mine": false,
+     "url": "https://example.com/22",
+     "text": "tok 22 https://example.com/22"
+    },
+    {
+     "mid": "t-21",
+     "ts": 1799999342.0,
+     "mine": true,
+     "url": "https://example.com/21",
+     "text": "tok 21 https://example.com/21"
+    },
+    {
+     "mid": "t-20",
+     "ts": 1799999340.0,
+     "mine": false,
+     "url": "https://example.com/20",
+     "text": "tok 20 https://example.com/20"
+    },
+    {
+     "mid": "t-19",
+     "ts": 1799999338.0,
+     "mine": true,
+     "url": "https://example.com/19",
+     "text": "tok 19 https://example.com/19"
+    },
+    {
+     "mid": "t-18",
+     "ts": 1799999336.0,
+     "mine": false,
+     "url": "https://example.com/18",
+     "text": "tok 18 https://example.com/18"
+    },
+    {
+     "mid": "t-17",
+     "ts": 1799999334.0,
+     "mine": true,
+     "url": "https://example.com/17",
+     "text": "tok 17 https://example.com/17"
+    },
+    {
+     "mid": "t-16",
+     "ts": 1799999332.0,
+     "mine": false,
+     "url": "https://example.com/16",
+     "text": "tok 16 https://example.com/16"
+    },
+    {
+     "mid": "t-15",
+     "ts": 1799999330.0,
+     "mine": true,
+     "url": "https://example.com/15",
+     "text": "tok 15 https://example.com/15"
+    },
+    {
+     "mid": "t-14",
+     "ts": 1799999328.0,
+     "mine": false,
+     "url": "https://example.com/14",
+     "text": "tok 14 https://example.com/14"
+    },
+    {
+     "mid": "t-13",
+     "ts": 1799999326.0,
+     "mine": true,
+     "url": "https://example.com/13",
+     "text": "tok 13 https://example.com/13"
+    },
+    {
+     "mid": "t-12",
+     "ts": 1799999324.0,
+     "mine": false,
+     "url": "https://example.com/12",
+     "text": "tok 12 https://example.com/12"
+    },
+    {
+     "mid": "t-11",
+     "ts": 1799999322.0,
+     "mine": true,
+     "url": "https://example.com/11",
+     "text": "tok 11 https://example.com/11"
+    },
+    {
+     "mid": "t-10",
+     "ts": 1799999320.0,
+     "mine": false,
+     "url": "https://example.com/10",
+     "text": "tok 10 https://example.com/10"
+    },
+    {
+     "mid": "t-9",
+     "ts": 1799999318.0,
+     "mine": true,
+     "url": "https://example.com/9",
+     "text": "tok 9 https://example.com/9"
+    },
+    {
+     "mid": "t-8",
+     "ts": 1799999316.0,
+     "mine": false,
+     "url": "https://example.com/8",
+     "text": "tok 8 https://example.com/8"
+    },
+    {
+     "mid": "t-7",
+     "ts": 1799999314.0,
+     "mine": true,
+     "url": "https://example.com/7",
+     "text": "tok 7 https://example.com/7"
+    },
+    {
+     "mid": "t-6",
+     "ts": 1799999312.0,
+     "mine": false,
+     "url": "https://example.com/6",
+     "text": "tok 6 https://example.com/6"
+    },
+    {
+     "mid": "t-5",
+     "ts": 1799999310.0,
+     "mine": true,
+     "url": "https://example.com/5",
+     "text": "tok 5 https://example.com/5"
+    },
+    {
+     "mid": "t-4",
+     "ts": 1799999308.0,
+     "mine": false,
+     "url": "https://example.com/4",
+     "text": "tok 4 https://example.com/4"
+    },
+    {
+     "mid": "t-3",
+     "ts": 1799999306.0,
+     "mine": true,
+     "deleted": 1799999950.0,
+     "url": "https://example.com/3",
+     "text": "tok 3 https://example.com/3"
+    },
+    {
+     "mid": "t-2",
+     "ts": 1799999304.0,
+     "mine": false,
+     "url": "https://example.com/2",
+     "text": "tok 2 https://example.com/2"
+    },
+    {
+     "mid": "t-1",
+     "ts": 1799999302.0,
+     "mine": true,
+     "url": "https://example.com/1",
+     "text": "tok 1 https://example.com/1"
+    },
+    {
+     "mid": "t-0",
+     "ts": 1799999300.0,
+     "mine": false,
+     "url": "https://example.com/0",
+     "text": "tok 0 https://example.com/0"
+    }
+   ],
+   "kept": 30,
+   "since": 1799999300.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "kind": "media"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "items": [
+    {
+     "mid": "t-2",
+     "ts": 1799999304.0,
+     "mine": false,
+     "type": "image/jpeg",
+     "url": "/api/media/chat/t-2_0.jpg",
+     "remote": "",
+     "kind": "image"
+    }
+   ],
+   "kept": 30,
+   "since": 1799999300.0
+  }
+ },
+ {
+  "ask": "POST /api/chats/shared",
+  "send": {
+   "target": "discord_1",
+   "user_id": "ch900000000000000001",
+   "kind": "links"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "only one-to-one chats can be searched"
+  }
+ },
+ {
+  "ask": "POST /api/chats/export",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "me": "Mé",
+   "name": "Ann"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "text": "[when] Mé: hey\n[when] Ann: Café tomorrow?\n[when] Ann: the CAFÉ on Straße 5 https://example.com/a_(b).\n[when] Mé: x https://example.com/a, https://example.com/a and HTTPS://EXAMPLE.org/é?q=1!\n[when] Ann: cafe cafe CAFE\n[when] Ann: ＦＵＬＬ width ﬁne\n[when] Mé: ΣΊΣΥΦΟΣ\n[when] Ann: she said \"no\" \\ then\n[when] Ann: \n[when] Mé: İstanbul is far\n[when] Ann: tab\there\nand a line\n[when] Ann: 100% sure_ly\n[when] Mé: 😭👍🏽\n[when] Ann: http://\n[when] Ann: see <https://example.com/in>\n[when] Mé: halfway\n[when] Ann: look [image: shot é.png] [video: clip.MOV] [sound: voice.ogg]\n[when] Mé: [file: plan.pdf] [image: file] [file: file]\n[when] Ann: https://example.com/card https://example.com/other javascript:x\n[when] Ann: [sticker: Wave é]\n[when] Bob é: same moment\n[when] Mé: same moment too\n[when] Ann: gone now cafe [image: shot é.png] (deleted)\n[when] Ann: written twice (edited)\n[when] Ann: a gift\n[when] Mé: on its way\n",
+   "count": 26
+  }
+ },
+ {
+  "ask": "POST /api/chats/export",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "text": "[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 0 https://example.com/0\n[when] Me: tok 1 https://example.com/1\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 2 https://example.com/2 [image: file]\n[when] Me: tok 3 https://example.com/3 (deleted)\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 4 https://example.com/4\n[when] Me: tok 5 https://example.com/5\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 6 https://example.com/6\n[when] Me: tok 7 https://example.com/7\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 8 https://example.com/8\n[when] Me: tok 9 https://example.com/9\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 10 https://example.com/10\n[when] Me: tok 11 https://example.com/11\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 12 https://example.com/12\n[when] Me: tok 13 https://example.com/13\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 14 https://example.com/14\n[when] Me: tok 15 https://example.com/15\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 16 https://example.com/16\n[when] Me: tok 17 https://example.com/17\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 18 https://example.com/18\n[when] Me: tok 19 https://example.com/19\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 20 https://example.com/20\n[when] Me: tok 21 https://example.com/21\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 22 https://example.com/22\n[when] Me: tok 23 https://example.com/23\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 24 https://example.com/24\n[when] Me: tok 25 https://example.com/25\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 26 https://example.com/26\n[when] Me: tok 27 https://example.com/27\n[when] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: tok 28 https://example.com/28\n[when] Me: tok 29 https://example.com/29\n",
+   "count": 30
+  }
+ },
+ {
+  "ask": "POST /api/chats/export",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345007"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "text": "",
+   "count": 0
+  }
+ },
+ {
+  "ask": "POST /api/chats/export",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345003"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "text": "[2027-01-14 02:00] Me: line 0\n[2027-01-14 02:01] 123456789012345003: line 1 words\n[2027-01-14 02:02] 123456789012345003: line 2 words words\n[2027-01-14 02:03] 123456789012345003: line 3 words words words\n[2027-01-14 02:04] 123456789012345003: line 4\n[2027-01-14 02:05] Me: line 5 words\n[2027-01-14 02:06] 123456789012345003: line 6 words words\n[2027-01-14 02:07] 123456789012345003: line 7 words words words\n[2027-01-14 02:08] 123456789012345003: line 8\n[2027-01-14 02:09] 123456789012345003: line 9 words\n[2027-01-14 02:10] Me: line 10 words words\n[2027-01-14 02:11] 123456789012345003: line 11 words words words\n[2027-01-14 02:12] 123456789012345003: line 12\n[2027-01-14 02:13] 123456789012345003: line 13 words\n[2027-01-14 02:14] 123456789012345003: line 14 words words\n[2027-01-14 02:15] Me: line 15 words words words\n[2027-01-14 02:16] 123456789012345003: line 16\n[2027-01-14 02:17] 123456789012345003: line 17 words\n[2027-01-14 02:18] 123456789012345003: line 18 words words\n[2027-01-14 02:19] 123456789012345003: line 19 words words words\n[2027-01-14 02:20] Me: line 20\n[2027-01-14 02:21] 123456789012345003: line 21 words\n[2027-01-14 02:22] 123456789012345003: line 22 words words\n[2027-01-14 02:23] 123456789012345003: line 23 words words words\n[2027-01-14 02:24] 123456789012345003: line 24\n[2027-01-14 02:25] Me: line 25 words\n[2027-01-14 02:26] 123456789012345003: line 26 words words\n[2027-01-14 02:27] 123456789012345003: line 27 words words words\n[2027-01-14 02:28] 123456789012345003: line 28\n[2027-01-14 02:29] 123456789012345003: line 29 words\n[2027-01-14 02:30] Me: line 30 words words\n[2027-01-14 02:31] 123456789012345003: line 31 words words words\n[2027-01-14 02:32] 123456789012345003: line 32\n[2027-01-14 02:33] 123456789012345003: line 33 words\n[2027-01-14 02:34] 123456789012345003: line 34 words words\n[2027-01-14 02:35] Me: line 35 words words words\n[2027-01-14 02:36] 123456789012345003: line 36\n[2027-01-14 02:37] 123456789012345003: line 37 words\n[2027-01-14 02:38] 123456789012345003: line 38 words words\n[2027-01-14 02:39] 123456789012345003: line 39 words words words\n[2027-01-14 02:40] Me: line 40\n[2027-01-14 02:41] 123456789012345003: line 41 words\n[2027-01-14 02:42] 123456789012345003: line 42 words words\n[2027-01-14 02:43] 123456789012345003: line 43 words words words\n[2027-01-14 02:44] 123456789012345003: line 44\n[2027-01-14 02:45] Me: line 45 words\n[2027-01-14 02:46] 123456789012345003: line 46 words words\n[2027-01-14 02:47] 123456789012345003: line 47 words words words\n[2027-01-14 02:48] 123456789012345003: line 48\n[2027-01-14 02:49] 123456789012345003: line 49 words\n[2027-01-14 02:50] Me: line 50 words words\n[2027-01-14 02:51] 123456789012345003: line 51 words words words\n[2027-01-14 02:52] 123456789012345003: line 52\n[2027-01-14 02:53] 123456789012345003: line 53 words\n[2027-01-14 02:54] 123456789012345003: line 54 words words\n[2027-01-14 02:55] Me: line 55 words words words\n[2027-01-14 02:56] 123456789012345003: line 56\n[2027-01-14 02:57] 123456789012345003: line 57 words\n[2027-01-14 02:58] 123456789012345003: line 58 words words\n[2027-01-14 02:59] 123456789012345003: line 59 words words words\n[2027-01-14 03:00] Me: line 60\n[2027-01-14 03:01] 123456789012345003: line 61 words\n[2027-01-14 03:02] 123456789012345003: line 62 words words\n[2027-01-14 03:03] 123456789012345003: line 63 words words words\n[2027-01-14 03:04] 123456789012345003: line 64\n[2027-01-14 03:05] Me: line 65 words\n[2027-01-14 03:06] 123456789012345003: line 66 words words\n[2027-01-14 03:07] 123456789012345003: line 67 words words words\n[2027-01-14 03:08] 123456789012345003: line 68\n[2027-01-14 03:09] 123456789012345003: line 69 words\n[2027-01-14 03:10] Me: line 70 words words\n[2027-01-14 03:11] 123456789012345003: line 71 words words words\n[2027-01-14 03:12] 123456789012345003: line 72\n[2027-01-14 03:13] 123456789012345003: line 73 words\n[2027-01-14 03:14] 123456789012345003: line 74 words words\n[2027-01-14 03:15] Me: line 75 words words words\n[2027-01-14 03:16] 123456789012345003: line 76\n[2027-01-14 03:17] 123456789012345003: line 77 words\n[2027-01-14 03:18] 123456789012345003: line 78 words words\n[2027-01-14 03:19] 123456789012345003: line 79 words words words\n[2027-01-14 03:20] Me: line 80\n[2027-01-14 03:21] 123456789012345003: line 81 words\n[2027-01-14 03:22] 123456789012345003: line 82 words words\n[2027-01-14 03:23] 123456789012345003: line 83 words words words\n[2027-01-14 03:24] 123456789012345003: line 84\n[2027-01-14 03:25] Me: line 85 words\n[2027-01-14 03:26] 123456789012345003: line 86 words words\n[2027-01-14 03:27] 123456789012345003: line 87 words words words\n[2027-01-14 03:28] 123456789012345003: line 88\n[2027-01-14 03:29] 123456789012345003: line 89 words\n[2027-01-14 03:30] Me: line 90 words words\n[2027-01-14 03:31] 123456789012345003: line 91 words words words\n[2027-01-14 03:32] 123456789012345003: line 92\n[2027-01-14 03:33] 123456789012345003: line 93 words\n[2027-01-14 03:34] 123456789012345003: line 94 words words\n[2027-01-14 03:35] Me: line 95 words words words\n[2027-01-14 03:36] 123456789012345003: line 96\n[2027-01-14 03:37] 123456789012345003: line 97 words\n[2027-01-14 03:38] 123456789012345003: line 98 words words\n[2027-01-14 03:39] 123456789012345003: line 99 words words words\n[2027-01-14 03:40] Me: line 100 (deleted)\n[2027-01-14 03:41] 123456789012345003: line 101 words\n[2027-01-14 03:42] 123456789012345003: line 102 words words\n[2027-01-14 03:43] 123456789012345003: line 103 words words words\n[2027-01-14 03:44] 123456789012345003: line 104\n[2027-01-14 03:45] Me: line 105 words\n[2027-01-14 03:46] 123456789012345003: line 106 words words\n[2027-01-14 03:47] 123456789012345003: line 107 words words words\n[2027-01-14 03:48] 123456789012345003: line 108\n[2027-01-14 03:49] 123456789012345003: line 109 words\n[2027-01-14 03:50] Me: line 110 words words\n[2027-01-14 03:51] 123456789012345003: line 111 words words words\n[2027-01-14 03:52] 123456789012345003: line 112\n[2027-01-14 03:53] 123456789012345003: line 113 words\n[2027-01-14 03:54] 123456789012345003: line 114 words words\n[2027-01-14 03:55] Me: line 115 words words words\n[2027-01-14 03:56] 123456789012345003: line 116\n[2027-01-14 03:57] 123456789012345003: line 117 words\n[2027-01-14 03:58] 123456789012345003: line 118 words words\n[2027-01-14 03:59] 123456789012345003: line 119 words words words\n[2027-01-14 04:00] Me: line 120\n[2027-01-14 04:01] 123456789012345003: line 121 words\n[2027-01-14 04:02] 123456789012345003: line 122 words words\n[2027-01-14 04:03] 123456789012345003: line 123 words words words\n[2027-01-14 04:04] 123456789012345003: line 124\n[2027-01-14 04:05] Me: line 125 words\n[2027-01-14 04:06] 123456789012345003: line 126 words words\n[2027-01-14 04:07] 123456789012345003: line 127 words words words\n[2027-01-14 04:08] 123456789012345003: line 128\n[2027-01-14 04:09] 123456789012345003: line 129 words\n[2027-01-14 04:10] Me: line 130 words words\n[2027-01-14 04:11] 123456789012345003: line 131 words words words\n[2027-01-14 04:12] 123456789012345003: line 132\n[2027-01-14 04:13] 123456789012345003: line 133 words\n[2027-01-14 04:14] 123456789012345003: line 134 words words\n[2027-01-14 04:15] Me: line 135 words words words\n[2027-01-14 04:16] 123456789012345003: line 136\n[2027-01-14 04:17] 123456789012345003: line 137 words\n[2027-01-14 04:18] 123456789012345003: line 138 words words\n[2027-01-14 04:19] 123456789012345003: line 139 words words words\n[2027-01-14 04:20] Me: line 140\n[2027-01-14 04:21] 123456789012345003: line 141 words\n[2027-01-14 04:22] 123456789012345003: line 142 words words\n[2027-01-14 04:23] 123456789012345003: line 143 words words words\n[2027-01-14 04:24] 123456789012345003: line 144\n[2027-01-14 04:25] Me: line 145 words\n[2027-01-14 04:26] 123456789012345003: line 146 words words\n[2027-01-14 04:27] 123456789012345003: line 147 words words words\n[2027-01-14 04:28] 123456789012345003: line 148\n[2027-01-14 04:29] 123456789012345003: line 149 words\n[2027-01-14 04:30] Me: line 150 words words\n[2027-01-14 04:31] 123456789012345003: line 151 words words words\n[2027-01-14 04:32] 123456789012345003: line 152\n[2027-01-14 04:33] 123456789012345003: line 153 words\n[2027-01-14 04:34] 123456789012345003: line 154 words words\n[2027-01-14 04:35] Me: line 155 words words words\n[2027-01-14 04:36] 123456789012345003: line 156\n[2027-01-14 04:37] 123456789012345003: line 157 words\n[2027-01-14 04:38] 123456789012345003: line 158 words words\n[2027-01-14 04:39] 123456789012345003: line 159 words words words\n[2027-01-14 04:40] Me: line 160\n[2027-01-14 04:41] 123456789012345003: line 161 words\n[2027-01-14 04:42] 123456789012345003: line 162 words words\n[2027-01-14 04:43] 123456789012345003: line 163 words words words\n[2027-01-14 04:44] 123456789012345003: line 164\n[2027-01-14 04:45] Me: line 165 words\n[2027-01-14 04:46] 123456789012345003: line 166 words words\n[2027-01-14 04:47] 123456789012345003: line 167 words words words\n[2027-01-14 04:48] 123456789012345003: line 168\n[2027-01-14 04:49] 123456789012345003: line 169 words\n[2027-01-14 04:50] Me: line 170 words words\n[2027-01-14 04:51] 123456789012345003: line 171 words words words\n[2027-01-14 04:52] 123456789012345003: line 172\n[2027-01-14 04:53] 123456789012345003: line 173 words\n[2027-01-14 04:54] 123456789012345003: line 174 words words\n[2027-01-14 04:55] Me: line 175 words words words\n[2027-01-14 04:56] 123456789012345003: line 176\n[2027-01-14 04:57] 123456789012345003: line 177 words\n[2027-01-14 04:58] 123456789012345003: line 178 words words\n[2027-01-14 04:59] 123456789012345003: line 179 words words words\n[2027-01-14 05:00] Me: line 180\n[2027-01-14 05:01] 123456789012345003: line 181 words\n[2027-01-14 05:02] 123456789012345003: line 182 words words\n[2027-01-14 05:03] 123456789012345003: line 183 words words words\n[2027-01-14 05:04] 123456789012345003: line 184\n[2027-01-14 05:05] Me: line 185 words\n[2027-01-14 05:06] 123456789012345003: line 186 words words\n[2027-01-14 05:07] 123456789012345003: line 187 words words words\n[2027-01-14 05:08] 123456789012345003: line 188\n[2027-01-14 05:09] 123456789012345003: line 189 words\n[2027-01-14 05:10] Me: line 190 words words\n[2027-01-14 05:11] 123456789012345003: line 191 words words words\n[2027-01-14 05:12] 123456789012345003: line 192\n[2027-01-14 05:13] 123456789012345003: line 193 words\n[2027-01-14 05:14] 123456789012345003: line 194 words words\n[2027-01-14 05:15] Me: line 195 words words words\n[2027-01-14 05:16] 123456789012345003: line 196\n[2027-01-14 05:17] 123456789012345003: line 197 words\n[2027-01-14 05:18] 123456789012345003: line 198 words words\n[2027-01-14 05:19] 123456789012345003: line 199 words words words\n[2027-01-14 05:20] Me: line 200\n[2027-01-14 05:21] 123456789012345003: line 201 words\n[2027-01-14 05:22] 123456789012345003: line 202 words words\n[2027-01-14 05:23] 123456789012345003: line 203 words words words\n[2027-01-14 05:24] 123456789012345003: line 204\n[2027-01-14 05:25] Me: line 205 words\n[2027-01-14 05:26] 123456789012345003: line 206 words words\n[2027-01-14 05:27] 123456789012345003: line 207 words words words\n[2027-01-14 05:28] 123456789012345003: line 208\n[2027-01-14 05:29] 123456789012345003: line 209 words\n[2027-01-14 05:30] Me: line 210 words words\n[2027-01-14 05:31] 123456789012345003: line 211 words words words\n[2027-01-14 05:32] 123456789012345003: line 212\n[2027-01-14 05:33] 123456789012345003: line 213 words\n[2027-01-14 05:34] 123456789012345003: line 214 words words\n[2027-01-14 05:35] Me: line 215 words words words\n[2027-01-14 05:36] 123456789012345003: line 216\n[2027-01-14 05:37] 123456789012345003: line 217 words\n[2027-01-14 05:38] 123456789012345003: line 218 words words\n[2027-01-14 05:39] 123456789012345003: line 219 words words words\n[2027-01-14 05:40] Me: line 220\n[2027-01-14 05:41] 123456789012345003: line 221 words\n[2027-01-14 05:42] 123456789012345003: line 222 words words\n[2027-01-14 05:43] 123456789012345003: line 223 words words words\n[2027-01-14 05:44] 123456789012345003: line 224\n[2027-01-14 05:45] Me: line 225 words\n[2027-01-14 05:46] 123456789012345003: line 226 words words\n[2027-01-14 05:47] 123456789012345003: line 227 words words words\n[2027-01-14 05:48] 123456789012345003: line 228\n[2027-01-14 05:49] 123456789012345003: line 229 words\n[2027-01-14 05:50] Me: line 230 words words\n[2027-01-14 05:51] 123456789012345003: line 231 words words words\n[2027-01-14 05:52] 123456789012345003: line 232\n[2027-01-14 05:53] 123456789012345003: line 233 words\n[2027-01-14 05:54] 123456789012345003: line 234 words words\n[2027-01-14 05:55] Me: line 235 words words words\n[2027-01-14 05:56] 123456789012345003: line 236\n[2027-01-14 05:57] 123456789012345003: line 237 words\n[2027-01-14 05:58] 123456789012345003: line 238 words words\n[2027-01-14 05:59] 123456789012345003: line 239 words words words\n[2027-01-14 06:00] Me: line 240\n[2027-01-14 06:01] 123456789012345003: line 241 words\n[2027-01-14 06:02] 123456789012345003: line 242 words words\n[2027-01-14 06:03] 123456789012345003: line 243 words words words\n[2027-01-14 06:04] 123456789012345003: line 244\n[2027-01-14 06:05] Me: line 245 words\n[2027-01-14 06:06] 123456789012345003: line 246 words words\n[2027-01-14 06:07] 123456789012345003: line 247 words words words\n[2027-01-14 06:08] 123456789012345003: line 248\n[2027-01-14 06:09] 123456789012345003: line 249 words\n[2027-01-14 06:10] Me: line 250 words words\n[2027-01-14 06:11] 123456789012345003: line 251 words words words\n[2027-01-14 06:12] 123456789012345003: line 252\n[2027-01-14 06:13] 123456789012345003: line 253 words\n[2027-01-14 06:14] 123456789012345003: line 254 words words\n[2027-01-14 06:15] Me: line 255 words words words\n[2027-01-14 06:16] 123456789012345003: line 256\n[2027-01-14 06:17] 123456789012345003: line 257 words\n[2027-01-14 06:18] 123456789012345003: line 258 words words\n[2027-01-14 06:19] 123456789012345003: line 259 words words words\n[2027-01-14 06:20] Me: line 260\n[2027-01-14 06:21] 123456789012345003: line 261 words\n[2027-01-14 06:22] 123456789012345003: line 262 words words\n[2027-01-14 06:23] 123456789012345003: line 263 words words words\n[2027-01-14 06:24] 123456789012345003: line 264\n[2027-01-14 06:25] Me: line 265 words\n[2027-01-14 06:26] 123456789012345003: line 266 words words\n[2027-01-14 06:27] 123456789012345003: line 267 words words words\n[2027-01-14 06:28] 123456789012345003: line 268\n[2027-01-14 06:29] 123456789012345003: line 269 words\n[2027-01-14 06:30] Me: line 270 words words\n[2027-01-14 06:31] 123456789012345003: line 271 words words words\n[2027-01-14 06:32] 123456789012345003: line 272\n[2027-01-14 06:33] 123456789012345003: line 273 words\n[2027-01-14 06:34] 123456789012345003: line 274 words words\n[2027-01-14 06:35] Me: line 275 words words words\n[2027-01-14 06:36] 123456789012345003: line 276\n[2027-01-14 06:37] 123456789012345003: line 277 words\n[2027-01-14 06:38] 123456789012345003: line 278 words words\n[2027-01-14 06:39] 123456789012345003: line 279 words words words\n[2027-01-14 06:40] Me: line 280\n[2027-01-14 06:41] 123456789012345003: line 281 words\n[2027-01-14 06:42] 123456789012345003: line 282 words words\n[2027-01-14 06:43] 123456789012345003: line 283 words words words\n[2027-01-14 06:44] 123456789012345003: line 284\n[2027-01-14 06:45] Me: line 285 words\n[2027-01-14 06:46] 123456789012345003: line 286 words words\n[2027-01-14 06:47] 123456789012345003: line 287 words words words\n[2027-01-14 06:48] 123456789012345003: line 288\n[2027-01-14 06:49] 123456789012345003: line 289 words\n[2027-01-14 06:50] Me: line 290 words words\n[2027-01-14 06:51] 123456789012345003: line 291 words words words\n[2027-01-14 06:52] 123456789012345003: line 292\n[2027-01-14 06:53] 123456789012345003: line 293 words\n[2027-01-14 06:54] 123456789012345003: line 294 words words\n[2027-01-14 06:55] Me: line 295 words words words\n[2027-01-14 06:56] 123456789012345003: line 296\n[2027-01-14 06:57] 123456789012345003: line 297 words\n[2027-01-14 06:58] 123456789012345003: line 298 words words\n[2027-01-14 06:59] 123456789012345003: line 299 words words words\n[2027-01-14 07:00] Me: line 300\n[2027-01-14 07:01] 123456789012345003: line 301 words\n[2027-01-14 07:02] 123456789012345003: line 302 words words\n[2027-01-14 07:03] 123456789012345003: line 303 words words words\n[2027-01-14 07:04] 123456789012345003: line 304\n[2027-01-14 07:05] Me: line 305 words\n[2027-01-14 07:06] 123456789012345003: line 306 words words\n[2027-01-14 07:07] 123456789012345003: line 307 words words words\n[2027-01-14 07:08] 123456789012345003: line 308\n[2027-01-14 07:09] 123456789012345003: line 309 words\n[2027-01-14 07:10] Me: line 310 words words\n[2027-01-14 07:11] 123456789012345003: line 311 words words words\n[2027-01-14 07:12] 123456789012345003: line 312\n[2027-01-14 07:13] 123456789012345003: line 313 words\n[2027-01-14 07:14] 123456789012345003: line 314 words words\n[2027-01-14 07:15] Me: line 315 words words words\n[2027-01-14 07:16] 123456789012345003: line 316\n[2027-01-14 07:17] 123456789012345003: line 317 words\n[2027-01-14 07:18] 123456789012345003: line 318 words words\n[2027-01-14 07:19] 123456789012345003: line 319 words words words\n[2027-01-14 07:20] Me: line 320\n[2027-01-14 07:21] 123456789012345003: line 321 words\n[2027-01-14 07:22] 123456789012345003: line 322 words words\n[2027-01-14 07:23] 123456789012345003: line 323 words words words\n[2027-01-14 07:24] 123456789012345003: line 324\n[2027-01-14 07:25] Me: line 325 words\n[2027-01-14 07:26] 123456789012345003: line 326 words words\n[2027-01-14 07:27] 123456789012345003: line 327 words words words\n[2027-01-14 07:28] 123456789012345003: line 328\n[2027-01-14 07:29] 123456789012345003: line 329 words\n[2027-01-14 07:30] Me: line 330 words words\n[2027-01-14 07:31] 123456789012345003: line 331 words words words\n[2027-01-14 07:32] 123456789012345003: line 332\n[2027-01-14 07:33] 123456789012345003: line 333 words\n[2027-01-14 07:34] 123456789012345003: line 334 words words\n[2027-01-14 07:35] Me: line 335 words words words\n[2027-01-14 07:36] 123456789012345003: line 336\n[2027-01-14 07:37] 123456789012345003: line 337 words\n[2027-01-14 07:38] 123456789012345003: line 338 words words\n[2027-01-14 07:39] 123456789012345003: line 339 words words words\n[2027-01-14 07:40] Me: line 340\n[2027-01-14 07:41] 123456789012345003: line 341 words\n[2027-01-14 07:42] 123456789012345003: line 342 words words\n[2027-01-14 07:43] 123456789012345003: line 343 words words words\n[2027-01-14 07:44] 123456789012345003: line 344\n[2027-01-14 07:45] Me: line 345 words\n[2027-01-14 07:46] 123456789012345003: line 346 words words\n[2027-01-14 07:47] 123456789012345003: line 347 words words words\n[2027-01-14 07:48] 123456789012345003: line 348\n[2027-01-14 07:49] 123456789012345003: line 349 words\n[2027-01-14 07:50] Me: line 350 words words\n[2027-01-14 07:51] 123456789012345003: line 351 words words words\n[2027-01-14 07:52] 123456789012345003: line 352\n[2027-01-14 07:53] 123456789012345003: line 353 words\n[2027-01-14 07:54] 123456789012345003: line 354 words words\n[2027-01-14 07:55] Me: line 355 words words words\n[2027-01-14 07:56] 123456789012345003: line 356\n[2027-01-14 07:57] 123456789012345003: line 357 words\n[2027-01-14 07:58] 123456789012345003: line 358 words words\n[2027-01-14 07:59] 123456789012345003: line 359 words words words\n[2027-01-14 08:00] Me: line 360\n[2027-01-14 08:01] 123456789012345003: line 361 words\n[2027-01-14 08:02] 123456789012345003: line 362 words words\n[2027-01-14 08:03] 123456789012345003: line 363 words words words\n[2027-01-14 08:04] 123456789012345003: line 364\n[2027-01-14 08:05] Me: line 365 words\n[2027-01-14 08:06] 123456789012345003: line 366 words words\n[2027-01-14 08:07] 123456789012345003: line 367 words words words\n[2027-01-14 08:08] 123456789012345003: line 368\n[2027-01-14 08:09] 123456789012345003: line 369 words\n[2027-01-14 08:10] Me: line 370 words words\n[2027-01-14 08:11] 123456789012345003: line 371 words words words\n[2027-01-14 08:12] 123456789012345003: line 372\n[2027-01-14 08:13] 123456789012345003: line 373 words\n[2027-01-14 08:14] 123456789012345003: line 374 words words\n[2027-01-14 08:15] Me: line 375 words words words\n[2027-01-14 08:16] 123456789012345003: line 376\n[2027-01-14 08:17] 123456789012345003: line 377 words\n[2027-01-14 08:18] 123456789012345003: line 378 words words\n[2027-01-14 08:19] 123456789012345003: line 379 words words words\n[2027-01-14 08:20] Me: line 380\n[2027-01-14 08:21] 123456789012345003: line 381 words\n[2027-01-14 08:22] 123456789012345003: line 382 words words\n[2027-01-14 08:23] 123456789012345003: line 383 words words words\n[2027-01-14 08:24] 123456789012345003: line 384\n[2027-01-14 08:25] Me: line 385 words\n[2027-01-14 08:26] 123456789012345003: line 386 words words\n[2027-01-14 08:27] 123456789012345003: line 387 words words words\n[2027-01-14 08:28] 123456789012345003: line 388\n[2027-01-14 08:29] 123456789012345003: line 389 words\n[2027-01-14 08:30] Me: line 390 words words\n[2027-01-14 08:31] 123456789012345003: line 391 words words words\n[2027-01-14 08:32] 123456789012345003: line 392\n[2027-01-14 08:33] 123456789012345003: line 393 words\n[2027-01-14 08:34] 123456789012345003: line 394 words words\n[2027-01-14 08:35] Me: line 395 words words words\n[2027-01-14 08:36] 123456789012345003: line 396\n[2027-01-14 08:37] 123456789012345003: line 397 words\n[2027-01-14 08:38] 123456789012345003: line 398 words words\n[2027-01-14 08:39] 123456789012345003: line 399 words words words\n[2027-01-14 08:40] Me: line 400\n[2027-01-14 08:41] 123456789012345003: line 401 words\n[2027-01-14 08:42] 123456789012345003: line 402 words words\n[2027-01-14 08:43] 123456789012345003: line 403 words words words\n[2027-01-14 08:44] 123456789012345003: line 404\n[2027-01-14 08:45] Me: line 405 words\n[2027-01-14 08:46] 123456789012345003: line 406 words words\n[2027-01-14 08:47] 123456789012345003: line 407 words words words\n[2027-01-14 08:48] 123456789012345003: line 408\n[2027-01-14 08:49] 123456789012345003: line 409 words\n[2027-01-14 08:50] Me: line 410 words words\n[2027-01-14 08:51] 123456789012345003: line 411 words words words\n[2027-01-14 08:52] 123456789012345003: line 412\n[2027-01-14 08:53] 123456789012345003: line 413 words\n[2027-01-14 08:54] 123456789012345003: line 414 words words\n[2027-01-14 08:55] Me: line 415 words words words\n[2027-01-14 08:56] 123456789012345003: line 416\n[2027-01-14 08:57] 123456789012345003: line 417 words\n[2027-01-14 08:58] 123456789012345003: line 418 words words\n[2027-01-14 08:59] 123456789012345003: line 419 words words words\n[2027-01-14 09:00] Me: line 420\n[2027-01-14 09:01] 123456789012345003: line 421 words\n[2027-01-14 09:02] 123456789012345003: line 422 words words\n[2027-01-14 09:03] 123456789012345003: line 423 words words words\n[2027-01-14 09:04] 123456789012345003: line 424\n[2027-01-14 09:05] Me: line 425 words\n[2027-01-14 09:06] 123456789012345003: line 426 words words\n[2027-01-14 09:07] 123456789012345003: line 427 words words words\n[2027-01-14 09:08] 123456789012345003: line 428\n[2027-01-14 09:09] 123456789012345003: line 429 words\n[2027-01-14 09:10] Me: line 430 words words\n[2027-01-14 09:11] 123456789012345003: line 431 words words words\n[2027-01-14 09:12] 123456789012345003: line 432\n[2027-01-14 09:13] 123456789012345003: line 433 words\n[2027-01-14 09:14] 123456789012345003: line 434 words words\n[2027-01-14 09:15] Me: line 435 words words words\n[2027-01-14 09:16] 123456789012345003: line 436\n[2027-01-14 09:17] 123456789012345003: line 437 words\n[2027-01-14 09:18] 123456789012345003: line 438 words words\n[2027-01-14 09:19] 123456789012345003: line 439 words words words\n[2027-01-14 09:20] Me: line 440\n[2027-01-14 09:21] 123456789012345003: line 441 words\n[2027-01-14 09:22] 123456789012345003: line 442 words words\n[2027-01-14 09:23] 123456789012345003: line 443 words words words\n[2027-01-14 09:24] 123456789012345003: line 444\n[2027-01-14 09:25] Me: line 445 words\n[2027-01-14 09:26] 123456789012345003: line 446 words words\n[2027-01-14 09:27] 123456789012345003: line 447 words words words\n[2027-01-14 09:28] 123456789012345003: line 448\n[2027-01-14 09:29] 123456789012345003: line 449 words\n[2027-01-14 09:30] Me: line 450 words words\n[2027-01-14 09:31] 123456789012345003: line 451 words words words\n[2027-01-14 09:32] 123456789012345003: line 452\n[2027-01-14 09:33] 123456789012345003: line 453 words\n[2027-01-14 09:34] 123456789012345003: line 454 words words\n[2027-01-14 09:35] Me: line 455 words words words\n[2027-01-14 09:36] 123456789012345003: line 456\n[2027-01-14 09:37] 123456789012345003: line 457 words\n[2027-01-14 09:38] 123456789012345003: line 458 words words\n[2027-01-14 09:39] 123456789012345003: line 459 words words words\n[2027-01-14 09:40] Me: line 460\n[2027-01-14 09:41] 123456789012345003: line 461 words\n[2027-01-14 09:42] 123456789012345003: line 462 words words\n[2027-01-14 09:43] 123456789012345003: line 463 words words words\n[2027-01-14 09:44] 123456789012345003: line 464\n[2027-01-14 09:45] Me: line 465 words\n[2027-01-14 09:46] 123456789012345003: line 466 words words\n[2027-01-14 09:47] 123456789012345003: line 467 words words words\n[2027-01-14 09:48] 123456789012345003: line 468\n[2027-01-14 09:49] 123456789012345003: line 469 words\n[2027-01-14 09:50] Me: line 470 words words\n[2027-01-14 09:51] 123456789012345003: line 471 words words words\n[2027-01-14 09:52] 123456789012345003: line 472\n[2027-01-14 09:53] 123456789012345003: line 473 words\n[2027-01-14 09:54] 123456789012345003: line 474 words words\n[2027-01-14 09:55] Me: line 475 words words words\n[2027-01-14 09:56] 123456789012345003: line 476\n[2027-01-14 09:57] 123456789012345003: line 477 words\n[2027-01-14 09:58] 123456789012345003: line 478 words words\n[2027-01-14 09:59] 123456789012345003: line 479 words words words\n[2027-01-14 10:00] Me: line 480\n[2027-01-14 10:01] 123456789012345003: line 481 words\n[2027-01-14 10:02] 123456789012345003: line 482 words words\n[2027-01-14 10:03] 123456789012345003: line 483 words words words\n[2027-01-14 10:04] 123456789012345003: line 484\n[2027-01-14 10:05] Me: line 485 words\n[2027-01-14 10:06] 123456789012345003: line 486 words words\n[2027-01-14 10:07] 123456789012345003: line 487 words words words\n[2027-01-14 10:08] 123456789012345003: line 488\n[2027-01-14 10:09] 123456789012345003: line 489 words\n[2027-01-14 10:10] Me: line 490 words words\n[2027-01-14 10:11] 123456789012345003: line 491 words words words\n[2027-01-14 10:12] 123456789012345003: line 492\n[2027-01-14 10:13] 123456789012345003: line 493 words\n[2027-01-14 10:14] 123456789012345003: line 494 words words\n[2027-01-14 10:15] Me: line 495 words words words\n[2027-01-14 10:16] 123456789012345003: line 496\n[2027-01-14 10:17] 123456789012345003: line 497 words\n[2027-01-14 10:18] 123456789012345003: line 498 words words\n[2027-01-14 10:19] 123456789012345003: line 499 words words words\n[2027-01-14 10:20] Me: line 500\n[2027-01-14 10:21] 123456789012345003: line 501 words\n[2027-01-14 10:22] 123456789012345003: line 502 words words\n[2027-01-14 10:23] 123456789012345003: line 503 words words words\n[2027-01-14 10:24] 123456789012345003: line 504\n[2027-01-14 10:25] Me: line 505 words\n[2027-01-14 10:26] 123456789012345003: line 506 words words\n[2027-01-14 10:27] 123456789012345003: line 507 words words words\n[2027-01-14 10:28] 123456789012345003: line 508\n[2027-01-14 10:29] 123456789012345003: line 509 words\n[2027-01-14 10:30] Me: line 510 words words\n[2027-01-14 10:31] 123456789012345003: line 511 words words words\n[2027-01-14 10:32] 123456789012345003: line 512\n[2027-01-14 10:33] 123456789012345003: line 513 words\n[2027-01-14 10:34] 123456789012345003: line 514 words words\n[2027-01-14 10:35] Me: line 515 words words words\n[2027-01-14 10:36] 123456789012345003: line 516\n[2027-01-14 10:37] 123456789012345003: line 517 words\n[2027-01-14 10:38] 123456789012345003: line 518 words words\n[2027-01-14 10:39] 123456789012345003: line 519 words words words\n[2027-01-14 10:40] Me: line 520\n[2027-01-14 10:41] 123456789012345003: line 521 words\n[2027-01-14 10:42] 123456789012345003: line 522 words words\n[2027-01-14 10:43] 123456789012345003: line 523 words words words\n[2027-01-14 10:44] 123456789012345003: line 524\n[2027-01-14 10:45] Me: line 525 words\n[2027-01-14 10:46] 123456789012345003: line 526 words words\n[2027-01-14 10:47] 123456789012345003: line 527 words words words\n[2027-01-14 10:48] 123456789012345003: line 528\n[2027-01-14 10:49] 123456789012345003: line 529 words\n[2027-01-14 10:50] Me: line 530 words words\n[2027-01-14 10:51] 123456789012345003: line 531 words words words\n[2027-01-14 10:52] 123456789012345003: line 532\n[2027-01-14 10:53] 123456789012345003: line 533 words\n[2027-01-14 10:54] 123456789012345003: line 534 words words\n[2027-01-14 10:55] Me: line 535 words words words\n[2027-01-14 10:56] 123456789012345003: line 536\n[2027-01-14 10:57] 123456789012345003: line 537 words\n[2027-01-14 10:58] 123456789012345003: line 538 words words\n[2027-01-14 10:59] 123456789012345003: line 539 words words words\n",
+   "count": 540
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "around",
+   "limit": 7
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-12",
+     "mine": false,
+     "ts": 1799999324.0,
+     "text": "tok 12 https://example.com/12"
+    },
+    {
+     "mid": "t-13",
+     "mine": true,
+     "ts": 1799999326.0,
+     "text": "tok 13 https://example.com/13"
+    },
+    {
+     "mid": "t-14",
+     "mine": false,
+     "ts": 1799999328.0,
+     "text": "tok 14 https://example.com/14"
+    },
+    {
+     "mid": "t-15",
+     "mine": true,
+     "ts": 1799999330.0,
+     "text": "tok 15 https://example.com/15"
+    },
+    {
+     "mid": "t-16",
+     "mine": false,
+     "ts": 1799999332.0,
+     "text": "tok 16 https://example.com/16"
+    },
+    {
+     "mid": "t-17",
+     "mine": true,
+     "ts": 1799999334.0,
+     "text": "tok 17 https://example.com/17"
+    },
+    {
+     "mid": "t-18",
+     "mine": false,
+     "ts": 1799999336.0,
+     "text": "tok 18 https://example.com/18"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "older",
+   "limit": 5
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-10",
+     "mine": false,
+     "ts": 1799999320.0,
+     "text": "tok 10 https://example.com/10"
+    },
+    {
+     "mid": "t-11",
+     "mine": true,
+     "ts": 1799999322.0,
+     "text": "tok 11 https://example.com/11"
+    },
+    {
+     "mid": "t-12",
+     "mine": false,
+     "ts": 1799999324.0,
+     "text": "tok 12 https://example.com/12"
+    },
+    {
+     "mid": "t-13",
+     "mine": true,
+     "ts": 1799999326.0,
+     "text": "tok 13 https://example.com/13"
+    },
+    {
+     "mid": "t-14",
+     "mine": false,
+     "ts": 1799999328.0,
+     "text": "tok 14 https://example.com/14"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "older",
+   "limit": 100
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-0",
+     "mine": false,
+     "ts": 1799999300.0,
+     "text": "tok 0 https://example.com/0"
+    },
+    {
+     "mid": "t-1",
+     "mine": true,
+     "ts": 1799999302.0,
+     "text": "tok 1 https://example.com/1"
+    },
+    {
+     "mid": "t-2",
+     "mine": false,
+     "ts": 1799999304.0,
+     "text": "tok 2 https://example.com/2",
+     "attachments": [
+      {
+       "type": "image/jpeg",
+       "url": "/api/media/chat/t-2_0.jpg",
+       "remote": ""
+      }
+     ]
+    },
+    {
+     "mid": "t-3",
+     "mine": true,
+     "ts": 1799999306.0,
+     "text": "tok 3 https://example.com/3",
+     "deleted": 1799999950.0,
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "t-4",
+     "mine": false,
+     "ts": 1799999308.0,
+     "text": "tok 4 https://example.com/4"
+    },
+    {
+     "mid": "t-5",
+     "mine": true,
+     "ts": 1799999310.0,
+     "text": "tok 5 https://example.com/5"
+    },
+    {
+     "mid": "t-6",
+     "mine": false,
+     "ts": 1799999312.0,
+     "text": "tok 6 https://example.com/6"
+    },
+    {
+     "mid": "t-7",
+     "mine": true,
+     "ts": 1799999314.0,
+     "text": "tok 7 https://example.com/7"
+    },
+    {
+     "mid": "t-8",
+     "mine": false,
+     "ts": 1799999316.0,
+     "text": "tok 8 https://example.com/8"
+    },
+    {
+     "mid": "t-9",
+     "mine": true,
+     "ts": 1799999318.0,
+     "text": "tok 9 https://example.com/9"
+    },
+    {
+     "mid": "t-10",
+     "mine": false,
+     "ts": 1799999320.0,
+     "text": "tok 10 https://example.com/10"
+    },
+    {
+     "mid": "t-11",
+     "mine": true,
+     "ts": 1799999322.0,
+     "text": "tok 11 https://example.com/11"
+    },
+    {
+     "mid": "t-12",
+     "mine": false,
+     "ts": 1799999324.0,
+     "text": "tok 12 https://example.com/12"
+    },
+    {
+     "mid": "t-13",
+     "mine": true,
+     "ts": 1799999326.0,
+     "text": "tok 13 https://example.com/13"
+    },
+    {
+     "mid": "t-14",
+     "mine": false,
+     "ts": 1799999328.0,
+     "text": "tok 14 https://example.com/14"
+    }
+   ],
+   "more": false,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "newer",
+   "limit": 6
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-16",
+     "mine": false,
+     "ts": 1799999332.0,
+     "text": "tok 16 https://example.com/16"
+    },
+    {
+     "mid": "t-17",
+     "mine": true,
+     "ts": 1799999334.0,
+     "text": "tok 17 https://example.com/17"
+    },
+    {
+     "mid": "t-18",
+     "mine": false,
+     "ts": 1799999336.0,
+     "text": "tok 18 https://example.com/18"
+    },
+    {
+     "mid": "t-19",
+     "mine": true,
+     "ts": 1799999338.0,
+     "text": "tok 19 https://example.com/19"
+    },
+    {
+     "mid": "t-20",
+     "mine": false,
+     "ts": 1799999340.0,
+     "text": "tok 20 https://example.com/20"
+    },
+    {
+     "mid": "t-21",
+     "mine": true,
+     "ts": 1799999342.0,
+     "text": "tok 21 https://example.com/21"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "newer",
+   "limit": 90
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-16",
+     "mine": false,
+     "ts": 1799999332.0,
+     "text": "tok 16 https://example.com/16"
+    },
+    {
+     "mid": "t-17",
+     "mine": true,
+     "ts": 1799999334.0,
+     "text": "tok 17 https://example.com/17"
+    },
+    {
+     "mid": "t-18",
+     "mine": false,
+     "ts": 1799999336.0,
+     "text": "tok 18 https://example.com/18"
+    },
+    {
+     "mid": "t-19",
+     "mine": true,
+     "ts": 1799999338.0,
+     "text": "tok 19 https://example.com/19"
+    },
+    {
+     "mid": "t-20",
+     "mine": false,
+     "ts": 1799999340.0,
+     "text": "tok 20 https://example.com/20"
+    },
+    {
+     "mid": "t-21",
+     "mine": true,
+     "ts": 1799999342.0,
+     "text": "tok 21 https://example.com/21"
+    },
+    {
+     "mid": "t-22",
+     "mine": false,
+     "ts": 1799999344.0,
+     "text": "tok 22 https://example.com/22"
+    },
+    {
+     "mid": "t-23",
+     "mine": true,
+     "ts": 1799999346.0,
+     "text": "tok 23 https://example.com/23"
+    },
+    {
+     "mid": "t-24",
+     "mine": false,
+     "ts": 1799999348.0,
+     "text": "tok 24 https://example.com/24"
+    },
+    {
+     "mid": "t-25",
+     "mine": true,
+     "ts": 1799999350.0,
+     "text": "tok 25 https://example.com/25"
+    },
+    {
+     "mid": "t-26",
+     "mine": false,
+     "ts": 1799999352.0,
+     "text": "tok 26 https://example.com/26"
+    },
+    {
+     "mid": "t-27",
+     "mine": true,
+     "ts": 1799999354.0,
+     "text": "tok 27 https://example.com/27"
+    },
+    {
+     "mid": "t-28",
+     "mine": false,
+     "ts": 1799999356.0,
+     "text": "tok 28 https://example.com/28"
+    },
+    {
+     "mid": "t-29",
+     "mine": true,
+     "ts": 1799999358.0,
+     "text": "tok 29 https://example.com/29"
+    }
+   ],
+   "more": false,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "first",
+   "limit": 8
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-0",
+     "mine": false,
+     "ts": 1799999300.0,
+     "text": "tok 0 https://example.com/0"
+    },
+    {
+     "mid": "t-1",
+     "mine": true,
+     "ts": 1799999302.0,
+     "text": "tok 1 https://example.com/1"
+    },
+    {
+     "mid": "t-2",
+     "mine": false,
+     "ts": 1799999304.0,
+     "text": "tok 2 https://example.com/2",
+     "attachments": [
+      {
+       "type": "image/jpeg",
+       "url": "/api/media/chat/t-2_0.jpg",
+       "remote": ""
+      }
+     ]
+    },
+    {
+     "mid": "t-3",
+     "mine": true,
+     "ts": 1799999306.0,
+     "text": "tok 3 https://example.com/3",
+     "deleted": 1799999950.0,
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "t-4",
+     "mine": false,
+     "ts": 1799999308.0,
+     "text": "tok 4 https://example.com/4"
+    },
+    {
+     "mid": "t-5",
+     "mine": true,
+     "ts": 1799999310.0,
+     "text": "tok 5 https://example.com/5"
+    },
+    {
+     "mid": "t-6",
+     "mine": false,
+     "ts": 1799999312.0,
+     "text": "tok 6 https://example.com/6"
+    },
+    {
+     "mid": "t-7",
+     "mine": true,
+     "ts": 1799999314.0,
+     "text": "tok 7 https://example.com/7"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "",
+   "limit": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-13",
+     "mine": true,
+     "ts": 1799999326.0,
+     "text": "tok 13 https://example.com/13"
+    },
+    {
+     "mid": "t-14",
+     "mine": false,
+     "ts": 1799999328.0,
+     "text": "tok 14 https://example.com/14"
+    },
+    {
+     "mid": "t-15",
+     "mine": true,
+     "ts": 1799999330.0,
+     "text": "tok 15 https://example.com/15"
+    },
+    {
+     "mid": "t-16",
+     "mine": false,
+     "ts": 1799999332.0,
+     "text": "tok 16 https://example.com/16"
+    },
+    {
+     "mid": "t-17",
+     "mine": true,
+     "ts": 1799999334.0,
+     "text": "tok 17 https://example.com/17"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-15",
+   "dir": "sideways",
+   "limit": 5
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "dir is around, older, newer or first"
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "mid required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-none"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "more": false,
+   "from_log": true,
+   "missing": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "dir": "first",
+   "limit": 200
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "t-0",
+     "mine": false,
+     "ts": 1799999300.0,
+     "text": "tok 0 https://example.com/0"
+    },
+    {
+     "mid": "t-1",
+     "mine": true,
+     "ts": 1799999302.0,
+     "text": "tok 1 https://example.com/1"
+    },
+    {
+     "mid": "t-2",
+     "mine": false,
+     "ts": 1799999304.0,
+     "text": "tok 2 https://example.com/2",
+     "attachments": [
+      {
+       "type": "image/jpeg",
+       "url": "/api/media/chat/t-2_0.jpg",
+       "remote": ""
+      }
+     ]
+    },
+    {
+     "mid": "t-3",
+     "mine": true,
+     "ts": 1799999306.0,
+     "text": "tok 3 https://example.com/3",
+     "deleted": 1799999950.0,
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "t-4",
+     "mine": false,
+     "ts": 1799999308.0,
+     "text": "tok 4 https://example.com/4"
+    },
+    {
+     "mid": "t-5",
+     "mine": true,
+     "ts": 1799999310.0,
+     "text": "tok 5 https://example.com/5"
+    },
+    {
+     "mid": "t-6",
+     "mine": false,
+     "ts": 1799999312.0,
+     "text": "tok 6 https://example.com/6"
+    },
+    {
+     "mid": "t-7",
+     "mine": true,
+     "ts": 1799999314.0,
+     "text": "tok 7 https://example.com/7"
+    },
+    {
+     "mid": "t-8",
+     "mine": false,
+     "ts": 1799999316.0,
+     "text": "tok 8 https://example.com/8"
+    },
+    {
+     "mid": "t-9",
+     "mine": true,
+     "ts": 1799999318.0,
+     "text": "tok 9 https://example.com/9"
+    },
+    {
+     "mid": "t-10",
+     "mine": false,
+     "ts": 1799999320.0,
+     "text": "tok 10 https://example.com/10"
+    },
+    {
+     "mid": "t-11",
+     "mine": true,
+     "ts": 1799999322.0,
+     "text": "tok 11 https://example.com/11"
+    },
+    {
+     "mid": "t-12",
+     "mine": false,
+     "ts": 1799999324.0,
+     "text": "tok 12 https://example.com/12"
+    },
+    {
+     "mid": "t-13",
+     "mine": true,
+     "ts": 1799999326.0,
+     "text": "tok 13 https://example.com/13"
+    },
+    {
+     "mid": "t-14",
+     "mine": false,
+     "ts": 1799999328.0,
+     "text": "tok 14 https://example.com/14"
+    },
+    {
+     "mid": "t-15",
+     "mine": true,
+     "ts": 1799999330.0,
+     "text": "tok 15 https://example.com/15"
+    },
+    {
+     "mid": "t-16",
+     "mine": false,
+     "ts": 1799999332.0,
+     "text": "tok 16 https://example.com/16"
+    },
+    {
+     "mid": "t-17",
+     "mine": true,
+     "ts": 1799999334.0,
+     "text": "tok 17 https://example.com/17"
+    },
+    {
+     "mid": "t-18",
+     "mine": false,
+     "ts": 1799999336.0,
+     "text": "tok 18 https://example.com/18"
+    },
+    {
+     "mid": "t-19",
+     "mine": true,
+     "ts": 1799999338.0,
+     "text": "tok 19 https://example.com/19"
+    },
+    {
+     "mid": "t-20",
+     "mine": false,
+     "ts": 1799999340.0,
+     "text": "tok 20 https://example.com/20"
+    },
+    {
+     "mid": "t-21",
+     "mine": true,
+     "ts": 1799999342.0,
+     "text": "tok 21 https://example.com/21"
+    },
+    {
+     "mid": "t-22",
+     "mine": false,
+     "ts": 1799999344.0,
+     "text": "tok 22 https://example.com/22"
+    },
+    {
+     "mid": "t-23",
+     "mine": true,
+     "ts": 1799999346.0,
+     "text": "tok 23 https://example.com/23"
+    },
+    {
+     "mid": "t-24",
+     "mine": false,
+     "ts": 1799999348.0,
+     "text": "tok 24 https://example.com/24"
+    },
+    {
+     "mid": "t-25",
+     "mine": true,
+     "ts": 1799999350.0,
+     "text": "tok 25 https://example.com/25"
+    },
+    {
+     "mid": "t-26",
+     "mine": false,
+     "ts": 1799999352.0,
+     "text": "tok 26 https://example.com/26"
+    },
+    {
+     "mid": "t-27",
+     "mine": true,
+     "ts": 1799999354.0,
+     "text": "tok 27 https://example.com/27"
+    },
+    {
+     "mid": "t-28",
+     "mine": false,
+     "ts": 1799999356.0,
+     "text": "tok 28 https://example.com/28"
+    },
+    {
+     "mid": "t-29",
+     "mine": true,
+     "ts": 1799999358.0,
+     "text": "tok 29 https://example.com/29"
+    }
+   ],
+   "more": false,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": "local-1",
+   "limit": 6
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    }
+   ],
+   "more": false,
+   "from_log": true,
+   "missing": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": "local-9"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "more": false,
+   "from_log": true,
+   "missing": true
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "123456789012345008",
+     "name": "Person 8 é",
+     "username": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "last_ts": 1799999939.7036602
+    },
+    {
+     "id": "123456789012345003",
+     "name": "Person 3 é",
+     "username": "",
+     "avatar": "",
+     "messages": 57,
+     "last_ts": 1799999939.3506107
+    },
+    {
+     "id": "123456789012345007",
+     "name": "Person 7 é",
+     "username": "",
+     "avatar": "",
+     "messages": 149,
+     "last_ts": 1799999939.234077
+    },
+    {
+     "id": "123456789012345005",
+     "name": "Person 5 é",
+     "username": "",
+     "avatar": "",
+     "messages": 99,
+     "last_ts": 1799999922.3401139
+    },
+    {
+     "id": "123456789012345006",
+     "name": "Person 6 é",
+     "username": "",
+     "avatar": "",
+     "messages": 123,
+     "last_ts": 1799999914.768977
+    },
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "messages": 23,
+     "last_ts": 1799999912.4244845
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Person 2 é",
+     "username": "bob.made.up",
+     "avatar": "",
+     "messages": 39,
+     "last_ts": 1799999886.9966547
+    },
+    {
+     "id": "123456789012345004",
+     "name": "Person 4 é",
+     "username": "",
+     "avatar": "",
+     "messages": 77,
+     "last_ts": 1799999809.8932428
+    },
+    {
+     "id": "123456789012345000",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 9,
+     "last_ts": 1799999400.0
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?limit=2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "123456789012345008",
+     "name": "Person 8 é",
+     "username": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "last_ts": 1799999939.7036602
+    },
+    {
+     "id": "123456789012345003",
+     "name": "Person 3 é",
+     "username": "",
+     "avatar": "",
+     "messages": 57,
+     "last_ts": 1799999939.3506107
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?limit=0",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "123456789012345008",
+     "name": "Person 8 é",
+     "username": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 177,
+     "last_ts": 1799999939.7036602
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?limit=9999&target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "123456789012345003",
+     "name": "Person 3 é",
+     "username": "",
+     "avatar": "",
+     "messages": 38,
+     "last_ts": 1799999939.3506107
+    },
+    {
+     "id": "123456789012345007",
+     "name": "Person 7 é",
+     "username": "",
+     "avatar": "",
+     "messages": 100,
+     "last_ts": 1799999939.2018316
+    },
+    {
+     "id": "123456789012345008",
+     "name": "Person 8 é",
+     "username": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 118,
+     "last_ts": 1799999936.697473
+    },
+    {
+     "id": "123456789012345005",
+     "name": "Person 5 é",
+     "username": "",
+     "avatar": "",
+     "messages": 66,
+     "last_ts": 1799999922.3401139
+    },
+    {
+     "id": "123456789012345006",
+     "name": "Person 6 é",
+     "username": "",
+     "avatar": "",
+     "messages": 82,
+     "last_ts": 1799999914.768977
+    },
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "messages": 15,
+     "last_ts": 1799999912.4244845
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Person 2 é",
+     "username": "bob.made.up",
+     "avatar": "",
+     "messages": 26,
+     "last_ts": 1799999886.9966547
+    },
+    {
+     "id": "123456789012345004",
+     "name": "Person 4 é",
+     "username": "",
+     "avatar": "",
+     "messages": 51,
+     "last_ts": 1799999809.8932428
+    },
+    {
+     "id": "123456789012345000",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 6,
+     "last_ts": 1799999400.0
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?limit=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "query",
+      "limit"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=discord_2&limit=3",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "123456789012345008",
+     "name": "Person 8 é",
+     "username": "made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/1/a.png",
+     "messages": 59,
+     "last_ts": 1799999939.7036602
+    },
+    {
+     "id": "123456789012345007",
+     "name": "Person 7 é",
+     "username": "",
+     "avatar": "",
+     "messages": 49,
+     "last_ts": 1799999939.234077
+    },
+    {
+     "id": "123456789012345006",
+     "name": "Person 6 é",
+     "username": "",
+     "avatar": "",
+     "messages": 41,
+     "last_ts": 1799999790.1373565
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "tt_three",
+     "name": "Person 2 é",
+     "username": "",
+     "avatar": "/api/chats/web-picture/tiktok/2/tt_three?v=1799990000",
+     "messages": 10,
+     "last_ts": 1799999735.762088
+    },
+    {
+     "id": "tt_two-x",
+     "name": "tt_two-x",
+     "username": "",
+     "avatar": "",
+     "messages": 5,
+     "last_ts": 1799995668.1468015
+    },
+    {
+     "id": "tt_one",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 3,
+     "last_ts": 1797008893.001809
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=tiktok_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "tt_one",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 4,
+     "last_ts": 1799999400.0
+    },
+    {
+     "id": "tt_two-x",
+     "name": "é",
+     "username": "",
+     "avatar": "/api/chats/web-picture/tiktok/1/tt_two-x?v=1799990000",
+     "messages": 12,
+     "last_ts": 1799998800.0
+    },
+    {
+     "id": "tt_three",
+     "name": "Person 2 é",
+     "username": "",
+     "avatar": "",
+     "messages": 19,
+     "last_ts": 1799998467.2868915
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=snapchat_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "made-up-5",
+     "name": "Person 5 é",
+     "username": "",
+     "avatar": "/api/chats/snap-picture/1/made-up-5?v=1799990000",
+     "messages": 99,
+     "last_ts": 1799999938.5600615
+    },
+    {
+     "id": "made-up-4",
+     "name": "Person 4 é",
+     "username": "",
+     "avatar": "",
+     "messages": 77,
+     "last_ts": 1799999938.1221015
+    },
+    {
+     "id": "made-up-3",
+     "name": "Person 3 é",
+     "username": "",
+     "avatar": "",
+     "messages": 57,
+     "last_ts": 1799999782.1481268
+    },
+    {
+     "id": "made-up-0",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 9,
+     "last_ts": 1799999400.0
+    },
+    {
+     "id": "made-up-1",
+     "name": "made-up-1",
+     "username": "",
+     "avatar": "",
+     "messages": 23,
+     "last_ts": 1799999039.4643486
+    },
+    {
+     "id": "made-up-2",
+     "name": "Person 2 é",
+     "username": "",
+     "avatar": "",
+     "messages": 39,
+     "last_ts": 1799998200.0
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=x_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "x_a",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 9,
+     "last_ts": 1799999740.07573
+    },
+    {
+     "id": "xg_123",
+     "name": "xg_123",
+     "username": "",
+     "avatar": "",
+     "messages": 23,
+     "last_ts": 1799998800.0
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=telegram_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "conversations": [
+    {
+     "id": "tg_1",
+     "name": "Person 0 é",
+     "username": "",
+     "avatar": "",
+     "messages": 9,
+     "last_ts": 1799999400.0
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=telegram_9",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target telegram_9"
+  }
+ },
+ {
+  "ask": "GET /api/chats/archive?target=whatsapp_1",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target whatsapp_1"
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png"
+    },
+    {
+     "id": "123456789012345007",
+     "name": "123456789012345007",
+     "username": "",
+     "avatar": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": [
+    {
+     "id": "tt_three",
+     "name": "é",
+     "username": "",
+     "avatar": "/api/chats/web-picture/tiktok/2/tt_three?v=1799990000"
+    },
+    {
+     "id": "12345",
+     "name": "Someone",
+     "username": "",
+     "avatar": ""
+    },
+    {
+     "id": "tt_never",
+     "name": "@never",
+     "username": "",
+     "avatar": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png"
+    },
+    {
+     "id": "123456789012345007",
+     "name": "123456789012345007",
+     "username": "",
+     "avatar": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=x_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": []
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=x_4",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target x_4"
+  }
+ },
+ {
+  "ask": "GET /api/chats/snap-picture/1/made-up-5",
+  "status": 200,
+  "type": "image/webp",
+  "heads": {
+   "cache-control": "public, max-age=604800"
+  },
+  "text": "x"
+ },
+ {
+  "ask": "GET /api/chats/snap-picture/2/made-up-5",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/chats/snap-picture/x/made-up-5",
+  "status": 422,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "path",
+      "account"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/snap-picture/1/made-up-4",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/chats/web-picture/tiktok/2/tt_three",
+  "status": 200,
+  "type": "image/webp",
+  "heads": {
+   "cache-control": "public, max-age=604800"
+  },
+  "text": "x"
+ },
+ {
+  "ask": "GET /api/chats/web-picture/tiktok/1/..x",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/chats/web-picture/discord/1/1",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/chats/web-picture/snapchat/1/made-up-5",
+  "status": 200,
+  "type": "image/webp",
+  "heads": {
+   "cache-control": "public, max-age=604800"
+  },
+  "text": "x"
+ },
+ {
+  "ask": "GET /api/chats/web-picture/what/1/1",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no picture"
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": false,
+    "host": "",
+    "name": "",
+    "why": "",
+    "since": 0.0,
+    "feed": []
+   }
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_9",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": false,
+    "host": "",
+    "name": "",
+    "why": "",
+    "since": 0.0,
+    "feed": []
+   }
+  }
+ },
+ {
+  "ask": "GET /api/live/discord_1",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not a TikTok account"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.live.overlay_seconds",
+   "value": 20
+  },
+  "status": 200,
+  "type": "application/json"
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.live.overlay_position",
+   "value": "top"
+  },
+  "status": 200,
+  "type": "application/json"
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.live.overlay_comment",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json"
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.live.overlay_size",
+   "value": "large"
+  },
+  "status": 200,
+  "type": "application/json"
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.live.overlay_theme",
+   "value": "tiktok"
+  },
+  "status": 200,
+  "type": "application/json"
+ },
+ {
+  "ask": "GET /api/live/tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [],
+   "overlay": {
+    "seconds": 20,
+    "position": "top",
+    "comment": false,
+    "size": "large",
+    "theme": "tiktok"
+   },
+   "visit": {
+    "on": false,
+    "host": "",
+    "name": "",
+    "why": "",
+    "since": 0.0,
+    "feed": []
+   }
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_1/audio/1_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a_3.wav",
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "sound": [
+   24000,
+   68,
+   "8f2f17b8315a18a2"
+  ]
+ },
+ {
+  "ask": "GET /api/live/tiktok_2/audio/1_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a_3.wav",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_1/audio/1_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b_3.wav",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_1/audio/1_x_3.wav",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live/discord_1/audio/1_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a_3.wav",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/chats/voice?target=tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "channels": {},
+   "supported": false,
+   "target": "tiktok2"
+  }
+ },
+ {
+  "ask": "GET /api/chats/voice?target=discord_1&guild=x",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which server?"
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=nobody_1",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target nobody_1"
+  }
+ },
+ {
+  "ask": "GET /api/chats?fresh=perhaps",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "query",
+      "fresh"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": "perhaps"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/friends?target=x_7",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target x_7"
+  }
+ },
+ {
+  "ask": "POST /api/chats/reply",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/reply",
+  "send": {
+   "target": "discord_1",
+   "user_id": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id must be an integer for Discord"
+  }
+ },
+ {
+  "ask": "POST /api/chats/cancel",
+  "send": {
+   "target": "discord_1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/cancel",
+  "send": {
+   "target": "discord_1",
+   "user_id": "1.5"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id must be an integer for Discord"
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": null
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {
+   "target": "discord_1",
+   "user_id": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id must be an integer for Discord"
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "x_1",
+   "user_id": "x_a"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "X (Twitter) messages cannot be fetched again"
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "telegram_1",
+   "user_id": "tg_1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Telegram accounts messages cannot be fetched again"
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "TikTok messages cannot be fetched again"
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": "1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id, mid and emoji required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": "local-4",
+   "emoji": "🔥"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that message is still being sent"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "mid": "1",
+   "emoji": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id, mid and emoji required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id and something to send are required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "  "
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id and something to send are required"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "hey",
+   "files": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "up to 4 files in one message"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "hey",
+   "files": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "up to 4 files in one message"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "hey",
+   "reply_to": "a b"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which message?"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "hey",
+   "reply_to": "-_-"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which message?"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "hey",
+   "reply_to": "999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which message?"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_7",
+   "user_id": 1,
+   "text": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown target discord_7"
+  }
+ },
+ {
+  "ask": "POST /api/gifts/accept",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which gift?"
+  }
+ },
+ {
+  "ask": "POST /api/gifts/accept",
+  "send": {
+   "code": "a b"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which gift?"
+  }
+ },
+ {
+  "ask": "POST /api/gifts/accept",
+  "send": {
+   "code": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which gift?"
+  }
+ },
+ {
+  "ask": "POST /api/gifts/accept",
+  "send": {
+   "code": "abc",
+   "target": "tiktok_2"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Nitro gifts are a Discord thing"
+  }
+ },
+ {
+  "ask": "POST /api/friends/add",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a username, without spaces"
+  }
+ },
+ {
+  "ask": "POST /api/friends/add",
+  "send": {
+   "username": "@"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a username, without spaces"
+  }
+ },
+ {
+  "ask": "POST /api/friends/add",
+  "send": {
+   "username": "a b"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a username, without spaces"
+  }
+ },
+ {
+  "ask": "POST /api/friends/accept",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id required"
+  }
+ },
+ {
+  "ask": "POST /api/friends/decline",
+  "send": {
+   "user_id": "x",
+   "target": "discord_1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "user_id must be a number"
+  }
+ },
+ {
+  "ask": "POST /api/friends/dance",
+  "send": {
+   "user_id": 1
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "accept, decline or add"
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": 6
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    }
+   ],
+   "from_log": true,
+   "offline": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345003",
+   "limit": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "80535",
+     "mine": true,
+     "ts": 1799942100.0,
+     "text": "line 535 words words words "
+    },
+    {
+     "mid": "80536",
+     "mine": false,
+     "ts": 1799942160.0,
+     "text": "line 536 "
+    },
+    {
+     "mid": "80537",
+     "mine": false,
+     "ts": 1799942220.0,
+     "text": "line 537 words "
+    },
+    {
+     "mid": "80538",
+     "mine": false,
+     "ts": 1799942280.0,
+     "text": "line 538 words words "
+    },
+    {
+     "mid": "80539",
+     "mine": false,
+     "ts": 1799942340.0,
+     "text": "line 539 words words words "
+    }
+   ],
+   "from_log": true,
+   "offline": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345007"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "the account did not answer, it may be stopped"
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "mid": "7004",
+   "limit": 5
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4"
+    },
+    {
+     "mid": "7005",
+     "mine": true,
+     "ts": 1799995052.5
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false,
+   "offline": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {
+   "target": "discord_1",
+   "user_id": 123456789012345002
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ignored": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "ignored": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ignored": false
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "username": "ann.made.up",
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png"
+    },
+    {
+     "id": "123456789012345002",
+     "name": "bob.made.up",
+     "username": "bob.made.up",
+     "avatar": ""
+    },
+    {
+     "id": "123456789012345007",
+     "name": "123456789012345007",
+     "username": "",
+     "avatar": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": [
+    {
+     "id": "12345",
+     "name": "Someone",
+     "username": "",
+     "avatar": ""
+    },
+    {
+     "id": "tt_never",
+     "name": "@never",
+     "username": "",
+     "avatar": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_2",
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "runner did not respond"
+  }
+ },
+ {
+  "ask": "GET /api/chats/servers?target=x_1",
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "the account did not answer; is it running?"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

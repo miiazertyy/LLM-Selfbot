@@ -1,13 +1,15 @@
 //! How a running account is asked something: a file of commands it reads, and one of answers (app/core/ipc.py).
 use crate::{clock, paths::{Paths, write_whole}};
 use serde_json::{Map, Value, json};
-use std::{fs, hash::{BuildHasher, RandomState}, path::{Path, PathBuf}, sync::{Mutex, MutexGuard}, time::{Duration, Instant}};
+use std::{fs, hash::{BuildHasher, RandomState}, path::{Path, PathBuf}, sync::{LazyLock, Mutex, MutexGuard}, time::{Duration, Instant}};
 use tokio::{task::spawn_blocking, time::sleep};
 
 /// A file of these is a few KB. One past this is damaged, and is begun again.
 const BIG: u64 = 8 << 20;
 /// Answers nobody came back for: the newest are kept.
 const ANSWERS: usize = 40;
+/// The longest an account is waited for, in the tests.
+static PATIENCE: LazyLock<Duration> = LazyLock::new(|| std::env::var("LLMSELFBOT_PATIENCE").ok().and_then(|s| s.parse().ok()).map_or(Duration::MAX, Duration::from_secs_f64));
 
 /// Discord's are beside the settings, where they were before there were others.
 fn file(p: &Paths, what: &str, target: &str) -> PathBuf {
@@ -47,7 +49,7 @@ fn take(path: &Path, id: &str) -> Option<Value> {
 
 /// Asks it, and waits for the answer: nothing when it isn't running or takes longer.
 pub async fn ask(p: &Paths, target: &str, cmd: &str, with: Value, wait: Duration) -> Option<Value> {
-    let until = Instant::now() + wait;
+    let until = Instant::now() + wait.min(*PATIENCE);
     let (paths, t, c) = (p.clone(), target.to_string(), cmd.to_string());
     let Some(id) = spawn_blocking(move || send(&paths, &t, &c, with)).await.ok()? else { return Some(json!({ "ok": false, "reason": "could not write IPC command file" })) };
     let path = file(p, "results", target);

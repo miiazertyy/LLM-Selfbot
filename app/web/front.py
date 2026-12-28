@@ -91,6 +91,8 @@ class Front:
         self.proc: subprocess.Popen | None = None
         #: The accounts stopped on purpose, as it last said.
         self.down: list = []
+        #: Whether each account is paused, as it last heard.
+        self.paused: dict = {}
         #: The app is ending: it is not started again when it does.
         self.closing = False
         #: Called once it runs again after it stopped by itself.
@@ -164,6 +166,8 @@ class Front:
                 continue
             if "chat" in v:
                 self._chats.put(v["chat"])
+            elif "paused" in v:
+                self.paused[v["paused"][0]] = v["paused"][1]
             elif "down" in v:
                 self.down = v["down"]
             elif "local" in v:

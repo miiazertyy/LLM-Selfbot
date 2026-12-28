@@ -1,0 +1,2176 @@
+[
+ {
+  "ask": "GET /api/live/tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": false,
+    "host": "",
+    "name": "",
+    "why": "",
+    "since": "*",
+    "feed": []
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-1",
+   "emoji": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": true,
+   "feed": [
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": "what camera?",
+     "at": "*"
+    },
+    {
+     "t": "live_say",
+     "id": "a1",
+     "to": "noah é",
+     "text": "a canonet",
+     "audio": [],
+     "at": "*"
+    }
+   ],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": false,
+    "host": "",
+    "name": "",
+    "why": "",
+    "since": "*",
+    "feed": []
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-1",
+   "emoji": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": "what camera?",
+     "at": "*"
+    },
+    {
+     "t": "live_say",
+     "id": "a1",
+     "to": "noah é",
+     "text": "a canonet",
+     "audio": [],
+     "at": "*"
+    }
+   ],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": true,
+    "host": "mara_k",
+    "name": "Mara é",
+    "why": "chats",
+    "since": "*",
+    "feed": [
+     {
+      "t": "visit",
+      "event": "comment",
+      "name": "noah é",
+      "text": "what camera?",
+      "host": "mara_k",
+      "at": "*"
+     },
+     {
+      "t": "visit_say",
+      "text": "hey mara!",
+      "at": "*"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-1",
+   "emoji": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 10,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 11,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 12,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 13,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 14,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 15,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 16,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 17,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 18,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 19,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 20,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 21,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 22,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 23,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 24,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 25,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 26,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 27,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 28,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 29,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 30,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 31,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 32,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 33,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 34,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 35,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 36,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 37,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 38,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 39,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 40,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 41,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 42,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 43,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 44,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 45,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 46,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 47,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 48,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 49,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 50,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 51,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 52,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 53,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 54,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 55,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 56,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 57,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 58,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 59,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 60,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 61,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 62,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 63,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 64,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 65,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 66,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 67,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 68,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 69,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 70,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 71,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 72,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 73,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 74,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 75,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 76,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 77,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 78,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 79,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 80,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 81,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 82,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 83,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 84,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 85,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 86,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 87,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 88,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 89,
+     "at": "*"
+    }
+   ],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": false,
+    "host": "mara_k",
+    "name": "",
+    "why": "",
+    "since": "*",
+    "feed": [
+     {
+      "t": "visit",
+      "event": "comment",
+      "name": "noah é",
+      "text": "what camera?",
+      "host": "mara_k",
+      "at": "*"
+     },
+     {
+      "t": "visit_say",
+      "text": "hey mara!",
+      "at": "*"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-1",
+   "emoji": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 10,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 11,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 12,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 13,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 14,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 15,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 16,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 17,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 18,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 19,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 20,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 21,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 22,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 23,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 24,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 25,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 26,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 27,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 28,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 29,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 30,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 31,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 32,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 33,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 34,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 35,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 36,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 37,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 38,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 39,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 40,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 41,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 42,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 43,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 44,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 45,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 46,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 47,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 48,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 49,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 50,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 51,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 52,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 53,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 54,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 55,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 56,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 57,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 58,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 59,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 60,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 61,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 62,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 63,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 64,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 65,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 66,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 67,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 68,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 69,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 70,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 71,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 72,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 73,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 74,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 75,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 76,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 77,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 78,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 79,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 80,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 81,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 82,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 83,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 84,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 85,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 86,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 87,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 88,
+     "at": "*"
+    },
+    {
+     "t": "live",
+     "event": "comment",
+     "name": "noah é",
+     "text": 89,
+     "at": "*"
+    }
+   ],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": true,
+    "host": "5",
+    "name": "",
+    "why": "",
+    "since": "*",
+    "feed": [
+     {
+      "t": "visit_say",
+      "at": "*"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "ask": "GET /api/live/tiktok_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "live": false,
+   "feed": [],
+   "overlay": {
+    "seconds": 8,
+    "position": "bottom",
+    "comment": true,
+    "size": "medium",
+    "theme": "dark"
+   },
+   "visit": {
+    "on": false,
+    "host": "",
+    "name": "",
+    "why": "",
+    "since": "*",
+    "feed": []
+   }
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [],
+   "target": "tiktok2",
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": null,
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 3,
+     "snippet": "during",
+     "ts": 1800000001,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false,
+     "text": "during",
+     "mid": "m1",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 4,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false,
+     "text": "é",
+     "mid": "m2",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "state": {
+      "state": "typing",
+      "at": 5
+     }
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 5,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true,
+     "text": "é",
+     "mid": "m3",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": "",
+     "state": null
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 5,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true,
+     "text": "é",
+     "mid": "m3",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": "",
+     "state": null
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone else",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 8,
+     "username": "",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "count": 1
+    },
+    {
+     "id": "7",
+     "name": "7",
+     "username": "seven",
+     "avatar": "",
+     "count": 1,
+     "reply_at": null,
+     "text": "new é",
+     "mid": 8,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "kind": "x"
+    },
+    {
+     "id": "ch5",
+     "name": "Zed",
+     "username": "",
+     "avatar": null,
+     "count": 1,
+     "reply_at": null,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "kind": "server",
+     "channel_id": 5,
+     "author_id": 7,
+     "where": "#é"
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 5,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true,
+     "text": "é",
+     "mid": "m3",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": "",
+     "state": null
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone else",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 8,
+     "username": "",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "count": 1
+    },
+    {
+     "id": "7",
+     "name": "7",
+     "username": "seven",
+     "avatar": "",
+     "count": 1,
+     "reply_at": null,
+     "text": "new é",
+     "mid": 8,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": true,
+     "kind": "x"
+    },
+    {
+     "id": "ch5",
+     "name": "Zed",
+     "username": "",
+     "avatar": null,
+     "count": 1,
+     "reply_at": null,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [
+      1
+     ],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": true,
+     "kind": "server",
+     "channel_id": 5,
+     "author_id": 7,
+     "where": "#é",
+     "text": "whole"
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": true,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 5,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true,
+     "text": "é",
+     "mid": "m3",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": "",
+     "state": null
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone else",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 8,
+     "username": "",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "count": 1
+    },
+    {
+     "id": "ch5",
+     "name": "Zed",
+     "username": "",
+     "avatar": null,
+     "count": 1,
+     "reply_at": null,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [
+      1
+     ],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": true,
+     "kind": "server",
+     "channel_id": 5,
+     "author_id": 7,
+     "where": "#é",
+     "text": "whole"
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 5,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true,
+     "text": "é",
+     "mid": "m3",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": "",
+     "state": null
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone else",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 8,
+     "username": "",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "count": 1
+    },
+    {
+     "id": "ch5",
+     "name": "Zed",
+     "username": "",
+     "avatar": null,
+     "count": 1,
+     "reply_at": null,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [
+      1
+     ],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": true,
+     "kind": "server",
+     "channel_id": 5,
+     "author_id": 7,
+     "where": "#é",
+     "text": "whole"
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": [
+    {
+     "state": "ringing",
+     "name": "Mé",
+     "since": 5,
+     "uid": "42"
+    },
+    {
+     "state": "in_call",
+     "uid": "43"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 5,
+     "snippet": "",
+     "ts": 0,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true,
+     "text": "é",
+     "mid": "m3",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": "",
+     "state": null
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone else",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 8,
+     "username": "",
+     "attachments": [],
+     "stickers": [],
+     "embeds": [],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": false,
+     "count": 1
+    },
+    {
+     "id": "ch5",
+     "name": "Zed",
+     "username": "",
+     "avatar": null,
+     "count": 1,
+     "reply_at": null,
+     "attachments": [],
+     "stickers": [],
+     "embeds": [
+      1
+     ],
+     "gift": null,
+     "snippet": "",
+     "ts": 0,
+     "ignored": true,
+     "kind": "server",
+     "channel_id": 5,
+     "author_id": 7,
+     "where": "#é",
+     "text": "whole"
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": [
+    {
+     "state": "in_call",
+     "uid": "42"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1&fresh=1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": [
+    {
+     "state": "in_call",
+     "uid": "42"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

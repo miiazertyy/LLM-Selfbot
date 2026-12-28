@@ -24,6 +24,17 @@ impl Db {
         c.prepare(sql)?.query_map(with, f)?.collect()
     }
 
+    /// The rows `which` gives the numbers of, one by one and for as long as it is told to go on: what is not needed is
+    /// never read, and sorting numbers is much less work than sorting whole messages.
+    pub fn each(&self, which: &str, with: impl Params, sql: &str, mut f: impl FnMut(&Row) -> rusqlite::Result<bool>) {
+        let Some(c) = &self.0 else { return };
+        let _ = (|| {
+            let mut one = c.prepare(sql)?;
+            for n in self.try_rows(which, with, |r| r.get::<_, i64>(0))? { if let Some(r) = one.query([n])?.next()? && !f(r)? { break } }
+            Ok::<_, rusqlite::Error>(())
+        })();
+    }
+
     /// A change. One that can't be made is left: these are counts, and no reason to lose an answer over.
     pub fn run(&self, sql: &str, with: impl Params) { let _ = self.try_run(sql, with); }
 

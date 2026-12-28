@@ -198,12 +198,12 @@ def create_app(supervisor=None):
     # Ask each account who is waiting before anybody opens the Chats tab. That answer costs the runner a channel sweep, seconds, and it used to be the first visit that paid for it, on every single launch.
     @app.on_event("startup")
     async def _warm_caches():
-        asyncio.create_task(chat_routes.warm_chats())
         asyncio.create_task(_stall_watchdog())
         asyncio.create_task(_warm_ai())
-        # Its free time: a few times a day, each persona with an account running browses on its own. With the Rust half in
-        # front, that is its to look after.
+        # The waiting lists filled before anyone looks, and its free time: a few times a day, each persona with an account
+        # running browses on its own. With the Rust half in front, both are its to look after.
         if not front.SECRET:
+            asyncio.create_task(chat_routes.warm_chats())
             from app.utils.web import freetime
             asyncio.create_task(freetime.loop(app.state.supervisor))
         from app.voice.discordapp import APP

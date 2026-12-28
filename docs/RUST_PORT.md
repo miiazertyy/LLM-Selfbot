@@ -106,7 +106,7 @@ The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` wi
 
 The first piece (`rust/`): the page itself, the app's preferences, keys and `.env`, the settings, everyone's and each
 persona's, what the dashboard and the account cards count, the log, the accounts' processes, the Models page, the personas,
-the pictures, and the Ask box with its tools. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
+the pictures, the chats, and the Ask box with its tools. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -152,6 +152,10 @@ the pictures, and the Ask box with its tools. What it doesn't have yet goes on t
 | Memory while it adds those, at most, and once it is done | 657 MB, 199 MB | 356 MB, 55 MB |
 | The Memory page, 3,000 people and 18,000 things known of them | 296 ms | 75 ms |
 | One of them, writing something down about one | 1.5 and 2.3 ms | 0.6 and 0.5 ms |
+| The Chats page, 75,000 messages kept: who it talked with | 13.1 ms | 9.4 ms |
+| An old chat of an account that is stopped, opened | up to 25 s of waiting for the account, 60 s for one in a browser | 0.8 ms |
+| Searching one chat | 5.4 ms | 1.9 ms |
+| Searching all of them, a common word and a rare one | 241 and 301 ms | 39 and 84 ms |
 | Reading someone's own Telegram export, 200,000 messages | 1.22 s | 0.35 s |
 | Discord's, 1,500 channels and 90,000 messages | 0.61 s | 0.11 s |
 | Counting, picking and writing a persona from 280,000 messages, the model's own time left out | 2.36 s | 0.25 s |
@@ -279,12 +283,13 @@ Folders, settings, database, logs, accounts, the web server with the UI inside. 
 | keys, preferences | own reader, `src/env.rs`, `src/keys.rs`, `src/prefs.rs` | `web/envfile.py`, `web/routes/env_routes.py`, `web/routes/prefs_routes.py`, the lists of `utils/credentials.py` | same answers |
 | settings | `saphyr-parser` with Python's older YAML rules on top, and an own writer: `src/yaml.rs`, `src/config.rs`, `src/settings_io.rs`. What there is to set comes from the Python app's lists (`scripts/shared_tables.py`) | `utils/configstore.py`, `web/schema.py`, `web/descriptions.py`, `web/settings_io.py`, `web/routes/config_routes.py` | same answers |
 | paths, the rest | | `utils/paths.py`, `utils/helpers.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `utils/setup.py` | being written |
-| db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | being written: reading, in `src/db.rs` |
+| db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | being written: reading, in `src/db.rs`, and what the pages write themselves. What only an account writes (its messages) comes with the accounts |
+| chats | reading and searching what was kept: `src/chats/log.rs`. The waiting list, calls, a TikTok LIVE, and what an account says happened: `src/chats/mod.rs`. What the page asks of an account: `src/chats/page.rs` | the reading half of `utils/chatlog.py`, the Chats page's part of `web/routes/chat_routes.py` | same answers, the same questions to the accounts and the same list after everything that can happen in a chat, with pretend accounts (`tests/contract/talk.py`). The cards of shared links are Python's until the platforms move. One thing on purpose: an account that is not running is not waited for, and is not left a command it would do whenever it starts |
 | stats, looks | `src/stats.rs`, `src/people.rs`, `src/appearance.rs` | `web/routes/stats_routes.py`, `web/routes/appearance_routes.py` | same answers, but for asking an account that runs |
 | logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; what a provider refuses is in `src/health.rs`, which the pages still in Python tell theirs, the other two not started |
 | accounts | today one async task that waits for each process, `src/workers.rs`, and the files in `ipc/`, `src/ipc.rs`; then the accounts themselves as tasks, with messages between them | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | same answers for `web/supervisor.py`, `core/ipc.py` and what `platforms/registry.py` lists; the rest not started |
 | people | `src/people.rs`, `src/memory.rs` | `web/routes/people_routes.py`, `utils/snappeople.py`, `utils/memory.py` | same answers for the card behind a name; what is remembered is read, not written yet |
-| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py`, `web/routes/chat_routes.py` | being written: the page, the accounts with their cards (`src/cards.rs`), adding, changing and taking them out (`src/slots.rs`, `src/address.rs`), what is stopping the bot (`src/health.rs`), and passing the rest on |
+| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py`, `web/routes/chat_routes.py` | being written: the page, the accounts with their cards (`src/cards.rs`), adding, changing and taking them out (`src/slots.rs`, `src/address.rs`), what is stopping the bot (`src/health.rs`), and passing the rest on. The Chats page has a row of its own |
 
 ### 2. The AI
 

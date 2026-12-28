@@ -10,9 +10,12 @@ import random
 import subprocess
 import sys
 import time
+import zoneinfo
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# The zones the Rust half's own list was made from (scripts/time_zones.py), not this computer's.
+zoneinfo.reset_tzpath(to=())
 # Windows has only the zone it is set to: Python would go by this there, and Rust not.
 if hasattr(time, "tzset"):
     os.environ["TZ"] = "EST5EDT,M3.2.0,M11.1.0"
@@ -44,7 +47,7 @@ def text(words=30, tags=.15):
 
 number = lambda low, high: pick([rnd.uniform(low, high), rnd.uniform(low, high), int(rnd.uniform(low, high)), str(round(rnd.uniform(low, high), 1)), None, "x", True, -5, 10_000])
 maybe = lambda **k: {n: f() for n, f in k.items() if rnd.random() < .8}
-ZONES = ["Europe/Paris", "America/New_York", "Asia/Kathmandu", "Australia/Lord_Howe", "America/Sao_Paulo", "Asia/Gaza", "Asia/Jerusalem", "America/Nuuk", "Pacific/Chatham", "Europe/Dublin", "America/Santiago", "Africa/Cairo", "Asia/Beirut", "America/Havana", "UTC", "Etc/GMT+5"]
+ZONES = ["Europe/Paris", "America/New_York", "Asia/Kathmandu", "Australia/Lord_Howe", "America/Sao_Paulo", "Asia/Gaza", "Asia/Jerusalem", "America/Nuuk", "Pacific/Chatham", "Europe/Dublin", "America/Santiago", "Africa/Cairo", "Asia/Beirut", "America/Havana", "UTC", "Etc/GMT+5", "Cuba", "US/Eastern", "Asia/Calcutta"]
 day = lambda: pick(["", None, "never", (datetime.now() + timedelta(days=pick([-400, -2, -1, 0, 1, 2, 40]))).strftime(pick(["%Y-%m-%d", " %Y-%m-%d "])), "2031-1-5", "2020-13-40"])
 asked = []
 

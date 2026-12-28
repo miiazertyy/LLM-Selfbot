@@ -45,9 +45,10 @@ check("the same panel preferences", names == set(prefs_routes.ALLOWED), str(name
 import re  # noqa: E402
 from app.core import ipc  # noqa: E402
 from app.platforms import registry  # noqa: E402
+from app.utils import chatlog  # noqa: E402
 rs = (ROOT / "rust" / "src" / "accounts.rs").read_text(encoding="utf-8")
-there = [m[:4] for m in re.findall(r'^    p\("(\w+)", "([^"]+)", "(#\w+)", "(\w*)",', rs, re.M)]
-here_ = [(p.id, p.name, p.tone, registry.TARGETS.get(p.id, "")) for p in registry.PLATFORMS]
+there = [(*m[:4], int(m[4])) for m in re.findall(r'^    p\(\["(\w+)", "([^"]+)", "(#\w+)", "(\w*)"\], .*, (\d+)\),$', rs, re.M)]
+here_ = [(p.id, p.name, p.tone, registry.TARGETS.get(p.id, ""), chatlog.log_account(registry.TARGETS[p.id]) - 1 if p.id != "discord" else 0) for p in registry.PLATFORMS]
 check("the same platforms, in the same order", there == here_, f"{there} {here_}")
 
 if given and given != "1":
@@ -193,6 +194,15 @@ bus.append("panel", "said before it was there")
 import app.version  # noqa: E402
 app.version.__version__ = "1.2.3"
 os.environ["LLMSELFBOT_WEB_AT"] = "http://127.0.0.1:1"      # it asks GitHub for a newer release, and nothing here goes out
+# With an account of its own, a pretend one: what it says to being asked who waits, and what happens in its chats meanwhile.
+from app.core import launcher  # noqa: E402
+from app.utils.paths import DATA_DIR  # noqa: E402
+launcher.own_argv = lambda: [sys.executable, str(ROOT / "tests" / "contract" / "worker.py")]
+(DATA_DIR / "config").mkdir(parents=True, exist_ok=True)
+(DATA_DIR / "ipc").mkdir(exist_ok=True)
+(DATA_DIR / "play").mkdir()
+(DATA_DIR / "play" / "says.json").write_text(json.dumps({"discord_1": {"reply_check": [
+    {"users": [], "paused": True, "happens": [{"t": "attention", "what": "captcha"}, {"t": "msg", "uid": "5"}, {"t": "call", "uid": "5"}]}]}}))
 heard = []
 half = front.start("127.0.0.1", port, lambda who, what: heard.append((who, what)))
 check("the app starts it, and gets a port of its own", bool(half) and half.inner != port and len(front.SECRET) > 30)
@@ -201,11 +211,12 @@ bus.append("panel", "a failure", "info")
 tail = [(e["text"], e["level"]) for e in bus.tail(3)]
 check("it keeps the log from then on, with what was there", tail == [("said before it was there", "info"), ("said to it, é ? half an emoji", "info"), ("a failure", "info")], str(tail))
 check("a question it doesn't know has an answer too", half.ask("no such thing") is None and half.ask("status") == [] and half.ask("running") == [])
+(DATA_DIR / "config" / ".env").write_text("DISCORD_TOKEN_1=made.up.token\n")
+check("it starts an account", (half.ask("start", child="discord_1") or {}).get("ok") is True)
 
 # The servers people run models with are its to find and start, and the pages that are still here hear of them.
 import http.server  # noqa: E402
 from app.utils import localai  # noqa: E402
-from app.utils.paths import DATA_DIR  # noqa: E402
 
 
 class Llama(http.server.BaseHTTPRequestHandler):
@@ -223,7 +234,6 @@ class Llama(http.server.BaseHTTPRequestHandler):
 with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Llama) as near:
     threading.Thread(target=near.serve_forever, daemon=True).start()
     at = f"http://127.0.0.1:{near.server_port}/v1"
-    (DATA_DIR / "config").mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "config" / "config.yaml").write_text(f"bot:\n  local:\n    autostart: false\n    base_url: {at}\n", encoding="utf-8")
     before = localai.server_for(at)
     half.ask("local")
@@ -249,6 +259,20 @@ check("what is refused here is on its page", [(i["level"], i["title"], i["detail
     ("warn", "Groq is rate limiting the bot", apihealth.recent()[-1]["message"])], str(got))
 got = json.loads(contract.ask(f"http://127.0.0.1:{port}", "GET", "/api/config/export")["raw"])
 check("it says it is the version this is", json.loads(got["text"])["version"] == "1.2.3", str(got)[:200])
+
+# The waiting list of an account that runs is there before anybody opens the page, and the tray hears it is paused.
+began = time.time()
+while not (half.paused and len(heard) >= 2) and time.time() - began < 15:
+    time.sleep(0.05)
+check("the waiting list fills by itself, and the tray hears of a pause", half.paused == {"discord_1": True}, str(half.paused))
+check("a call and being needed are said to this half, the rest is not", [(who, what["t"]) for who, what in heard] == [("discord_1", "attention"), ("discord_1", "call")], str(heard))
+from app.web import attention, remote  # noqa: E402
+said = []
+bus.event = lambda kind, what: said.append((kind, what["id"], what["what"]))
+for who, what in heard:
+    remote.chat_event(who, what)
+check("and it tells the person", said == [("attention", "discord_1", "captcha")], str(said))
+del bus.event
 
 half.closing = True
 proc = half.proc

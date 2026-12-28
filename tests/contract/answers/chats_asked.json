@@ -1,0 +1,1389 @@
+[
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1&fresh=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [],
+   "target": 1,
+   "truncated": true,
+   "paused": true,
+   "cooldown_until": 1800000060,
+   "cooldown_range": null,
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1&fresh=1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [],
+   "target": 1,
+   "truncated": true,
+   "paused": true,
+   "cooldown_until": 1800000060,
+   "cooldown_range": null,
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=tiktok_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "tt_three",
+     "name": "é",
+     "avatar": "/api/chats/web-picture/tiktok/2/tt_three?v=1799990000",
+     "username": ""
+    },
+    {
+     "id": "tt_new",
+     "name": "",
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "tt_two-x",
+     "name": "Two",
+     "avatar": "https://example.com/2.png",
+     "username": ""
+    }
+   ],
+   "target": "tiktok2",
+   "truncated": false,
+   "paused": 1,
+   "cooldown_until": 0,
+   "cooldown_range": null,
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/reply",
+  "send": {
+   "target": "discord_1",
+   "user_id": 123456789012345001
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "sent": "hey é"
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/reply",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "nothing to answer"
+  }
+ },
+ {
+  "ask": "POST /api/chats/reply",
+  "send": {
+   "target": "discord_1",
+   "user_id": "ch900000000000000001"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "Still writing after two minutes. It sends when it's done."
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/reply",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/cancel",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "cancelled": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/cancel",
+  "send": {
+   "target": "discord_1",
+   "user_id": "ch900000000000000001"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "runner did not respond"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": 5001,
+   "emoji": " 🔥 "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": "5001",
+   "emoji": "🔥",
+   "remove": 1
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "They blocked it"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "discord_1",
+   "user_id": "ch900000000000000001",
+   "mid": "5001",
+   "emoji": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "it did not take"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mid": "5001",
+   "emoji": "🔥"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "the account did not answer, it may be stopped or busy"
+  }
+ },
+ {
+  "ask": "POST /api/chats/react",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "mid": "t-1",
+   "emoji": "❤️"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "message": {
+    "mid": "1",
+    "text": "é"
+   }
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "could not fetch it"
+  }
+ },
+ {
+  "ask": "POST /api/chats/message",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "the account did not answer, it may be stopped"
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "1",
+     "text": "é"
+    }
+   ],
+   "more": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": "7"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "No such chat"
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "limit": 9
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "6002",
+     "mine": true,
+     "ts": 1799568001.0,
+     "attachments": [
+      {
+       "type": "",
+       "name": "plan.pdf",
+       "url": "https://cdn.example.com/plan.pdf",
+       "size": 12
+      },
+      {
+       "url": "https://cdn.example.com/no-name.webp?a=b"
+      },
+      {
+       "name": null
+      }
+     ]
+    },
+    {
+     "mid": "6003",
+     "mine": false,
+     "ts": 1799568002.0,
+     "text": "https://example.com/card",
+     "embeds": [
+      {
+       "url": "https://example.com/card",
+       "title": "The same one"
+      },
+      {
+       "url": "https://example.com/other",
+       "title": "Café card",
+       "image": "https://example.com/i.png"
+      },
+      {
+       "title": "no address"
+      },
+      {
+       "url": "javascript:x"
+      }
+     ]
+    },
+    {
+     "mid": "6004",
+     "mine": false,
+     "ts": 1799568003.0,
+     "stickers": [
+      {
+       "name": "Wave é",
+       "id": "1"
+      }
+     ]
+    },
+    {
+     "mid": "6005",
+     "mine": false,
+     "ts": 1799568003.0,
+     "text": "same moment",
+     "reactions": [
+      {
+       "emoji": "🔥",
+       "count": 2,
+       "me": true
+      }
+     ],
+     "author": {
+      "id": "123456789012345002",
+      "name": "Bob é"
+     }
+    },
+    {
+     "mid": "6006",
+     "mine": true,
+     "ts": 1799568003.0,
+     "text": "same moment too",
+     "reply_to": {
+      "mid": "6005",
+      "text": "same moment"
+     }
+    },
+    {
+     "mid": "6007",
+     "mine": false,
+     "ts": 1799568004.0,
+     "text": "gone now cafe",
+     "attachments": [
+      {
+       "type": "image/png",
+       "name": "shot é.png",
+       "url": "/api/media/chat/6007_0.png",
+       "remote": "https://cdn.example.com/shot.png?x=1"
+      }
+     ],
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "6008",
+     "mine": false,
+     "ts": 1799568005.0,
+     "text": "written twice",
+     "edited": 1799999939.5
+    },
+    {
+     "mid": "6009",
+     "mine": false,
+     "ts": 1799568006.0,
+     "text": "a gift",
+     "gift": {
+      "code": "abc",
+      "state": "waiting"
+     }
+    },
+    {
+     "mid": "local-1",
+     "mine": true,
+     "ts": 1799568007.0,
+     "text": "on its way"
+    }
+   ],
+   "from_log": true,
+   "offline": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/history",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "limit": 500
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    " café ",
+    "",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "has": [
+    "link",
+    "what"
+   ],
+   "mine": false,
+   "before": 1800000000,
+   "sort": "relevant",
+   "offset": 25,
+   "cursor": "123"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [],
+   "total": 0,
+   "cursor": "12"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "words": [
+    "a"
+   ],
+   "cursor": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Discord is still indexing"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "after": 5
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "could not search"
+  }
+ },
+ {
+  "ask": "POST /api/chats/search-discord",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "mine": true
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "the account did not answer; is it running?"
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "mid": "7004"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7001",
+     "mine": true,
+     "ts": 1799995010.5,
+     "text": "cafe number 1"
+    },
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4"
+    },
+    {
+     "mid": "7005",
+     "mine": true,
+     "ts": 1799995052.5,
+     "text": "cafe number 5"
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6"
+    },
+    {
+     "mid": "7007",
+     "mine": true,
+     "ts": 1799995073.5,
+     "text": "cafe number 7"
+    },
+    {
+     "mid": "7008",
+     "mine": false,
+     "ts": 1799995084.0,
+     "text": "cafe number 8"
+    }
+   ],
+   "more": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "mid": "7009",
+   "dir": "older",
+   "limit": 3
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7001",
+     "mine": true,
+     "ts": 1799995010.5,
+     "text": "cafe number 1"
+    },
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4"
+    },
+    {
+     "mid": "7005",
+     "mine": true,
+     "ts": 1799995052.5,
+     "text": "cafe number 5"
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6"
+    },
+    {
+     "mid": "7007",
+     "mine": true,
+     "ts": 1799995073.5,
+     "text": "cafe number 7"
+    },
+    {
+     "mid": "7008",
+     "mine": false,
+     "ts": 1799995084.0,
+     "text": "cafe number 8"
+    }
+   ],
+   "more": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "mid": "7001",
+   "dir": "newer"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6"
+    },
+    {
+     "mid": "7007",
+     "mine": true,
+     "ts": 1799995073.5,
+     "text": "cafe number 7"
+    },
+    {
+     "mid": "7008",
+     "mine": false,
+     "ts": 1799995084.0,
+     "text": "cafe number 8"
+    }
+   ],
+   "more": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "dir": "first"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "mid": "7004"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "Unknown Channel"
+  }
+ },
+ {
+  "ask": "POST /api/chats/around",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345002",
+   "mid": "7004",
+   "limit": 5
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "messages": [
+    {
+     "mid": "7002",
+     "mine": false,
+     "ts": 1799995021.0,
+     "text": "cafe number 2"
+    },
+    {
+     "mid": "7003",
+     "mine": true,
+     "ts": 1799995031.5,
+     "text": "cafe number 3",
+     "deleted": 1799999950.0
+    },
+    {
+     "mid": "7004",
+     "mine": false,
+     "ts": 1799995042.0,
+     "text": "cafe number 4"
+    },
+    {
+     "mid": "7005",
+     "mine": true,
+     "ts": 1799995052.5
+    },
+    {
+     "mid": "7006",
+     "mine": false,
+     "ts": 1799995063.0,
+     "text": "cafe number 6"
+    }
+   ],
+   "more": true,
+   "from_log": true,
+   "missing": false,
+   "offline": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": 123456789012345001,
+   "text": " hey é "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "mid": "55"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "",
+   "files": [
+    {
+     "name": "a.png",
+     "data": "AAAA"
+    }
+   ],
+   "reply_to": " 5001 "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Cannot send messages to this user"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "text": "x"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "the account did not answer; is it running?"
+  }
+ },
+ {
+  "ask": "POST /api/chats/send",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three",
+   "text": "tok",
+   "reply_to": "t-1_é"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ignored": true
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "runner did not respond"
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1&fresh=1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": ""
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {
+   "target": "discord_1",
+   "user_id": 123456789012345001,
+   "ignored": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ignored": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": true
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": "",
+     "ignored": true
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {
+   "target": "discord_1",
+   "user_id": "123456789012345001",
+   "ignored": 0
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ignored": false
+  }
+ },
+ {
+  "ask": "POST /api/chats/ignore/set",
+  "send": {
+   "target": "tiktok_2",
+   "user_id": "tt_three"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "ignored": true
+  }
+ },
+ {
+  "ask": "GET /api/chats?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "users": [
+    {
+     "id": "123456789012345001",
+     "name": "Ann É",
+     "count": 2,
+     "snippet": "hey",
+     "ts": 1799999949.5,
+     "avatar": "https://cdn.discordapp.com/avatars/2/b.png",
+     "username": "ann.made.up",
+     "reply_at": null,
+     "ignored": false
+    },
+    {
+     "id": "123456789012345002",
+     "name": "Bobby",
+     "count": 1,
+     "avatar": "https://example.com/b.png",
+     "reply_at": 1800000009,
+     "username": "bob.made.up"
+    },
+    {
+     "id": "99",
+     "name": "99",
+     "count": 1,
+     "avatar": "",
+     "username": ""
+    },
+    {
+     "id": "ch900000000000000001",
+     "kind": "server",
+     "name": "Someone",
+     "avatar": "https://example.com/s.png",
+     "channel_id": 900000000000000001,
+     "author_id": 123456789012345001,
+     "username": "",
+     "ignored": false
+    }
+   ],
+   "target": 1,
+   "truncated": false,
+   "paused": false,
+   "cooldown_until": 0,
+   "cooldown_range": [
+    5,
+    10
+   ],
+   "swept_at": "*",
+   "calls": []
+  }
+ },
+ {
+  "ask": "GET /api/chats/ignored?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "people": [
+    {
+     "id": "123456789012345007",
+     "name": "123456789012345007",
+     "username": "",
+     "avatar": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "play/asked.jsonl": [
+    "[\"discord_1\", \"reply_check\", {}]",
+    "[\"discord_1\", \"reply_check\", {}]",
+    "[\"discord_1\", \"reply_check\", {}]",
+    "[\"tiktok_2\", \"reply_check\", {}]",
+    "[\"discord_1\", \"reply_user\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"reply_check\", {}]",
+    "[\"discord_1\", \"reply_user\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"reply_user\", {\"user_id\": \"ch900000000000000001\"}]",
+    "[\"discord_1\", \"reply_check\", {}]",
+    "[\"tiktok_2\", \"reply_user\", {\"user_id\": \"tt_three\"}]",
+    "[\"discord_1\", \"cancel_reply\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"cancel_reply\", {\"user_id\": \"ch900000000000000001\"}]",
+    "[\"discord_1\", \"react\", {\"user_id\": 123456789012345001, \"mid\": \"5001\", \"emoji\": \"🔥\", \"remove\": false}]",
+    "[\"discord_1\", \"react\", {\"user_id\": 123456789012345001, \"mid\": \"5001\", \"emoji\": \"🔥\", \"remove\": true}]",
+    "[\"discord_1\", \"react\", {\"user_id\": \"ch900000000000000001\", \"mid\": \"5001\", \"emoji\": \"x\", \"remove\": false}]",
+    "[\"discord_1\", \"react\", {\"user_id\": 123456789012345001, \"mid\": \"5001\", \"emoji\": \"🔥\", \"remove\": false}]",
+    "[\"tiktok_2\", \"react\", {\"user_id\": \"tt_three\", \"mid\": \"t-1\", \"emoji\": \"❤️\", \"remove\": false}]",
+    "[\"discord_1\", \"chat_message\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"chat_message\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"chat_message\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"chat_history\", {\"user_id\": 123456789012345001, \"limit\": 20}]",
+    "[\"discord_1\", \"chat_history\", {\"user_id\": 123456789012345001, \"limit\": 7}]",
+    "[\"discord_1\", \"chat_history\", {\"user_id\": 123456789012345001, \"limit\": 9}]",
+    "[\"tiktok_2\", \"chat_history\", {\"user_id\": \"tt_three\", \"limit\": 500}]",
+    "[\"discord_1\", \"chat_search\", {\"user_id\": 123456789012345001, \"words\": [\" café \", \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"], \"mine\": false, \"has\": [\"link\"], \"before\": 1800000000.0, \"after\": null, \"sort\": \"relevant\", \"cursor\": \"123\", \"offset\": 25}]",
+    "[\"discord_1\", \"chat_search\", {\"user_id\": 123456789012345001, \"words\": [\"a\"], \"mine\": null, \"has\": [], \"before\": null, \"after\": null, \"sort\": \"newest\", \"cursor\": null, \"offset\": 0}]",
+    "[\"discord_1\", \"chat_search\", {\"user_id\": 123456789012345001, \"words\": [], \"mine\": null, \"has\": [], \"before\": null, \"after\": 5.0, \"sort\": \"newest\", \"cursor\": null, \"offset\": 0}]",
+    "[\"discord_1\", \"chat_search\", {\"user_id\": 123456789012345001, \"words\": [], \"mine\": true, \"has\": [], \"before\": null, \"after\": null, \"sort\": \"newest\", \"cursor\": null, \"offset\": 0}]",
+    "[\"discord_1\", \"chat_window\", {\"user_id\": 123456789012345002, \"mid\": \"7004\", \"dir\": \"around\", \"limit\": 50}]",
+    "[\"discord_1\", \"chat_window\", {\"user_id\": 123456789012345002, \"mid\": \"7009\", \"dir\": \"older\", \"limit\": 5}]",
+    "[\"discord_1\", \"chat_window\", {\"user_id\": 123456789012345002, \"mid\": \"7001\", \"dir\": \"newer\", \"limit\": 50}]",
+    "[\"discord_1\", \"chat_window\", {\"user_id\": 123456789012345002, \"mid\": null, \"dir\": \"first\", \"limit\": 50}]",
+    "[\"discord_1\", \"chat_window\", {\"user_id\": 123456789012345002, \"mid\": \"7004\", \"dir\": \"around\", \"limit\": 50}]",
+    "[\"discord_1\", \"chat_window\", {\"user_id\": 123456789012345002, \"mid\": \"7004\", \"dir\": \"around\", \"limit\": 5}]",
+    "[\"discord_1\", \"send_message\", {\"user_id\": \"123456789012345001\", \"text\": \"hey é\"}]",
+    "[\"discord_1\", \"send_message\", {\"user_id\": \"123456789012345001\", \"text\": \"\", \"files\": [{\"name\": \"a.png\", \"data\": \"AAAA\"}], \"reply_to\": \"5001\"}]",
+    "[\"discord_1\", \"send_message\", {\"user_id\": \"123456789012345001\", \"text\": \"x\"}]",
+    "[\"discord_1\", \"send_message\", {\"user_id\": \"123456789012345001\", \"text\": \"x\"}]",
+    "[\"tiktok_2\", \"send_message\", {\"user_id\": \"tt_three\", \"text\": \"tok\", \"reply_to\": \"t-1_é\"}]",
+    "[\"discord_1\", \"ignore_toggle\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"ignore_toggle\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"reply_check\", {}]",
+    "[\"discord_1\", \"ignore_add\", {\"user_id\": 123456789012345001}]",
+    "[\"discord_1\", \"ignore_remove\", {\"user_id\": 123456789012345001}]",
+    "[\"tiktok_2\", \"ignore_add\", {\"user_id\": \"tt_three\"}]"
+   ]
+  }
+ }
+]

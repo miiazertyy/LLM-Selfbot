@@ -3,14 +3,27 @@
 import threading
 
 from app.web import front
-from app.web.supervisor import Supervisor, chat_event, prepare
+from app.web.supervisor import Supervisor, prepare
 
 AWAY = {"ok": False, "reason": "The part of the app that runs the accounts is starting again. Try again in a moment."}
+
+
+def chat_event(web_id: str, evt: dict) -> None:
+    """What this half still looks after of what happens in a chat: a call through the Discord app, and telling the
+    person that they are needed."""
+    if evt.get("t") == "attention":
+        from app.web import attention
+        attention.raised(web_id, str(evt.get("what") or ""))
+    else:
+        from app.voice.discordapp import APP
+        APP.heard_from(web_id, evt)
 
 
 class Remote:
     def __init__(self, rust: front.Front, port: int):
         self.rust, self.port = rust, port
+        #: By account, for the tray.
+        self.paused = rust.paused
         rust.back = self._again
 
     def _again(self) -> None:

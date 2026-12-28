@@ -19,14 +19,23 @@ pub fn written(path: &Path) -> Arc<Value> {
     v
 }
 
+/// Everyone on an account's chat list, by their id.
+fn contacts(p: &Paths, on: &Platform, account: u32) -> Arc<Value> { written(&p.data.join("cache").join(on.people).join(format!("contacts_{account}.json"))) }
+
+/// What a chat is called on its platform.
+pub fn name(p: &Paths, on: &Platform, account: u32, id: &str) -> String { py::text_or_empty(&contacts(p, on, account)[id]["name"]) }
+
+/// The file with a chat's picture: only ever one the runner named for that chat.
+pub fn picture_file(p: &Paths, on: &Platform, account: u32, id: &str) -> Option<PathBuf> {
+    if on.people.is_empty() || !(1..=80).contains(&id.len()) || !id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-')) { return None }
+    let all = contacts(p, on, account);
+    let file = all[id]["file"].as_str().filter(|f| f.strip_prefix(&format!("{account}_{id}.")).is_some_and(|e| matches!(e, "png" | "jpg" | "webp")))?;
+    Some(p.data.join("cache").join(on.people).join(file)).filter(|f| f.is_file())
+}
+
 /// Where the page gets a chat's picture, or nothing. A new picture is a new address.
 pub fn picture(p: &Paths, on: &Platform, account: u32, id: &str) -> String {
-    if on.people.is_empty() || !(1..=80).contains(&id.len()) || !id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-')) { return String::new() }
-    let dir = p.data.join("cache").join(on.people);
-    let contacts = written(&dir.join(format!("contacts_{account}.json")));
-    // Only ever a file the runner named for that chat.
-    let Some(file) = contacts[id]["file"].as_str().filter(|f| f.strip_prefix(&format!("{account}_{id}.")).is_some_and(|e| matches!(e, "png" | "jpg" | "webp"))) else { return String::new() };
-    let Some(at) = fs::metadata(dir.join(file)).ok().filter(|m| m.is_file()).and_then(|m| m.modified().ok()) else { return String::new() };
+    let Some(at) = picture_file(p, on, account, id).and_then(|f| fs::metadata(f).ok()?.modified().ok()) else { return String::new() };
     let v = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
     if on.id == "snapchat" { format!("/api/chats/snap-picture/{account}/{id}?v={v}") } else { format!("/api/chats/web-picture/{}/{account}/{id}?v={v}", on.id) }
 }
@@ -65,7 +74,7 @@ pub fn described(p: &Paths, d: &Db, id: &str) -> Map<String, Value> {
     let (mut name, mut out) = (String::new(), Map::new());
     out.insert("avatar".into(), "".into());
     for n in accounts(p, on) {
-        let all = written(&p.data.join("cache").join(on.people).join(format!("contacts_{n}.json")));
+        let all = contacts(p, on, n);
         let c = &all[id];
         if name.is_empty() { name = py::text_or_empty(&c["name"]) }
         if !py::truthy(&out["avatar"]) { out["avatar"] = picture(p, on, n, id).into() }

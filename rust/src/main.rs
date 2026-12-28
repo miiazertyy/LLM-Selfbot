@@ -1,4 +1,4 @@
-use llmselfbot::{adding::Adding, ai::Ai, clock, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
 use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
 use tokio::sync::Notify;
 
@@ -47,7 +47,8 @@ fn main() -> ExitCode {
             // How the app starts itself as one of its accounts: said by the Python half, which is what it starts.
             let argv = std::env::var("LLMSELFBOT_ARGV").ok().and_then(|a| serde_json::from_str(&a).ok()).filter(|a: &Vec<String>| !a.is_empty()).unwrap_or_else(|| vec!["llmselfbot".into()]);
             let how = How { argv, cwd: std::env::current_dir().unwrap_or_default() };
-            let workers = Arc::new(Workers::new(paths.clone(), logs.clone(), how));
+            let chats = Arc::new(Chats::new(logs.clone()));
+            let workers = Arc::new(Workers::new(paths.clone(), logs.clone(), chats.clone(), how));
             let local = Arc::new(Here::new(paths.clone(), logs.clone(), backend.clone()));
             link::listen(logs.clone(), workers.clone(), local.clone(), over.clone());
             let ai = Arc::new(Ai::new(paths.clone(), logs.clone()));
@@ -55,7 +56,10 @@ fn main() -> ExitCode {
             let from_chats = Arc::new(FromChats::new(paths.clone(), ai.clone()));
             let online = Arc::new(Online::new(ai.clone()));
             tokio::spawn(online.clone().free_time(workers.clone()));
-            Own { logs, workers, ai, adding, from_chats, asked: Arc::default(), local, online, health: Default::default() }
+            let chats = Arc::new(Page { paths: paths.clone(), chats, workers: workers.clone(), local: local.clone() });
+            // Not in the tests, which count what an account is asked.
+            if std::env::var_os("LLMSELFBOT_PATIENCE").is_none() { tokio::spawn(chats.clone().warm()); }
+            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, health: Default::default() }
         });
         let workers = own.as_ref().map(|o| o.workers.clone());
         let app = App { paths, backend, port: a.port, began, own };
