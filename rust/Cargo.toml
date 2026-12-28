@@ -17,6 +17,8 @@ path = "src/main.rs"
 default = ["sqlite", "tls"]
 sqlite = ["rusqlite/bundled"]
 tls = ["rustls/ring"]
+# This computer's own voice. Its library is fetched ready-made (.github/workflows/rust.yml), so it is asked for by name.
+voice = ["dep:sherpa-onnx"]
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
@@ -38,6 +40,7 @@ rusqlite = "0.44"
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
 saphyr-parser = "0.5"
 serde = { version = "1", default-features = false, features = ["std"] }
+sherpa-onnx = { version = "=1.13.8", optional = true } # the last version that can speak: 2.x dropped the text-to-sounds part
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
 
@@ -45,7 +48,7 @@ tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "proce
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_SystemInformation"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
 [build-dependencies]
 brotli = "9.1"

@@ -25,6 +25,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: never
   PYTHONIOENCODING: utf-8
+  SPEECH: https://github.com/k2-fsa/sherpa-onnx/releases/download
 
 jobs:
   test:
@@ -35,8 +36,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: windows, os: windows-latest }
-          - { name: linux, os: ubuntu-latest }
+          - { name: windows, os: windows-latest, sherpa: win-x64-static-MT-Release-lib, sha256: 56ffcf3c454c1f14f7bc9887286cc8143e7e542dc632804e1c447d5f8d534eaf }
+          - { name: linux, os: ubuntu-latest, sherpa: linux-x64-static-lib, sha256: e1fdc5b67530e15741ef897fa5ffff297056f3bf0c6d829a27af9225a4c4b5a6 }
     defaults:
       run:
         shell: bash
@@ -62,6 +63,32 @@ jobs:
       - name: Rust
         run: rustup toolchain install stable --profile minimal -c clippy --no-self-update && rustup default stable && rustc --version
 
+      # This computer's own voice: its library, and the models it is tried with.
+      - name: Speech library
+        run: |
+          mkdir -p "$RUNNER_TEMP/sherpa" && cd "$RUNNER_TEMP/sherpa"
+          f=sherpa-onnx-v1.13.8-${{ matrix.sherpa }}.tar.bz2
+          curl -fsSL --retry 5 --retry-all-errors -O "$SPEECH/v1.13.8/$f"
+          echo "${{ matrix.sha256 }}  $f" | sha256sum -c -
+          here="$PWD"; [ "$RUNNER_OS" = Windows ] && here="$(cygpath -w "$PWD")"
+          echo "SHERPA_ONNX_ARCHIVE_DIR=$here" >> "$GITHUB_ENV"
+
+      - name: Its models
+        id: models
+        uses: actions/cache@v5
+        with:
+          path: voices
+          key: voices-whisper-tiny-supertonic-3-2026-05-11
+          enableCrossOsArchive: true
+
+      - name: Fetch them
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p voices && cd voices
+          get() { curl -fsSL --retry 5 --retry-all-errors -o m.tar.bz2 "$SPEECH/$1" && echo "$2  m.tar.bz2" | sha256sum -c - && tar xjf m.tar.bz2 && rm m.tar.bz2; }
+          get asr-models/sherpa-onnx-whisper-tiny.tar.bz2 c46116994e539aa165266d96b325252728429c12535eb9d8b6a2b10f129e66b1
+          get tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2 82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427
+
       - name: Keep what was compiled
         uses: actions/cache@v5
         with:
@@ -73,7 +100,7 @@ jobs:
 
       - name: Its own tests
         working-directory: rust
-        run: cargo clippy --locked --all-targets -- -D warnings && cargo test --locked && cargo build --locked --release --bins --examples
+        run: cargo clippy --locked --all-targets --features voice -- -D warnings && cargo test --locked --features voice && cargo build --locked --release --features voice --bins --examples
 
       - name: Python
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
@@ -83,6 +110,9 @@ jobs:
 
       - name: The same answers
         run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai
+
+      - name: It speaks and hears
+        run: python tests/contract/voice_check.py rust/target/release/examples/ai voices
 
       - name: Both together
         env:

@@ -1,7 +1,7 @@
 //! Asking a model for something (app/utils/ai.py). Every job has a chain of models: one that is out of its limit, down, or
 //! refuses, hands over to the next and rests a while. A provider's other keys come before that, as it was only the key.
 //! Groq is a provider like the others here. What the small jobs ask is in tasks.rs.
-use crate::{clock, config, env, health, http::{self, Body, Trouble}, logs::Logs, models, paths::{Paths, write_whole}, providers::{self, Entry, Known, Provider, explain, wont_load}, py, reply::No, sound::Sound, speech::{self, Heard, Question, Say}, usage};
+use crate::{clock, config, env, health, http::{self, Body, Trouble}, logs::Logs, models, onboard, paths::{Paths, write_whole}, providers::{self, Entry, Known, Provider, explain, wont_load}, py, reply::No, sound::Sound, speech::{self, Heard, Question, Say}, usage};
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
 use std::{collections::{HashMap, HashSet}, fmt, sync::{Arc, LazyLock, Mutex, MutexGuard, atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed}}, time::{Duration, Instant}};
@@ -294,6 +294,14 @@ impl Ai {
 
     /// One model, with each key of its provider while they run out or are refused.
     async fn of(&self, k: &Known, f: &For<'_>, e: &Entry, ask: &Ask) -> Result<Out, Fail> {
+        // This computer's own voice has no key, and nobody counts it.
+        if speech::here(e) {
+            return match ask {
+                Ask::Hear { sound, .. } => onboard::hear(&self.paths, &e.model, sound).await.map(|t| Out { said: json!({ "text": t }), ..Out::default() }),
+                Ask::Piece { text, voice } => onboard::say(&self.paths, &e.model, voice, text).await.map(|s| Out { sound: vec![s], ..Out::default() }),
+                _ => Err(Fail::Nobody("It only hears and speaks.".into())),
+            }
+        }
         let Some(p) = k.get(&e.provider) else { return Err(Fail::Nobody("unknown provider".into())) };
         let keys = k.to_ask(p);
         let mut last = None;

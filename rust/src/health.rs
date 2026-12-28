@@ -71,7 +71,7 @@ fn list(all: &[&str]) -> String { match all { [] => String::new(), [one] => (*on
 static PROGRAMS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("programs.json")).expect("programs.json"));
 
 /// A program of the app's own in the data folder, else the computer's.
-fn program(p: &Paths, name: &str) -> Option<PathBuf> {
+pub(crate) fn program(p: &Paths, name: &str) -> Option<PathBuf> {
     let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
     let mut own = vec![p.data.join("bin").join(&file)];
     if let Ok(here) = current_dir() { own.push(here.join("resources").join("bin").join(&file)) }

@@ -23,6 +23,7 @@ pub mod local;
 pub mod logs;
 pub mod memory;
 pub mod models;
+pub mod onboard;
 pub mod own;
 pub mod paths;
 pub mod people;
@@ -41,6 +42,8 @@ pub mod stats;
 pub mod tasks;
 pub mod ui;
 pub mod usage;
+#[cfg(feature = "voice")]
+pub mod voice;
 pub mod web;
 pub mod workers;
 pub mod yaml;

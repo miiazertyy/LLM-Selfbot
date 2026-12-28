@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -192,6 +192,8 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             if what == "speed" { return ask.done(calls::speed(&own.ai, &id, &k, &b).await) }
             calls::preview(&own.ai, &id, &k, &b).await.unwrap_or_else(|e| reply::answer(Err(e), false))
         }
+        // Its files are let go of first: Windows deletes nothing that is in use.
+        ["calls", "local", "remove"] if post => { onboard::let_go().await; proxy::pass(&app.backend, from, r).await }
         ["providers", "local", "models"] if get => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(own.local.listed(again).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["providers", "local", "try"] if post => match sent(r).await { Ok(b) => ask.finish(Ok(own.local.attempt(&b).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["local", "import"] if post && app.backend.can_tell() => {

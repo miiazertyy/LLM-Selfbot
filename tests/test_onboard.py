@@ -81,6 +81,7 @@ def wheel(name: str, files: dict) -> bytes:
 
 
 MAIN = wheel("main", {"sherpa_onnx/__init__.py": FAKE_ENGINE, "sherpa_onnx-2.0.1.dist-info/METADATA": "x",
+                      "sherpa_onnx.libs/libasound.so": "so",
                       "../escape.txt": "no"})
 CORE = wheel("core", {"sherpa_onnx/lib/onnxruntime.dll": "dll", "sherpa_onnx_core-2.0.1.data/data/Scripts/x.dll": "dll"})
 
@@ -89,7 +90,7 @@ def archive(folder: str, extra_outside: bool = True) -> bytes:
     out = io.BytesIO()
     with tarfile.open(fileobj=out, mode="w:bz2") as tar:
         names = [f"{folder}/tiny-encoder.int8.onnx", f"{folder}/tiny-decoder.int8.onnx", f"{folder}/tiny-tokens.txt",
-                 f"{folder}/voice.bin"]
+                 f"{folder}/voice.bin", f"{folder}/tiny-encoder.onnx", f"{folder}/test_wavs/0.wav"]
         if extra_outside:
             names.append("elsewhere/not-this.txt")
         for n in names:
@@ -194,9 +195,12 @@ check("only the package from each wheel", (eng / "sherpa_onnx" / "__init__.py").
       and (eng / "sherpa_onnx" / "lib" / "onnxruntime.dll").is_file()
       and not (eng / "sherpa_onnx_core-2.0.1.data").exists() and not (eng.parent / "escape.txt").exists())
 models = onboard.models_dir()
+check("with the library it brings along on Linux", (eng / "sherpa_onnx.libs" / "libasound.so").is_file())
 check("the model's own folder and nothing else from the archive",
       (models / onboard.MODELS["whisper-tiny"]["folder"] / "tiny-encoder.int8.onnx").is_file()
       and not (models / "elsewhere").exists())
+check("without what nothing here reads: the full-size copies and the samples", not list(models.rglob("tiny-encoder.onnx"))
+      and not list(models.rglob("*.wav")))
 check("and no download left lying about", not list(models.glob("*.tar.bz2")) and not list(eng.parent.glob("*.whl")))
 check("PyPI asked for the version it was made with", f"/pypi/sherpa-onnx/{onboard.ENGINE_VERSION}/json" in Stand.seen)
 check("usable now, and listed", onboard.installed() == ["builtin:whisper-tiny"])
@@ -251,6 +255,9 @@ wave = next(a for a in fake.asked if a[0] == "waveform")
 check("its audio as a plain list of samples, at its own rate: no numpy needed", wave[1:] == (16000, 3200, "list"))
 check("loaded once, then kept", asyncio.run(onboard.hear("builtin:whisper-tiny", wav_bytes(b"\0\0" * 320, 16000)))
       and len([a for a in fake.asked if a[0] == "whisper"]) == 1)
+for text, words in (("[Music]", ""), (" (laughs) [music].", ""), ("*sighs*", ""), ("(laughs) no way", "(laughs) no way"), ("", "")):
+    fake._Result.text = text
+    check(f"{text!r} is {words!r}", asyncio.run(onboard.hear("builtin:whisper-tiny", wav_bytes(b"\0\0" * 320, 16000))) == words)
 from app.utils import binaries  # noqa: E402
 
 found = binaries.find

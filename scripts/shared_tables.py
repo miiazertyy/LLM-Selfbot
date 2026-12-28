@@ -48,7 +48,7 @@ def tables() -> dict:
                          for name, f in KEY_FAMILIES.items()},
             "slots": PLATFORMS}),
         "local.json": one_a_line({"servers": localai.KNOWN_SERVERS, "sizes": list(localfix.QUANTS),
-                                  "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "folder": m["folder"]}
+                                  "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "name": m["name"], "folder": m["folder"]}
                                                for k, m in onboard.MODELS.items()]}),
         "programs.json": one_a_line({"browsers": {system: [(name, at.replace(local, "%LOCALAPPDATA%")) for name, at in all_] for system, all_ in _BROWSER_CANDIDATES.items()},
                                      "on_path": _BROWSER_ON_PATH, "puppeteer": [_PUPPETEER_PATH_JS]}),

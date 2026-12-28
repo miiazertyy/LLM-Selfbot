@@ -46,8 +46,8 @@
   "F32"
 ],
 "on_board": [
-  {"id": "builtin:whisper-tiny", "job": "stt", "folder": "sherpa-onnx-whisper-tiny"},
-  {"id": "builtin:whisper-base", "job": "stt", "folder": "sherpa-onnx-whisper-base"},
-  {"id": "builtin:supertonic-3", "job": "tts", "folder": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"}
+  {"id": "builtin:whisper-tiny", "job": "stt", "name": "Whisper tiny", "folder": "sherpa-onnx-whisper-tiny"},
+  {"id": "builtin:whisper-base", "job": "stt", "name": "Whisper base", "folder": "sherpa-onnx-whisper-base"},
+  {"id": "builtin:supertonic-3", "job": "tts", "name": "Supertonic 3", "folder": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"}
 ]
 }

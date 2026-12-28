@@ -1,6 +1,6 @@
 //! Calls, for the panel (app/web/routes/call_routes.py, app/voice/voices.py): a speaker's voices, hearing one, and how quick a turn
-//! is. The call itself is Python's still, and so is this computer's own voice: what needs it goes there.
-use crate::{ai::{Ai, Fail, For}, personas, providers::{Entry, Known}, py, reply::{No, no}, sound::Sound, speech};
+//! is. The call itself is Python's still.
+use crate::{ai::{Ai, Fail, For}, onboard, personas, providers::{Entry, Known}, py, reply::{No, no}, sound::Sound, speech};
 use axum::{body::Body, http::{StatusCode, header}, response::Response};
 use serde_json::{Map, Value, json};
 use std::time::{Duration, Instant};
@@ -28,10 +28,9 @@ fn settings(k: &Known, body: &Value) -> Value {
     all.into()
 }
 
-/// Whether any of these would be heard or said by this computer's own.
+/// Whether any of these would be heard or said by this computer's own, in a build that hasn't got it.
 fn here(k: &Known, jobs: &[&str], picked: &[Option<Entry>]) -> bool {
-    let mine = |e: &Entry| e.provider == "local" && crate::local::own_model(&e.model);
-    picked.iter().flatten().any(mine) || jobs.iter().any(|j| k.chain(j).iter().any(mine))
+    !onboard::HERE && (picked.iter().flatten().any(speech::here) || jobs.iter().any(|j| k.chain(j).iter().any(speech::here)))
 }
 
 /// Whether hearing this one is for Python.

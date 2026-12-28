@@ -30,6 +30,9 @@ fn args() -> Result<Args, String> {
 }
 
 fn main() -> ExitCode {
+    // Started by itself, to hear or to speak.
+    #[cfg(feature = "voice")]
+    if std::env::args().nth(1).as_deref() == Some("--voice") { return llmselfbot::voice::run() }
     machine::keep_our_pipes();
     let a = match args() { Ok(a) => a, Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE } };
     // What the two halves know each other by, in the environment: a command line is there for every program to read.

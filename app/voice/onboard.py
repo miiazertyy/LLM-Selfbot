@@ -82,7 +82,9 @@ def supported() -> bool:
 
 
 def engine_ready() -> bool:
-    return (engine_dir() / "sherpa_onnx" / "__init__.py").is_file() and (engine_dir() / "sherpa_onnx" / "lib").is_dir()
+    # On Linux it brings a library of its own beside it, which was left out once (v1.8.1): without it nothing loads.
+    return ((engine_dir() / "sherpa_onnx" / "__init__.py").is_file() and (engine_dir() / "sherpa_onnx" / "lib").is_dir()
+            and (sys.platform != "linux" or (engine_dir() / "sherpa_onnx.libs").is_dir()))
 
 
 def model_ready(key: str) -> bool:
@@ -226,7 +228,7 @@ def _get_engine() -> None:
         with zipfile.ZipFile(part) as z:
             for member in z.namelist():
                 # Only the package itself: what a wheel puts elsewhere (scripts, a copy of the DLLs) is not needed.
-                if member.startswith("sherpa_onnx/") and ".." not in member:
+                if member.startswith(("sherpa_onnx/", "sherpa_onnx.libs/")) and ".." not in member:
                     z.extract(member, staging)
         part.unlink(missing_ok=True)
     shutil.rmtree(engine_dir(), ignore_errors=True)
@@ -244,7 +246,10 @@ def _get_model(key: str) -> None:
     shutil.rmtree(target, ignore_errors=True)
     with tarfile.open(archive, "r:bz2") as tar:
         # "data" refuses absolute paths, "..", links out of the folder and device files: this came off the internet.
-        tar.extractall(models_dir(), members=[m for m in tar.getmembers() if m.name.split("/")[0] == spec["folder"]],
+        # Without what nothing here reads: the models in full size next to the small ones (290 of Whisper base's 430 MB).
+        tar.extractall(models_dir(), members=[m for m in tar.getmembers() if m.name.split("/")[0] == spec["folder"]
+                                              and "/test_wavs" not in m.name
+                                              and not (m.name.endswith(".onnx") and not m.name.endswith(".int8.onnx"))],
                        filter="data")
     archive.unlink(missing_ok=True)
     if not target.is_dir():
@@ -359,6 +364,9 @@ def _decode(audio: bytes) -> tuple:
     return [x / 32768.0 for x in samples], rate
 
 
+NO_WORDS = re.compile(r"(\s*(\[[^\]]*\]|\([^)]*\)|\*[^*]*\*)[\s.]*)+")
+
+
 async def hear(model: str, audio: bytes) -> str:
     key = _key(model)
 
@@ -371,7 +379,9 @@ async def hear(model: str, audio: bytes) -> str:
             rec.decode_stream(stream)
             return stream.result.text
 
-    return (await asyncio.to_thread(run) or "").strip()
+    said = (await asyncio.to_thread(run) or "").strip()
+    # Whisper writes down what is not words too: "[Music]" for a second of silence, "(laughs)".
+    return "" if NO_WORDS.fullmatch(said) else said
 
 
 # The languages it is told about; anything else is read as English.

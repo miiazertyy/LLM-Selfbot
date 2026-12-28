@@ -48,6 +48,7 @@ async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
         "voices" => speech::voices(&ai.known("").await?, s("provider"), s("model")).await,
         "wants" => talk(&a["all"]).iter().map(|t| speech::wants_a_voice(t.as_str().unwrap())).collect::<Vec<_>>().into(),
         "sound" => heard(&Sound::from_wav(&BASE64_STANDARD.decode(s("wav")).unwrap()).unwrap().at(a["to"].as_u64().unwrap() as u32)),
+        "helpers" => llmselfbot::onboard::running().await.into(),
         "settle" => { ai.settle().await; Value::Null }
         "rested" => { ai.rested(); Value::Null }
         _ => panic!("{what}"),
@@ -55,6 +56,9 @@ async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
 }
 
 fn main() {
+    // Started by itself, to hear or to speak, as the app does.
+    #[cfg(feature = "voice")]
+    if std::env::args().nth(1).as_deref() == Some("--voice") { llmselfbot::voice::run(); return }
     let p = Paths::find();
     let mut ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
     let run = tokio::runtime::Builder::new_multi_thread().enable_all().worker_threads(2).build().unwrap();

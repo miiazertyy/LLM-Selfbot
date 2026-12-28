@@ -8,7 +8,7 @@ pub mod machine;
 mod pulls;
 mod routes;
 mod search;
-mod servers;
+pub(crate) mod servers;
 
 pub use {routes::{Asked, bare, has, picture, route}, servers::{can_start, known as server, root}};
 
@@ -130,8 +130,9 @@ pub fn own_model(id: &str) -> bool { servers::TABLES["on_board"].as_array().into
 /// Those of them that are here (app/voice/onboard.py).
 fn on_board(data: &std::path::Path) -> Vec<Model> {
     let home = data.join("voice");
-    let engine = home.join("engine").join("sherpa_onnx");
-    if !engine.join("__init__.py").is_file() || !engine.join("lib").is_dir() { return Vec::new() }
+    let engine = home.join("engine");
+    let there = |f: &str| engine.join(f).exists();
+    if !there("sherpa_onnx/__init__.py") || !there("sherpa_onnx/lib") || cfg!(target_os = "linux") && !there("sherpa_onnx.libs") { return Vec::new() }
     servers::TABLES["on_board"].as_array().into_iter().flatten().filter(|m| m["folder"].as_str().is_some_and(|f| home.join("models").join(f).join(".ready").is_file()))
         .filter_map(|m| Some(Model { id: m["id"].as_str()?.into(), can: vec![m["job"].as_str()?.into()] })).collect()
 }

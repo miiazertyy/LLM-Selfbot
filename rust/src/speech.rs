@@ -170,7 +170,7 @@ const PIECE: usize = 180;
 impl Say {
     /// For this speaker: its voice, the pieces, and whether they become one recording.
     pub(crate) fn by(&self, k: &Known, e: &Entry) -> (String, Vec<String>, bool) {
-        let (own, groq) = (native("tts", &e.provider), e.provider == "groq");
+        let (own, groq) = (native("tts", &e.provider) || here(e), e.provider == "groq");
         let mine = if self.voice.is_empty() || !self.first.as_ref().is_some_and(|f| f.same(e)) { e.voice.clone().unwrap_or_default() } else { self.voice.clone() };
         // One that has a list of its own knows which of them to take.
         let voice = match () {
@@ -279,11 +279,34 @@ type Fetched = (Instant, Vec<Value>);
 /// The lists are fetched again: other keys may have others.
 pub fn forget() { FETCHED.lock().unwrap_or_else(|e| e.into_inner()).clear() }
 
+/// Whether this is the computer's own voice, which nobody is asked for (onboard.rs).
+pub fn here(e: &Entry) -> bool { e.provider == "local" && crate::local::own_model(&e.model) }
+
+/// The number one of its voices goes by.
+pub fn near(voice: &str) -> i64 { TABLES["near"].as_array().into_iter().flatten().find(|v| v["id"] == voice).and_then(|v| v["sid"].as_i64()).unwrap_or(0) }
+
+/// Which language a line is in, near enough for that voice to pronounce it: by its script, then by its small words.
+pub fn language(text: &str) -> &'static str {
+    let has = |from: char, to: char| text.chars().any(|c| (from..=to).contains(&c));
+    if has('\u{ac00}', '\u{d7a3}') { return "ko" }
+    if has('\u{3040}', '\u{30ff}') { return "ja" }
+    if has('\u{4e00}', '\u{9fff}') { return "zh" }
+    if has('\u{400}', '\u{4ff}') { return "ru" }
+    let low = text.to_lowercase();
+    let words: Vec<&str> = low.split(|c| !matches!(c, 'a'..='z' | '\u{e0}'..='\u{ff}' | '\'')).filter(|w| !w.is_empty()).collect();
+    let mut best = ("en", 0);
+    for (lang, known) in TABLES["words"].as_object().into_iter().flatten() {
+        let hits = words.iter().filter(|w| known.as_str().unwrap_or("").split(' ').any(|k| k == **w)).count();
+        if hits > best.1 { best = (lang, hits) }
+    }
+    best.0
+}
+
 /// The voices a speaker has. `typed`: they are its own names, and nobody can list them.
 pub async fn voices(k: &Known, provider: &str, model: &str) -> Value {
     let list = |v: Value| json!({ "voices": v, "typed": false, "error": "" });
     if TABLES["voices"][provider].is_array() { return list(TABLES["voices"][provider].clone()) }
-    if provider == "local" && crate::local::own_model(model) {
+    if here(&Entry::new(provider, model)) {
         return list(TABLES["near"].as_array().into_iter().flatten().map(|v| json!({ "id": v["id"], "name": v["id"], "about": v["about"] })).collect())
     }
     let typed = |why: String| json!({ "voices": [], "typed": true, "error": why });
@@ -339,6 +362,12 @@ async fn list_of(k: &Known, p: &Provider, url: &str) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn languages() {
+        for (text, lang) in [("Hola, ¿qué tal? Muy bien, gracias", "es"), ("Hallo, wie geht es dir? Sehr gut, danke", "de"), ("Ciao, come stai? Molto bene, grazie", "it"), ("Salut, ça va ? Je suis contente de te voir.", "fr"),
+            ("안녕하세요", "ko"), ("こんにちは", "ja"), ("Привет, как дела", "ru"), ("你好", "zh"), ("ok", "en"), ("", "en")] { assert_eq!(language(text), lang, "{text}") }
+        assert_eq!([near("F1"), near("M2"), near("Nobody")], [0, 6, 0]);
+    }
     #[test]
     fn what_can_be_read_out() {
         assert_eq!(clean(" <@!12> **hey** __you__ 😀☀ look https://a.b/c_d — `x` "), "hey you  look   x");
