@@ -1,9 +1,9 @@
 //! Asking other computers for something, over HTTPS. The certificates and the proxy are the ones this computer has set.
-use reqwest::{Client, ClientBuilder, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
+use reqwest::{Client, ClientBuilder, dns::{Addrs, Name, Resolve, Resolving}, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
 pub use reqwest::{Method, Response};
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
-use std::{error::Error, fmt, io, sync::{LazyLock, atomic::{AtomicBool, Ordering::Relaxed}}, time::Duration};
+use std::{collections::HashMap, error::Error, fmt, io, net::{IpAddr, SocketAddr}, sync::{LazyLock, Mutex, atomic::{AtomicBool, Ordering::Relaxed}}, time::{Duration, Instant}};
 use tokio::time::timeout;
 
 pub struct Got { pub status: u16, pub headers: HeaderMap, pub body: Vec<u8> }
@@ -48,6 +48,41 @@ static CLIENT: LazyLock<Client> = LazyLock::new(|| {
 /// itself, because the connection did open.
 static HUB: [LazyLock<Client>; 2] = [LazyLock::new(|| client().redirect(Policy::none()).local_address(Some([0, 0, 0, 0].into())).build().expect("a client")), LazyLock::new(|| client().redirect(Policy::none()).build().expect("a client"))];
 static OTHER_WAY: AtomicBool = AtomicBool::new(false);
+
+/// Where a name was found to be, all of it public (online/guard.rs). A page is read from there and from nowhere else: asked
+/// again, the name could be the router's by now.
+static FOUND: LazyLock<Mutex<There>> = LazyLock::new(Mutex::default);
+type There = HashMap<String, (Instant, Vec<IpAddr>)>;
+pub fn found(host: &str, all: Vec<IpAddr>) {
+    let mut f = FOUND.lock().unwrap_or_else(|e| e.into_inner());
+    f.retain(|_, (at, _)| at.elapsed() < Duration::from_secs(300));
+    f.insert(host.into(), (Instant::now(), all));
+}
+
+struct Checked;
+impl Resolve for Checked {
+    fn resolve(&self, name: Name) -> Resolving {
+        let there = FOUND.lock().unwrap_or_else(|e| e.into_inner()).get(name.as_str()).map(|(_, all)| all.clone());
+        // One that nobody checked is no page's: it is the proxy this computer goes out by.
+        Box::pin(async move { let all = match there { Some(all) => all, None => addresses(name.as_str()).await }; Ok(Box::new(all.into_iter().map(|a| SocketAddr::new(a, 0))) as Addrs) })
+    }
+}
+
+/// Every address a name has. None at all when it can't be found.
+pub async fn addresses(host: &str) -> Vec<IpAddr> {
+    if WEB_AT.is_some() {
+        // The made-up internet's names, as tests/contract/elsewhere.py has them.
+        let all: &[[u8; 4]] = match host.split('.').next() { Some("nowhere") => &[], Some("inside") => &[[10, 0, 0, 7]], Some("half") => &[[93, 184, 216, 34], [192, 168, 1, 1]], _ => &[[93, 184, 216, 34]] };
+        return all.iter().map(|a| (*a).into()).collect()
+    }
+    match timeout(Duration::from_secs(8), tokio::net::lookup_host((host, 0))).await { Ok(Ok(all)) => all.map(|a| a.ip()).collect(), _ => Vec::new() }
+}
+
+/// For pages anyone sends a link to: over IPv4, and any way there is.
+static PAGES: [LazyLock<Client>; 2] = [LazyLock::new(|| client().redirect(Policy::none()).dns_resolver(Checked).local_address(Some([0, 0, 0, 0].into())).build().expect("a client")), LazyLock::new(|| client().redirect(Policy::none()).dns_resolver(Checked).build().expect("a client"))];
+
+/// A page whose address was checked. Where it sends on to is not followed.
+pub async fn page(url: &str, headers: &[(String, String)], four: bool, wait: Duration) -> Result<Response, Trouble> { open(&PAGES[!four as usize], Method::GET, url, headers, None, wait).await }
 
 /// Where tests/contract/internet.py stands in for the internet: on this computer only.
 static WEB_AT: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LLMSELFBOT_WEB_AT").ok().filter(|a| a.starts_with("http://127.0.0.1:")));

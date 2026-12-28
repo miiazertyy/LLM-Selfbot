@@ -201,9 +201,11 @@ def create_app(supervisor=None):
         asyncio.create_task(chat_routes.warm_chats())
         asyncio.create_task(_stall_watchdog())
         asyncio.create_task(_warm_ai())
-        # Its free time: a few times a day, each persona with an account running browses on its own.
-        from app.utils.web import freetime
-        asyncio.create_task(freetime.loop(app.state.supervisor))
+        # Its free time: a few times a day, each persona with an account running browses on its own. With the Rust half in
+        # front, that is its to look after.
+        if not front.SECRET:
+            from app.utils.web import freetime
+            asyncio.create_task(freetime.loop(app.state.supervisor))
         from app.voice.discordapp import APP
         APP.attach(asyncio.get_running_loop())
 

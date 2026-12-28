@@ -79,7 +79,7 @@ pub(crate) fn program(p: &Paths, name: &str) -> Option<PathBuf> {
 }
 
 /// A browser this computer already has: about 400 MB less to fetch, and what a person really uses.
-fn installed_browser() -> Option<PathBuf> {
+pub(crate) fn installed_browser() -> Option<PathBuf> {
     let set = std::env::var("PUPPETEER_EXECUTABLE_PATH").ok().map(|v| PathBuf::from(v.trim())).filter(|f| f.is_file());
     let system = if crate::local::machine::made_up() { "" } else if cfg!(windows) { "win32" } else if cfg!(target_os = "macos") { "darwin" } else { "" };
     let own = std::env::var("LOCALAPPDATA").unwrap_or_default();

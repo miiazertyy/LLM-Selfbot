@@ -18,8 +18,9 @@ time.time = lambda: float(os.environ["LLMSELFBOT_NOW"]) + _now() - _began
 import yaml  # noqa: E402
 from app.core import engine  # noqa: E402
 from app.platforms.minecraft import link  # noqa: E402
-from app.utils import ai, helpers, mood, pictures, providers, tts, tts_trigger  # noqa: E402
+from app.utils import ai, helpers, logger, mood, pictures, providers, tts, tts_trigger  # noqa: E402
 from app.utils.paths import DATA_DIR  # noqa: E402
+from app.utils.web import agent, browser, freetime, guard, journal, links, lookup, page, search  # noqa: E402
 from app.voice import audio, speech  # noqa: E402
 from app.voice.speak import Speaker  # noqa: E402
 from luck import Luck  # noqa: E402
@@ -48,6 +49,11 @@ def new(config, env):
         kept.clear()
     tts._client = None
     ai._initialised = False
+    if browser._helper:
+        browser._helper.stop()
+    browser._helper, browser._broken_until, search._google_rested_until, search._google_strikes = None, 0, 0, 0
+    for kept in (lookup._stamps, lookup._busy, links._seen, lines):
+        kept.clear()
 
 
 class Then(helpers.datetime):
@@ -56,7 +62,12 @@ class Then(helpers.datetime):
     def now(cls, tz=None):
         return cls.fromtimestamp(time.time(), tz)
 
-helpers.datetime = Then
+helpers.datetime = agent.datetime = freetime.datetime = Then
+
+# What the web's part of the app says of what it does.
+lines = []
+logger.log_system = lambda text: lines.append(f"\u2699 {text}")
+logger.log_thinking = lambda text, by: lines.append(f"Thinking ({by})\n{text}")
 
 
 def speak_as(account, luck):
@@ -69,11 +80,12 @@ def speak_as(account, luck):
 
 
 async def message(a):
-    x = {**a.get("extra", {}), "no_web": True}
+    looked = []
+    x = {"no_web": True, **a.get("extra", {}), "on_lookup": looked.append}
     said = await engine.generate_ai_response(engine.IncomingMessage(a["on"], a["who"], a["name"], a["channel"], a["text"], a.get("picture"), a.get("private", True), a.get("waited", 0), x))
     await asyncio.gather(*engine._memory_tasks)
     sent = None if said is None else [said, x.get("react"), x.get("effect"), x.get("picture_to_send") and Path(x["picture_to_send"]).name]
-    return [sent, engine.get_history(a["who"], a["channel"]), engine.has_pending(a["who"], a["channel"])]
+    return [sent, engine.get_history(a["who"], a["channel"]), engine.has_pending(a["who"], a["channel"]), looked]
 
 
 def waiting(text):
@@ -96,7 +108,60 @@ def mono(data):
     return audio.to_mono(pcm, channels), rate
 
 
+def as_page(p):
+    # One that was cut off has a name of its own in Python.
+    return [p.url, p.title, p.site, p.description, p.text, p.links, p.error.replace("ChunkedEncodingError", "ConnectionError"), p.blocked]
+
+
+async def goes(url):
+    try:
+        await guard.check(url)
+    except guard.Blocked as e:
+        return str(e)
+
+
+async def online(what, a):
+    """The web (app/utils/web)."""
+    if what == "goes":
+        return [await goes(u) for u in a["all"]]
+    if what == "page":
+        return as_page(await page.fetch(a["url"]))
+    if what == "read":
+        return [as_page(page.extract(t, a["url"])) for t in a["all"]]
+    if what == "actions":
+        return [agent.parse_action(t) for t in a["all"]]
+    if what == "marks":
+        return [[lookup.marker(t), lookup.strip(t), links.links_in(t)] for t in a["all"]]
+    if what == "enrich":
+        return await links.enrich(a["text"])
+    if what == "free":
+        kept = await freetime.browse(a["persona"])
+        return [kept.get("saw", kept.get("reason")), freetime.now_state["steps"], freetime.now_state["busy"], [e | {"ts": 0} for e in journal.entries(a["persona"])]]
+    if what == "answer":
+        looked = []
+        turn = lookup.Turn(a["who"], a["talk"], a["about"], looked.append)
+        return [await turn.answer(lambda how: ai.generate_response(a["about"], how), "be nice"), looked]
+    tab = await browser.session()
+    try:
+        if what == "search":
+            found, who = await search.search(a["q"], a.get("n", 6), tab, a.get("with"))
+            return [[[r.title, r.url, r.snippet] for r in found], who]
+        if what == "research":
+            f = await agent.research(a["task"], a.get("about", ""), tab)
+            return [f.answer, f.sources, f.steps]
+        f = await agent.wander(a["name"], a["text"], a["lately"], tab)
+        return [f.saw, f.steps, f.sources]
+    finally:
+        await browser.release(tab)
+
+
 async def do(what, a):
+    if what in ("goes", "page", "read", "actions", "marks", "enrich", "free", "answer", "search", "research", "wander"):
+        return await online(what, a)
+    if what == "said":
+        said = [line for line in lines if "runner updated from this build" not in line]
+        lines.clear()
+        return said
     if what == "note":
         got = await tts.generate_voice_message(a["text"])
         return got and [heard(*mono(w)) for w in got]

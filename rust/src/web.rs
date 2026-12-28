@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
+use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub health: health::Last }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub health: health::Last }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -252,6 +252,13 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         }
         ["media", "chat", name] if get => gallery::from_chat(&app.paths, &named(name), Part::of(r.headers())).await,
         ["media", "sticker", id] if get && id.ends_with(".json") => gallery::sticker(&app.paths, id.trim_end_matches(".json"), Part::of(r.headers())).await,
+        ["web", "journal"] if get => ask.finish(Ok(own.online.journal(asked(&r, "persona")).await)).await,
+        ["web", "now"] if get => ask.finish(Ok(own.online.now())).await,
+        ["web", "browse-now"] if post => { let online = own.online.clone(); ask.body(r, move |_, b| online.browse_now(b)).await }
+        ["web", "journal", persona, at] if r.method() == Method::DELETE => {
+            let (online, persona, at) = (own.online.clone(), named(persona), named(at));
+            ask.run(move |_| match at.trim().parse::<f64>() { Ok(t) => online.forget(&persona, t), Err(_) => Err(not_a_float("path", "ts", &at)) }).await
+        }
         ["memory"] if get => { let who = asked(&r, "persona"); ask.run(move |a| memory::list(&a.paths, &who)).await }
         ["memory", what @ ("link" | "unlink")] if post => { let link = what == "link"; ask.body(r, move |a, b| if link { memory::link(&a.paths, &w, b) } else { memory::unlink(&a.paths, &w, b) }).await }
         ["memory", id] if get => { let (id, who) = (named(id), asked(&r, "persona")); ask.run(move |a| memory::one(&a.paths, &id, &who)).await }

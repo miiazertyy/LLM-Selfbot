@@ -12,6 +12,7 @@ import io
 import json
 import random
 import re
+import shutil
 import sqlite3
 import struct
 import subprocess
@@ -22,10 +23,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from contract import environment  # noqa: E402
+from contract import environment, programs  # noqa: E402
 from internet import Internet, tune, wav  # noqa: E402
 
 show = "--show" in sys.argv
+WINDOWS = sys.platform == "win32"
 EXE, *only = [a for a in sys.argv[1:] if a != "--show"]
 
 
@@ -139,6 +141,86 @@ SPEAKING = {
 }
 
 
+def sites(seed, n):
+    """Pages put together by chance, of what pages are made of."""
+    rnd = random.Random(seed)
+    words = ["tea", "pot", "caf\u00e9", "&amp;", "&eacute;", "&#39;", "&nbsp;", "a < b", "\u7dd1\u8336", "Read more", "Back", "98", "&copy", "it's", "  ", "\n", "\u201cso\u201d", "x"]
+    say = lambda k: " ".join(rnd.choice(words) for _ in range(rnd.randint(1, k)))
+    links = ["/a", "b?c=1&amp;d=2", "#top", "https://o.example/p/q#r", "//c.example/x", "../up", "mailto:a@b.example", "javascript:void(0)", "", "?q=2", "https://p.example/q/x?y=1", "tel:1", "https://p.example/Z"]
+    tags = ["p", "div", "span", "b", "li", "ul", "h1", "h2", "section", "article", "main", "nav", "footer", "header", "aside", "form", "button", "table", "tr", "td", "em", "blockquote", "script", "style", "noscript", "svg", "figure", "figcaption", "details", "summary", "dialog", "pre"]
+
+    def bit(deep):
+        what = rnd.random()
+        if what < .35 or deep > 6:
+            return say(30)
+        if what < .5:
+            return f"""<a href={rnd.choice(['"%s"', "'%s'"]) % rnd.choice(links)}{rnd.choice(['', ' title="A title"', ' aria-label=Label', ' class=x'])}>{say(5) if rnd.random() < .8 else '<img alt=pic>'}</a>"""
+        if what < .56:
+            return rnd.choice(["<br>", "<br/>", "<hr>", "<img src=x alt='a picture'>", "<!-- not this -->", "<input value=no>", "<wbr>"])
+        tag = rnd.choice(tags)
+        inside = "var a = 1 < 2;" if tag in ("script", "style") else "".join(bit(deep + 1) for _ in range(rnd.randint(0, 5)))
+        # Some are never closed, as on any page.
+        return f"<{tag}{rnd.choice(['', '', ' class=result', ' id=\"a\"'])}>{inside}" + ("" if rnd.random() < .08 and tag not in ("script", "style") else f"</{tag}>")
+    head = lambda: "".join(rnd.sample(["<title>A " + say(4) + "</title>", '<meta property="og:title" content="Better ' + say(2).replace('"', "") + '">', "<meta name=description content='What it says'>", '<meta property="og:description" content="More">', '<meta name="twitter:title" content="T">', '<meta property="og:site_name" content="The P">', "<link rel=x href=/y>", "<base href='/z/'>"], rnd.randint(0, 5)))
+    return [f"<!doctype html><html><head>{head()}</head><body>{''.join(bit(0) for _ in range(rnd.randint(1, 40)))}</body></html>" for _ in range(n)]
+
+
+def web(replies="talk-asker", looks="talk-scout-quick", **more):
+    return {**PARROT, "models": {"replies": [m(replies)], "web": [m(looks)]}, "groq_image_model": "talk-eyes", **({"web": more} if more else {})}
+
+
+def ask(text, talk="c", who="Zo\u00e9"):
+    return ["answer", {"who": who, "talk": talk, "about": text}]
+
+
+SAID, ON = ["said", {}], {"extra": {"no_web": False}}
+PAGES = [f"https://{p}" for p in ("tea.web.example/", "tea.web.example/pot?a=1#b", "tea.web.example/none", "www.moved.web.example/a", "moved.web.example/a", "moved.web.example/home", "moved.web.example/in", "moved.web.example/half", "moved.web.example/odd", "moved.web.example/loop", "moved.web.example/cookie",
+         "moved.web.example/cookies", "moved.web.example/jar", "shut.web.example/", "shut.web.example/never", "shut.web.example/limits", "shut.web.example/gone", "shut.web.example/broken", "down.web.example/", "half.site.example/", "nowhere.site.example/", "inside.site.example/",
+         *(f"text.web.example/{x}" for x in ("a.txt", "latin", "meta", "japan", "odd", "data.json", "a.pdf", "empty", "thin", "cut", "packed", "long")))]
+GOES = ["https://a.example", "http://a.example/x", " https://a.example ", "ftp://a.example", "file:///etc/passwd", "javascript:x", "", "a.example", "https://", "https://me:pw@a.example/", "https://localhost/", "https://LocalHost:80/", "http://router/", "https://a.local/", "https://x.home.arpa/", "https://pc.lan./",
+        "http://127.0.0.1:8787/api", "http://10.1.2.3/", "http://172.20.1.1/", "http://192.168.1.1/", "http://169.254.1.1/", "http://100.64.0.1/", "http://0.0.0.0/", "http://224.0.0.1/", "http://255.255.255.255/", "http://[::1]/", "http://[fe80::1]/", "http://[fc00::1]/", "http://[::ffff:127.0.0.1]/", "http://[2606:4700::1111]/", "http://8.8.8.8/x",
+        "https://nowhere.example/", "https://inside.example/", "https://half.example/", "https://a.internal.example/"]
+ACTIONS = ['{"do": "search", "q": "x"}', '```json\n{"do": " Open ", "n": 2}\n```', 'ok {"action": "more"} {"do": "back"}', '{"do": "search", "q": "a } \\" {"}', '{"do": 5}', '{"do": null}', '{"do": ""}', "{", "}{", "[1]", "nothing", "", '{"a": {"do": "x"}}', '{"q": 1} {"do": "back"}', '{"do": "open", "n": 1.0, "extra": [1, {"b": null}]}',
+           *(json.dumps({"name": n, "arguments": a}) for n, a in (("browser.search", {"query": "x", "source": "news"}), ("search", {"q": "y"}), ("web_search", '{"query": "z"}'), ("search", "plain words"), ("browser.open", {"id": 3}), ("browser.open", {"id": "4", "loc": 2}), ("open", {"url": "https://a.example"}),
+             ("browser.open", {"id": "https://b.example"}), ("browser.open", {"loc": 9}), ("browser.open", {}), ("browser.open", {"id": -1}), ("browser.find", {"pattern": "p"}), ("find", "word"), ("python", {"code": "1"}), ("", {}), ("search", [1])))]
+MARKS = ["LOOKUP: who won", "**LOOKUP: \"who  won\"**", "ok\n> lookup : it [now]\nbye", "LOOKUP\uff1a tea", "look it up", "LOOKUP:", "LOOKUP:\nnext line", "- LOOKUP: x", "LOOKUP: " + "y" * 210, "LOOKUP: a\nLOOKUP: b", "", "x https://a.example/b. and (https://c.example/d) https://e.example", "https://a.example/a.PNG?x https://www.tiktok.com/@a/video/1 https://b.example/\u00e9\u00a0c",
+         "HTTPS://A.example/X, https://a.example/x!! https://a.example/x", "https://discord.gg/abc https://cdn.discordapp.com/x https://b.example/f.zip?download=1#x https://b.example/x.zip/y", "<https://a.example/x>;'https://b.example/y'"]
+HTML = [f"<html><head><title> A  title </title>{head}</head><body>{body}</body></html>" for head, body in (
+    ("", "<p>one<p>two<div>three</div>four"), ("<meta property=og:title content=Better><meta name=twitter:title content=Worse>", "<article><p>" + "in the article " * 40 + "</article><p>outside of it</p>"), ("<base href=https://b.example/x/>", "<a href=y>why</a><a href=//c.example/z title=t></a><a href='#a'>a</a><a href='https://p.example/q/#z'>same</a><a aria-label=lab href=?q=1></a>"),
+    ("", "<nav><p>menu that never ends" + "<p>and the words go on in here, one after another. " * 500), ("", "<ul>" + "<li>Back</li><li>x</li>" * 4 + "</ul><p>A &lt;b&gt; &amp;amp; &#233;&#x1F600; &nbsp;&hellip; &notit; &bogus; done"), ("", "<table><tr><td>a<td>b<tr><th>c</table><pre>  x\n y</pre><select><option>no</select><button>no</button><svg><text>no</text></svg>yes"))]
+HTML += ["", "just words", "<p>unclosed <a href='/x'>link", "<!-- <p>no</p> --><p>yes<!doctype x><?php no ?> ok</p>", "<title>a</title><title>b</title><h1>c</h1>", "<P CLASS='a' class=b>UP</P><BR/>down<br>", "<a href=' /sp '>s p</a><a href='http://[bad'>bad</a><a href=x>x</a>"]
+WEBS = {
+    "web-goes": ({}, KEYS, [["goes", {"all": GOES}], ["actions", {"all": ACTIONS}], ["marks", {"all": MARKS}], ["read", {"all": HTML, "url": "https://p.example/q/"}], ["read", {"all": sites(5, 200), "url": "https://p.example/q/x?y=1"}]]),
+    "web-pages": ({}, KEYS, [["page", {"url": p}] for p in PAGES]),
+    "web-searches": ({}, {**KEYS, "BRAVE_API_KEY": "brave-one", "TAVILY_API_KEY": "tavily-one"}, [["search", {"q": q, "with": w, "n": n}] for q, w, n in (("tea & \u00e9", "auto", 6), ("tea", "google", 2), ("robots", "auto", 6), ("nothing", "duckduckgo", 6), ("broken", "duckduckgo", 6), ("tea", "brave", 6), ("tea", "tavily", 1), ("nothing", "tavily", 6))]),
+    "web-searches-few": ({"web": {"search_with": "Brave"}}, {**KEYS, "BRAVE_API_KEY": "refused", "TAVILY_API_KEY": ""}, [["search", {"q": "tea"}], ["search", {"q": "nothing"}]]),
+    **{f"web-looks-{s}": (web(looks=f"talk-scout-{s}"), KEYS, [["research", {"task": "who won the tea contest", "about": "who won? " * n}], SAID]) for n, s in enumerate(("tea", "quick", "words", "lost", "blocked", "tools", "long", "bored"))},
+    "web-looks-broken": (web(looks="missing"), KEYS, [["research", {"task": "x"}], SAID]),
+    "web-wanders": (web(looks="talk-scout-free"), KEYS, [["wander", {"name": "Zo\u00e9", "text": "You like tea. " * 200, "lately": [f"thing {i}" for i in range(12)]}], ["wander", {"name": "Z", "text": "", "lately": []}]]),
+    "web-free": (web(looks="talk-scout-free"), KEYS, [["free", {"persona": "zoe"}], SAID, ["free", {"persona": "zoe"}], ["free", {"persona": "default"}], SAID]),
+    "web-free-bored": (web(looks="talk-scout-bored"), KEYS, [["free", {"persona": "max"}], SAID]),
+    "web-answers": (web(), KEYS, [ask("no need"), SAID, ask("ask:LOOKUP: tea then:it is a drink"), SAID, ask("ask:LOOKUP: tea then:LOOKUP: more last:all right"), ask("ask:LOOKUP: tea then:hm\nLOOKUP: more"), ask("ask:LOOKUP: tea then:LOOKUP: x last:LOOKUP: y"), SAID]),
+    "web-answers-nothing": (web(looks="talk-scout-lost"), KEYS, [ask("ask:LOOKUP: tea then:no idea"), SAID]),
+    "web-answers-few": (web(per_hour=1, share_links=False), KEYS, [ask("ask:LOOKUP: tea then:it is a drink"), ask("ask:LOOKUP: tea then:can't now", who="Max"), SAID]),
+    "web-answers-off": (web(enabled=False), KEYS, [ask("ask:LOOKUP: tea then:no")]),
+    "web-answers-never": (web(per_hour=0), KEYS, [ask("ask:LOOKUP: tea then:no")]),
+    "web-answers-tool": ({"groq_models": ["talk-browses"], "models": {"web": [m("talk-scout-quick")]}}, KEYS, [ask("hi")]),
+    "web-links": (web(), KEYS, [["enrich", {"text": t}] for t in ("look https://tea.web.example/pot", "again https://tea.web.example/pot and https://shut.web.example/never", "https://text.web.example/thin", "https://down.web.example/ https://nowhere.site.example/x", "https://text.web.example/empty", "none here", "https://a.example/x.png")] + [SAID]),
+    "web-links-unread": ({**web(), "groq_small_model": "missing", "models": {"replies": [m("missing")]}}, KEYS, [["enrich", {"text": "https://tea.web.example/pot"}], SAID, ["enrich", {"text": "https://tea.web.example/pot"}]]),
+    "web-links-off": (web(links=False), KEYS, [["enrich", {"text": "https://tea.web.example/pot"}]]),
+    "talks-web": (web(), KEYS, [speak(), to("ask:hey", **ON), to("ask:LOOKUP: tea then:a drink", **ON), to("read https://tea.web.example/pot ask:round", **ON), to("ask:LOOKUP: it then:a picture", picture=picture(), **ON), to("ask:LOOKUP: tea then:x")]),
+    "talks-web-free": (web(looks="talk-scout-free"), KEYS, [["free", {"persona": "zoe"}], speak("tiktok_1"), to("ask:hey", "tiktok", "tt_two-x", **ON), to("ask:hey", "tiktok", "tt_two-x")]),
+    "talks-web-free-off": (web(looks="talk-scout-free", share_links=False, free_time=False), KEYS, [["free", {"persona": "zoe"}], speak("tiktok_1"), to("ask:hey", "tiktok", "tt_two-x", **ON)]),
+    "sees-searches": ({}, KEYS, [["search", {"q": q}] for q in ("tea", "nothing", "robot", "tea")]),
+    "sees-looks": (web(looks="talk-scout-sees"), KEYS, [["research", {"task": "what is a pot"}], SAID]),
+    "sees-tools": (web(looks="talk-scout-tools"), KEYS, [["research", {"task": "what is a pot"}]]),
+    "sees-blocked": (web(looks="talk-scout-blocked"), KEYS, [["research", {"task": "what is a pot"}]]),
+    "sees-blind": ({**web(looks="talk-scout-sees"), "groq_image_model": "missing"}, KEYS, [["research", {"task": "what is a pot"}], SAID]),
+    "sees-links": (web(), KEYS, [["enrich", {"text": t}] for t in ("https://text.web.example/thin", "https://down.web.example/", "https://shut.web.example/never", "https://tea.web.example/", "https://inside.site.example/")]),
+    "sees-free": (web(looks="talk-scout-free"), KEYS, [["free", {"persona": "zoe"}], SAID]),
+}
+
+
 # Settings under bot: (and others under "+"), keys, and what is asked for, one after another.
 STORIES = {
     "plain": ({"groq_models": ["talk-a", "talk-b"], "max_reply_tokens": 200}, KEYS, [HI, LONG, ["reply", {"prompt": "hi", "instructions": "", "max_tokens": 1500}]]),
@@ -210,6 +292,7 @@ STORIES = {
     "pictures": ({"groq_models": ["talk-a"], "groq_image_model": "talk-eyes"}, KEYS, pictures()),
     "pictures-elsewhere": ({"groq_models": ["talk-a"], "models": {"vision": [m("talk-eyes")]}}, KEYS, pictures()),
     **SPEAKING,
+    **WEBS,
     "pictures-blind": ({"groq_models": ["talk-a"], "groq_image_model": "missing"}, KEYS, pictures()),
 }
 
@@ -224,12 +307,18 @@ class Half:
         self.web = Internet()
         self.folder = folder
         env = environment(folder, self.web.at)
+        if not WINDOWS:
+            # The web's own Chrome, where a story has one: only what its Node says of it.
+            (folder.parent / folder.name[0]).mkdir()
+            programs(folder.parent / folder.name[0], ["node"])
+            env["PATH"] = f"{folder.parent / folder.name[0] / 'programs'}:{env['PATH']}"
         subprocess.run([sys.executable, "-c", f"import sys; sys.path[:0] = [{str(HERE)!r}, {str(HERE.parent.parent)!r}]; import cases; cases.make_data()"], env=env, check=True, stdout=subprocess.DEVNULL)
         self.log = open(folder.parent / f"{folder.name}.log", "w+b")
         self.p = subprocess.Popen(cmd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, cwd=HERE.parent.parent)
 
     def ask(self, what, a):
         self.web.asked.clear()
+        self.free = what == "free"
         self.web.hold = a.get("n", 0) if what == "together" else 0
         self.p.stdin.write((json.dumps([what, a]) + "\n").encode())
         self.p.stdin.flush()
@@ -248,7 +337,11 @@ class Half:
             # Which of Groq's keys is next: Python goes round them, Rust leaves the one that ran out for last.
             if a["who"].get("authorization") == "Bearer groq-two":
                 a["who"]["authorization"] = "Bearer groq-one"
-            a = json.loads(json.dumps(a).replace(json.dumps(HONEST)[1:-1], ""))
+            # What time it is goes on, and on Windows only one of the two goes by the made-up zone.
+            a = json.loads(re.sub(r"\w+day \d\d \w+ 20\d\d, \d\d:\d\d" if WINDOWS else r"(?<=20\d\d, \d\d):\d\d", "*", json.dumps(a).replace(json.dumps(HONEST)[1:-1], "")))
+            # A picture of the page while nobody watches is taken by one of them only.
+            if a["ask"].endswith("chrome.example/shot") and self.free:
+                continue
             if together or not asked or asked[-1] != a:
                 asked.append(a)
         return json.loads(line), asked
@@ -266,11 +359,17 @@ class Half:
             for rows in kept[1:1 + len(TABLES)]:
                 rows[:] = [r[:3] for r in rows]
             told = [(f.name, [(x["cmd"], x["payload"]) for x in json.loads(f.read_text(encoding="utf-8"))]) for f in sorted((self.folder / "ipc").glob("commands*"))]
-            return used, left, kept, told
+            resting = self.folder / "web" / "google.json"
+            return used, left, kept, told, {**json.loads(resting.read_text()), "until": 0} if resting.is_file() else None
         finally:
             c.close()
 
-    def forget(self):
+    def forget(self, sees):
+        """`sees`: there is a browser in this one."""
+        packages = self.folder / "snapchat" / "node_modules" / "puppeteer-extra"
+        packages.mkdir(parents=True, exist_ok=True) if sees else shutil.rmtree(packages, ignore_errors=True)
+        for f in (self.folder / "web" / "google.json", *(self.folder / "config" / "personas").glob("*/web_journal.json")):
+            f.unlink(missing_ok=True)
         c = sqlite3.connect(self.folder / "config" / "bot_data.db", timeout=15)
         c.executescript("DELETE FROM model_usage; DELETE FROM model_limits;")
         c.close()
@@ -297,7 +396,7 @@ def tell(stories) -> int:
         for name, (bot, env, steps) in stories.items():
             bad = 0
             for h in halves:
-                h.forget()
+                h.forget(name.startswith("sees-"))
                 h.ask("new", {"config": {"bot": {k: v for k, v in bot.items() if k != "+"}, "notifications": {"error_webhook": ""}, **bot.get("+", {})}, "env": env})
             for h in halves:
                 h.told(False)
@@ -353,7 +452,8 @@ def honest() -> int:
 
 
 def main():
-    stories = [(k, v) for k, v in STORIES.items() if not only or k in only]
+    # The made-up programs are scripts, which only the others can start.
+    stories = [(k, v) for k, v in STORIES.items() if (not only or k in only) and not (WINDOWS and k.startswith("sees-"))]
     lanes = min(4, len(stories))
     with ThreadPoolExecutor(lanes) as pool:
         wrong = sum(pool.map(tell, (dict(stories[i::lanes]) for i in range(lanes))))

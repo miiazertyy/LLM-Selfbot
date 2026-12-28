@@ -70,8 +70,16 @@ if _near:
     # The browsers in this computer's own folders are not the made-up one's.
     from app.web.routes import system_routes  # noqa: E402
     system_routes._BROWSER_CANDIDATES = {}
-from app.utils.web import freetime  # noqa: E402
+from app.utils.web import agent, freetime  # noqa: E402
 freetime.loop = _nothing
+
+
+class _Then(datetime.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fromtimestamp(time.time(), tz)
+
+agent.datetime = freetime.datetime = _Then
 # What the Rust half in front of this one shares with it.
 server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
 from app.web.supervisor import Supervisor  # noqa: E402
@@ -134,4 +142,5 @@ async def heard(scope, receive, send):
         print("asked:", scope["method"], scope["path"], flush=True)
     await app(scope, receive, send)
 
-uvicorn.run(heard, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning")
+# uvloop looks names up in a way of its own, past elsewhere.py.
+uvicorn.run(heard, host="127.0.0.1", port=int(sys.argv[1]), log_level="warning", loop="asyncio")

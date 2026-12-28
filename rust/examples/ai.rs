@@ -1,8 +1,8 @@
 //! For tests/contract/ai_check.py: a JSON line in is something to do with a model, a line out is what came of it.
 use base64::{Engine as _, prelude::BASE64_STANDARD};
-use llmselfbot::{accounts, ai::{Ai, Fail, For}, engine::{self, Engine, Message, With}, logs::Logs, minecraft, paths::Paths, providers, py, sound::Sound, speech};
+use llmselfbot::{accounts, ai::{Ai, Fail, For}, engine::{self, Engine, Message, With}, logs::Logs, minecraft, online::{self, Online, agent, guard, journal, links, lookup, page}, paths::Paths, providers, py, sound::Sound, speech};
 use serde_json::{Map, Value, json};
-use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::Arc};
+use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::{Arc, Mutex}};
 
 const F: For = For { job: "replies", persona: "", account: "discord-1", chat: "", hurry: false, first: None, turn: 0 };
 
@@ -15,18 +15,81 @@ async fn message(e: &Arc<Engine>, a: &Value) -> Value {
     let (s, x) = (|k: &str| a[k].as_str().unwrap_or("").to_string(), &a["extra"]);
     let (t, on) = (|k: &str| x[k].as_str().unwrap_or("").to_string(), |k: &str| x[k] == true);
     let (who, channel) = (s("who"), s("channel"));
+    let looked = Arc::new(Mutex::new(Vec::<String>::new()));
+    let hears = looked.clone();
     let with = With {
         persona: x["instructions"].as_str().map(String::from), context: t("context"), language: t("language"), tapbacks: providers::strings(&x["tapbacks"]), effects: on("effects"), acts: on("can_act"),
-        no_pictures: on("no_pictures"), no_memory: on("no_memory"), no_stats: on("no_stats"), hurry: false, account: x["account"].as_i64(),
+        no_pictures: on("no_pictures"), no_memory: on("no_memory"), no_stats: on("no_stats"), hurry: on("hurry"), no_web: x["no_web"] != false, looking: Some(Arc::new(move |t: &str| hears.lock().unwrap().push(t.to_string()))), account: x["account"].as_i64(),
     };
     let m = Message { on: accounts::platform(&s("on")).unwrap(), who: who.clone(), name: s("name"), channel: channel.clone(), text: s("text"), picture: a["picture"].as_str().map(String::from), private: a["private"] != false, waited: a["waited"].as_f64().unwrap_or(0.0), with };
     let out = e.answer(&m).await;
     e.settle().await;
     let sent = out.map(|r| json!([r.text, r.react, r.effect, r.picture.map(|p| p.file_name().unwrap().to_string_lossy().into_owned())]));
-    json!([sent, e.talk(&who, &channel), e.waits(&who, &channel)])
+    json!([sent, e.talk(&who, &channel), e.waits(&who, &channel), *looked.lock().unwrap()])
 }
 
-async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
+fn as_page(p: page::Page) -> Value { json!([p.url, p.title, p.site, p.about, p.text, p.links.iter().map(|l| json!({ "text": l.text, "url": l.url })).collect::<Value>(), p.error, p.blocked]) }
+fn from(s: &agent::Source) -> Value { json!({ "title": s.title, "url": s.url, "site": s.site }) }
+
+/// The web (online/). None: it is something else that is asked.
+async fn look(o: &Arc<Online>, what: &str, a: &Value) -> Result<Option<Value>, Fail> {
+    let s = |k: &str| a[k].as_str().unwrap_or("");
+    let texts = || a["all"].as_array().unwrap().iter().map(|t| t.as_str().unwrap());
+    let set = online::set(&llmselfbot::config::scoped(&o.ai.paths, s("persona")).unwrap_or_else(|_| panic!()).1);
+    let quiet = |_: &str| {};
+    Ok(Some(match what {
+        "goes" => { let mut out = Vec::new(); for t in texts() { out.push(guard::check(t).await.err()) } json!(out) }
+        "page" => as_page(page::fetch(s("url")).await),
+        "read" => texts().map(|t| as_page(page::read(t, s("url")))).collect(),
+        "actions" => texts().map(agent::action).collect(),
+        "marks" => texts().map(|t| json!([lookup::wanted(t), lookup::without(t), links::in_text(t)])).collect(),
+        "enrich" => if set.links { o.read_links(&F, s("text")).await } else { s("text").into() }.into(),
+        "free" => {
+            let kept = o.browse(s("persona")).await;
+            let now = o.now().unwrap_or_else(|_| panic!()).0;
+            let kept = match kept { Ok(saw) => saw.iter().map(|(s, note)| { let mut v = from(s); v["note"] = note.as_str().into(); v }).collect(), Err(why) => Value::from(why) };
+            json!([kept, now["steps"], now["busy"], journal::all(&o.ai.paths, s("persona")).into_iter().map(|mut e| { e["ts"] = 0.into(); e }).collect::<Value>()])
+        }
+        "answer" => {
+            let looked = Mutex::new(Vec::new());
+            let looking = |t: &str| looked.lock().unwrap().push(t.to_string());
+            let ask = |more: String| Box::pin(async move { o.ai.reply(&F, &format!("be nice{more}"), &[json!({ "role": "user", "content": s("about") })], None).await }) as _;
+            let said = o.reply(&F, &set, lookup::Whom { name: s("who"), talk: s("talk"), about: s("about"), looking: &looking }, &ask).await?;
+            json!([said, *looked.lock().unwrap()])
+        }
+        "search" | "research" | "wander" => {
+            let tab = o.browser_tab().await;
+            let out = match what {
+                "search" => {
+                    let (all, who) = o.search(a["with"].as_str().unwrap_or(&set.with), s("q"), a["n"].as_u64().unwrap_or(6) as usize, tab.as_ref()).await;
+                    json!([all.iter().map(|r| json!([r.title, r.url, r.about])).collect::<Value>(), who])
+                }
+                "research" => { let f = o.research(&F, &set.with, s("task"), s("about"), tab.as_ref(), &quiet).await; json!([f.answer, f.sources.iter().map(from).collect::<Value>(), f.steps]) }
+                _ => {
+                    let f = o.wander(&F, &set.with, agent::Who { name: s("name"), text: s("text"), lately: &providers::strings(&a["lately"]) }, tab.as_ref(), &quiet).await;
+                    json!([f.saw.iter().map(|(s, note)| { let mut v = from(s); v["note"] = note.as_str().into(); v }).collect::<Value>(), f.steps, f.sources.iter().map(from).collect::<Value>()])
+                }
+            };
+            if let Some(t) = tab { t.close().await }
+            out
+        }
+        _ => return Ok(None),
+    }))
+}
+
+/// What was said since the last time, by the lines on the Logs page.
+fn said(p: &Paths, from: &mut usize) -> Value {
+    let all = fs::read_to_string(p.data.join("logs").join("app.jsonl")).unwrap_or_default();
+    let lines: Vec<_> = all.lines().map(|l| py::text(&serde_json::from_str::<Value>(l).unwrap()["text"])).collect();
+    // How the models did is said in another way.
+    let new = lines[(*from).min(lines.len())..].iter().filter(|l| !l.contains("AI error: ") && !l.contains("Model fallback: ")).map(|l| if l.starts_with('\u{2699}') || l.starts_with("Thinking") { l.clone() } else { format!("\u{2699} {l}") }).collect();
+    *from = lines.len();
+    new
+}
+
+async fn act(o: &Arc<Online>, what: &str, a: &Value) -> Result<Value, Fail> {
+    if let Some(out) = look(o, what, a).await? { return Ok(out) }
+    let ai = &o.ai;
     let s = |k: &str| a[k].as_str().unwrap_or("");
     let list = if a["history"].is_array() { talk(&a["history"]) } else { vec![json!({ "role": "user", "content": a["prompt"] })] };
     Ok(match what {
@@ -89,7 +152,9 @@ fn main() -> ExitCode {
     if std::env::args().nth(1).as_deref() == Some("--voice") { return llmselfbot::voice::run() }
     let p = Paths::find();
     let mut ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
-    let mut engine = Arc::new(Engine::new(p.clone(), ai.clone(), "discord_1"));
+    let mut online = Arc::new(Online::new(ai.clone()));
+    let mut engine = Arc::new(Engine::new(online.clone(), "discord_1"));
+    let mut read = 0;
     let run = tokio::runtime::Builder::new_multi_thread().enable_all().worker_threads(2).build().unwrap();
     for line in std::io::stdin().lock().lines() {
         let v: Value = serde_json::from_str(&line.unwrap()).unwrap();
@@ -100,9 +165,13 @@ fn main() -> ExitCode {
             providers::rested();
             speech::forget();
             ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
+            online = Arc::new(Online::new(ai.clone()));
+            said(&p, &mut read);
             Value::Null
+        } else if what == "said" {
+            json!({ "ok": said(&p, &mut read) })
         } else if what == "as" {
-            engine = Arc::new(Engine::new(p.clone(), ai.clone(), a["account"].as_str().unwrap()).lucky(a["luck"].as_array().unwrap().iter().filter_map(Value::as_f64).collect()));
+            engine = Arc::new(Engine::new(online.clone(), a["account"].as_str().unwrap()).lucky(a["luck"].as_array().unwrap().iter().filter_map(Value::as_f64).collect()));
             Value::Null
         } else if what == "message" {
             run.block_on(message(&engine, a))
@@ -114,7 +183,7 @@ fn main() -> ExitCode {
             let cfg = llmselfbot::config::scoped(&p, "").unwrap_or_else(|_| panic!()).1;
             a["all"].as_array().unwrap().iter().map(|t| { let t = t.as_str().unwrap(); json!([engine::refuses(&cfg, t), engine::wants_picture(t), engine::wants_video(t), engine::effect(t), minecraft::taken(t)]) }).collect()
         } else {
-            match run.block_on(act(&ai, what, a)) {
+            match run.block_on(act(&online, what, a)) {
                 Ok(v) => json!({ "ok": v }),
                 Err(e @ Fail::TooLarge { .. }) => json!({ "no": format!("too large: {}", e.no_room()) }),
                 Err(e) if e.limited() => json!({ "no": "limited" }),

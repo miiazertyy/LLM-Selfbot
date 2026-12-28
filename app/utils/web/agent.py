@@ -287,8 +287,8 @@ class _Run:
             return "You cannot see this page's pictures here: read its words instead."
         try:
             seen = await self.session.look(self.words)
-        except Exception as e:
-            return f"Could not look: {type(e).__name__}"
+        except Exception:
+            return "It could not be looked at."
         self._step("look", f"Looked at {self.page.site}")
         return f"On screen: {seen}" if seen else "Nothing could be made out on screen."
 

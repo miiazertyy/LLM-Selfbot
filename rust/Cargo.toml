@@ -26,6 +26,7 @@ axum = { version = "0.8.9", default-features = false, features = ["http1", "toki
 base64 = "0.22"
 brotli = { version = "9.1", default-features = false, features = ["std"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+encoding_rs = "0.8" # the pages that are not UTF-8
 flate2 = "1.1"
 getrandom = "0.3"
 heifer = { version = "1.11", default-features = false, features = ["avif", "heic"] } # what an iPhone keeps its photos as

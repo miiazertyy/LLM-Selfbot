@@ -1,8 +1,11 @@
-"""Sends what the SDKs of the models ask to contract.py's made-up internet, for panel.py and ai_python.py."""
+"""Sends what the SDKs of the models ask to contract.py's made-up internet, for panel.py and ai_python.py, and the pages it reads."""
+import ipaddress
 import os
+import socket
 
 import anyio
 import httpx
+import requests.adapters
 
 WEB = os.environ["LLMSELFBOT_WEB_AT"]
 _send = httpx.AsyncHTTPTransport.handle_async_request
@@ -17,6 +20,37 @@ async def _there(self, request):
         request.url = real
 
 httpx.AsyncHTTPTransport.handle_async_request = _there
+_page = requests.adapters.HTTPAdapter.send
+
+
+def _read(self, request, **more):
+    real = request.url
+    if real.startswith("https://"):
+        request.url = f"{WEB}/{real[8:]}"
+    try:
+        return _page(self, request, **more)
+    finally:
+        request.url = real
+
+requests.adapters.HTTPAdapter.send = _read
+_look_up = socket.getaddrinfo
+
+
+def _found(host, port, *a, **k):
+    """Where a name is, as rust/src/http.rs has it in a test."""
+    name = host.decode() if isinstance(host, bytes) else host or "localhost"
+    try:
+        ipaddress.ip_address(name)
+        return _look_up(host, port, *a, **k)
+    except ValueError:
+        if name == "localhost":
+            return _look_up(host, port, *a, **k)
+    where = {"nowhere": [], "inside": ["10.0.0.7"], "half": ["93.184.216.34", "192.168.1.1"]}.get(name.split(".")[0], ["93.184.216.34"])
+    if not where:
+        raise socket.gaierror(socket.EAI_NONAME, "not known")
+    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (w, port or 0)) for w in where]
+
+socket.getaddrinfo = _found
 
 
 async def _now(_seconds):

@@ -19,9 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 _tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 TMP = Path(_tmp.name)
-# A place where the clocks change, and are not UTC's.
-os.environ.update(LLMSELFBOT_DATA_DIR=_tmp.name, TZ="EST5EDT,M3.2.0,M11.1.0")
+os.environ["LLMSELFBOT_DATA_DIR"] = _tmp.name
+# A place where the clocks change, and are not UTC's. Windows has only the one it is set to: Python would go by this there, and Rust not.
 if hasattr(time, "tzset"):
+    os.environ["TZ"] = "EST5EDT,M3.2.0,M11.1.0"
     time.tzset()
 (TMP / "config").mkdir()
 (TMP / "config" / "config.yaml").write_text("bot:\n  reactions:\n    emojis: ['👍', '😭', '❤️', '🔥']\n", encoding="utf-8")

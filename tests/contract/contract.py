@@ -248,7 +248,7 @@ def files(data: Path, names, web: str = "\0") -> dict:
         # Made up on the spot.
         text = text and re.sub(r"(IMESSAGE_RELAY_\d+=)[\w-]{32}(?![\w-])", r"\1*", text).replace(web, "{WEB}")
         text = text and re.sub(r'"at": [\d.]+', '"at": "*"', text)
-        text = settled(text) if text and n.endswith("ai_changes.json") else text
+        text = settled(text) if text and n.endswith(("ai_changes.json", "web_journal.json")) else text
         # The two write YAML with their own line breaks and quotes: what it says is what counts.
         out[n] = yaml.safe_load(text) if text and n.endswith(".yaml") else text
         if n.endswith("persona.yaml") and out[n] and out[n].get("created"):

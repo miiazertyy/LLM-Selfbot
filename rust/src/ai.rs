@@ -183,7 +183,7 @@ impl Ai {
     /// After waiting on purpose: everyone gets asked again.
     pub fn rested(&self) { self.learnt().resting.clear(); providers::rested() }
 
-    pub fn logs(&self) -> &Logs { &self.logs }
+    pub fn logs(&self) -> &Arc<Logs> { &self.logs }
 
     /// Until everything that was asked is counted, before the end.
     pub async fn settle(&self) {

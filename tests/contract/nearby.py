@@ -49,6 +49,8 @@ FILES = {
              "song": {"streams": [{"codec_type": "video", "disposition": {"attached_pic": 1}}, {"codec_type": "audio"}], "format": {"duration": "200"}},
              "timeless": {"streams": [{"codec_type": "video", "duration": "N/A"}], "format": {"duration": "x"}},
              "unseen": {"streams": [{"codec_type": "video"}], "format": {"duration": "0.04", "is": "never"}}}.items()},
+         "journal": json.dumps([{"ts": 1799980000, "title": "An old one", "url": "https://a.example/", "site": "a.example", "note": "meh"}, {"ts": 1799990000.5, "title": "\u00c9t\u00e9", "url": "https://b.example/", "site": "b.example", "note": "so warm"},
+                                {"ts": "1799985000", "url": "https://c.example/", "more": [1]}, {"ts": 5, "title": "no link"}, "x"], ensure_ascii=False).encode(),
          # Nobody's account, and half of what the control bot needs.
          "nobody": b"TELEGRAM_BOT_TOKEN=123:made-up-token\n", "owner": b"TELEGRAM_OWNER_ID=55\nMINECRAFT_USERNAME_1=made_up\nIMESSAGE_SERVER_1=phone\nIMESSAGE_SERVER_2=http://192.168.1.5:1234\nINSTAGRAM_USERNAME_1=made.up\nOPENAI_API_KEY_1=sk-made-up-key-0001\n",
          "phones": b"IMESSAGE_SERVER_1= Phone \nMINECRAFT_USERNAME_1=made_up\nTELEGRAM_BOT_TOKEN=123:made-up-token\nTELEGRAM_OWNER_ID=me\nSNAP_USERNAME=made.up\nTIKTOK_USERNAME_1=made.up\n",

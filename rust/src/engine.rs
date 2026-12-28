@@ -1,6 +1,6 @@
 //! A message in, what to say to it out (app/core/engine.py): how the persona is, what it knows of whoever wrote and what was said
 //! before. Every platform hands over its messages the same way, and sends what comes back its own way.
-use crate::{accounts::Platform, ai::{Ai, For}, config::get, db::{self, Db}, dice::Dice, gallery, hours, manner::{self, Mood, folded}, memory, minecraft, paths::Paths, personas::{self, DEFAULT}, py};
+use crate::{accounts::Platform, ai::{Ai, For}, config::get, db::{self, Db}, dice::Dice, gallery, hours, manner::{self, Mood, folded}, memory, minecraft, online::{self, Online, journal, lookup::Whom}, paths::Paths, personas::{self, DEFAULT}, pictures::SEEN, py};
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
 use std::{collections::HashMap, path::PathBuf, sync::{Arc, LazyLock, Mutex}};
@@ -27,6 +27,9 @@ pub struct Message {
     pub with: With,
 }
 
+/// Hears what is being looked up online for a reply.
+pub type Looking = Arc<dyn Fn(&str) + Send + Sync>;
+
 /// What a platform has to say about a message.
 #[derive(Default)]
 pub struct With {
@@ -41,6 +44,10 @@ pub struct With {
     pub no_pictures: bool, pub no_memory: bool, pub no_stats: bool,
     /// The reply is no use later: a LIVE.
     pub hurry: bool,
+    /// Nothing is looked up for it, and no link read: it can't wait for that.
+    pub no_web: bool,
+    /// Told what is being looked up as that begins, and "" once it is over.
+    pub looking: Option<Looking>,
     pub account: Option<i64>,
 }
 
@@ -50,7 +57,7 @@ pub struct Reply { pub text: String, pub react: Option<String>, pub effect: Opti
 
 /// One account's side of all its conversations.
 pub struct Engine {
-    pub ai: Arc<Ai>, paths: Paths, account: String,
+    pub ai: Arc<Ai>, online: Arc<Online>, paths: Paths, account: String,
     talks: Mutex<Recent<Vec<Value>>>, speaks: Mutex<Recent<(String, u64)>>, sent: Mutex<Recent<PathBuf>>,
     pub mood: Mutex<Mood>, dice: Mutex<Dice>, after: Mutex<JoinSet<()>>,
 }
@@ -123,8 +130,8 @@ fn turn(who: &str, text: &str) -> Value { json!({ "role": who, "content": text }
 struct Known { persona: String, cfg: Arc<Value>, text: String, facts: Map<String, Value>, playing: String, picture: Option<(PathBuf, String, bool)> }
 
 impl Engine {
-    pub fn new(paths: Paths, ai: Arc<Ai>, account: &str) -> Self {
-        Engine { ai, paths, account: account.into(), talks: Mutex::default(), speaks: Mutex::default(), sent: Mutex::default(), mood: Mutex::default(), dice: Mutex::default(), after: Mutex::default() }
+    pub fn new(online: Arc<Online>, account: &str) -> Self {
+        Engine { paths: online.ai.paths.clone(), ai: online.ai.clone(), online, account: account.into(), talks: Mutex::default(), speaks: Mutex::default(), sent: Mutex::default(), mood: Mutex::default(), dice: Mutex::default(), after: Mutex::default() }
     }
     /// For a test: this is what comes up.
     pub fn lucky(self, rolls: Vec<f64>) -> Self { *lock(&self.dice) = Dice::told(rolls); self }
@@ -182,19 +189,28 @@ impl Engine {
             else { format!("\n\n[LANGUAGE: Reply in {named} only, whatever language they write in, in a casual tone and register.]") };
         how += &format!("\n\n[CURRENT TIME: It is currently {} in France (Paris time). Use this if someone asks what time or date it is, or if it's relevant.]", hours::in_paris());
         how += &self.late(bot, m.waited, &speaks);
-        // Asked seriously, it says what it is. This goes last, over everything above.
-        how += HONEST;
+        let web = (!m.with.no_web).then(|| online::set(cfg));
+        let text = match &web { Some(s) if s.links && !m.with.hurry && m.text.contains("http") => self.online.read_links(&f, &m.text).await, _ => m.text.clone() };
 
-        talk.push(turn("user", &m.text));
+        talk.push(turn("user", &text));
         talk.drain(..talk.len().saturating_sub(MOST));
         if talk.len() > LONG { talk = self.ai.shorten(&f, talk, &how).await }
         lock(&self.talks).at(&key, Vec::new).clone_from(&talk);
+        let failed = |e| self.say(&format!("[Engine] AI error for {}: {e}", m.name));
+        // It is looked at once, however often the reply is asked for: what is on it stays in the conversation.
+        let seen = match &m.picture { Some(url) => self.ai.see(&f, &text, url).await.map_err(failed).ok()?, None => None };
+        if let Some(seen) = &seen { talk.pop(); talk.push(turn("user", seen)); self.now(&key, |t| if t.last().is_some_and(|l| l["role"] == "user") { t.pop(); t.push(turn("user", seen)) }) }
 
-        let said = match &m.picture {
-            Some(url) => self.ai.reply_seeing(&f, &how, &m.text, url, &talk).await.map(|(said, seen)| { if let Some(seen) = seen { self.now(&key, |t| if t.last().is_some_and(|l| l["role"] == "user") { t.pop(); t.push(turn("user", &seen)) }) } said }),
-            None => self.ai.reply(&f, &how, &talk, None).await,
+        if let Some(s) = &web { how += &journal::told(&self.paths, &k.persona, s) }
+        // Asked seriously, it says what it is. This goes last, over everything above.
+        how += HONEST;
+        let seen = if seen.is_some() { SEEN } else { "" };
+        let ask = |more: String| { let (f, how, talk) = (&f, format!("{how}{more}{seen}"), &talk); Box::pin(async move { self.ai.reply(f, &how, talk, None).await }) as _ };
+        let said = match &web {
+            Some(s) => { let quiet = |_: &str| {}; self.online.reply(&f, s, Whom { name: &m.name, talk: &key, about: &text, looking: m.with.looking.as_deref().unwrap_or(&quiet) }, &ask).await }
+            None => ask(String::new()).await,
         };
-        let mut said = match said { Ok(said) => said, Err(e) => { self.say(&format!("[Engine] AI error for {}: {e}", m.name)); return None } };
+        let mut said = said.map_err(failed).ok()?;
         if refuses(cfg, &said) {
             // Not that, and not nothing either: someone who gets an odd message says something short.
             self.say(&format!("[Engine] Refusal from {}, sending a short reaction instead", m.name));
@@ -232,7 +248,7 @@ impl Engine {
         }
         if words.is_empty() { return None }
 
-        if !m.with.no_memory { self.learn(&k, m, &words) }
+        if !m.with.no_memory { self.learn(&k, m, &text, &words) }
         self.now(&key, |t| t.push(turn("assistant", &words)));
         if !m.with.no_stats { let (p, on, who, name, account) = (self.paths.clone(), m.on, m.who.clone(), m.name.clone(), m.with.account); lock(&self.after).spawn_blocking(move || db::answered(&p, on, &who, &name, account)); }
         out.picture = k.picture.map(|(path, ..)| path);
@@ -280,8 +296,8 @@ impl Engine {
     }
 
     /// What there is to remember of it, found out while the reply is on its way.
-    fn learn(self: &Arc<Self>, k: &Known, m: &Message, answered: &str) {
-        let (me, persona, who, said, answered, mut facts) = (self.clone(), k.persona.clone(), m.who.clone(), m.text.clone(), answered.to_string(), k.facts.clone());
+    fn learn(self: &Arc<Self>, k: &Known, m: &Message, said: &str, answered: &str) {
+        let (me, persona, who, said, answered, mut facts) = (self.clone(), k.persona.clone(), m.who.clone(), said.to_string(), answered.to_string(), k.facts.clone());
         let mut all = lock(&self.after);
         while all.try_join_next().is_some() {}
         all.spawn(async move {

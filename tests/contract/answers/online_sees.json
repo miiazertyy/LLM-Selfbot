@@ -1,0 +1,29 @@
+[
+ {
+  "ask": "GET /api/web/journal",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": "default",
+   "entries": [],
+   "free_time": true,
+   "sessions_per_day": 3,
+   "next_at": null,
+   "browser": {
+    "ready": true,
+    "why": "",
+    "running": false,
+    "resting": false
+   },
+   "busy": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": []
+ }
+]

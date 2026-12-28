@@ -6,6 +6,7 @@ import os
 import re
 import socket
 import sys
+import urllib.request
 from pathlib import Path
 
 ME = Path(sys.argv[0])
@@ -89,6 +90,13 @@ def main(args: list) -> int:
     elif ME.name in ("xdg-open", "open"):
         # A Mac is given the file itself, to have it selected.
         tell("opened", {"path": args[-1] if os.path.isdir(args[-1]) else os.path.dirname(args[-1])}).recv(100)
+    elif ME.name == "node" and args[0].endswith("webbrowser.js"):
+        # The web's own Chrome: what it is asked is asked of the made-up internet, and that is what it says.
+        for line in sys.stdin:
+            a = json.loads(line)
+            asked = urllib.request.Request(f"http://{WEB}/chrome.example/{a.pop('cmd')}", json.dumps({k: v for k, v in a.items() if k != "id"}).encode(), {"content-type": "application/json", "user-agent": "node"})
+            with urllib.request.urlopen(asked) as got:
+                print(json.dumps({"id": a["id"], **json.load(got)}), flush=True)
     elif ME.name == "node" and args[0] == "-e" and "puppeteer" in args[1]:
         # Where Puppeteer's browser is: what the folder it is asked in says.
         sys.stdout.write(Path("chrome.txt").read_text(encoding="utf-8").replace("{HERE}", os.getcwd()))

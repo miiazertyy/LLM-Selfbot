@@ -325,24 +325,22 @@ impl Ai {
     /// answer comes the message with the description in it, which is what the conversation is remembered by.
     pub async fn reply_seeing(&self, f: &For<'_>, instructions: &str, said: &str, url: &str, talk: &[Value]) -> Result<(String, Option<String>), Fail> {
         let user = |text: &str| json!({ "role": "user", "content": text });
-        let picture = match ready(url).await {
-            Ok(p) => p,
-            Err(why) => {
-                self.say(f, &format!("The picture could not be read ({why}), answering the words alone"));
-                let only = [user(said)];
-                return Ok((self.reply(f, instructions, if talk.is_empty() { &only } else { talk }, None).await?, None));
-            }
-        };
-        let ask = format!("Describe / Explain in detail this image sent by a Discord user to an AI who will be responding to the message '{said}' based on your output as the AI cannot see the image. So make sure to tell the AI any key details about the image that you think are important to include in the response, especially any text on screen that the AI should be aware of.");
-        let seen = match self.chat(&For { job: "vision", ..*f }, &[with_picture(&ask, &picture)], None, Map::new()).await {
-            Ok(s) => format!("{said} [Image of {}]", s.text),
-            Err(e) => { self.logs().add(f.account, &format!("AI image Error: {e}"), Some("error")); return Err(e) }
-        };
+        let Some(seen) = self.see(f, said, url).await? else { let only = [user(said)]; return Ok((self.reply(f, instructions, if talk.is_empty() { &only } else { talk }, None).await?, None)) };
         let mut all = talk.to_vec();
         if all.last().is_some_and(|m| m["role"] == "user") { all.pop(); }
         all.push(user(&seen));
         let instructions = if talk.is_empty() { instructions.into() } else { format!("{instructions}{SEEN}") };
         Ok((self.reply(f, &instructions, &all, None).await?, Some(seen)))
+    }
+
+    /// A message with what is on its picture written into it. None: it could not be read.
+    pub async fn see(&self, f: &For<'_>, said: &str, url: &str) -> Result<Option<String>, Fail> {
+        let picture = match ready(url).await { Ok(p) => p, Err(why) => { self.say(f, &format!("The picture could not be read ({why}), answering the words alone")); return Ok(None) } };
+        let ask = format!("Describe / Explain in detail this image sent by a Discord user to an AI who will be responding to the message '{said}' based on your output as the AI cannot see the image. So make sure to tell the AI any key details about the image that you think are important to include in the response, especially any text on screen that the AI should be aware of.");
+        match self.chat(&For { job: "vision", ..*f }, &[with_picture(&ask, &picture)], None, Map::new()).await {
+            Ok(s) => Ok(Some(format!("{said} [Image of {}]", s.text))),
+            Err(e) => { self.logs().add(f.account, &format!("AI image Error: {e}"), Some("error")); Err(e) }
+        }
     }
 
     /// The same by the model that looks at it, in one go: for a call, where two is a wait everyone hears.

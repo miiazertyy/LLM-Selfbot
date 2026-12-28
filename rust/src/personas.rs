@@ -23,7 +23,7 @@ fn valid(id: &str) -> bool {
     matches!(b.len(), 1..=32) && b[0] != b'-' && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
 }
 
-fn folder(p: &Paths, id: &str) -> PathBuf { p.config("personas").join(id) }
+pub fn folder(p: &Paths, id: &str) -> PathBuf { p.config("personas").join(id) }
 fn text_path(p: &Paths, id: &str) -> PathBuf { if id == DEFAULT { p.config("instructions.txt") } else { folder(p, id).join("instructions.txt") } }
 pub fn pictures(p: &Paths, id: &str) -> PathBuf { if id == DEFAULT { p.config("pictures") } else { folder(p, id).join("pictures") } }
 pub fn avatar(p: &Paths, id: &str) -> PathBuf { folder(p, id).join("avatar.jpg") }

@@ -148,7 +148,10 @@ class _Reader(HTMLParser):
         href = link["href"].strip()
         if not href or href.startswith(("#", "javascript:", "mailto:", "tel:", "data:")):
             return
-        url = urljoin(self.base, href)
+        try:
+            url = urljoin(self.base, href)
+        except ValueError:
+            return                    # not a link ("http://[x"): the rest of the page is still there to read
         if not url.startswith(("http://", "https://")):
             return
         text = " ".join("".join(link["text"]).split()) or link["label"].strip()

@@ -20,7 +20,7 @@ fn json_in(text: &str) -> Value { serde_json::from_str(text.replace("```json", "
 fn size(length: &str) -> (&'static str, i64) { match length { "short" => ("two points", 200), "detailed" => ("five or six points", 600), _ => ("three or four points", 380) } }
 
 impl Ai {
-    async fn small(&self, f: &For<'_>, system: &str, ask: &str, most: i64, temperature: f64) -> Result<String, Fail> {
+    pub(crate) async fn small(&self, f: &For<'_>, system: &str, ask: &str, most: i64, temperature: f64) -> Result<String, Fail> {
         let m = [json!({ "role": "system", "content": system }), json!({ "role": "user", "content": ask })];
         Ok(self.chat(&For { job: "small", ..*f }, &m, Some(most), Map::from_iter([("temperature".into(), temperature.into())])).await?.text)
     }

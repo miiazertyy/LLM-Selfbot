@@ -12,7 +12,9 @@ import struct
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl
 
+import pages
 from nearby import Nearby
 
 # The headers that say who is asking. The rest is up to whatever writes the request.
@@ -100,13 +102,16 @@ class Internet:
                 if web.near and host in ("_up", "_opened", "_create", "_ran"):
                     return self.program(host, json.loads(body))
                 kind = self.headers.get("content-type") or ""
-                sent = form(body) if "multipart" in kind else {"sound": len(body)} if kind.startswith("audio/") else json.loads(body) if body else None
+                sent = form(body) if "multipart" in kind else dict(parse_qsl(body.decode())) if "urlencoded" in kind else {"sound": len(body)} if kind.startswith("audio/") else json.loads(body) if body else None
+                a_page = pages.is_page(host)
                 with web._lock:
-                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in WHO if self.headers.get(h)}, **({"sent": sent} if sent else {})})
+                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in (pages.who(host) if a_page else WHO) if self.headers.get(h)}, **({"sent": sent} if sent else {})})
+                    if a_page:
+                        web.asked[-1]["time"] = sum(a["ask"] == web.asked[-1]["ask"] for a in web.asked)
                 until = time.monotonic() + 5
                 while len(web.asked) < web.hold and time.monotonic() < until:
                     time.sleep(0.002)
-                got = web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
+                got = web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
                     # Hung up on, with no answer at all.
@@ -203,6 +208,8 @@ class Internet:
             # One that is right, not one, too big, and no answer.
             return {"stickers/1.json": (200, {"v": "5.5", "layers": []}, {}), "stickers/3.json": (200, "<html>", {}),
                     "stickers/4.json": (200, "[" + " " * 2_000_000 + "]", {}), "stickers/5.json": None}.get(path, (404, "", {}))
+        if host == "chrome.example":
+            return 200, pages.chrome(path, sent or {}), {}
         more = HEADERS.get(host, {})
         # What stands in front of several of them turns this name away before it looks at the key.
         if agent.startswith("Python-urllib") or not agent:
@@ -356,7 +363,7 @@ Your hobbies and interests: football, rap. Call me on +33 6 12 34 56 78 or sam@e
 SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
-        ("like a short caption", "<think>a house</think>**The photo shows** a *red* house, `é`\n\n## Details\n- by the sea\n2. it says \"Open\"\n"),
+        ("web pages for a friend", " It is about tea,\n and pots. "), ("like a short caption", "<think>a house</think>**The photo shows** a *red* house, `é`\n\n## Details\n- by the sea\n2. it says \"Open\"\n"),
         ("photo filter", 'Sure!\n```json\n{"look": "Golden Hour"}\n``` Enjoy'), ("Long one", "```markdown\n# Me\n\n- one\n```"))
 
 
@@ -413,6 +420,10 @@ def talk(how: str, sent: dict, more: dict):
     if how == "browses":
         return 400, {"error": {"message": "Tool choice is none, but model called a tool", "code": "tool_use_failed", "failed_generation": '{"name": "browser.search", "arguments": {"q": "it\'s"}}'}}, more
     said = next((said for word, said in SAYS if word in told), f"{how} says hi")
+    if how.startswith("scout-"):
+        said = pages.scout(how[6:], sent)
+    if how == "asker":
+        said = pages.asker(sent)
     if how == "parrot":
         # Whatever comes after "say:" in the last thing said to it.
         said = str(sent["messages"][-1]["content"]).partition("say:")[2].partition(" [Image of ")[0] or said

@@ -13,8 +13,9 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-os.environ["TZ"] = "EST5EDT,M3.2.0,M11.1.0"
+# Windows has only the zone it is set to: Python would go by this there, and Rust not.
 if hasattr(time, "tzset"):
+    os.environ["TZ"] = "EST5EDT,M3.2.0,M11.1.0"
     time.tzset()
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from app.utils import behavior, helpers, humanize, languages, mood, split_response, stealth  # noqa: E402
