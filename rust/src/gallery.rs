@@ -2,10 +2,10 @@
 //! taking them away. A file's name moves up when one before it goes, so everything goes by an id made from the file itself.
 use crate::{clock, db::{self, open}, http, logs::Logs, paths::{Paths, write_whole}, personas, pictures::{self, jpeg, shrink}, py, reply::{Answer, No, Part, answer, file, no}, videos};
 use axum::response::Response;
-use image::{AnimationDecoder, DynamicImage, codecs::{gif::GifDecoder, webp::WebPDecoder}, imageops::FilterType};
+use image::DynamicImage;
 use serde_json::{Value, json};
 use sha1::{Digest, Sha1};
-use std::{collections::HashMap, fs::{self, Metadata}, io::{self, BufReader}, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex, MutexGuard, atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed}}, thread, time::{Duration, SystemTime}};
+use std::{collections::{HashMap, HashSet}, fs::{self, Metadata}, io::{self, BufReader}, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex, MutexGuard, atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed}}, thread, time::{Duration, SystemTime}};
 use tokio::{sync::Semaphore, task::spawn_blocking};
 
 const KINDS: [&str; 6] = ["jpg", "jpeg", "png", "gif", "webp", "mp4"];
@@ -13,14 +13,14 @@ const KINDS: [&str; 6] = ["jpg", "jpeg", "png", "gif", "webp", "mp4"];
 const WIDTHS: [u32; 6] = [96, 160, 240, 360, 480, 640];
 
 /// How many pictures are worked on at once: a page asks for a hundred small copies in one go, and a game has the rest.
-static WORK: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(hands()));
+pub static WORK: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(hands()));
 fn hands() -> usize { thread::available_parallelism().map_or(1, |n| (n.get() / 2).clamp(1, 4)) }
 
-fn ending(f: &str) -> String { Path::new(f).extension().unwrap_or_default().to_string_lossy().to_lowercase() }
-fn stem(f: &str) -> &str { Path::new(f).file_stem().and_then(|s| s.to_str()).unwrap_or("") }
+pub fn ending(f: &str) -> String { Path::new(f).extension().unwrap_or_default().to_string_lossy().to_lowercase() }
+pub fn stem(f: &str) -> &str { Path::new(f).file_stem().and_then(|s| s.to_str()).unwrap_or("") }
 pub fn is_video(f: &str) -> bool { ending(f) == "mp4" }
 fn numbered(f: &str) -> Option<u32> { stem(f).strip_prefix("IMG_").filter(|n| n.bytes().all(|c| c.is_ascii_digit())).and_then(|n| n.parse().ok()) }
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
+pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
 
 /// The persona a picture route works as: Default when the page names none.
 pub fn whose(p: &Paths, id: &str) -> Result<String, No> {
@@ -37,7 +37,7 @@ fn names(folder: &Path) -> Vec<String> {
 
 /// A picture's id: which file it is on the disk, when it was written and its size, none of which renaming changes. Python
 /// makes the same one.
-fn id(path: &Path, m: &Metadata) -> String {
+pub fn id(path: &Path, m: &Metadata) -> String {
     #[cfg(unix)]
     let (file, at) = { use std::os::unix::fs::MetadataExt; let _ = path; (m.ino() as u128, m.mtime() as i128 * 1_000_000_000 + m.mtime_nsec() as i128) };
     #[cfg(windows)]
@@ -71,13 +71,16 @@ fn by_id(folder: &Path, again: bool) -> Ids {
     all
 }
 
+/// The first number that is free.
+pub fn next(folder: &Path) -> u32 { let used: HashSet<_> = names(folder).iter().filter_map(|n| numbered(n)).collect(); (1..).find(|n| !used.contains(n)).unwrap_or(1) }
+
 /// The file a request means: the one with this id, whatever it is called by now, or by its name when it has no id.
-fn find(folder: &Path, name: &str, id: &str) -> Option<String> {
+pub fn find(folder: &Path, name: &str, id: &str) -> Option<String> {
     // The folder can change within one tick of its clock: then it is looked at again.
     if !id.is_empty() { return by_id(folder, false).get(id).cloned().or_else(|| by_id(folder, true).get(id).cloned()) }
     (plain(name) && folder.join(name).is_file()).then(|| name.into())
 }
-fn plain(name: &str) -> bool { !name.is_empty() && Path::new(name).file_name().is_some_and(|n| n == name) }
+pub fn plain(name: &str) -> bool { !name.is_empty() && Path::new(name).file_name().is_some_and(|n| n == name) }
 
 /// What only the file itself can say: read once, and kept by its id.
 #[derive(Clone, Default)]
@@ -93,7 +96,7 @@ impl Look {
         let grey = shrink(&p, 9, 8).into_rgb8();
         let light = |x, y| { let [r, g, b] = grey.get_pixel(x, y).0.map(u32::from); r * 299 + g * 587 + b * 114 };
         let bits = (0..64).fold(0, |bits, i| bits << 1 | (light(i % 8, i / 8) > light(i % 8 + 1, i / 8)) as u64);
-        Some(Look { bits, shape, colour: p.resize_exact(1, 1, FilterType::Lanczos3).into_rgb8().get_pixel(0, 0).0 })
+        Some(Look { bits, shape, colour: shrink(&p, 1, 1).into_rgb8().get_pixel(0, 0).0 })
     }
     /// One picture, saved again smaller or as something else: that moves a few of them at most. A black one and a white one
     /// have the same bits.
@@ -105,17 +108,11 @@ impl Look {
 impl Facts {
     /// Without ffmpeg nobody here can read a video's length: that is asked again once there is one.
     fn read(p: &Paths, path: &Path) -> (Facts, bool) {
-        let kind = ending(&path.to_string_lossy());
-        if kind == "mp4" {
+        if is_video(&path.to_string_lossy()) {
             let seconds = videos::probe(p, path).map_or(0.0, |i| py::rounded(i.duration, 1));
             return (Facts { moving: true, seconds, look: None }, videos::tools(p).is_ok());
         }
-        let file = || Some(BufReader::new(fs::File::open(path).ok()?));
-        let moving = match &kind[..] {
-            "gif" => file().and_then(|f| GifDecoder::new(f).ok()).is_some_and(|d| d.into_frames().take(2).filter(Result::is_ok).count() > 1),
-            "webp" => file().and_then(|f| WebPDecoder::new(f).ok()).is_some_and(|d| d.has_animation()),
-            _ => false,
-        };
+        let moving = fs::File::open(path).is_ok_and(|f| pictures::moves(BufReader::new(f)));
         (Facts { moving, seconds: 0.0, look: fs::read(path).ok().and_then(|d| Look::of(&d)) }, true)
     }
     fn write(&self) -> Value { json!([self.moving, self.seconds, self.look.as_ref().map(|l| json!([l.bits, l.shape, l.colour]))]) }
@@ -248,7 +245,7 @@ pub async fn show_named(p: Paths, who: String, name: String, part: Part) -> Resp
 }
 
 /// Something that reads a disk, away from the threads everything else runs on.
-async fn away<T: Send + 'static>(f: impl FnOnce() -> Result<T, No> + Send + 'static) -> Result<T, No> { spawn_blocking(f).await.unwrap_or_else(|_| no(500, "That did not work.")) }
+pub async fn away<T: Send + 'static>(f: impl FnOnce() -> Result<T, No> + Send + 'static) -> Result<T, No> { spawn_blocking(f).await.unwrap_or_else(|_| no(500, "That did not work.")) }
 
 /// A picture from a chat, kept when it was seen: Discord's own address for it runs out.
 pub async fn from_chat(p: &Paths, name: &str, part: Part) -> Response {
@@ -287,20 +284,27 @@ pub fn describe(p: &Paths, who: &str, name: &str, b: &Value) -> Answer {
     match db::describe_picture(p, who, &name, said.trim()) { Ok(()) => Ok(json!({ "ok": true }).into()), Err(e) => no(500, format!("It could not be saved: {e}")) }
 }
 
+/// One at a time gives out numbers and names: two at once would give one of them twice.
+pub static ONE: Mutex<()> = Mutex::new(());
+
+/// The small copies of a picture that is no more, or is another one now.
+pub fn forget(p: &Paths, id: &str) {
+    let cache = p.data.join("cache");
+    let _ = fs::remove_file(cache.join("posters").join(format!("{id}.jpg")));
+    for w in WIDTHS { let _ = fs::remove_file(cache.join("thumbs").join(format!("{id}_{w}.jpg"))); }
+}
+
 /// Takes them away, with their small copies, and closes the gaps: the files are always IMG_1 to IMG_n.
 fn remove(p: &Paths, who: &str, gone: &[String]) -> io::Result<Vec<String>> {
-    // One at a time: two of these at once would give one number twice.
-    static ONE: Mutex<()> = Mutex::new(());
     let _one = lock(&ONE);
     let folder = personas::pictures(p, who);
     let mut deleted: Vec<String> = Vec::new();
     for name in gone {
         let path = folder.join(name);
         let Ok(m) = fs::metadata(&path) else { continue };
-        let (id, cache) = (id(&path, &m), p.data.join("cache"));
+        let id = id(&path, &m);
         if let Err(e) = fs::remove_file(&path) { if deleted.is_empty() { return Err(e) } break }
-        let _ = fs::remove_file(cache.join("posters").join(format!("{id}.jpg")));
-        for w in WIDTHS { let _ = fs::remove_file(cache.join("thumbs").join(format!("{id}_{w}.jpg"))); }
+        forget(p, &id);
         deleted.push(name.clone());
     }
     let mut moved = Vec::new();

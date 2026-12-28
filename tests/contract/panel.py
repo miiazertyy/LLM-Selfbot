@@ -66,6 +66,10 @@ async def _nothing(*_a, **_k):
     return None
 
 server._warm_ai = server.chat_routes.warm_chats = _nothing
+if _near:
+    # The browsers in this computer's own folders are not the made-up one's.
+    from app.web.routes import system_routes  # noqa: E402
+    system_routes._BROWSER_CANDIDATES = {}
 from app.utils.web import freetime  # noqa: E402
 freetime.loop = _nothing
 # What the Rust half in front of this one shares with it.

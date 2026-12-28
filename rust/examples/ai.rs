@@ -51,6 +51,18 @@ async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
         "helpers" => llmselfbot::onboard::running().await.into(),
         "settle" => { ai.settle().await; Value::Null }
         "rested" => { ai.rested(); Value::Null }
+        // Nothing to do with a model: a picture through a filter.
+        "filter" => {
+            let im = image::RgbImage::from_raw(a["w"].as_u64().unwrap() as u32, a["h"].as_u64().unwrap() as u32, BASE64_STANDARD.decode(s("rgb")).unwrap()).unwrap();
+            BASE64_STANDARD.encode(llmselfbot::looks::apply(im.into(), s("look"), a["strength"].as_f64().unwrap()).into_rgb8().as_raw()).into()
+        }
+        // Or one made smaller, or bigger.
+        "resize" => {
+            let n = |k: &str| a[k].as_u64().unwrap() as u32;
+            let im = image::RgbaImage::from_raw(n("w"), n("h"), BASE64_STANDARD.decode(s("rgba")).unwrap()).unwrap();
+            let im = if a["clear"] == true { image::DynamicImage::from(im) } else { image::DynamicImage::from(im).into_rgb8().into() };
+            BASE64_STANDARD.encode(llmselfbot::pictures::shrink(&im, n("to_w"), n("to_h")).into_rgba8().as_raw()).into()
+        }
         _ => panic!("{what}"),
     })
 }

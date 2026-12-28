@@ -1,0 +1,3234 @@
+[
+ {
+  "ask": "GET /api/pictures/looks",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "looks": [
+    {
+     "id": "warm",
+     "name": "Warm",
+     "group": "Colour"
+    },
+    {
+     "id": "golden",
+     "name": "Golden hour",
+     "group": "Colour"
+    },
+    {
+     "id": "rosy",
+     "name": "Rosy",
+     "group": "Colour"
+    },
+    {
+     "id": "cool",
+     "name": "Cool",
+     "group": "Colour"
+    },
+    {
+     "id": "vivid",
+     "name": "Vivid",
+     "group": "Colour"
+    },
+    {
+     "id": "soft",
+     "name": "Soft glow",
+     "group": "Colour"
+    },
+    {
+     "id": "cinematic",
+     "name": "Cinematic",
+     "group": "Mood"
+    },
+    {
+     "id": "dreamy",
+     "name": "Dreamy",
+     "group": "Mood"
+    },
+    {
+     "id": "sunset",
+     "name": "Sunset",
+     "group": "Mood"
+    },
+    {
+     "id": "moody",
+     "name": "Moody",
+     "group": "Mood"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "group": "Mood"
+    },
+    {
+     "id": "neon",
+     "name": "Neon",
+     "group": "Mood"
+    },
+    {
+     "id": "y2k",
+     "name": "Y2K",
+     "group": "Mood"
+    },
+    {
+     "id": "film",
+     "name": "Film",
+     "group": "Film"
+    },
+    {
+     "id": "vintage",
+     "name": "Vintage",
+     "group": "Film"
+    },
+    {
+     "id": "faded",
+     "name": "Faded",
+     "group": "Film"
+    },
+    {
+     "id": "polaroid",
+     "name": "Polaroid",
+     "group": "Film"
+    },
+    {
+     "id": "disposable",
+     "name": "Disposable",
+     "group": "Film"
+    },
+    {
+     "id": "lomo",
+     "name": "Lomo",
+     "group": "Film"
+    },
+    {
+     "id": "matte",
+     "name": "Matte",
+     "group": "Film"
+    },
+    {
+     "id": "mono",
+     "name": "B&W",
+     "group": "Black & white"
+    },
+    {
+     "id": "noir",
+     "name": "Noir",
+     "group": "Black & white"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "group": "Black & white"
+    },
+    {
+     "id": "sepia",
+     "name": "Sepia",
+     "group": "Black & white"
+    }
+   ],
+   "kinds": [
+    "caption",
+    "big_text",
+    "time",
+    "day",
+    "emoji",
+    "look"
+   ],
+   "auto": {
+    "mode": "off",
+    "look": "warm",
+    "looks": [],
+    "strength": 0.7,
+    "vary": 0.1
+   },
+   "touches": {
+    "accounts": [],
+    "chance": 0.5,
+    "kinds": [
+     "caption",
+     "big_text",
+     "time",
+     "day",
+     "emoji",
+     "look"
+    ]
+   }
+  }
+ },
+ {
+  "ask": "GET /api/pictures/looks?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "looks": [
+    {
+     "id": "warm",
+     "name": "Warm",
+     "group": "Colour"
+    },
+    {
+     "id": "golden",
+     "name": "Golden hour",
+     "group": "Colour"
+    },
+    {
+     "id": "rosy",
+     "name": "Rosy",
+     "group": "Colour"
+    },
+    {
+     "id": "cool",
+     "name": "Cool",
+     "group": "Colour"
+    },
+    {
+     "id": "vivid",
+     "name": "Vivid",
+     "group": "Colour"
+    },
+    {
+     "id": "soft",
+     "name": "Soft glow",
+     "group": "Colour"
+    },
+    {
+     "id": "cinematic",
+     "name": "Cinematic",
+     "group": "Mood"
+    },
+    {
+     "id": "dreamy",
+     "name": "Dreamy",
+     "group": "Mood"
+    },
+    {
+     "id": "sunset",
+     "name": "Sunset",
+     "group": "Mood"
+    },
+    {
+     "id": "moody",
+     "name": "Moody",
+     "group": "Mood"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "group": "Mood"
+    },
+    {
+     "id": "neon",
+     "name": "Neon",
+     "group": "Mood"
+    },
+    {
+     "id": "y2k",
+     "name": "Y2K",
+     "group": "Mood"
+    },
+    {
+     "id": "film",
+     "name": "Film",
+     "group": "Film"
+    },
+    {
+     "id": "vintage",
+     "name": "Vintage",
+     "group": "Film"
+    },
+    {
+     "id": "faded",
+     "name": "Faded",
+     "group": "Film"
+    },
+    {
+     "id": "polaroid",
+     "name": "Polaroid",
+     "group": "Film"
+    },
+    {
+     "id": "disposable",
+     "name": "Disposable",
+     "group": "Film"
+    },
+    {
+     "id": "lomo",
+     "name": "Lomo",
+     "group": "Film"
+    },
+    {
+     "id": "matte",
+     "name": "Matte",
+     "group": "Film"
+    },
+    {
+     "id": "mono",
+     "name": "B&W",
+     "group": "Black & white"
+    },
+    {
+     "id": "noir",
+     "name": "Noir",
+     "group": "Black & white"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "group": "Black & white"
+    },
+    {
+     "id": "sepia",
+     "name": "Sepia",
+     "group": "Black & white"
+    }
+   ],
+   "kinds": [
+    "caption",
+    "big_text",
+    "time",
+    "day",
+    "emoji",
+    "look"
+   ],
+   "auto": {
+    "mode": "off",
+    "look": "warm",
+    "looks": [],
+    "strength": 0.7,
+    "vary": 0.1
+   },
+   "touches": {
+    "accounts": [],
+    "chance": 0.5,
+    "kinds": [
+     "caption",
+     "big_text",
+     "time",
+     "day",
+     "emoji",
+     "look"
+    ]
+   }
+  }
+ },
+ {
+  "ask": "GET /api/pictures/looks?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.auto_look",
+   "value": {
+    "mode": " AI ",
+    "look": "sparkle",
+    "looks": [
+     "noir",
+     "sparkle",
+     "warm"
+    ],
+    "strength": "0.9",
+    "vary": 3
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "mode": " AI ",
+    "look": "sparkle",
+    "looks": [
+     "noir",
+     "sparkle",
+     "warm"
+    ],
+    "strength": "0.9",
+    "vary": 3
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.touches",
+   "value": {
+    "accounts": [
+     "discord_1",
+     "",
+     5
+    ],
+    "chance": -1,
+    "kinds": [
+     "look",
+     "sparkle",
+     "time"
+    ]
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "accounts": [
+     "discord_1",
+     "",
+     5
+    ],
+    "chance": -1,
+    "kinds": [
+     "look",
+     "sparkle",
+     "time"
+    ]
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/looks",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "looks": [
+    {
+     "id": "warm",
+     "name": "Warm",
+     "group": "Colour"
+    },
+    {
+     "id": "golden",
+     "name": "Golden hour",
+     "group": "Colour"
+    },
+    {
+     "id": "rosy",
+     "name": "Rosy",
+     "group": "Colour"
+    },
+    {
+     "id": "cool",
+     "name": "Cool",
+     "group": "Colour"
+    },
+    {
+     "id": "vivid",
+     "name": "Vivid",
+     "group": "Colour"
+    },
+    {
+     "id": "soft",
+     "name": "Soft glow",
+     "group": "Colour"
+    },
+    {
+     "id": "cinematic",
+     "name": "Cinematic",
+     "group": "Mood"
+    },
+    {
+     "id": "dreamy",
+     "name": "Dreamy",
+     "group": "Mood"
+    },
+    {
+     "id": "sunset",
+     "name": "Sunset",
+     "group": "Mood"
+    },
+    {
+     "id": "moody",
+     "name": "Moody",
+     "group": "Mood"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "group": "Mood"
+    },
+    {
+     "id": "neon",
+     "name": "Neon",
+     "group": "Mood"
+    },
+    {
+     "id": "y2k",
+     "name": "Y2K",
+     "group": "Mood"
+    },
+    {
+     "id": "film",
+     "name": "Film",
+     "group": "Film"
+    },
+    {
+     "id": "vintage",
+     "name": "Vintage",
+     "group": "Film"
+    },
+    {
+     "id": "faded",
+     "name": "Faded",
+     "group": "Film"
+    },
+    {
+     "id": "polaroid",
+     "name": "Polaroid",
+     "group": "Film"
+    },
+    {
+     "id": "disposable",
+     "name": "Disposable",
+     "group": "Film"
+    },
+    {
+     "id": "lomo",
+     "name": "Lomo",
+     "group": "Film"
+    },
+    {
+     "id": "matte",
+     "name": "Matte",
+     "group": "Film"
+    },
+    {
+     "id": "mono",
+     "name": "B&W",
+     "group": "Black & white"
+    },
+    {
+     "id": "noir",
+     "name": "Noir",
+     "group": "Black & white"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "group": "Black & white"
+    },
+    {
+     "id": "sepia",
+     "name": "Sepia",
+     "group": "Black & white"
+    }
+   ],
+   "kinds": [
+    "caption",
+    "big_text",
+    "time",
+    "day",
+    "emoji",
+    "look"
+   ],
+   "auto": {
+    "mode": "ai",
+    "look": "warm",
+    "looks": [
+     "noir",
+     "warm"
+    ],
+    "strength": 0.9,
+    "vary": 0.5
+   },
+   "touches": {
+    "accounts": [
+     "discord_1",
+     "5"
+    ],
+    "chance": 0.0,
+    "kinds": [
+     "look",
+     "time"
+    ]
+   }
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.auto_look",
+   "value": {
+    "mode": false,
+    "strength": null,
+    "vary": "much"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "mode": false,
+    "strength": null,
+    "vary": "much"
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.pictures.touches",
+   "value": {
+    "chance": true,
+    "kinds": "time"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "chance": true,
+    "kinds": "time"
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/looks",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "looks": [
+    {
+     "id": "warm",
+     "name": "Warm",
+     "group": "Colour"
+    },
+    {
+     "id": "golden",
+     "name": "Golden hour",
+     "group": "Colour"
+    },
+    {
+     "id": "rosy",
+     "name": "Rosy",
+     "group": "Colour"
+    },
+    {
+     "id": "cool",
+     "name": "Cool",
+     "group": "Colour"
+    },
+    {
+     "id": "vivid",
+     "name": "Vivid",
+     "group": "Colour"
+    },
+    {
+     "id": "soft",
+     "name": "Soft glow",
+     "group": "Colour"
+    },
+    {
+     "id": "cinematic",
+     "name": "Cinematic",
+     "group": "Mood"
+    },
+    {
+     "id": "dreamy",
+     "name": "Dreamy",
+     "group": "Mood"
+    },
+    {
+     "id": "sunset",
+     "name": "Sunset",
+     "group": "Mood"
+    },
+    {
+     "id": "moody",
+     "name": "Moody",
+     "group": "Mood"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "group": "Mood"
+    },
+    {
+     "id": "neon",
+     "name": "Neon",
+     "group": "Mood"
+    },
+    {
+     "id": "y2k",
+     "name": "Y2K",
+     "group": "Mood"
+    },
+    {
+     "id": "film",
+     "name": "Film",
+     "group": "Film"
+    },
+    {
+     "id": "vintage",
+     "name": "Vintage",
+     "group": "Film"
+    },
+    {
+     "id": "faded",
+     "name": "Faded",
+     "group": "Film"
+    },
+    {
+     "id": "polaroid",
+     "name": "Polaroid",
+     "group": "Film"
+    },
+    {
+     "id": "disposable",
+     "name": "Disposable",
+     "group": "Film"
+    },
+    {
+     "id": "lomo",
+     "name": "Lomo",
+     "group": "Film"
+    },
+    {
+     "id": "matte",
+     "name": "Matte",
+     "group": "Film"
+    },
+    {
+     "id": "mono",
+     "name": "B&W",
+     "group": "Black & white"
+    },
+    {
+     "id": "noir",
+     "name": "Noir",
+     "group": "Black & white"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "group": "Black & white"
+    },
+    {
+     "id": "sepia",
+     "name": "Sepia",
+     "group": "Black & white"
+    }
+   ],
+   "kinds": [
+    "caption",
+    "big_text",
+    "time",
+    "day",
+    "emoji",
+    "look"
+   ],
+   "auto": {
+    "mode": "off",
+    "look": "warm",
+    "looks": [],
+    "strength": 0.7,
+    "vary": 0.1
+   },
+   "touches": {
+    "accounts": [],
+    "chance": 1.0,
+    "kinds": [
+     "caption",
+     "big_text",
+     "time",
+     "day",
+     "emoji",
+     "look"
+    ]
+   }
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    360,
+    480
+   ],
+   "quarters": [
+    [
+     232,
+     159,
+     142
+    ],
+    [
+     235,
+     168,
+     142
+    ],
+    [
+     95,
+     108,
+     97
+    ],
+    [
+     92,
+     109,
+     98
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?look=noir",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    360,
+    480
+   ],
+   "quarters": [
+    [
+     193,
+     172,
+     167
+    ],
+    [
+     198,
+     178,
+     171
+    ],
+    [
+     77,
+     81,
+     77
+    ],
+    [
+     76,
+     81,
+     78
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?look=sunset&strength=1&w=200",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    200,
+    267
+   ],
+   "quarters": [
+    [
+     255,
+     164,
+     119
+    ],
+    [
+     254,
+     172,
+     119
+    ],
+    [
+     127,
+     99,
+     101
+    ],
+    [
+     123,
+     100,
+     101
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?look=neon&strength=5&w=70",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    70,
+    93
+   ],
+   "quarters": [
+    [
+     253,
+     152,
+     173
+    ],
+    [
+     252,
+     164,
+     174
+    ],
+    [
+     114,
+     65,
+     112
+    ],
+    [
+     110,
+     66,
+     112
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?w=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    64,
+    85
+   ],
+   "quarters": [
+    [
+     232,
+     159,
+     142
+    ],
+    [
+     235,
+     167,
+     143
+    ],
+    [
+     94,
+     107,
+     97
+    ],
+    [
+     90,
+     108,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?look=mono&w=9999",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    540,
+    720
+   ],
+   "quarters": [
+    [
+     197,
+     175,
+     170
+    ],
+    [
+     202,
+     182,
+     174
+    ],
+    [
+     97,
+     101,
+     97
+    ],
+    [
+     96,
+     100,
+     97
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?look=&strength=0.5&w=100.0",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    100,
+    133
+   ],
+   "quarters": [
+    [
+     232,
+     159,
+     142
+    ],
+    [
+     235,
+     168,
+     142
+    ],
+    [
+     94,
+     107,
+     97
+    ],
+    [
+     91,
+     108,
+     97
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?look=sparkle",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "no such filter"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?strength=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "query",
+      "strength"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?w=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "query",
+      "w"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/sample-preview?strength=",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "query",
+      "strength"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "input": ""
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.GIF",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_7.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpeg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_10.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_11.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_12.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_13.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_20.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_21.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_x.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "a holiday é.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?persona=max&look=noir&strength=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    360,
+    270
+   ],
+   "quarters": [
+    [
+     53,
+     53,
+     53
+    ],
+    [
+     108,
+     108,
+     108
+    ],
+    [
+     12,
+     12,
+     12
+    ],
+    [
+     212,
+     212,
+     212
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?persona=max&look=&w=100",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    100,
+    75
+   ],
+   "quarters": [
+    [
+     220,
+     32,
+     35
+    ],
+    [
+     36,
+     191,
+     32
+    ],
+    [
+     33,
+     32,
+     221
+    ],
+    [
+     224,
+     224,
+     34
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<side>/preview?persona=max&look=cinematic&w=200",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    200,
+    267
+   ],
+   "quarters": [
+    [
+     30,
+     183,
+     27
+    ],
+    [
+     219,
+     217,
+     33
+    ],
+    [
+     203,
+     26,
+     25
+    ],
+    [
+     19,
+     22,
+     204
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<png>/preview?persona=max&look=vivid&w=1200",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    400,
+    300
+   ],
+   "quarters": [
+    [
+     245,
+     9,
+     10
+    ],
+    [
+     9,
+     219,
+     10
+    ],
+    [
+     16,
+     17,
+     244
+    ],
+    [
+     239,
+     238,
+     8
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<webp>/preview?persona=max&look=matte&w=90",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    90,
+    68
+   ],
+   "quarters": [
+    [
+     198,
+     54,
+     53
+    ],
+    [
+     59,
+     179,
+     56
+    ],
+    [
+     51,
+     51,
+     194
+    ],
+    [
+     209,
+     211,
+     64
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<gif>/preview?persona=max&look=mono",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    300,
+    300
+   ],
+   "quarters": [
+    [
+     44,
+     45,
+     102
+    ],
+    [
+     127,
+     71,
+     70
+    ],
+    [
+     127,
+     71,
+     70
+    ],
+    [
+     99,
+     147,
+     99
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<moves>/preview?persona=max&look=warm&strength=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    300,
+    300
+   ],
+   "quarters": [
+    [
+     39,
+     32,
+     208
+    ],
+    [
+     253,
+     28,
+     22
+    ],
+    [
+     253,
+     28,
+     22
+    ],
+    [
+     32,
+     201,
+     20
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<grey>/preview?persona=max&look=sepia&strength=1&w=300",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    300,
+    225
+   ],
+   "quarters": [
+    [
+     117,
+     83,
+     53
+    ],
+    [
+     154,
+     112,
+     72
+    ],
+    [
+     82,
+     57,
+     34
+    ],
+    [
+     206,
+     182,
+     149
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<clear>/preview?persona=max&look=cool",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    200,
+    100
+   ],
+   "quarters": [
+    [
+     207,
+     34,
+     40
+    ],
+    [
+     255,
+     255,
+     255
+    ],
+    [
+     207,
+     34,
+     40
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<tiny>/preview?persona=max&look=silver&strength=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    40,
+    30
+   ],
+   "quarters": [
+    [
+     125,
+     128,
+     133
+    ],
+    [
+     157,
+     160,
+     165
+    ],
+    [
+     93,
+     96,
+     103
+    ],
+    [
+     217,
+     218,
+     222
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<cmyk>/preview?persona=max&look=faded&w=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    64,
+    48
+   ],
+   "quarters": [
+    [
+     200,
+     53,
+     53
+    ],
+    [
+     59,
+     181,
+     56
+    ],
+    [
+     50,
+     48,
+     196
+    ],
+    [
+     214,
+     216,
+     67
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<white>/preview?persona=max&look=night&strength=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    108,
+    1080
+   ],
+   "quarters": [
+    [
+     172,
+     186,
+     202
+    ],
+    [
+     173,
+     187,
+     203
+    ],
+    [
+     173,
+     187,
+     203
+    ],
+    [
+     173,
+     187,
+     203
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>/preview?persona=max&look=noir",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?persona=max&look=sparkle",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "no such look"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/000000000000/preview",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/a.b/preview",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?persona=max&strength=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "query",
+      "strength"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which pictures?"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": []
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which pictures?"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which pictures?"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "id": "<photo>"
+    }
+   ],
+   "look": "sparkle"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "no such look"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "id": "<photo>"
+    }
+   ],
+   "look": "noir",
+   "strength": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "strength is a number from 0 to 1"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "id": "<photo>"
+    }
+   ],
+   "look": "noir",
+   "strength": null
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "strength is a number from 0 to 1"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    "x"
+   ],
+   "look": "noir"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "items must be objects"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "name": "gone.jpg"
+    },
+    {
+     "id": "000000000000"
+    },
+    {}
+   ],
+   "look": "noir"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "results": [],
+   "missing": [
+    "gone.jpg",
+    "000000000000",
+    ""
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "id": "<photo>"
+    },
+    {
+     "name": "IMG_2.png"
+    }
+   ],
+   "look": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "results": [
+    {
+     "name": "IMG_1.jpg",
+     "look": "",
+     "strength": 0.0
+    },
+    {
+     "name": "IMG_2.png",
+     "look": "",
+     "strength": 0.0
+    }
+   ],
+   "missing": []
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=nobody",
+  "send": {
+   "items": [
+    {
+     "id": "<photo>"
+    }
+   ],
+   "look": "noir"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "name": "whatever",
+     "id": "<photo>"
+    }
+   ],
+   "look": "noir",
+   "strength": 1
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "results": [
+    {
+     "name": "IMG_1.jpg",
+     "look": "noir",
+     "strength": 1.0
+    }
+   ],
+   "missing": []
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=1&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Added the Noir filter to 1 picture."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "name": "IMG_1.jpg"
+    },
+    {
+     "name": "IMG_2.png"
+    },
+    {
+     "name": "IMG_3.webp"
+    },
+    {
+     "name": "IMG_5.gif"
+    },
+    {
+     "name": "IMG_6.GIF"
+    },
+    {
+     "name": "IMG_6.GIF"
+    },
+    {
+     "name": "IMG_7.webp"
+    },
+    {
+     "name": "IMG_9.jpeg"
+    },
+    {
+     "name": "IMG_12.png"
+    },
+    {
+     "name": "IMG_20.jpg"
+    },
+    {
+     "name": "IMG_21.mp4"
+    },
+    {
+     "name": "gone.png"
+    }
+   ],
+   "look": "silver",
+   "strength": "0.456"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "results": [
+    {
+     "name": "IMG_1.jpg",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_2.png",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_3.webp",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_5.gif",
+     "error": "animated pictures can't take a filter"
+    },
+    {
+     "name": "IMG_6.png",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_7.webp",
+     "error": "animated pictures can't take a filter"
+    },
+    {
+     "name": "IMG_9.jpeg",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_12.png",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_20.jpg",
+     "look": "silver",
+     "strength": 0.46
+    },
+    {
+     "name": "IMG_21.mp4",
+     "error": "videos can't take a filter"
+    }
+   ],
+   "missing": [
+    "gone.png"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=1&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Added the Silver filter to 7 pictures."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_7.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpeg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_10.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_11.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_12.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_13.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_20.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_21.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_x.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "a holiday é.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    1600,
+    1200
+   ],
+   "quarters": [
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     89,
+     177,
+     91
+    ],
+    [
+     59,
+     60,
+     168
+    ],
+    [
+     220,
+     221,
+     119
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<png>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    400,
+    300
+   ],
+   "quarters": [
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     89,
+     177,
+     91
+    ],
+    [
+     59,
+     60,
+     167
+    ],
+    [
+     220,
+     221,
+     118
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<webp>?persona=max",
+  "status": 200,
+  "type": "image/webp",
+  "picture": {
+   "kind": "WEBP",
+   "size": [
+    640,
+    480
+   ],
+   "quarters": [
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     90,
+     177,
+     90
+    ],
+    [
+     59,
+     60,
+     167
+    ],
+    [
+     221,
+     222,
+     119
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<still>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    300,
+    300
+   ],
+   "quarters": [
+    [
+     59,
+     60,
+     167
+    ],
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     89,
+     177,
+     91
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<grey>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    1600,
+    1200
+   ],
+   "quarters": [
+    [
+     105,
+     106,
+     110
+    ],
+    [
+     140,
+     141,
+     143
+    ],
+    [
+     71,
+     72,
+     76
+    ],
+    [
+     208,
+     209,
+     211
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<clear>?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    200,
+    100
+   ],
+   "quarters": [
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     17,
+     18,
+     21
+    ],
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     17,
+     18,
+     21
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<cmyk>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    1600,
+    1200
+   ],
+   "quarters": [
+    [
+     178,
+     75,
+     78
+    ],
+    [
+     89,
+     177,
+     91
+    ],
+    [
+     59,
+     60,
+     168
+    ],
+    [
+     220,
+     221,
+     119
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?persona=max&look=warm&strength=1",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    360,
+    270
+   ],
+   "quarters": [
+    [
+     252,
+     28,
+     23
+    ],
+    [
+     33,
+     201,
+     20
+    ],
+    [
+     40,
+     32,
+     206
+    ],
+    [
+     245,
+     229,
+     13
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/look?persona=max",
+  "send": {
+   "items": [
+    {
+     "id": "<still>"
+    },
+    {
+     "id": "<photo>"
+    },
+    {
+     "id": "<black>"
+    }
+   ],
+   "look": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "results": [
+    {
+     "name": "IMG_6.gif",
+     "look": "",
+     "strength": 0.0
+    },
+    {
+     "name": "IMG_1.jpg",
+     "look": "",
+     "strength": 0.0
+    },
+    {
+     "name": "IMG_10.jpg",
+     "look": "",
+     "strength": 0.0
+    }
+   ],
+   "missing": []
+  }
+ },
+ {
+  "ask": "GET /api/logs?n=1&source=pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "pictures",
+     "level": "info",
+     "text": "Removed the filter from 3 pictures."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_7.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpeg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_10.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_11.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_12.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_13.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_20.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "silver",
+     "strength": 0.46,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_21.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_x.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "a holiday é.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    1600,
+    1200
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<still>?persona=max",
+  "status": 200,
+  "type": "image/gif",
+  "picture": {
+   "kind": "GIF",
+   "size": [
+    300,
+    300
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/ai-look?persona=max",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/ai-look?persona=max",
+  "send": {
+   "name": "gone.png"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/ai-look?persona=max",
+  "send": {
+   "id": "<photo>"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "describe the picture first: the AI picks from what it shows"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/ai-look?persona=nobody",
+  "send": {
+   "id": "<photo>"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/whatever/desc?persona=max",
+  "send": {
+   "description": "A house at the sea",
+   "id": "<photo>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/ai-look?persona=max",
+  "send": {
+   "name": "x",
+   "id": "<photo>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "look": "golden",
+   "name": "Golden hour"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.models",
+   "value": {
+    "small": [
+     {
+      "provider": "mistral",
+      "model": "talk-tiny"
+     }
+    ]
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "small": [
+     {
+      "provider": "mistral",
+      "model": "talk-tiny"
+     }
+    ]
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/ai-look?persona=max",
+  "send": {
+   "id": "<photo>"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "the AI could not be asked"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/personas/max/pictures/*": [
+    "config/personas/max/pictures/IMG_1.jpg",
+    "config/personas/max/pictures/IMG_10.jpg",
+    "config/personas/max/pictures/IMG_11.png",
+    "config/personas/max/pictures/IMG_12.png",
+    "config/personas/max/pictures/IMG_13.png",
+    "config/personas/max/pictures/IMG_2.png",
+    "config/personas/max/pictures/IMG_20.jpg",
+    "config/personas/max/pictures/IMG_21.mp4",
+    "config/personas/max/pictures/IMG_3.webp",
+    "config/personas/max/pictures/IMG_4.jpg",
+    "config/personas/max/pictures/IMG_5.gif",
+    "config/personas/max/pictures/IMG_6.gif",
+    "config/personas/max/pictures/IMG_7.webp",
+    "config/personas/max/pictures/IMG_9.jpeg",
+    "config/personas/max/pictures/IMG_x.png",
+    "config/personas/max/pictures/a holiday é.jpg",
+    "config/personas/max/pictures/notes.txt"
+   ],
+   "config/pictures_originals/*": [
+    "config/pictures_originals/*.gif",
+    "config/pictures_originals/*.jpeg",
+    "config/pictures_originals/*.jpg",
+    "config/pictures_originals/*.jpg",
+    "config/pictures_originals/*.png",
+    "config/pictures_originals/*.png",
+    "config/pictures_originals/*.webp",
+    "config/pictures_originals/hers.jpg",
+    "config/pictures_originals/just-now.jpg",
+    "config/pictures_originals/kept.jpg"
+   ],
+   "cache/thumbs/*": []
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 40,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You pick a photo filter. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "A photo: A house at the sea\nWhich one of these filters suits it best: warm (Warm), golden (Golden hour), rosy (Rosy), cool (Cool), vivid (Vivid), soft (Soft glow), cinematic (Cinematic), dreamy (Dreamy), sunset (Sunset), moody (Moody), night (Night), neon (Neon), y2k (Y2K), film (Film), vintage (Vintage), faded (Faded), polaroid (Polaroid), disposable (Disposable), lomo (Lomo), matte (Matte), mono (B&W), noir (Noir), silver (Silver), sepia (Sepia)?\nAnswer exactly: {\"look\": \"<id>\"}"
+      }
+     ],
+     "model": "openai/gpt-oss-20b",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 40,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You pick a photo filter. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "A photo: A house at the sea\nWhich one of these filters suits it best: warm (Warm), golden (Golden hour), rosy (Rosy), cool (Cool), vivid (Vivid), soft (Soft glow), cinematic (Cinematic), dreamy (Dreamy), sunset (Sunset), moody (Moody), night (Night), neon (Neon), y2k (Y2K), film (Film), vintage (Vintage), faded (Faded), polaroid (Polaroid), disposable (Disposable), lomo (Lomo), matte (Matte), mono (B&W), noir (Noir), silver (Silver), sepia (Sepia)?\nAnswer exactly: {\"look\": \"<id>\"}"
+      }
+     ],
+     "model": "talk-a",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 40,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You pick a photo filter. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "A photo: A house at the sea\nWhich one of these filters suits it best: warm (Warm), golden (Golden hour), rosy (Rosy), cool (Cool), vivid (Vivid), soft (Soft glow), cinematic (Cinematic), dreamy (Dreamy), sunset (Sunset), moody (Moody), night (Night), neon (Neon), y2k (Y2K), film (Film), vintage (Vintage), faded (Faded), polaroid (Polaroid), disposable (Disposable), lomo (Lomo), matte (Matte), mono (B&W), noir (Noir), silver (Silver), sepia (Sepia)?\nAnswer exactly: {\"look\": \"<id>\"}"
+      }
+     ],
+     "model": "talk-tiny",
+     "temperature": 0.8
+    }
+   }
+  ]
+ }
+]

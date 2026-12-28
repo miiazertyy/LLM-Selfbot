@@ -93,6 +93,8 @@ pub fn takes(h: &HeaderMap, what: &str) -> bool {
 
 /// A number in an address that is not one, in FastAPI's own words.
 pub fn not_a_number(place: &str, name: &str, got: &str) -> No { not_it("int_parsing", "Input should be a valid integer, unable to parse string as an integer", place, name, got) }
+/// The same for one that may have a point in it.
+pub fn not_a_float(place: &str, name: &str, got: &str) -> No { not_it("float_parsing", "Input should be a valid number, unable to parse string as a number", place, name, got) }
 /// The same for a yes or a no.
 pub fn not_a_flag(place: &str, name: &str, got: &str) -> No { not_it("bool_parsing", "Input should be a valid boolean, unable to interpret input", place, name, got) }
 fn not_it(kind: &str, why: &str, place: &str, name: &str, got: &str) -> No {

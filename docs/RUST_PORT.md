@@ -137,14 +137,18 @@ the pictures, and the Ask box with its tools. What it doesn't have yet goes on t
 | The same, after it was let go of: memory still held | 278 MB | 0 MB |
 | The Pictures page, 24 photos of 12 megapixels and a video, the first time | 494 ms, at every start | 381 ms, once |
 | The same after that | 2.6 ms | 0.8 ms |
-| Their small copies: made, then shown again | 1.14 s, 4.2 s of processor, then 39 ms | 0.55 s, 1.1 s of processor, then 7 ms |
+| Their small copies: made, then shown again | 1.14 s, 4.2 s of processor, then 39 ms | 0.49 s, 1.0 s of processor, then 7 ms |
 | A megabyte from the middle of a video | 3.3 ms | 0.5 ms |
-| Memory while it does all that, at most | 888 MB | 27 MB |
+| Memory while it does all that, at most | 888 MB | 36 MB |
+| A photo of 12 megapixels with one filter on it, small, to look at: the first | 37 ms | 40 ms |
+| The same with all 24 on it | 102 ms, 148 ms of processor | 38 ms, 68 ms of processor |
+| Putting a filter on eight such photos | 2.7 s | 1.9 s |
+| Memory while it does that, at most | 380 MB | 134 MB |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
 
-It is one file of 14.3 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
+It is one file of 15.1 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
 is needed for, and takes 4.5 MB of memory from then on. With this computer's voice in it (`--features voice`) it is about 44 MB:
 that costs 1 ms more to start and no memory of its own until it speaks or hears, in a program apart that takes about 270 MB
 and is gone five minutes after the last word. Two threads each: four took twice the processor and were no quicker.
@@ -269,7 +273,7 @@ Providers and their keys, hearing, speaking, pictures, models on this computer. 
 | replies | the same order of keys, models and fallbacks: `src/ai.rs`. What to remember, languages, summaries: `src/tasks.rs`. A picture on its way to a model: `src/pictures.rs`. Counting: `src/usage.rs` | `utils/ai.py`, `utils/usage.py` | same results, the same questions to the providers and the same counts, in 41 made-up situations (`tests/contract/ai_check.py`): limits, refused keys, a model that is down, thinks too long or has no room. Used by nothing yet: that comes with the accounts |
 | local models | the same servers (Ollama, llama.cpp, LM Studio), found and started only when asked: `src/local/servers.rs`. Downloads: `src/local/pulls.rs`, `src/local/files.rs`. What goes wrong with one and its way out: `src/local/fix.rs`. The search: `src/local/search.rs`. What this computer can hold: `src/local/machine.rs` | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | same answers, the same programs started and the same questions to them, with made-up servers (`tests/contract/nearby.py`, `tests/contract/programs.py`); not tried with real ones yet. The pages still in Python hear from Rust which server is where |
 | speech | the providers' own APIs, for voice messages and a call's lines: `src/speech.rs`. WAV and speeds: `src/sound.rs`. Trying a voice and timing a call's turn: `src/calls.rs`. This computer's voice: `sherpa-onnx` 1.13.8, as in Call Bot, in a program of its own (`src/voice.rs`) that `src/onboard.rs` starts when it is needed and ends five minutes after | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | the providers': same sound, same questions and same counts in 32 made-up situations, never tried with a real one. This computer's voice: tried with the real models, which hear what it says (`tests/contract/voice_check.py`). Fetching its models and the live try-out on the Calls page are Python's, as its calls still need the Python engine |
-| pictures | `image`, `jpeg-decoder` (it reads a big photo small), `jpeg-encoder`; `ffmpeg` stays a program fetched when a video needs it. The page, small copies, stills, playing, descriptions, deleting: `src/gallery.rs`, `src/videos.rs` | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | those: same answers, the same ids and the same questions to ffmpeg. What a picture boils down to is kept in `cache/pictures.json`, so a photo is read once and not at every start. Still in Python: filters, adding and converting, describing by a model, captions drawn on them |
+| pictures | `image`, `jpeg-decoder` (it reads a big photo small), `jpeg-encoder`, `libwebp-sys` (to write a WebP); `ffmpeg` stays a program fetched when a video needs it. The page, small copies, stills, playing, descriptions, deleting: `src/gallery.rs`, `src/videos.rs`. Filters: `src/looks.rs` | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | those: same answers, the same ids and the same questions to ffmpeg. What a picture boils down to is kept in `cache/pictures.json`, so a photo is read once and not at every start. The 24 filters and making one smaller give what Pillow gives, to the last pixel (`tests/contract/looks_check.py`). Still in Python: adding and converting, describing by a model, captions drawn on them |
 
 ### 3. How it behaves
 

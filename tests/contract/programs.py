@@ -1,4 +1,4 @@
-"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `node`, `ffmpeg`, `ffprobe`, `pgrep` and `xdg-open`, each this file by another
+"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `node`, `ffmpeg`, `ffprobe`, `pgrep` and `xdg-open` (a Mac's `open`), each this file by another
 name (contract.py puts them in a folder that is the whole PATH). A server says it is up by a question that stays open, and is
 down once it ends; the rest say what they were asked to do."""
 import json
@@ -50,8 +50,9 @@ def main(args: list) -> int:
             return 1
         # The later in it, the redder.
         Image.new("RGB", (640, 360), (int(late * 224), 0, 96)).save(sys.stdout.buffer, "JPEG")
-    elif ME.name == "xdg-open":
-        tell("opened", {"path": args[0]}).recv(100)
+    elif ME.name in ("xdg-open", "open"):
+        # A Mac is given the file itself, to have it selected.
+        tell("opened", {"path": args[-1] if os.path.isdir(args[-1]) else os.path.dirname(args[-1])}).recv(100)
     elif ME.name == "node" and args[0] == "-e" and "puppeteer" in args[1]:
         # Where Puppeteer's browser is: what the folder it is asked in says.
         sys.stdout.write(Path("chrome.txt").read_text(encoding="utf-8").replace("{HERE}", os.getcwd()))

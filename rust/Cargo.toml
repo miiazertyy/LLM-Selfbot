@@ -14,9 +14,10 @@ path = "src/main.rs"
 
 [features]
 # Off only to check the code for a system there is no C compiler for here.
-default = ["sqlite", "tls"]
+default = ["sqlite", "tls", "webp"]
 sqlite = ["rusqlite/bundled"]
 tls = ["rustls/ring"]
+webp = ["dep:libwebp-sys"]
 # This computer's own voice. Its library is fetched ready-made (.github/workflows/rust.yml), so it is asked for by name.
 voice = ["dep:sherpa-onnx"]
 
@@ -34,7 +35,8 @@ http-body-util = "0.1"
 hyper = { version = "1.13", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 jpeg-decoder = { version = "0.3", default-features = false } # the one that can read a photo small
-jpeg-encoder = "0.6"
+jpeg-encoder = { version = "0.6", features = ["simd"] }
+libwebp-sys = { version = "0.14", default-features = false, features = ["std"], optional = true } # to write one: image only writes them whole, five times as big
 multer = "3.1"
 regex-lite = "0.1"
 reqwest = { version = "0.13.5", default-features = false, features = ["gzip", "rustls-no-provider", "socks", "system-proxy"] }

@@ -109,7 +109,7 @@ jobs:
         run: python tests/contract/yaml_check.py rust/target/release/examples/yaml
 
       - name: The same answers
-        run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai
+        run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai && python tests/contract/looks_check.py rust/target/release/examples/ai
 
       - name: It speaks and hears
         run: python tests/contract/voice_check.py rust/target/release/examples/ai voices

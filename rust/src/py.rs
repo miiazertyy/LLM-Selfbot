@@ -1,6 +1,6 @@
 //! What Python does with values and files, where an answer or a file depends on it.
 use serde::Serialize;
-use serde_json::{Value, ser::{Formatter, Serializer}};
+use serde_json::{Map, Value, ser::{Formatter, Serializer}};
 use std::io;
 
 /// `str(value)`.
@@ -51,6 +51,12 @@ pub fn line(v: &Value) -> String {
     let _ = v.serialize(&mut Serializer::with_formatter(&mut out, Spaced));
     String::from_utf8(out).unwrap_or_default()
 }
+
+/// The object in what a model wrote, whatever it wrote around it.
+pub fn object_in(text: &str) -> Option<Map<String, Value>> { serde_json::from_str(text.get(text.find('{')?..=text.rfind('}')?)?).ok() }
+
+/// Anything as a number, the way float() takes it.
+pub fn float(v: &Value) -> Option<f64> { match v { Value::Bool(b) => Some(*b as u8 as f64), Value::String(s) => s.trim().parse().ok(), v => v.as_f64() } }
 
 /// `round(x, n)`.
 pub fn rounded(x: f64, n: usize) -> f64 { format!("{x:.n$}").parse().unwrap_or(x) }

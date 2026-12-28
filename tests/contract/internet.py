@@ -320,7 +320,7 @@ def form(body: bytes) -> dict:
 SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
-        ("Long one", "```markdown\n# Me\n\n- one\n```"))
+        ("photo filter", 'Sure!\n```json\n{"look": "Golden Hour"}\n``` Enjoy'), ("Long one", "```markdown\n# Me\n\n- one\n```"))
 
 
 def works(how: str, sent: dict, more: dict):

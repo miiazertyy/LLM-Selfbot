@@ -75,6 +75,15 @@ pub fn describe_picture(p: &Paths, who: &str, name: &str, said: &str) -> rusqlit
     open(p).try_run("INSERT INTO pictures (persona, filename, description) VALUES (?, ?, ?) ON CONFLICT(persona, filename) DO UPDATE SET description = excluded.description", (who, name, said)).map(|_| ())
 }
 
+/// A picture has this look on it now, and maybe another name. What it shows stays the same.
+pub fn picture_dressed(p: &Paths, who: &str, name: &str, new: &str, (look, strength, original): (&str, f64, &str)) -> rusqlite::Result<()> {
+    let Some(mut c) = open(p).0 else { return Ok(()) };
+    let t = c.transaction()?;
+    if new != name { t.execute("UPDATE OR REPLACE pictures SET filename = ? WHERE persona = ? AND filename = ?", (new, who, name))?; }
+    t.execute("INSERT INTO pictures (persona, filename, description, look, strength, original) VALUES (?, ?, '', ?, ?, ?) ON CONFLICT(persona, filename) DO UPDATE SET look = excluded.look, strength = excluded.strength, original = excluded.original", (who, new, look, strength, original))?;
+    t.commit()
+}
+
 /// Some pictures went, and the ones after them have other names now.
 pub fn pictures_moved(p: &Paths, who: &str, gone: &[String], moved: &[(String, String)]) -> rusqlite::Result<()> {
     let Some(mut c) = open(p).0 else { return Ok(()) };

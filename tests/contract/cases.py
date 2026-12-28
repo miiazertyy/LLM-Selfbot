@@ -255,6 +255,8 @@ def shared(**changes) -> str:
 #: What of a picture depends on the file it is, and on who packed it.
 FILMS = ("film", "short", "first", "song", "timeless", "unseen", "torn", "nothing")
 PICTURES = ["pictures.*.id", "pictures.*.size", "pictures.*.dupes.*"]
+LOGGED = ["lines.*.ts", "lines.*.time"]
+IN_ALBUM = {n: f"pictures.{i}.id" for i, n in enumerate(("photo", "png", "webp", "side", "gif", "still", "moves", "grey", "black", "white", "clear", "tiny", "cmyk", "video"))}
 
 GROUPS = {
     # Not found, the wrong method, and a body that is not JSON: what every route shares.
@@ -397,7 +399,7 @@ GROUPS = {
     "pictures": {"web": True, "album": "config/personas/max/pictures", "has": {f"cache/chat_media/{n}": "seen" for n in ("123_0.gif", "a-b_c_12.png", "123_0.exe", "123.png")},
                  "files": ["config/personas/*/pictures/*", "config/pictures_originals/*", "cache/thumbs/*", "cache/posters/*", "cache/stickers/*"], "cases": [
         get("/api/pictures"), get("/api/pictures?persona=nobody"), get("/api/pictures?persona=zoe", changes=["pictures.*.id", "pictures.*.size"], keep={"turned": "pictures.1.id", "fake": "pictures.0.id"}),
-        get("/api/pictures?persona=max", changes=PICTURES, keep={n: f"pictures.{i}.id" for i, n in enumerate(("photo", "png", "webp", "side", "gif", "still", "moves", "grey", "black", "white", "clear", "tiny", "cmyk", "video"))}),
+        get("/api/pictures?persona=max", changes=PICTURES, keep=IN_ALBUM),
         *[get(f"/api/pictures/id/<{n}>", heads=["cache-control", "accept-ranges"], body="picture") for n in ("photo", "png", "webp", "gif")], get("/api/pictures/id/<fake>?persona=zoe"),
         *[get(f"/api/pictures/id/{n}") for n in ("<photo>?persona=zoe", "<photo>?persona=nobody", "000000000000", "0", "a.b", "0" * 41, "%20")],
         # Filters are still Python's: it has to know a picture by the same id.
@@ -422,6 +424,33 @@ GROUPS = {
         get("/api/pictures?persona=max", changes=PICTURES), get("/api/pictures/id/<cmyk>/thumb?w=96", body="picture"), get("/api/pictures/id/<gif>"), get("/api/pictures?persona=zoe", changes=PICTURES),
         *[get(f"/api/media/chat/{n}", heads=["cache-control"]) for n in ("123_0.gif", "a-b_c_12.png", "123_0.exe", "123.png", "123_1.gif", "..%5C..%5Cconfig%5C.env", "..%5C123_0.gif")],
         *[get(f"/api/media/sticker/{n}.json", heads=["cache-control"]) for n in ("1", "1", "3", "4", "6", "x", "1" * 25, "..")], get("/api/media/sticker/5.json", changes=["detail"]),
+    ]},
+    "filters": {"web": True, "album": "config/personas/max/pictures", "has": {"config/.env": "voices"}, "set": {"bot.models": {"small": [{"provider": "mistral", "model": "talk-a"}]}},
+                "files": ["config/personas/max/pictures/*", "config/pictures_originals/*", "cache/thumbs/*"], "cases": [
+        get("/api/pictures/looks"), get("/api/pictures/looks?persona=max"), get("/api/pictures/looks?persona=nobody"),
+        *[post("/api/config/field", {"key": f"bot.pictures.{k}", "value": v}) for k, v in (("auto_look", {"mode": " AI ", "look": "sparkle", "looks": ["noir", "sparkle", "warm"], "strength": "0.9", "vary": 3}),
+                                                                                             ("touches", {"accounts": ["discord_1", "", 5], "chance": -1, "kinds": ["look", "sparkle", "time"]}))], get("/api/pictures/looks"),
+        *[post("/api/config/field", {"key": f"bot.pictures.{k}", "value": v}) for k, v in (("auto_look", {"mode": False, "strength": None, "vary": "much"}), ("touches", {"chance": True, "kinds": "time"}))], get("/api/pictures/looks"),
+        *[get(f"/api/pictures/sample-preview?{q}", heads=["cache-control"], body="picture") for q in ("", "look=noir", "look=sunset&strength=1&w=200", "look=neon&strength=5&w=70", "w=1", "look=mono&w=9999", "look=&strength=0.5&w=100.0")],
+        *[get(f"/api/pictures/sample-preview?{q}") for q in ("look=sparkle", "strength=x", "w=x", "strength=")],
+        get("/api/pictures?persona=max", changes=PICTURES, keep=IN_ALBUM),
+        *[get(f"/api/pictures/id/<{n}>/preview?persona=max&look={q}", heads=["cache-control"], body="picture") for n, q in (("photo", "noir&strength=1"), ("photo", "&w=100"), ("side", "cinematic&w=200"), ("png", "vivid&w=1200"), ("webp", "matte&w=90"),
+            ("gif", "mono"), ("moves", "warm&strength=1"), ("grey", "sepia&strength=1&w=300"), ("clear", "cool"), ("tiny", "silver&strength=1"), ("cmyk", "faded&w=1"), ("white", "night&strength=1"))],
+        *[get(f"/api/pictures/id/{q}") for q in ("<video>/preview?persona=max&look=noir", "<photo>/preview?persona=max&look=sparkle", "<photo>/preview?persona=nobody", "000000000000/preview", "a.b/preview", "<photo>/preview?persona=max&strength=x")],
+        *[post("/api/pictures/look?persona=max", b) for b in ({}, {"items": []}, {"items": "x"}, {"items": [{"id": "<photo>"}], "look": "sparkle"}, {"items": [{"id": "<photo>"}], "look": "noir", "strength": "x"},
+            {"items": [{"id": "<photo>"}], "look": "noir", "strength": None}, {"items": ["x"], "look": "noir"}, {"items": [{"name": "gone.jpg"}, {"id": "000000000000"}, {}], "look": "noir"}, {"items": [{"id": "<photo>"}, {"name": "IMG_2.png"}], "look": ""})],
+        post("/api/pictures/look?persona=nobody", {"items": [{"id": "<photo>"}], "look": "noir"}),
+        # One, then all kinds of them at once: what can't have one says why.
+        post("/api/pictures/look?persona=max", {"items": [{"name": "whatever", "id": "<photo>"}], "look": "noir", "strength": 1}), get("/api/logs?n=1&source=pictures", changes=LOGGED),
+        post("/api/pictures/look?persona=max", {"items": [{"name": n} for n in ("IMG_1.jpg", "IMG_2.png", "IMG_3.webp", "IMG_5.gif", "IMG_6.GIF", "IMG_6.GIF", "IMG_7.webp", "IMG_9.jpeg", "IMG_12.png", "IMG_20.jpg", "IMG_21.mp4", "gone.png")], "look": "silver", "strength": "0.456"}),
+        get("/api/logs?n=1&source=pictures", changes=LOGGED), get("/api/pictures?persona=max", changes=PICTURES, keep=IN_ALBUM),
+        *[get(f"/api/pictures/id/<{n}>?persona=max", body="picture") for n in ("photo", "png", "webp", "still", "grey", "clear", "cmyk")], get("/api/pictures/id/<photo>/preview?persona=max&look=warm&strength=1", body="picture"),
+        post("/api/pictures/look?persona=max", {"items": [{"id": "<still>"}, {"id": "<photo>"}, {"id": "<black>"}], "look": ""}), get("/api/logs?n=1&source=pictures", changes=LOGGED),
+        get("/api/pictures?persona=max", changes=PICTURES, keep=IN_ALBUM), *[get(f"/api/pictures/id/<{n}>?persona=max", body="picture") for n in ("photo", "still")],
+        # The one the AI would pick.
+        *[post(f"/api/pictures/ai-look?persona={who}", b) for who, b in (("max", {}), ("max", {"name": "gone.png"}), ("max", {"id": "<photo>"}), ("nobody", {"id": "<photo>"}))],
+        post("/api/pictures/whatever/desc?persona=max", {"description": "A house at the sea", "id": "<photo>"}), post("/api/pictures/ai-look?persona=max", {"name": "x", "id": "<photo>"}),
+        post("/api/config/field", {"key": "bot.models", "value": {"small": [{"provider": "mistral", "model": "talk-tiny"}]}}), post("/api/pictures/ai-look?persona=max", {"id": "<photo>"}),
     ]},
     "videos": {"web": True, "near": {"programs": ["ffmpeg", "ffprobe"], "there": []}, "has": {f"config/personas/max/pictures/IMG_{i}.mp4": n for i, n in enumerate(FILMS, 1)}, "files": ["cache/thumbs/*", "cache/posters/*"], "cases": [
         get("/api/pictures?persona=max", changes=PICTURES[:1], keep={n: f"pictures.{i}.id" for i, n in enumerate(FILMS)}),

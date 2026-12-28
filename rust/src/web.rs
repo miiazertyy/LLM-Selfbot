@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, looks, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -216,6 +216,18 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         ["pictures", "id", id, "thumb"] if get => match number(&r, "w", 160) { Ok(w) => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Small(w), Part::of(r.headers())).await, Err(e) => reply::answer(Err(e), false) },
         ["pictures", "delete"] if post => { let who = asked(&r, "persona"); ask.body(r, move |a, b| gallery::delete_many(&a.paths, &logs, &gallery::whose(&a.paths, &who)?, b)).await }
         ["pictures", name, "desc"] if post => { let (who, name) = (asked(&r, "persona"), named(name)); ask.body(r, move |a, b| gallery::describe(&a.paths, &gallery::whose(&a.paths, &who)?, &name, b)).await }
+        ["pictures", "looks"] if get => { let who = asked(&r, "persona"); ask.run(move |a| looks::list(&a.paths, &gallery::whose(&a.paths, &who)?)).await }
+        ["pictures", "id", _, "preview"] | ["pictures", "sample-preview"] if get => {
+            let (look, strength, w) = (asked(&r, "look"), fraction(&r, "strength", 0.7), number(&r, "w", 360));
+            let (strength, w) = match (strength, w) { (Ok(s), Ok(w)) => (s, w), (Err(e), _) | (_, Err(e)) => return reply::answer(Err(e), false) };
+            let (got, keep) = match *parts { [_, _, id, _] => (looks::on_one(app.paths.clone(), asked(&r, "persona"), named(id), look, strength, w).await, 600), _ => (looks::on_none(look, strength, w).await, 3600) };
+            match got { Ok(jpeg) => ([("content-type", "image/jpeg".to_string()), ("cache-control", format!("private, max-age={keep}"))], jpeg).into_response(), Err(e) => reply::answer(Err(e), false) }
+        }
+        ["pictures", which @ ("look" | "ai-look")] if post => {
+            let (who, b) = (asked(&r, "persona"), match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) });
+            // Spawned: a page that is closed meanwhile leaves none of them half done.
+            ask.finish(if which == "look" { tokio::spawn(looks::put_on_these(app.paths.clone(), logs, who, b)).await } else { tokio::spawn(looks::suggested(app.paths.clone(), own.ai.clone(), who, b)).await }).await
+        }
         // The others by these names are no pictures.
         ["pictures", name] if get && !matches!(name, "status" | "looks" | "sample-preview") => gallery::show_named(app.paths.clone(), asked(&r, "persona"), named(name), Part::of(r.headers())).await,
         ["pictures", name] if r.method() == Method::DELETE => {
@@ -293,6 +305,13 @@ fn number(r: &Request, name: &str, none: i64) -> Result<i64, No> {
     let t = v.trim();
     let whole = t.split_once('.').filter(|(_, z)| z.bytes().all(|c| c == b'0')).map_or(t, |(n, _)| n);
     whole.parse().map_err(|_| not_a_number("query", name, &v))
+}
+
+/// The same with a point in it.
+fn fraction(r: &Request, name: &str, none: f64) -> Result<f64, No> {
+    if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(none) }
+    let v = asked(r, name);
+    v.trim().parse().map_err(|_| not_a_float("query", name, &v))
 }
 
 /// A yes or a no after the ? of an address: no when it isn't there.

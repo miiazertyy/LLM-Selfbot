@@ -22,6 +22,7 @@ pub mod left;
 pub mod link;
 pub mod local;
 pub mod logs;
+pub mod looks;
 pub mod memory;
 pub mod models;
 pub mod onboard;

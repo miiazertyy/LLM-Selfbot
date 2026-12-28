@@ -183,8 +183,7 @@ enum Said { Do(Vec<Call>), Say(String) }
 /// The one object a turn is, from what a model really writes: fenced, with words around it, or one bare call. None when there
 /// is no object in it, which from a model means it just answered.
 fn parse(text: &str) -> Option<Said> {
-    let (from, to) = (text.find('{')?, text.rfind('}')?);
-    let Value::Object(mut data) = serde_json::from_str(text.get(from..=to)?).ok()? else { return None };
+    let mut data = py::object_in(text)?;
     if data.contains_key("tool") || data.contains_key("name") { data = Map::from_iter([("do".to_string(), Value::Array(vec![data.into()]))]) }
     let calls = match data.remove("do") { Some(v @ Value::Object(_)) => vec![v], Some(Value::Array(a)) => a, _ => Vec::new() };
     if calls.is_empty() { return data["say"].as_str().map(|s| Said::Say(s.into())).filter(|_| data.contains_key("say")) }

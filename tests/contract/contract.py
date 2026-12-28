@@ -57,7 +57,7 @@ def programs(box: Path, names) -> None:
     """A folder with every program there is on it (programs.py)."""
     on = box / "programs"
     on.mkdir()
-    for name in (*names, "pgrep", "xdg-open"):
+    for name in (*names, "pgrep", "xdg-open", "open"):
         (on / name).write_text(f"#!{sys.executable}\n" + (HERE / "programs.py").read_text(encoding="utf-8"), encoding="utf-8")
         (on / name).chmod(0o755)
 
@@ -169,13 +169,13 @@ def setting(data: Path, key: str, value) -> None:
 
 
 def picture(raw: bytes) -> dict:
-    """What a picture is, whoever packed it: its size, and roughly the colour of each quarter."""
+    """What a picture is, whoever packed it: its size, and the colour of each quarter."""
     import io
 
     from PIL import Image
     with Image.open(io.BytesIO(raw)) as im:
-        w, h = im.size
-        return {"kind": im.format, "size": [w, h], "quarters": [[round(c / 32) * 32 for c in im.convert("RGB").getpixel((x, y))] for y in (h // 4, h * 3 // 4) for x in (w // 4, w * 3 // 4)]}
+        four = im.convert("RGB").resize((2, 2), Image.Resampling.BOX)
+        return {"kind": im.format, "size": list(im.size), "quarters": [list(four.getpixel((x, y))) for y in (0, 1) for x in (0, 1)]}
 
 
 # Made up on the spot: a change's number, a question's, when something was made, and the time in the address of a face.
@@ -237,8 +237,8 @@ def files(data: Path, names, web: str = "\0") -> dict:
     out = {}
     for n in names:
         if "*" in n:
-            # A small copy is called after the file it was made from.
-            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
+            # A small copy is called after the file it was made from, and an original after what is in it.
+            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
             continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None
@@ -324,6 +324,10 @@ def compare(group: str, got: list) -> list:
     if [k["ask"] for k in kept] != [g["ask"] for g in got]:
         return ["the questions changed: record them again"]
     for k, g in zip(kept, got):
+        a, b = ([c for q in x.get("picture", {}).get("quarters", ()) for c in q] for x in (k, g))
+        # Two packers never make quite the same of a picture.
+        if len(a) == len(b) and all(abs(x - y) <= 12 for x, y in zip(a, b)) and a:
+            g["picture"]["quarters"] = k["picture"]["quarters"]
         # As text, so that the order of keys counts too.
         if show(k) != show(g):
             d = [x for x in difflib.unified_diff(show(k), show(g), "kept", "got", lineterm="", n=1)][2:26]
