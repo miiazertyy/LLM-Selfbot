@@ -57,6 +57,24 @@ if do[:1] == ["crash"]:
     os._exit(int(do[1]))
 target = "" if me == "telegram" else {"discord": "", "snapchat": "snap", "tiktok": "tiktok", "telegram": "tg"}[args["--role"]]
 n = args.get("--account", "1")
+
+
+def note(name, what):
+    """A line in a file all the accounts write to, one at a time: on Windows two at once write over each other."""
+    mine = data / "play" / f"{name}.lock"
+    for _ in range(400):
+        try:
+            os.close(os.open(mine, os.O_CREAT | os.O_EXCL))
+            break
+        except OSError:
+            time.sleep(0.005)
+    try:
+        with open(data / "play" / name, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(what, ensure_ascii=False) + "\n")
+    finally:
+        mine.unlink(missing_ok=True)
+
+
 target = me if me == "telegram" else (n if not target else target + ("" if n == "1" else n))
 folder = data / ("config" if target[:1].isdigit() else "ipc")
 commands, results = folder / f"tg_commands_{target}.json", folder / f"tg_results_{target}.json"
@@ -74,15 +92,13 @@ while data.is_dir():
         continue
     for c in asked:
         if c["cmd"] == "send_error_notification":
-            with open(data / "play" / "alerts.jsonl", "a", encoding="utf-8") as f:
-                f.write(json.dumps([me, c["payload"]]) + "\n")
+            note("alerts.jsonl", [me, c["payload"]])
         elif c["cmd"] == "shutdown":
             if do != ["deaf"]:
                 say(f"{me} logs out")
                 sys.exit(0)
         elif says is not None:
-            with open(data / "play" / "asked.jsonl", "a", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps([me, c["cmd"], c["payload"]], ensure_ascii=False) + "\n")
+            note("asked.jsonl", [me, c["cmd"], c["payload"]])
             left = says.get(c["cmd"]) or [None]
             answer = left.pop(0) if len(left) > 1 else left[0]
             # What happens in its chats meanwhile. They come another way than the answer does: given time to be there first.
@@ -93,8 +109,7 @@ while data.is_dir():
                 reply(c["id"], answer)
         else:
             if c["cmd"] in ("memory_changed", "summarize_user"):
-                with open(data / "play" / "told.jsonl", "a", encoding="utf-8") as f:
-                    f.write(json.dumps([me, c["cmd"], c["payload"]]) + "\n")
+                note("told.jsonl", [me, c["cmd"], c["payload"]])
             who = {"avatar": f"https://example.com/{c['payload']['user_id']}.png", "username": "made.up", "display_name": "Made Up"} if c["cmd"] == "get_profile" else {}
             if c["cmd"] == "summarize_user":
                 if do == ["speechless"]:

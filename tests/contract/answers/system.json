@@ -235,17 +235,6 @@
  {
   "ask": "POST /api/system/open",
   "send": {
-   "target": "logs"
-  },
-  "status": 500,
-  "type": "application/json",
-  "json": {
-   "detail": "[Errno 2] No such file or directory: 'xdg-open'"
-  }
- },
- {
-  "ask": "POST /api/system/open",
-  "send": {
    "target": "pictures",
    "persona": "nobody"
   },

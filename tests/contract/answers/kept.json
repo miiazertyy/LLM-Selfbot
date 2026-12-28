@@ -109,10 +109,35 @@
     4845,
     "aa379234a9c6f61b"
    ],
-   "config/personas/zoe/pictures/wide.PNG": [
-    1533,
-    "4ed3e811f68a23c0"
-   ],
+   "config/personas/zoe/pictures/wide.PNG": {
+    "kind": "PNG",
+    "size": [
+     900,
+     300
+    ],
+    "quarters": [
+     [
+      224,
+      32,
+      32
+     ],
+     [
+      32,
+      192,
+      32
+     ],
+     [
+      32,
+      32,
+      224
+     ],
+     [
+      224,
+      224,
+      32
+     ]
+    ]
+   },
    "config/personas/zoe/settings.yaml": [
     74,
     "c220881348b01c24"
@@ -278,7 +303,7 @@
   "status": 400,
   "type": "application/json",
   "json": {
-   "detail": "unsafe path in the archive: C:\\out.txt"
+   "detail": "unsafe path in the archive: C:/out.txt"
   }
  },
  {
@@ -516,10 +541,35 @@
       4845,
       "aa379234a9c6f61b"
      ],
-     "config/personas/zoe/pictures/wide.PNG": [
-      1533,
-      "4ed3e811f68a23c0"
-     ],
+     "config/personas/zoe/pictures/wide.PNG": {
+      "kind": "PNG",
+      "size": [
+       900,
+       300
+      ],
+      "quarters": [
+       [
+        224,
+        32,
+        32
+       ],
+       [
+        32,
+        192,
+        32
+       ],
+       [
+        32,
+        32,
+        224
+       ],
+       [
+        224,
+        224,
+        32
+       ]
+      ]
+     },
      "config/personas/zoe/settings.yaml": [
       74,
       "c220881348b01c24"
@@ -692,10 +742,35 @@
       4845,
       "aa379234a9c6f61b"
      ],
-     "config/personas/zoe/pictures/wide.PNG": [
-      1533,
-      "4ed3e811f68a23c0"
-     ],
+     "config/personas/zoe/pictures/wide.PNG": {
+      "kind": "PNG",
+      "size": [
+       900,
+       300
+      ],
+      "quarters": [
+       [
+        224,
+        32,
+        32
+       ],
+       [
+        32,
+        192,
+        32
+       ],
+       [
+        32,
+        32,
+        224
+       ],
+       [
+        224,
+        224,
+        32
+       ]
+      ]
+     },
      "config/personas/zoe/settings.yaml": [
       74,
       "c220881348b01c24"

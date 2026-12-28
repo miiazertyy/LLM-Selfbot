@@ -56,7 +56,7 @@ GROUPS = {
     "system": {"files": ["config/update_ignored.json"], "sites": release(files=ALL), "cases": [
         get("info", changes=["python", "os", "boot"]), get("device"), get("network", changes=HERE), config("services.webui.bind", "0.0.0.0"), get("network", changes=[*HERE, "reachable"]), config("services.webui.enabled", False), get("network", changes=[*HERE, "reachable"]),
         get("update/check", changes=["current"]), *[post("update/ignore", {"version": v}) for v in ("", " ", None, "v9.9.9 ")], get("update/check", changes=["current"]), post("update/ignore", {"version": "v1"}), post("update/ignore", {}),
-        *[post("open", {"target": t}) for t in ("nowhere", "logs")], post("open", {"target": "pictures", "persona": "nobody"}), post("link", {"name": "nothing"}), post("link", {}), post("open-url", {"url": "https://example.com"}),
+        post("open", {"target": "nowhere"}), post("open", {"target": "pictures", "persona": "nobody"}), post("link", {"name": "nothing"}), post("link", {}), post("open-url", {"url": "https://example.com"}),
     ]},
     "no_release": {"sites": {RELEASE: [403, {"message": "API rate limit exceeded"}]}, "cases": [get("update/check", changes=["current"])]},
     "empty_release": {"sites": {RELEASE: [200, {}]}, "cases": [get("update/check", changes=["current"])]},
@@ -87,7 +87,7 @@ GROUPS = {
         {"method": "POST", "path": "/api/models/plan", "send": {"replies": [{"provider": "groq", "model": "x"}], "small": {"provider": "local", "model": "gone"}}}, DOCTOR]},
     "on_windows": device("windows-x64", ["node"]), "on_windows_arm": device("windows-arm64"), "on_a_mac": device("macos-arm64", ["node", "npm"]), "on_an_old_mac": device("macos-x64"), "on_a_pi": device("linux-arm64"),
     "on_android": device("android"), "on_an_iphone": device("ios"),
-    "opens": {"web": True, "opened": 6, "only": "linux", "near": {"programs": [], "there": []}, "env": {"DISPLAY": ":9"}, "files": ["config/personas/max/pictures"], "cases": [post("open", {}), *[post("open", {"target": t}) for t in ("data", "pictures")], post("open", {"target": "pictures", "persona": "max"}),
+    "opens": {"web": True, "opened": 7, "only": "linux", "near": {"programs": [], "there": []}, "env": {"DISPLAY": ":9"}, "files": ["config/personas/max/pictures"], "cases": [post("open", {}), *[post("open", {"target": t}) for t in ("data", "logs", "pictures")], post("open", {"target": "pictures", "persona": "max"}),
               *[post("link", {"name": n}) for n in ("project", "lifeisstrange", "nothing")]]},
     # The packages and the browser of the socials that run in one, fetched by a made-up npm.
     "packages": {"web": True, "near": {"programs": ["node", "npm", "npx"], "there": []}, "files": ["snapchat/node_modules"], "cases": [SOCIALS, {"method": "POST", "path": "/api/snapchat/install"}, {"method": "POST", "path": "/api/snapchat/install"},

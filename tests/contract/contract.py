@@ -174,6 +174,9 @@ def packed(raw: bytes) -> dict:
                     db.close()
         if name == "selfbot-export.json":
             return {**json.loads(data), "created": "*"}
+        if name.endswith("wide.PNG"):
+            # Each system packs one its own way.
+            return picture(data)
         # Git writes them with other line ends on Windows, and a persona says when it was made.
         return [len(data := re.sub(rb"created: [\d.]+", b"created: *", data.replace(b"\r\n", b"\n"))), hashlib.sha256(data).hexdigest()[:16]]
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -220,7 +223,8 @@ def settled(text: str) -> str:
 
 def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     """An answer as it is kept."""
-    kind = (got["head"].get("content-type") or "").split(";")[0]
+    # Windows has a name of its own for a zip.
+    kind = (got["head"].get("content-type") or "").split(";")[0].replace("x-zip-compressed", "zip")
     out = {"status": got["status"], "type": kind}
     for h in case.get("heads", ()):
         out.setdefault("heads", {})[h] = re.sub(r"-\d{8}-\d{6}", "-*", got["head"].get(h) or "") or None
@@ -234,6 +238,8 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     if case.get("when"):
         # By this computer's own clock, which on Windows is not to be moved for one program.
         text = re.sub(r"\[\d{4}-\d\d-\d\d \d\d:\d\d\] ", "[when] ", text)
+    # A folder is a folder, whichever way its slashes lean.
+    text = re.sub(r'(?:\{(?:DATA|APP|BOX)\}|(?<=archive: )\w:)(?:\\\\|[^"\s\\])*', lambda m: m[0].replace("\\\\", "/"), text)
     # The seconds a story has been running for.
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
@@ -282,11 +288,14 @@ def files(data: Path, names, web: str = "\0") -> dict:
     out = {}
     for n in names:
         if n.startswith("zip:"):
-            out[n] = [packed(p.read_bytes()) for p in sorted(data.glob(n[4:]))]
+            # Two of a kind have one name when they were made in the same second: the newest is looked at.
+            newest = {re.sub(r"-\d{8}-\d{6}", "", p.name): p for p in sorted(data.glob(n[4:]))}
+            out[n] = [packed(p.read_bytes()) for p in newest.values()]
             continue
         if "*" in n:
+            seen = set if n.startswith("backups/") else list
             # A backup is called after when it was made, a small copy after the file it was made from, and an original after what is in it.
-            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?:-\d{8}-\d{6})(?=\.zip)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)|(?<=from_chats/)[0-9a-f]{16}(?=/)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
+            out[n] = sorted(seen(re.sub(r"-\d{10}(?=\.)|(?:-\d{8}-\d{6})(?=\.zip)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)|(?<=from_chats/)[0-9a-f]{16}(?=/)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n)))
             continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None

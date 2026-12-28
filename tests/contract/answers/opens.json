@@ -24,6 +24,18 @@
  {
   "ask": "POST /api/system/open",
   "send": {
+   "target": "logs"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}/logs"
+  }
+ },
+ {
+  "ask": "POST /api/system/open",
+  "send": {
    "target": "pictures"
   },
   "status": 200,
@@ -106,6 +118,12 @@
     "ask": "a program opened",
     "sent": {
      "path": "{BOX}/data/config/pictures"
+    }
+   },
+   {
+    "ask": "a program opened",
+    "sent": {
+     "path": "{BOX}/data/logs"
     }
    },
    {
