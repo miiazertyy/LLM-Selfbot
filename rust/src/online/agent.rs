@@ -4,7 +4,6 @@
 //! What is on a page is only ever something to read: the model is told so every time, and nothing here signs in, buys or posts.
 use super::{Online, browser::Tab, page::{self, Page}, search};
 use crate::{ai::For, clock, py};
-use chrono::{Local, TimeZone};
 use serde_json::{Value, json};
 use std::{collections::{BTreeSet, HashSet}, time::{Duration, Instant}};
 use tokio::time::timeout;
@@ -232,7 +231,7 @@ fn actions(tab: bool, finish: &str) -> String {
     all.join("\n")
 }
 
-fn now() -> String { Local.timestamp_opt(clock::secs() as i64, 0).single().map_or(String::new(), |t| t.format("%A %d %B %Y, %H:%M").to_string()) }
+fn now() -> String { clock::local(clock::secs() as i64).format("%A %d %B %Y, %H:%M").to_string() }
 
 /// Turn after turn, until the model is done, or there are no more, or no more time. What it finished with.
 async fn turns(run: &mut Run<'_>, system: String, first: String, b: &Budget, free: bool) -> Option<Value> {

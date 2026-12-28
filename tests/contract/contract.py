@@ -63,15 +63,15 @@ def programs(box: Path, names) -> None:
         (on / name).chmod(0o755)
 
 
-def environment(data: Path, web: str = "", near: bool = False) -> dict:
+def environment(data: Path, web: str = "", near: bool = False, device: str = "linux-x64") -> dict:
     """The same on every computer: one made-up device, no keys of whoever runs this. `web`: where the internet is. `near`:
     this computer's own programs, servers and memory are made up as well."""
     keep = {k: v for k, v in os.environ.items()
             if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "COMSPEC", "PATHEXT", "LANG")}
-    return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
+    return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": device, "PYTHONIOENCODING": "utf-8",
             "PYTHONDONTWRITEBYTECODE": "1", "LLMSELFBOT_FRONT": "made-up-secret",
             # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
-            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", "LLMSELFBOT_WAITS": "0.01",
+            "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", **({"LLMSELFBOT_AHEAD": "-18000"} if sys.platform == "win32" else {}), "LLMSELFBOT_WAITS": "0.01",
             # How long an account is waited for that says nothing.
             "LLMSELFBOT_PATIENCE": "2", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
             # Never a real account.
@@ -83,13 +83,15 @@ def environment(data: Path, web: str = "", near: bool = False) -> dict:
 class Running:
     """A panel on a data folder: Python's, or Rust's with Python's behind it."""
 
-    def __init__(self, data: Path, rust: str = "", web: str = "", near: bool = False, begin: bool = False):
+    def __init__(self, data: Path, rust: str = "", web: str = "", near: bool = False, begin: bool = False, more: dict | None = None):
         self.data, self.procs, self.logs = data, [], []
         port = free_port()
-        env = {**environment(data, web, near), **({"LLMSELFBOT_BEGIN": "1"} if begin and not rust else {})}
+        env = {**environment(data, web, near), **(more or {}), **({"LLMSELFBOT_BEGIN": "1"} if begin and not rust else {})}
         self._start([sys.executable, str(HERE / "panel.py"), str(port)], env, port)
         if rust:
             front = free_port()
+            # What only Python knows of this copy: app/web/front.py says it to the Rust half as it starts it.
+            env["LLMSELFBOT_TOLD"] = json.dumps({**json.loads(ask(f"http://127.0.0.1:{port}", "GET", "/api/_told")["raw"]), "boot": "of the one before"})
             self._start([rust, "--with-parent", "--port", str(front), "--backend", f"http://127.0.0.1:{port}"], env, front)
             port = front
             if begin:
@@ -154,6 +156,31 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
         c.close()
 
 
+def packed(raw: bytes) -> dict:
+    """What is in a zip: each file by its name, with what it says, or how long it is and what is in it."""
+    import hashlib
+    import io
+    import sqlite3
+    import zipfile
+
+    def one(name, data):
+        if name.endswith(".db"):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "x.db").write_bytes(data)
+                db = sqlite3.connect(Path(d) / "x.db")
+                try:
+                    return {t: db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for (t,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").fetchall()}
+                finally:
+                    db.close()
+        if name == "selfbot-export.json":
+            return {**json.loads(data), "created": "*"}
+        # Git writes them with other line ends on Windows, and a persona says when it was made.
+        return [len(data := re.sub(rb"created: [\d.]+", b"created: *", data.replace(b"\r\n", b"\n"))), hashlib.sha256(data).hexdigest()[:16]]
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        assert z.testzip() is None
+        return {n: one(n, z.read(n)) for n in sorted(z.namelist())}
+
+
 def there_yet(value, until):
     """`until`: a key of the answer that has to be true, or a question about the whole of it."""
     return until(value) if callable(until) else value[until]
@@ -196,8 +223,10 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     kind = (got["head"].get("content-type") or "").split(";")[0]
     out = {"status": got["status"], "type": kind}
     for h in case.get("heads", ()):
-        out.setdefault("heads", {})[h] = got["head"].get(h)
-    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(str(data.parent), "{BOX}").replace(web, "{WEB}")
+        out.setdefault("heads", {})[h] = re.sub(r"-\d{8}-\d{6}", "-*", got["head"].get(h) or "") or None
+    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(str(data.parent), "{BOX}").replace(json.dumps(str(ROOT))[1:-1], "{APP}").replace(web, "{WEB}")
+    # The one of this run, and when a backup was made.
+    text = re.sub(r"(selfbot-export|backup)-\d{8}-\d{6}", r"\1-*", re.sub(r'"Port \d+"', '"Port *"', text))
     # A length that was looked for and not found is the same nothing.
     text = re.sub(r'(?<="duration":)( ?)0\.0(?=[,}])', r"\g<1>0", text)
     # Each system has its own number for the same thing.
@@ -213,11 +242,16 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
         return out
     if kind == "application/json":
         value = json.loads(settled(text) if case.get("settled") else text)
+        if case.get("leave"):
+            # Of what is on this computer, not of the story.
+            value["checks"] = [c for c in value["checks"] if c["id"] not in case["leave"]]
         for path in case.get("changes", ()):
             blank(value, path.split("."))
         out["json"] = value
     elif case.get("body") == "picture":
         out["picture"] = picture(got["raw"])
+    elif case.get("body") == "zip" and got["status"] == 200:
+        out["zip"] = packed(got["raw"])
     elif kind == "audio/wav":
         import hashlib
         # How fast it goes, how long it is, and what is in it.
@@ -247,9 +281,12 @@ def files(data: Path, names, web: str = "\0") -> dict:
     """What a story left in the data folder. A file that is not there is None."""
     out = {}
     for n in names:
+        if n.startswith("zip:"):
+            out[n] = [packed(p.read_bytes()) for p in sorted(data.glob(n[4:]))]
+            continue
         if "*" in n:
-            # A small copy is called after the file it was made from, and an original after what is in it.
-            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)|(?<=from_chats/)[0-9a-f]{16}(?=/)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
+            # A backup is called after when it was made, a small copy after the file it was made from, and an original after what is in it.
+            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?:-\d{8}-\d{6})(?=\.zip)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)|(?<=from_chats/)[0-9a-f]{16}(?=/)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
             continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None
@@ -268,7 +305,7 @@ def tell(group: str, rust: str = "") -> tuple:
     """One group's story, start to end, and which of it the Rust app left to Python."""
     box = Path(tempfile.mkdtemp(prefix=f"contract-{group}-"))
     near = "near" in GROUPS[group]
-    data, web = box / "data", Internet(GROUPS[group].get("near"))
+    data, web = box / "data", Internet(GROUPS[group].get("near"), GROUPS[group].get("sites"))
     try:
         if near:
             (box / "home").mkdir()
@@ -287,7 +324,7 @@ def tell(group: str, rust: str = "") -> tuple:
         if says:
             (data / "play").mkdir()
             (data / "play" / "says.json").write_text(json.dumps(says), encoding="utf-8")
-        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")))
+        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")), GROUPS[group].get("env"))
         try:
             out, kept = [], {"{WEB}": web.at}
             for who in says:
@@ -319,6 +356,10 @@ def tell(group: str, rust: str = "") -> tuple:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
                 out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": f"{len(sent)} bytes" if isinstance(sent, bytes) else list(sent[:2]) if isinstance(sent, tuple) and isinstance(sent[2], bytes) else c["send"]} if "send" in c else {}),
                             **answer(got, data, c, web.at)})
+            # Programs that are opened are not waited for by the app, but have to have said so by the end.
+            until = time.monotonic() + 20
+            while sum(a["ask"] == "a program opened" for a in list(web.asked)) < GROUPS[group].get("opened", 0) and time.monotonic() < until:
+                time.sleep(0.03)
         finally:
             if says:
                 with ThreadPoolExecutor(len(says)) as each:
@@ -373,7 +414,7 @@ def main() -> int:
     ap.add_argument("--rust", default="")
     a = ap.parse_args()
     # The made-up programs are scripts, which only the others can start.
-    names = a.groups or [g for g in GROUPS if not (sys.platform == "win32" and GROUPS[g].get("near"))]
+    names = a.groups or [g for g in GROUPS if not (sys.platform == "win32" and GROUPS[g].get("near")) and GROUPS[g].get("only", sys.platform) == sys.platform]
     bad = 0
     with ThreadPoolExecutor(4) as pool:
         for name, (got, left) in zip(names, pool.map(lambda n: tell(n, a.rust and str(Path(a.rust).resolve())), names)):

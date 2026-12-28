@@ -31,7 +31,7 @@ jobs:
   test:
     name: rust, ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -97,6 +97,8 @@ jobs:
             ~/.cargo/registry/cache
             rust/target
           key: rust-${{ matrix.name }}-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
+          # A new library is no reason to compile all the others again.
+          restore-keys: rust-${{ matrix.name }}-
 
       - name: Its own tests
         working-directory: rust
@@ -110,6 +112,12 @@ jobs:
 
       - name: The same answers
         run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai && python tests/contract/looks_check.py rust/target/release/examples/ai
+
+      # The programs that are fetched when they are needed, once from where they really are.
+      - name: ffmpeg and Opus
+        if: runner.os == 'Windows'
+        working-directory: rust
+        run: cargo test --locked --features voice --lib fetches_both -- --ignored --nocapture
 
       - name: It speaks and hears
         run: python tests/contract/voice_check.py rust/target/release/examples/ai voices

@@ -1,0 +1,251 @@
+[
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": true,
+     "detail": "{BOX}/programs/node",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": true,
+     "detail": "{BOX}/programs/npm",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": true,
+     "detail": "installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": true,
+     "detail": "{BOX}/programs/ffmpeg",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": true,
+     "detail": "{BOX}/programs/ffprobe",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": true,
+     "detail": "{DATA}/bin/opus.dll",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "groq",
+     "name": "AI for replies",
+     "ok": false,
+     "detail": "none set up",
+     "why": "The AI that writes the replies. Nothing answers without one.",
+     "fix": "Connect a provider under Models, Providers (Groq is free), or run a model on this machine instead.",
+     "action": {
+      "kind": "goto",
+      "label": "Connect one",
+      "route": "settings",
+      "section": "providers"
+     },
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": false,
+     "detail": "not set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "Add your account on the Accounts page, by pasting its token or by logging in.",
+     "action": {
+      "kind": "goto",
+      "label": "Add an account",
+      "route": "accounts"
+     },
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "GET /api/snapchat/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "node": "{BOX}/programs/node",
+   "npm": "{BOX}/programs/npm",
+   "modules_installed": true,
+   "browser": "{BOX}/programs/google-chrome-stable",
+   "browser_name": "Chrome",
+   "deps_installed": true,
+   "installing": false,
+   "dir": "{DATA}/snapchat",
+   "runners": [
+    {
+     "account": 1,
+     "state": "ready",
+     "detail": "",
+     "at": 1800000500.0,
+     "stale": false
+    }
+   ],
+   "tiktok_runners": [
+    {
+     "account": 2,
+     "state": "signing_in",
+     "detail": "",
+     "at": 1800000400.5,
+     "stale": false,
+     "game": {
+      "on": true
+     }
+    },
+    {
+     "account": "1",
+     "state": "code",
+     "detail": "Type the code",
+     "at": 1799999500.0,
+     "stale": true,
+     "site": {
+      "ok": false
+     }
+    },
+    {
+     "account": 2,
+     "state": "ready",
+     "detail": "",
+     "at": 1799991000.0,
+     "stale": true
+    }
+   ],
+   "instagram_runners": [],
+   "x_runners": [],
+   "reddit_runners": [],
+   "whatsapp_runners": []
+  }
+ },
+ {
+  "ask": "GET /api/system/ffmpeg",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ffmpeg": "{BOX}/programs/ffmpeg",
+   "ffprobe": "{BOX}/programs/ffprobe",
+   "bundled": false,
+   "bin_dir": "{DATA}/bin",
+   "installable": false,
+   "installing": false
+  }
+ },
+ {
+  "ask": "GET /api/system/opus",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "dll": "{DATA}/bin/opus.dll",
+   "bundled": true,
+   "bin_dir": "{DATA}/bin",
+   "installing": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

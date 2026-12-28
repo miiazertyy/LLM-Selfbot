@@ -1,7 +1,7 @@
 //! What time it is somewhere else: a persona has a time zone of its own, and sleeps by it. The zones and when their clocks
 //! change are in zones.txt (scripts/time_zones.py): Windows has none under these names.
 use crate::{clock, config::get, py};
-use chrono::{DateTime, Datelike, Local, NaiveDateTime, Offset, TimeZone, Timelike, Weekday};
+use chrono::{DateTime, Datelike, NaiveDateTime, Timelike, Weekday};
 use serde_json::Value;
 
 /// How far ahead of London a zone is at this moment, in seconds.
@@ -44,7 +44,7 @@ fn change(rule: &str, year: i32) -> Option<i64> {
 
 /// What a clock there shows. A zone nobody knows is this computer's own.
 pub fn there(zone: &str, at: i64) -> NaiveDateTime {
-    let ahead = offset(zone, at).unwrap_or_else(|| Local.timestamp_opt(at, 0).single().map_or(0, |t| t.offset().fix().local_minus_utc() as i64));
+    let ahead = offset(zone, at).unwrap_or_else(|| clock::local(at).offset().local_minus_utc() as i64);
     DateTime::from_timestamp(at + ahead, 0).unwrap_or_default().naive_utc()
 }
 

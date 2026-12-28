@@ -1,0 +1,59 @@
+{
+"devices": {
+  "windows-x64": {"label": "Windows", "family": "windows", "phone": false},
+  "windows-arm64": {"label": "Windows on ARM", "family": "windows", "phone": false},
+  "macos-arm64": {"label": "macOS", "family": "macos", "phone": false},
+  "macos-x64": {"label": "macOS on Intel", "family": "macos", "phone": false},
+  "linux-x64": {"label": "Linux", "family": "linux", "phone": false},
+  "linux-arm64": {"label": "Linux on ARM", "family": "linux", "phone": false},
+  "linux-arm": {"label": "32-bit ARM Linux", "family": "linux", "phone": false},
+  "android": {"label": "Android", "family": "android", "phone": true},
+  "ios": {"label": "iPhone", "family": "ios", "phone": true}
+},
+"assets": {
+  "windows-installer": ["LLMSelfbotSetup.exe"],
+  "windows-portable": ["LLMSelfbot-portable.exe"],
+  "linux-x64": ["LLMSelfbot-linux-x86_64", "selfbot-linux-x86_64"],
+  "linux-arm64": ["LLMSelfbot-linux-aarch64", "selfbot-linux-aarch64"],
+  "macos-arm64": ["LLMSelfbot-macos-arm64", "selfbot-macos-arm64"],
+  "android": ["LLMSelfbot-android.apk"],
+  "ios": ["LLMSelfbot-ios.ipa"]
+},
+"features": {
+  "discord": "Discord accounts",
+  "discord_many": "Several Discord accounts",
+  "browser_login": "Signing in with a browser",
+  "snapchat": "Snapchat",
+  "tiktok": "TikTok",
+  "instagram": "Instagram",
+  "x": "X (Twitter)",
+  "reddit": "Reddit",
+  "whatsapp": "WhatsApp",
+  "minecraft": "Minecraft",
+  "imessage": "iMessage",
+  "telegram": "Telegram accounts",
+  "local_start": "Starting AI servers",
+  "voice_messages": "Voice messages",
+  "voice_calls": "Voice calls",
+  "discord_app": "Calls through the Discord app",
+  "local_voice": "Voice on this computer",
+  "heic": "iPhone photos (HEIC)",
+  "files_save": "Saving files",
+  "files_pick": "Picking files",
+  "folders": "Opening folders",
+  "update": "Updating itself",
+  "background": "Running in the background"
+},
+"links": {
+  "project": "https://github.com/miiazertyy/LLM-Selfbot",
+  "lifeisstrange": "https://en.wikipedia.org/wiki/Life_Is_Strange"
+},
+"left_out": {
+  "folders": ["__pycache__", "backups", "ipc", "logs", "node_modules", "restore-pending", "restore-pending.part", "temp", "webview"],
+  "endings": ["db-journal", "db-shm", "db-wal", "lock", "log", "pyc"]
+},
+"fetched": {
+  "ffmpeg": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+  "opus": "https://pypi.org/pypi/PyOgg/json"
+}
+}

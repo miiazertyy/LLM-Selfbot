@@ -10,6 +10,7 @@ from urllib.parse import quote
 from chats import CHATS
 from nearby import FILES
 from sent import SENT
+from system import GROUPS as SYSTEM
 from talk import GROUPS as TALK
 
 # What a runner reads on someone's profile.
@@ -886,5 +887,5 @@ GROUPS = {
     "given": {"web": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "files": ["models/*"], "cases": [
         post("/api/local/import?name=My%20Model_v2.gguf", FILES["whole"]), post("/api/local/import?name=refuse%20me.gguf", FILES["whole"]), post("/api/local/import?name=x.gguf", b""), local(),
     ]},
-    **TALK,
+    **TALK, **SYSTEM,
 }

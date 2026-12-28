@@ -1,7 +1,7 @@
 //! The pipe between this program and the Python app that started it: a line of JSON for each thing said (app/web/front.py).
 //!
 //! It says  {"log": [source, text, level]}, {"earlier": [lines]}, {"event": [kind, what]}, {"id": 1, "do": "start", "child": "discord_1"}
-//!          {"refused": a provider's no, as app/utils/apihealth.py keeps it}, {"browser": whether there is one}
+//!          {"refused": a provider's no, as app/utils/apihealth.py keeps it}
 //! We say   {"id": 1, "got": ...}, {"chat": [child, what]}, {"down": [children]},
 //!          {"paused": [child, whether it is]},
 //!          {"local": {"start": ..., "seen": {address: server}}}
@@ -26,7 +26,6 @@ pub fn listen(logs: Arc<Logs>, workers: Arc<Workers>, local: Arc<Here>, over: Ar
             if let Some([source, text, level]) = v["log"].as_array().map(Vec::as_slice) { logs.add(source.as_str().unwrap_or_default(), text.as_str().unwrap_or_default(), level.as_str()) }
             else if let Some([kind, what]) = v["event"].as_array().map(Vec::as_slice) { logs.event(kind.as_str().unwrap_or_default(), what) }
             else if v["refused"].is_object() { health::heard(&v["refused"]) }
-            else if let Some(there) = v["browser"].as_bool() { health::browser_is(there) }
             else if v["earlier"].is_array() { logs.earlier(&v["earlier"]) }
             else if v["do"].is_string() {
                 let (logs, workers, local) = (logs.clone(), workers.clone(), local.clone());

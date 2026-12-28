@@ -1,0 +1,183 @@
+[
+ {
+  "ask": "POST /api/snapchat/install",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": true
+  }
+ },
+ {
+  "ask": "GET /api/logs?source=snapchat-install",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "$ npm install"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "npm says é"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "npm warn made up"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "No browser found, downloading one (~180 MB)."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "$ puppeteer browsers install chrome"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "npm says é"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "npm warn made up"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "error",
+     "text": "Browser download failed with code 7"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "error",
+     "text": "Install finished but Chrome still cannot be found. Check the log above, then retry - a partial download is cleared automatically."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/snapchat/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "node": "{BOX}/programs/node",
+   "npm": "{BOX}/programs/npm",
+   "modules_installed": true,
+   "browser": "",
+   "browser_name": "",
+   "deps_installed": false,
+   "installing": false,
+   "dir": "{DATA}/snapchat",
+   "runners": [
+    {
+     "account": 1,
+     "state": "ready",
+     "detail": "",
+     "at": 1800000500.0,
+     "stale": false
+    }
+   ],
+   "tiktok_runners": [
+    {
+     "account": 2,
+     "state": "signing_in",
+     "detail": "",
+     "at": 1800000400.5,
+     "stale": false,
+     "game": {
+      "on": true
+     }
+    },
+    {
+     "account": "1",
+     "state": "code",
+     "detail": "Type the code",
+     "at": 1799999500.0,
+     "stale": true,
+     "site": {
+      "ok": false
+     }
+    },
+    {
+     "account": 2,
+     "state": "ready",
+     "detail": "",
+     "at": 1799991000.0,
+     "stale": true
+    }
+   ],
+   "instagram_runners": [],
+   "x_runners": [],
+   "reddit_runners": [],
+   "whatsapp_runners": []
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "a program ran",
+    "sent": {
+     "program": "npm",
+     "args": [
+      "exec",
+      "--yes",
+      "--",
+      "puppeteer",
+      "browsers",
+      "install",
+      "chrome"
+     ],
+     "in": "{BOX}/data/snapchat",
+     "without": [
+      "PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "program": "npm",
+     "args": [
+      "install",
+      "--no-fund",
+      "--no-audit"
+     ],
+     "in": "{BOX}/data/snapchat",
+     "without": [
+      "PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD"
+     ]
+    }
+   }
+  ]
+ }
+]

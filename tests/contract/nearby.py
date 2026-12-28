@@ -40,7 +40,7 @@ DRAFT = gguf({"general.architecture": "qwen3", "general.size_label": "27B"}, siz
 SPLIT = gguf({"general.architecture": "llama", "split.count": 2, "split.no": 0}, pad=50)
 FILES = {
     "me": b'{"id": 99, "display_name": "Sam"}',"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all", "nothing": b"", "blank": b" \n\t\n",
-         "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {", "seen": b"GIF says so",
+         "all": b"all", "browser": b"browser", "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {", "seen": b"GIF says so",
          # What programs.py's ffprobe says of each, and what its ffmpeg makes of it.
          **{name: json.dumps(said).encode() for name, said in {
              "film": {"streams": [{"codec_type": "audio"}, {"codec_type": "video", "duration": "9"}], "format": {"duration": "12.349"}},

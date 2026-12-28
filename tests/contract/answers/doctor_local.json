@@ -1,0 +1,1302 @@
+[
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "local",
+     "model": "llama3.1:8b"
+    }
+   ],
+   "small": {
+    "provider": "local",
+    "model": "gone"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "local",
+      "model": "llama3.1:8b"
+     }
+    ],
+    "small": {
+     "provider": "local",
+     "model": "gone"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "local",
+       "model": "gone"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "brain",
+     "name": "Ollama",
+     "ok": true,
+     "detail": "running",
+     "why": "The model server on this computer. Some jobs are set to run on it.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:1234"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:1234",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "brain",
+     "name": "LM Studio",
+     "ok": false,
+     "detail": "wants a key",
+     "why": "The model server on this computer. Some jobs are set to run on it.",
+     "fix": "It is running, but turns requests away without its key. Put it in under This computer.",
+     "action": {
+      "kind": "goto",
+      "label": "Open This computer",
+      "route": "settings",
+      "section": "local ai"
+     },
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:8080"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:8080",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "brain",
+     "name": "llama.cpp server",
+     "ok": false,
+     "detail": "not running",
+     "why": "The model server on this computer. Some jobs are set to run on it.",
+     "fix": "Start it here, or leave it: with Start it with the app on, llama.cpp server is started whenever the app opens.",
+     "action": {
+      "kind": "start_local",
+      "label": "Start llama.cpp server"
+     },
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:4891"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:4891",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "brain",
+     "name": "GPT4All",
+     "ok": false,
+     "detail": "not running",
+     "why": "The model server on this computer. Some jobs are set to run on it.",
+     "fix": "Start it at http://127.0.0.1:4891/v1, or move those jobs to another model under Models.",
+     "action": {
+      "kind": "goto",
+      "label": "Open This computer",
+      "route": "settings",
+      "section": "local ai"
+     },
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:9/v1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:9/v1",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "brain",
+     "name": "Ollama",
+     "ok": false,
+     "detail": "not running",
+     "why": "The model server on this computer. Some jobs are set to run on it.",
+     "fix": "Start it at http://127.0.0.1:9/v1, or move those jobs to another model under Models.",
+     "action": {
+      "kind": "goto",
+      "label": "Open This computer",
+      "route": "settings",
+      "section": "local ai"
+     },
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "groq",
+     "model": "x"
+    }
+   ],
+   "small": {
+    "provider": "local",
+    "model": "gone"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "groq",
+      "model": "x"
+     }
+    ],
+    "small": {
+     "provider": "local",
+     "model": "gone"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "local",
+       "model": "gone"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "brain",
+     "name": "Ollama",
+     "ok": false,
+     "detail": "not running",
+     "why": "The model server on this computer. Some jobs are set to run on it.",
+     "fix": "Start it at http://127.0.0.1:9/v1, or move those jobs to another model under Models.",
+     "action": {
+      "kind": "goto",
+      "label": "Open This computer",
+      "route": "settings",
+      "section": "local ai"
+     },
+     "places": []
+    },
+    {
+     "id": "groq",
+     "name": "AI for replies",
+     "ok": true,
+     "detail": "Groq",
+     "why": "The AI that writes the replies.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET 127.0.0.1:11434/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:1234/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:4891/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:8080/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:9/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   }
+  ]
+ }
+]

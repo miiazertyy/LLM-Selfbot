@@ -1,10 +1,10 @@
 //! What is stopping the bot from working (app/web/routes/health_routes.py), and remembering when a provider says no
 //! (app/utils/apihealth.py). A limit is the likeliest reason for the bot to go quiet, so each refusal is said in words, in the
 //! log and on the page. In memory only: one from yesterday means nothing today.
-use crate::{accounts::{self, real}, ai::Fail, clock, config, env, http, local::{self, Here, machine::{self, which}}, logs::Logs, models::{self, Listed}, paths::Paths, providers::{Entry, Known, can, jobs}, py, web::{App, Own}, workers::Workers};
+use crate::{accounts::{self, real}, ai::Fail, clock, config, env, http, local::{self, Here, machine::{self, which}}, logs::Logs, models::{self, Listed}, paths::Paths, programs, providers::{Entry, Known, can, jobs}, py, web::{App, Own}, workers::Workers};
 use regex_lite::Regex;
 use serde_json::{Value, json};
-use std::{collections::{HashMap, VecDeque}, env::current_dir, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex}, time::{Duration, Instant}};
+use std::{collections::{HashMap, VecDeque}, env::current_dir, path::PathBuf, sync::{Arc, LazyLock, Mutex}, time::{Duration, Instant}};
 use tokio::{sync::Mutex as Turn, task::spawn_blocking};
 
 const KEEP: usize = 40;
@@ -65,10 +65,7 @@ impl Wrong {
 }
 
 /// "a, b and c".
-fn list(all: &[&str]) -> String { match all { [] => String::new(), [one] => (*one).into(), [first @ .., last] => format!("{} and {last}", first.join(", ")) } }
-
-/// The programs it looks for, as the Python half does (scripts/shared_tables.py).
-static PROGRAMS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("programs.json")).expect("programs.json"));
+pub fn list(all: &[&str]) -> String { match all { [] => String::new(), [one] => (*one).into(), [first @ .., last] => format!("{} and {last}", first.join(", ")) } }
 
 /// A program of the app's own in the data folder, else the computer's.
 pub(crate) fn program(p: &Paths, name: &str) -> Option<PathBuf> {
@@ -76,31 +73,6 @@ pub(crate) fn program(p: &Paths, name: &str) -> Option<PathBuf> {
     let mut own = vec![p.data.join("bin").join(&file)];
     if let Ok(here) = current_dir() { own.push(here.join("resources").join("bin").join(&file)) }
     own.into_iter().find(|f| f.is_file()).or_else(|| which(name))
-}
-
-/// A browser this computer already has: about 400 MB less to fetch, and what a person really uses.
-pub(crate) fn installed_browser() -> Option<PathBuf> {
-    let set = std::env::var("PUPPETEER_EXECUTABLE_PATH").ok().map(|v| PathBuf::from(v.trim())).filter(|f| f.is_file());
-    let system = if crate::local::machine::made_up() { "" } else if cfg!(windows) { "win32" } else if cfg!(target_os = "macos") { "darwin" } else { "" };
-    let own = std::env::var("LOCALAPPDATA").unwrap_or_default();
-    let named = |v: &'static Value| v.as_array().into_iter().flatten().filter_map(|r| r[1].as_str());
-    set.or_else(|| named(&PROGRAMS["browsers"][system]).map(|f| PathBuf::from(f.replace("%LOCALAPPDATA%", &own))).find(|f| f.is_file()))
-        .or_else(|| named(&PROGRAMS["on_path"]).find_map(which))
-}
-
-/// Where the browser is, and when that was found out: Puppeteer takes Node over four seconds to say it.
-static BROWSER: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
-/// The Python half looked again, after fetching one.
-pub fn browser_is(there: bool) { *BROWSER.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), there)) }
-
-async fn has_browser(node: &Path, packages: &Path) -> bool {
-    if let Some((_, there)) = BROWSER.lock().unwrap_or_else(|e| e.into_inner()).filter(|(at, _)| at.elapsed().as_secs() < 900) { return there }
-    let there = spawn_blocking(|| installed_browser().is_some()).await.unwrap_or(false) || {
-        let ask = PROGRAMS["puppeteer"][0].as_str().unwrap_or_default();
-        machine::run(machine::quiet(node).args(["-e", ask]).current_dir(packages), Duration::from_secs(45)).await.is_ok_and(|s| { let at = s.out.trim(); !at.is_empty() && Path::new(at).is_file() })
-    };
-    browser_is(there);
-    there
 }
 
 fn parts(v: &str) -> Vec<u64> {
@@ -112,12 +84,17 @@ fn parts(v: &str) -> Vec<u64> {
 /// "v1.6.0" and "1.6" are the same release, and so is a beta of it: close enough that being told would be noise.
 pub fn is_newer(a: &str, b: &str) -> bool { parts(a) > parts(b) }
 
-/// The release after this one. Asked once an hour; being offline is no problem worth telling.
+pub const LATEST: &str = "https://api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest";
+/// The release after this one, and when that was asked: once an hour does. Being offline is no problem worth telling.
+static NEWER: Turn<Option<(Instant, Option<String>)>> = Turn::const_new(None);
+
+/// The System page just asked.
+pub async fn release_is(tag: &str) { *NEWER.lock().await = Some((Instant::now(), Some(tag.to_string()).filter(|t| is_newer(t, &crate::VERSION)))) }
+
 async fn newer() -> Option<String> {
-    static LAST: Turn<Option<(Instant, Option<String>)>> = Turn::const_new(None);
-    let mut last = LAST.lock().await;
+    let mut last = NEWER.lock().await;
     if let Some((_, tag)) = last.as_ref().filter(|(at, _)| at.elapsed().as_secs() < 3600) { return tag.clone() }
-    let got = http::ask("https://api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest", &[], None, Duration::from_secs(6)).await;
+    let got = http::ask(LATEST, &[], None, Duration::from_secs(6)).await;
     let tag = got.ok().filter(|a| a.status == 200).and_then(|a| a.json().ok()).map(|v| py::text_or_empty(&v["tag_name"])).filter(|t| is_newer(t, &crate::VERSION));
     *last = Some((Instant::now(), tag.clone()));
     tag
@@ -279,7 +256,7 @@ async fn all(app: &App, own: &Own, s: &Seen, w: &mut Wrong) {
     let (newer, listed, brain, chrome) = tokio::join!(newer(),
         async { match who { Some(g) => models::list(&app.paths, &s.k, g, false).await, None => Listed::default() } },
         brain(&s.k, &own.local),
-        async { match (&s.node, &s.packages) { (Some(n), Some(d)) if snap || browser.is_some() => has_browser(n, d).await, _ => true } });
+        async { match (&s.node, &s.packages) { (Some(_), Some(_)) if snap || browser.is_some() => programs::browser(&app.paths, false).await.is_some(), _ => true } });
 
     // ── What the providers have been saying ──
     let said = recent(300.0);

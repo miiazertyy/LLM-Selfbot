@@ -1,0 +1,768 @@
+[
+ {
+  "ask": "GET /api/system/storage",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "data_dir": "{DATA}",
+   "portable": false,
+   "portable_hint": "{APP}/portable",
+   "files": 43,
+   "size": "*"
+  }
+ },
+ {
+  "ask": "GET /api/system/backup",
+  "status": 200,
+  "type": "application/zip",
+  "heads": {
+   "content-disposition": "attachment; filename=\"backup-*.zip\""
+  },
+  "zip": {
+   "config/.env": [
+    556,
+    "a798d9c2e9d9b02d"
+   ],
+   "config/bot_data.db": {
+    "channels": 0,
+    "ignored_users": 0,
+    "ignored_users_imessage": 0,
+    "ignored_users_instagram": 0,
+    "ignored_users_minecraft": 0,
+    "ignored_users_reddit": 0,
+    "ignored_users_snap": 0,
+    "ignored_users_telegram": 0,
+    "ignored_users_tiktok": 0,
+    "ignored_users_whatsapp": 0,
+    "ignored_users_x": 0,
+    "message_log": 753,
+    "message_log_imessage": 0,
+    "message_log_instagram": 0,
+    "message_log_minecraft": 0,
+    "message_log_reddit": 0,
+    "message_log_snap": 304,
+    "message_log_telegram": 9,
+    "message_log_tiktok": 71,
+    "message_log_whatsapp": 0,
+    "message_log_x": 32,
+    "model_limits": 3,
+    "model_usage": 11,
+    "person_links": 2,
+    "pictures": 3,
+    "sqlite_sequence": 5,
+    "unresponded_messages": 0,
+    "user_memory": 9,
+    "user_profiles": 1,
+    "user_stats": 9,
+    "user_stats_imessage": 0,
+    "user_stats_instagram": 0,
+    "user_stats_minecraft": 0,
+    "user_stats_reddit": 0,
+    "user_stats_snap": 6,
+    "user_stats_telegram": 1,
+    "user_stats_tiktok": 3,
+    "user_stats_whatsapp": 0,
+    "user_stats_x": 2,
+    "user_summaries": 4
+   },
+   "config/config.yaml": [
+    12766,
+    "cd45ada4a720850a"
+   ],
+   "config/instructions.txt": [
+    6819,
+    "82e16e01b8f8cc9c"
+   ],
+   "config/personas.json": [
+    88,
+    "c6e17dee26c45cc1"
+   ],
+   "config/personas/max/instructions.txt": [
+    6810,
+    "8735f8fe85741865"
+   ],
+   "config/personas/max/persona.yaml": [
+    38,
+    "c4321e348fd7e151"
+   ],
+   "config/personas/max/settings.yaml": [
+    17,
+    "09d14bad87c226a3"
+   ],
+   "config/personas/zoe/instructions.txt": [
+    6813,
+    "c7177ef028d04be0"
+   ],
+   "config/personas/zoe/persona.yaml": [
+    39,
+    "dfe702b7c9e6066b"
+   ],
+   "config/personas/zoe/pictures/not one.gif": [
+    11,
+    "ab4eaed7493cb53e"
+   ],
+   "config/personas/zoe/pictures/notes.txt": [
+    13,
+    "bf891ea46ead4993"
+   ],
+   "config/personas/zoe/pictures/turned.jpg": [
+    4845,
+    "aa379234a9c6f61b"
+   ],
+   "config/personas/zoe/pictures/wide.PNG": [
+    1533,
+    "4ed3e811f68a23c0"
+   ],
+   "config/personas/zoe/settings.yaml": [
+    74,
+    "c220881348b01c24"
+   ],
+   "config/pictures/one.txt": [
+    18,
+    "07a393ab53da7dc1"
+   ],
+   "config/pictures_originals/hers.jpg": [
+    1,
+    "2d711642b726b044"
+   ],
+   "config/pictures_originals/just-now.jpg": [
+    1,
+    "2d711642b726b044"
+   ],
+   "config/pictures_originals/kept.jpg": [
+    1,
+    "2d711642b726b044"
+   ],
+   "config/pictures_originals/nobody.jpg": [
+    1,
+    "2d711642b726b044"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/system/export",
+  "send": {
+   "folder": "/no/such/folder"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that folder does not exist"
+  }
+ },
+ {
+  "ask": "POST /api/system/export",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}/backups/selfbot-export-*.zip",
+   "files": 43,
+   "skipped": [],
+   "skipped_count": 0,
+   "size": "*"
+  }
+ },
+ {
+  "ask": "POST /api/system/export",
+  "send": "8 bytes",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}/backups/selfbot-export-*.zip",
+   "files": 43,
+   "skipped": [],
+   "skipped_count": 0,
+   "size": "*"
+  }
+ },
+ {
+  "ask": "POST /api/system/import",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "no file chosen"
+  }
+ },
+ {
+  "ask": "POST /api/system/import",
+  "send": {
+   "path": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "no file chosen"
+  }
+ },
+ {
+  "ask": "POST /api/system/import",
+  "send": {
+   "path": "/no/such.zip"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that file does not exist"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a zip file"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a zip file"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that does not look like a LLMSelfbot backup"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "unsafe path in the archive: ../out.txt"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "unsafe path in the archive: /out.txt"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "unsafe path in the archive: C:\\out.txt"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a zip file"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a zip file"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "files": 0,
+   "restart": true
+  }
+ },
+ {
+  "ask": "GET /api/system/storage",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "data_dir": "{DATA}",
+   "portable": false,
+   "portable_hint": "{APP}/portable",
+   "files": 43,
+   "size": "*"
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "other",
+   "x.zip"
+  ],
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/system/restore",
+  "send": [
+   "file",
+   "x.zip"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "files": 5,
+   "restart": true
+  }
+ },
+ {
+  "ask": "GET /api/logs?source=system",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "system",
+     "level": "info",
+     "text": "Exported 43 files to {DATA}/backups/selfbot-export-*.zip"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "system",
+     "level": "info",
+     "text": "Exported 43 files to {DATA}/backups/selfbot-export-*.zip"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "system",
+     "level": "warn",
+     "text": "Backup ready: 0 files. Restart the app to finish restoring."
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "system",
+     "level": "warn",
+     "text": "Backup ready: 5 files. Restart the app to finish restoring."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/update_ignored.json": null,
+   "restore-pending/**/*": [
+    "restore-pending/config",
+    "restore-pending/config/.env",
+    "restore-pending/config/c.txt",
+    "restore-pending/config/config.yaml",
+    "restore-pending/config/pictures",
+    "restore-pending/config/pictures/a.txt",
+    "restore-pending/config/sub",
+    "restore-pending/config/sub/b.txt"
+   ],
+   "backups/*": [
+    "backups/backup-*.zip",
+    "backups/config-*.yaml",
+    "backups/selfbot-export-*.zip"
+   ],
+   "cache/convert/*": [],
+   "zip:backups/*.zip": [
+    {
+     "config/.env": [
+      556,
+      "a798d9c2e9d9b02d"
+     ],
+     "config/bot_data.db": {
+      "channels": 0,
+      "ignored_users": 0,
+      "ignored_users_imessage": 0,
+      "ignored_users_instagram": 0,
+      "ignored_users_minecraft": 0,
+      "ignored_users_reddit": 0,
+      "ignored_users_snap": 0,
+      "ignored_users_telegram": 0,
+      "ignored_users_tiktok": 0,
+      "ignored_users_whatsapp": 0,
+      "ignored_users_x": 0,
+      "message_log": 753,
+      "message_log_imessage": 0,
+      "message_log_instagram": 0,
+      "message_log_minecraft": 0,
+      "message_log_reddit": 0,
+      "message_log_snap": 304,
+      "message_log_telegram": 9,
+      "message_log_tiktok": 71,
+      "message_log_whatsapp": 0,
+      "message_log_x": 32,
+      "model_limits": 3,
+      "model_usage": 11,
+      "person_links": 2,
+      "pictures": 3,
+      "sqlite_sequence": 5,
+      "unresponded_messages": 0,
+      "user_memory": 9,
+      "user_profiles": 1,
+      "user_stats": 9,
+      "user_stats_imessage": 0,
+      "user_stats_instagram": 0,
+      "user_stats_minecraft": 0,
+      "user_stats_reddit": 0,
+      "user_stats_snap": 6,
+      "user_stats_telegram": 1,
+      "user_stats_tiktok": 3,
+      "user_stats_whatsapp": 0,
+      "user_stats_x": 2,
+      "user_summaries": 4
+     },
+     "config/config.yaml": [
+      12766,
+      "cd45ada4a720850a"
+     ],
+     "config/instructions.txt": [
+      6819,
+      "82e16e01b8f8cc9c"
+     ],
+     "config/personas.json": [
+      88,
+      "c6e17dee26c45cc1"
+     ],
+     "config/personas/max/instructions.txt": [
+      6810,
+      "8735f8fe85741865"
+     ],
+     "config/personas/max/persona.yaml": [
+      38,
+      "c4321e348fd7e151"
+     ],
+     "config/personas/max/settings.yaml": [
+      17,
+      "09d14bad87c226a3"
+     ],
+     "config/personas/zoe/instructions.txt": [
+      6813,
+      "c7177ef028d04be0"
+     ],
+     "config/personas/zoe/persona.yaml": [
+      39,
+      "dfe702b7c9e6066b"
+     ],
+     "config/personas/zoe/pictures/not one.gif": [
+      11,
+      "ab4eaed7493cb53e"
+     ],
+     "config/personas/zoe/pictures/notes.txt": [
+      13,
+      "bf891ea46ead4993"
+     ],
+     "config/personas/zoe/pictures/turned.jpg": [
+      4845,
+      "aa379234a9c6f61b"
+     ],
+     "config/personas/zoe/pictures/wide.PNG": [
+      1533,
+      "4ed3e811f68a23c0"
+     ],
+     "config/personas/zoe/settings.yaml": [
+      74,
+      "c220881348b01c24"
+     ],
+     "config/pictures/one.txt": [
+      18,
+      "07a393ab53da7dc1"
+     ],
+     "config/pictures_originals/hers.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/pictures_originals/just-now.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/pictures_originals/kept.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/pictures_originals/nobody.jpg": [
+      1,
+      "2d711642b726b044"
+     ]
+    },
+    {
+     "config/.env": [
+      556,
+      "a798d9c2e9d9b02d"
+     ],
+     "config/appearance/background.webp": [
+      26,
+      "d7be32475230790d"
+     ],
+     "config/appearance/font.woff2": [
+      19,
+      "cfb0524f2bee3a91"
+     ],
+     "config/bot_data.db": {
+      "channels": 0,
+      "ignored_users": 0,
+      "ignored_users_imessage": 0,
+      "ignored_users_instagram": 0,
+      "ignored_users_minecraft": 0,
+      "ignored_users_reddit": 0,
+      "ignored_users_snap": 0,
+      "ignored_users_telegram": 0,
+      "ignored_users_tiktok": 0,
+      "ignored_users_whatsapp": 0,
+      "ignored_users_x": 0,
+      "message_log": 753,
+      "message_log_imessage": 0,
+      "message_log_instagram": 0,
+      "message_log_minecraft": 0,
+      "message_log_reddit": 0,
+      "message_log_snap": 304,
+      "message_log_telegram": 9,
+      "message_log_tiktok": 71,
+      "message_log_whatsapp": 0,
+      "message_log_x": 32,
+      "model_limits": 3,
+      "model_usage": 11,
+      "person_links": 2,
+      "pictures": 3,
+      "sqlite_sequence": 5,
+      "unresponded_messages": 0,
+      "user_memory": 9,
+      "user_profiles": 1,
+      "user_stats": 9,
+      "user_stats_imessage": 0,
+      "user_stats_instagram": 0,
+      "user_stats_minecraft": 0,
+      "user_stats_reddit": 0,
+      "user_stats_snap": 6,
+      "user_stats_telegram": 1,
+      "user_stats_tiktok": 3,
+      "user_stats_whatsapp": 0,
+      "user_stats_x": 2,
+      "user_summaries": 4
+     },
+     "config/config.yaml": [
+      12766,
+      "cd45ada4a720850a"
+     ],
+     "config/example.env": [
+      10354,
+      "4b615757df363720"
+     ],
+     "config/identity_1.json": [
+      216,
+      "50a1fb4572fd36dd"
+     ],
+     "config/identity_2.json": [
+      115,
+      "a383d2ac55b6c73e"
+     ],
+     "config/identity_snap_1.json": [
+      152,
+      "fd285bad5f439793"
+     ],
+     "config/identity_snap_1.webp": [
+      24,
+      "81af9e3dac8ba1d8"
+     ],
+     "config/identity_snap_1_bg.png": [
+      24,
+      "81af9e3dac8ba1d8"
+     ],
+     "config/identity_tiktok_1.jpg": [
+      24,
+      "81af9e3dac8ba1d8"
+     ],
+     "config/identity_tiktok_1.json": [
+      84,
+      "8e845e58d0498da0"
+     ],
+     "config/identity_tiktok_2.json": [
+      56,
+      "923fcd95de06ca0e"
+     ],
+     "config/identity_x_1.json": [
+      35,
+      "8dc43667a4d60ae0"
+     ],
+     "config/instructions.txt": [
+      6819,
+      "82e16e01b8f8cc9c"
+     ],
+     "config/panel.json": [
+      78,
+      "3c8028f9ead958ff"
+     ],
+     "config/personas.json": [
+      88,
+      "c6e17dee26c45cc1"
+     ],
+     "config/personas/.trash/x.txt": [
+      18,
+      "07a393ab53da7dc1"
+     ],
+     "config/personas/max/instructions.txt": [
+      6810,
+      "8735f8fe85741865"
+     ],
+     "config/personas/max/persona.yaml": [
+      38,
+      "c4321e348fd7e151"
+     ],
+     "config/personas/max/settings.yaml": [
+      17,
+      "09d14bad87c226a3"
+     ],
+     "config/personas/zoe/instructions.txt": [
+      6813,
+      "c7177ef028d04be0"
+     ],
+     "config/personas/zoe/persona.yaml": [
+      39,
+      "dfe702b7c9e6066b"
+     ],
+     "config/personas/zoe/pictures/not one.gif": [
+      11,
+      "ab4eaed7493cb53e"
+     ],
+     "config/personas/zoe/pictures/notes.txt": [
+      13,
+      "bf891ea46ead4993"
+     ],
+     "config/personas/zoe/pictures/turned.jpg": [
+      4845,
+      "aa379234a9c6f61b"
+     ],
+     "config/personas/zoe/pictures/wide.PNG": [
+      1533,
+      "4ed3e811f68a23c0"
+     ],
+     "config/personas/zoe/settings.yaml": [
+      74,
+      "c220881348b01c24"
+     ],
+     "config/personas/zoe/x.part": [
+      18,
+      "07a393ab53da7dc1"
+     ],
+     "config/pictures/one.txt": [
+      18,
+      "07a393ab53da7dc1"
+     ],
+     "config/pictures_originals/hers.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/pictures_originals/just-now.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/pictures_originals/kept.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/pictures_originals/nobody.jpg": [
+      1,
+      "2d711642b726b044"
+     ],
+     "config/reddit-switched_off-profile/Cookies": [
+      2,
+      "44136fa355b3678a"
+     ],
+     "config/reddit-taken-profile/Cookies": [
+      2,
+      "44136fa355b3678a"
+     ],
+     "config/tiktok-made.up.tt-cookies.json": [
+      2,
+      "4f53cda18c2baa0c"
+     ],
+     "config/tiktok-made.up.tt-profile/Cookies": [
+      2,
+      "44136fa355b3678a"
+     ],
+     "config/tiktok-made.up.tt2-profile/Cookies": [
+      2,
+      "44136fa355b3678a"
+     ],
+     "config/x-made_up_x-profile/Cookies": [
+      2,
+      "44136fa355b3678a"
+     ],
+     "models/x.gguf": [
+      18,
+      "07a393ab53da7dc1"
+     ],
+     "selfbot-export.json": {
+      "version": "0.0.0-dev",
+      "created": "*",
+      "portable": false
+     },
+     "snapchat/package.json": [
+      18,
+      "07a393ab53da7dc1"
+     ]
+    }
+   ]
+  }
+ }
+]

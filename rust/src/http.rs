@@ -120,6 +120,19 @@ pub async fn hub(url: &str, headers: &[(String, String)], wait: Duration) -> Res
     got
 }
 
+/// A file to fetch, wherever it has moved to: no key goes along with this. It is read as it comes.
+pub async fn get(url: &str, wait: Duration) -> Result<Response, Trouble> {
+    let mut at = url.to_string();
+    for _ in 0..8 {
+        let a = open(&CLIENT, Method::GET, &at, &[], None, wait).await?;
+        let to = a.headers().get("location").and_then(|v| a.url().join(v.to_str().ok()?).ok()).filter(|_| a.status().is_redirection());
+        let Some(to) = to else { return Ok(a) };
+        if to.scheme() != "https" { return Err(Trouble::Broke("it is sent on to an address without HTTPS".into())) }
+        at = to.into();
+    }
+    Err(Trouble::Broke("it is sent on too many times".into()))
+}
+
 /// The next piece of an answer. None: that was all of it.
 pub async fn piece(a: &mut Response, wait: Duration) -> Result<Option<impl AsRef<[u8]> + use<>>, Trouble> { timeout(wait, a.chunk()).await.map_err(|_| Trouble::Slow)?.map_err(trouble) }
 

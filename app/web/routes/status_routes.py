@@ -238,6 +238,20 @@ def accounts(request: Request):
     return {"accounts": out}
 
 
+# Before the one under it, which takes every word there is: a mood was an "unknown action" to that one.
+@router.post("/api/accounts/{child_id}/mood")
+async def account_mood(request: Request, child_id: str):
+    body = await request.json()
+    mood = str(body.get("mood") or "").strip()
+    if not mood:
+        raise HTTPException(status_code=400, detail="mood required")
+    meta = ipc.discover_targets().get(child_id)
+    if not meta:
+        raise HTTPException(status_code=404, detail="unknown account")
+    result = await ipc.send_and_wait(meta["target"], "mood_set", {"mood": mood}, timeout=8.0)
+    return result or {"ok": False, "reason": "no response (runner not running?)"}
+
+
 @router.post("/api/accounts/{child_id}/{action}")
 async def account_action(request: Request, child_id: str, action: str):
     supervisor = request.app.state.supervisor
@@ -300,19 +314,6 @@ async def account_details(request: Request, child_id: str):
     return {"live": True, **result}
 
 
-@router.post("/api/accounts/{child_id}/mood")
-async def account_mood(request: Request, child_id: str):
-    body = await request.json()
-    mood = str(body.get("mood", "")).strip()
-    if not mood:
-        raise HTTPException(status_code=400, detail="mood required")
-    meta = ipc.discover_targets().get(child_id)
-    if not meta:
-        raise HTTPException(status_code=404, detail="unknown account")
-    result = await ipc.send_and_wait(meta["target"], "mood_set", {"mood": mood}, timeout=8.0)
-    return result or {"ok": False, "reason": "no response (runner not running?)"}
-
-
 @router.post("/api/services/{name}/{action}")
 async def service_action(request: Request, name: str, action: str):
     supervisor = request.app.state.supervisor
@@ -348,7 +349,10 @@ async def raw_command(request: Request):
         meta = ipc.discover_targets().get(target)
         target = meta["target"] if meta else target
     timeout = float(body.get("timeout", 15.0))
-    result = await ipc.send_and_wait(target, cmd, payload, timeout=timeout)
+    try:
+        result = await ipc.send_and_wait(target, cmd, payload, timeout=timeout)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="unknown account")
     if result is None:
         raise HTTPException(status_code=504, detail="runner did not respond")
     return result

@@ -1,6 +1,6 @@
 //! What was said, kept (app/utils/chatlog.py): the newest 500 messages of every chat, deleted ones as well. It is what a chat
 //! is read from when the account is stopped, and what is searched as somebody types.
-use crate::{accounts::Platform, db::{self, Db}, paths::Paths, py};
+use crate::{accounts::Platform, clock, db::{self, Db}, paths::Paths, py};
 use icu_normalizer::{DecomposingNormalizerBorrowed, properties::CanonicalCombiningClassMapBorrowed};
 use rusqlite::{Params, Row, params};
 use serde_json::{Map, Value, json};
@@ -261,7 +261,7 @@ pub fn search_all(p: &Paths, account: i64, q: &Search, most: usize) -> Vec<Value
 pub fn as_text(all: &[Value], me: &str, them: &str) -> String {
     let mut out = String::new();
     for m in all {
-        let when = chrono::DateTime::from_timestamp(m["ts"].as_f64().unwrap_or(0.0).floor() as i64, 0).unwrap_or_default().with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M");
+        let when = clock::local(m["ts"].as_f64().unwrap_or(0.0).floor() as i64).format("%Y-%m-%d %H:%M");
         let name = py::text_or_empty(&m["author"]["name"]);
         let who = if m["mine"] == true { me } else if name.is_empty() { them } else { &name };
         let said = m["text"].as_str().unwrap_or("").trim();

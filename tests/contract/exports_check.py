@@ -165,6 +165,7 @@ def kept(name: str, raw) -> tuple:
     return "read", str(path), name, {k: v for k, v in (("instagram", ["Sam Lee"]), ("telegram", ["99"])) if rnd.random() < .5}
 
 
+began = time.perf_counter()
 asked: list = []
 for _ in range(500):
     for make in (discord, instagram, snapchat, tiktok, tiktok_words, x, reddit):
@@ -218,7 +219,9 @@ def python(q):
     return [p["name"], p["style"], p["examples"], chatpersona.assemble(p["identity"], p["style"], q[2])]
 
 
+made = time.perf_counter()
 theirs = json.loads(subprocess.run([EXE], input=json.dumps(asked).encode(), capture_output=True, check=True, env=os.environ).stdout)
+answered = time.perf_counter()
 bad, fell = {}, {}
 seen: dict = {}
 for q, r in zip(asked, theirs):
@@ -231,6 +234,7 @@ for q, r in zip(asked, theirs):
         continue
     if json.dumps(p) != json.dumps(r):
         bad.setdefault(what, []).append((q, p, r))
+print(f"  making them {made - began:.1f} s, Rust {answered - made:.1f} s, Python {time.perf_counter() - answered:.1f} s")
 for name, n in seen.items():
     wrong = sum(len(v) for k, v in bad.items() if k[0] == name)
     print(f"  {'FAIL' if wrong else 'PASS'}  {name}: {n}" + (f", {wrong} not the same" if wrong else ""))

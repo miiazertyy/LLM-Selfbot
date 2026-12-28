@@ -1,0 +1,137 @@
+[
+ {
+  "ask": "POST /api/snapchat/install",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": true
+  }
+ },
+ {
+  "ask": "GET /api/logs?source=snapchat-install",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "Found Chrome already installed, skipping the browser download: {BOX}/programs/google-chrome-stable"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "$ npm install"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "npm says é"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "npm warn made up"
+    },
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "snapchat-install",
+     "level": "info",
+     "text": "Install complete, Chrome at {BOX}/programs/google-chrome-stable. Start the Snapchat account to use it."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/snapchat/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "node": "{BOX}/programs/node",
+   "npm": "{BOX}/programs/npm",
+   "modules_installed": true,
+   "browser": "{BOX}/programs/google-chrome-stable",
+   "browser_name": "Chrome",
+   "deps_installed": true,
+   "installing": false,
+   "dir": "{DATA}/snapchat",
+   "runners": [
+    {
+     "account": 1,
+     "state": "ready",
+     "detail": "",
+     "at": 1800000500.0,
+     "stale": false
+    }
+   ],
+   "tiktok_runners": [
+    {
+     "account": 2,
+     "state": "signing_in",
+     "detail": "",
+     "at": 1800000400.5,
+     "stale": false,
+     "game": {
+      "on": true
+     }
+    },
+    {
+     "account": "1",
+     "state": "code",
+     "detail": "Type the code",
+     "at": 1799999500.0,
+     "stale": true,
+     "site": {
+      "ok": false
+     }
+    },
+    {
+     "account": 2,
+     "state": "ready",
+     "detail": "",
+     "at": 1799991000.0,
+     "stale": true
+    }
+   ],
+   "instagram_runners": [],
+   "x_runners": [],
+   "reddit_runners": [],
+   "whatsapp_runners": []
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "a program ran",
+    "sent": {
+     "program": "npm",
+     "args": [
+      "install",
+      "--no-fund",
+      "--no-audit"
+     ],
+     "in": "{BOX}/data/snapchat",
+     "without": [
+      "PUPPETEER_SKIP_CHROME_HEADLESS_SHELL_DOWNLOAD",
+      "PUPPETEER_SKIP_DOWNLOAD"
+     ]
+    }
+   }
+  ]
+ }
+]

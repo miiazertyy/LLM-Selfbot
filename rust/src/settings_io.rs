@@ -38,7 +38,7 @@ pub fn export(p: &Paths, all: bool) -> Answer {
     let at = chrono::DateTime::from_timestamp_secs(clock::secs() as i64).unwrap_or_default();
     let file = json!({ "app": "LLMSelfbot", "kind": "settings", "format": 1, "version": *VERSION, "exported_at": at.format("%Y-%m-%dT%H:%M:%SZ").to_string(), "personal": all, "settings": settings });
     // As text: a page that parsed the owner's ID and wrote it back would round it.
-    Ok(json!({ "filename": format!("llmselfbot-settings-{}.json", at.with_timezone(&chrono::Local).format("%Y-%m-%d")), "text": serde_json::to_string_pretty(&file).unwrap_or_default() + "\n", "count": count }).into())
+    Ok(json!({ "filename": format!("llmselfbot-settings-{}.json", clock::local(at.timestamp()).format("%Y-%m-%d")), "text": serde_json::to_string_pretty(&file).unwrap_or_default() + "\n", "count": count }).into())
 }
 
 /// The settings in a file and what its header says. config.yaml saved as JSON will do as well.

@@ -7,6 +7,7 @@ import io
 import json
 import math
 import re
+import sys
 import socket
 import struct
 import threading
@@ -80,9 +81,16 @@ class Server(ThreadingHTTPServer):
     # wait, as it comes, the sixth is told nothing and tries again a second later.
     request_queue_size = 128
 
+    def handle_error(self, request, client_address):
+        # One that is stopped lets go of its connections, which Windows calls an error.
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
 
 class Internet:
-    def __init__(self, near: dict | None = None):
+    def __init__(self, near: dict | None = None, sites: dict | None = None):
+        #: What other answers a story gets than everyone else: {address: [status, what]}, or [] for none at all.
+        self.sites = sites or {}
         self.asked, self._lock = [], threading.Lock()
         #: How many questions have to be in before any is answered, for ones that are asked at the same time.
         self.hold = 0
@@ -111,7 +119,8 @@ class Internet:
                 until = time.monotonic() + 5
                 while len(web.asked) < web.hold and time.monotonic() < until:
                     time.sleep(0.002)
-                got = web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
+                other = web.sites.get(f"{host}/{path}")
+                got = ((*other, {}) if other else None) if other is not None else web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
                     # Hung up on, with no answer at all.

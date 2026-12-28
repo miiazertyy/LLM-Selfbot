@@ -75,9 +75,11 @@ def _environment(secret: str) -> dict:
     from app.core.launcher import own_argv
     from app.version import __version__
     from app.web.envfile import read_env
+    from app.web.routes.system_routes import told
     kept = read_env()
     return {**{k: v for k, v in os.environ.items() if k not in kept}, "LLMSELFBOT_FRONT": secret,
-            "LLMSELFBOT_ARGV": json.dumps(own_argv()), "LLMSELFBOT_VERSION": __version__}
+            "LLMSELFBOT_ARGV": json.dumps(own_argv()), "LLMSELFBOT_VERSION": __version__,
+            "LLMSELFBOT_TOLD": json.dumps(told())}
 
 
 class Front:

@@ -241,7 +241,7 @@ impl FromChats {
         let mut notes = Vec::new();
         for (i, batch) in batches.iter().enumerate() {
             self.at(id, |j| (j.step, j.done, j.total) = ("notes", i, batches.len())).ok_or_else(String::new)?;
-            let lines: Vec<String> = batch.iter().map(|l| format!("[{}] {}", chrono::DateTime::from_timestamp(l.said.ts as i64, 0).unwrap_or_default().with_timezone(&chrono::Local).format("%Y-%m"), py::cut(&l.said.text, 300))).collect();
+            let lines: Vec<String> = batch.iter().map(|l| format!("[{}] {}", clock::local(l.said.ts as i64).format("%Y-%m"), py::cut(&l.said.text, 300))).collect();
             let note = self.ask(&format!("Their messages:\n\n{}", lines.join("\n")), NOTES, 3000).await;
             if !note.is_empty() { notes.push(note) }
         }

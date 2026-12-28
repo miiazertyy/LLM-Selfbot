@@ -3,7 +3,7 @@
 //! "Browse now" on the Persona page starts one right away, and the page watches it.
 use super::{Online, agent, browser::Tab, journal, set};
 use crate::{accounts, ai::For, clock, config::{self, get}, dice::Dice, hours, personas, py, workers::Workers};
-use chrono::{Local, TimeZone, Timelike};
+use chrono::Timelike;
 use serde_json::{Value, json};
 use std::{collections::{BTreeSet, HashMap}, sync::{Arc, Mutex, MutexGuard}, time::Duration};
 use tokio::{task::spawn_blocking, time::sleep};
@@ -19,7 +19,7 @@ struct Now { busy: bool, persona: String, name: String, step: String, steps: Vec
 pub struct Free { next: Mutex<HashMap<String, f64>>, times: Mutex<HashMap<String, (String, i64)>>, now: Mutex<Now> }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
-fn day() -> String { Local.timestamp_opt(clock::secs() as i64, 0).single().map_or(String::new(), |t| t.format("%Y-%m-%d").to_string()) }
+fn day() -> String { clock::local(clock::secs() as i64).format("%Y-%m-%d").to_string() }
 
 /// Not its night: bot.night_invisible's hours, whether or not it is shown as offline in them.
 pub fn awake(cfg: &Value) -> bool {

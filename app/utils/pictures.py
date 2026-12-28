@@ -86,7 +86,7 @@ def get_picturable(persona=None, video: bool = False) -> list:
     exts = _VIDEO_EXTS if video else _PIC_EXTS
     return [
         (os.path.join(folder, f), descriptions[f])
-        for f in os.listdir(folder)
+        for f in sorted(os.listdir(folder))
         if os.path.splitext(f)[1].lower() in exts and descriptions.get(f)
     ]
 

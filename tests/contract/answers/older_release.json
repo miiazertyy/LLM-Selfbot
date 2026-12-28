@@ -1,0 +1,27 @@
+[
+ {
+  "ask": "GET /api/system/update/check",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "current": "*",
+   "latest": "v0.0.0",
+   "update_available": false,
+   "ignored": false,
+   "url": "https://github.com/miiazertyy/LLM-Selfbot/releases/latest",
+   "notes": "",
+   "published": null,
+   "device": "Linux",
+   "method": "git",
+   "ready": true,
+   "why": "",
+   "asset": null,
+   "size": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

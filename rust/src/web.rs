@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
+use crate::{accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -105,8 +105,15 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["people", "settings"] if get => ask.run(|a| people::settings(&a.paths)).await,
         ["people", "cache"] if m == Method::DELETE => ask.run(|a| people::forget(&a.paths)).await,
         ["stats", "overview"] if get => ask.run(|a| stats::overview(&a.paths)).await,
-        // An account that runs is asked itself, and that is Python's still.
-        ["stats", "leaderboard"] if get && asked(&r, "target").is_empty() => { let f = asked(&r, "filter"); ask.run(move |a| stats::leaderboard(&a.paths, &f)).await }
+        ["stats", "leaderboard"] if get => {
+            let (who, f) = (asked(&r, "target"), asked(&r, "filter"));
+            // An account that runs knows of more than the ones it wrote down.
+            if let Some(t) = target(&app, &who).await {
+                let only = if f.is_empty() { Value::Null } else { f.as_str().into() };
+                if let Some(got) = ipc::ask(&app.paths, &t, "get_leaderboard", json!({ "filter": only }), Duration::from_secs(10)).await.filter(py::truthy) { return ask.done(got) }
+            }
+            ask.run(move |a| stats::leaderboard(&a.paths, &f)).await
+        }
         ["stats", "detail"] if get => match number(&r, "days", 30) { Ok(n) => ask.run(move |a| stats::detail(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
         ["accounts", "activity"] if get => match number(&r, "days", 7) { Ok(n) => ask.run(move |a| stats::activity(&a.paths, n)).await, Err(e) => reply::answer(Err(e), false) },
         _ => match &app.own { Some(own) => accounts(&app, own, ask, from.ip(), r, &parts).await, None => proxy::pass(&app.backend, from.ip(), r).await },
@@ -188,6 +195,16 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
                 _ => json!({ "live": false, "reason": "the account is not running" }),
             })
         }
+        ["accounts", id, "mood"] if post && account(id).is_some() => {
+            let mood = match sent(r).await { Ok(b) => py::text_or_empty(&b["mood"]).trim().to_string(), Err(e) => return reply::answer(Err(e), false) };
+            if mood.is_empty() { return reply::answer(no(400, "mood required"), false) }
+            let Some(t) = target(app, id).await else { return reply::answer(no(404, "unknown account"), false) };
+            ask.done(told(ipc::ask(&app.paths, &t, "mood_set", json!({ "mood": mood }), Duration::from_secs(8)).await))
+        }
+        ["command"] if post => match sent(r).await { Ok(b) => ask.finish(Ok(command(app, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["system", ref what @ ..] if device::known() => system_page(app, own, ask, from, r, what).await,
+        ["snapchat", "status"] if get => ask.done(programs::socials_status(&app.paths).await),
+        ["snapchat", "install"] if post => ask.finish(Ok(programs::install_packages(app.paths.clone(), logs))).await,
         ["calls", "speaker-voices"] if get => match calls::who(&own.ai, &asked(&r, "persona")).await {
             Ok((_, k)) => ask.done(speech::voices(&k, &asked(&r, "provider"), &asked(&r, "model")).await),
             Err(e) => reply::answer(Err(e), false),
@@ -292,6 +309,48 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         },
         _ => proxy::pass(&app.backend, from, r).await,
     }
+}
+
+/// The System page. Starting the app again and putting a new version in place are Python's still: they are whoever's who
+/// started this program.
+async fn system_page(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request, what: &[&str]) -> Response {
+    let (get, post) = (r.method() == Method::GET, r.method() == Method::POST);
+    let (p, logs) = (app.paths.clone(), own.logs.clone());
+    match *what {
+        ["info"] if get => ask.run(|a| system::info(&a.paths)).await,
+        ["device"] if get => ask.run(|a| Ok(Device::here().report(&a.paths).into())).await,
+        ["network"] if get => ask.run(|a| system::network(&a.paths, a.port)).await,
+        ["doctor"] if get => ask.done(system::doctor(app, own).await),
+        ["storage"] if get => ask.run(|a| kept::storage(&a.paths)).await,
+        ["backup"] if get => kept::backup(p, Part::of(r.headers())).await,
+        // A page that chose nothing sends nothing.
+        ["export"] if post => { let b = sent(r).await.unwrap_or_default(); ask.run(move |a| kept::export(&a.paths, &logs, &b)).await }
+        ["import"] if post => ask.body(r, move |a, b| kept::import(&a.paths, &logs, b)).await,
+        ["restore"] if post => match kept::receive(&p, r).await { Ok(f) => ask.run(move |a| kept::restore(&a.paths, &logs, f)).await, Err(e) => reply::answer(Err(e), false) },
+        ["open"] if post => ask.body(r, |a, b| system::open_folder(&a.paths, b)).await,
+        ["link"] if post => ask.body(r, |_, b| system::open_link(b)).await,
+        // The phones' own: anywhere else a link opens in a tab.
+        ["open-url"] if post && !device::alone() => reply::answer(no(404, "not here"), false),
+        ["update", "check"] if get => ask.done(system::update_check(&p).await),
+        ["update", "ignore"] if post => ask.body(r, move |a, b| system::ignore_update(&a.paths, &logs, b)).await,
+        ["ffmpeg"] if get => ask.run(|a| programs::ffmpeg_status(&a.paths)).await,
+        ["opus"] if get => ask.run(|a| programs::opus_status(&a.paths)).await,
+        [what @ ("ffmpeg" | "opus"), "install"] if post => ask.done(programs::install(p, logs, what == "ffmpeg")),
+        _ => proxy::pass(&app.backend, from, r).await,
+    }
+}
+
+/// A command for an account, by its name here or by that of its file.
+async fn command(app: &Arc<App>, b: &Value) -> Answer {
+    let (to, what) = (py::text_or_empty(&b["target"]), py::text_or_empty(&b["cmd"]));
+    if to.is_empty() || what.is_empty() { return no(400, "target and cmd required") }
+    let to = target(app, &to).await.unwrap_or(to);
+    // It becomes the name of a file: nothing but an account's own.
+    let (own, n) = to.split_at(to.trim_end_matches(|c: char| c.is_ascii_digit()).len());
+    let n = if n.is_empty() { 1 } else { n.parse().unwrap_or(0) };
+    if !(1..1000).contains(&n) || !PLATFORMS.iter().any(|p| p.target == own && p.target(n) == to) { return no(404, "unknown account") }
+    let wait = py::float(&b["timeout"]).unwrap_or(15.0).clamp(0.0, 600.0);
+    match ipc::ask(&app.paths, &to, &what, b.get("payload").cloned().unwrap_or(json!({})), Duration::from_secs_f64(wait)).await { Some(got) => Ok(got.into()), None => no(504, "runner did not respond") }
 }
 
 /// What the Chats page asks.

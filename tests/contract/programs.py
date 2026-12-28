@@ -6,6 +6,7 @@ import os
 import re
 import socket
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -89,7 +90,7 @@ def main(args: list) -> int:
         Image.new("RGB", (640, 360), (int(late * 224), 0, 96)).save(sys.stdout.buffer, "JPEG")
     elif ME.name in ("xdg-open", "open"):
         # A Mac is given the file itself, to have it selected.
-        tell("opened", {"path": args[-1] if os.path.isdir(args[-1]) else os.path.dirname(args[-1])}).recv(100)
+        tell("opened", {"path": args[-1] if os.path.isdir(args[-1]) or "://" in args[-1] else os.path.dirname(args[-1])}).recv(100)
     elif ME.name == "node" and args[0].endswith("webbrowser.js"):
         # The web's own Chrome: what it is asked is asked of the made-up internet, and that is what it says.
         for line in sys.stdin:
@@ -100,6 +101,16 @@ def main(args: list) -> int:
     elif ME.name == "node" and args[0] == "-e" and "puppeteer" in args[1]:
         # Where Puppeteer's browser is: what the folder it is asked in says.
         sys.stdout.write(Path("chrome.txt").read_text(encoding="utf-8").replace("{HERE}", os.getcwd()))
+    elif ME.name in ("npm", "npx"):
+        # It says something both ways, and leaves what the real one does: the packages, or the browser they run.
+        tell("ran", {"program": ME.name, "args": args, "in": os.getcwd(), "without": sorted(k for k in os.environ if k.startswith("PUPPETEER_SKIP"))}).recv(100)
+        print(f"{ME.name} says \u00e9", flush=True)
+        print("\x1b[33mnpm warn\x1b[0m made up", file=sys.stderr, flush=True)
+        time.sleep(0.3)
+        if Path("breaks").exists() and Path("breaks").read_text(encoding="utf-8") in ("all", "browser" if "browsers" in args else "packages"):
+            return 7
+        Path("node_modules").mkdir(exist_ok=True)
+        Path("chrome.txt").write_text("{HERE}/chrome.txt" if "browsers" in args else "{HERE}/nowhere", encoding="utf-8")
     elif ME.name == "llama" and args[0] == "serve":
         given = dict(zip(args[1::2], args[2::2]))
         models = {}

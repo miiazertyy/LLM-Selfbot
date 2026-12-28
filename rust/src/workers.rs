@@ -135,7 +135,7 @@ impl Workers {
         // What it prints and its errors are one thing, in the order they came.
         let (out, to) = io::pipe()?;
         let mut cmd = Command::new(&self.how.argv[0]);
-        cmd.args(&self.how.argv[1..]).args(["--role", role]).current_dir(&self.how.cwd).env("LLMSELFBOT_CHILD", "1").env_remove("LLMSELFBOT_FRONT").env_remove("LLMSELFBOT_ARGV")
+        cmd.args(&self.how.argv[1..]).args(["--role", role]).current_dir(&self.how.cwd).env("LLMSELFBOT_CHILD", "1").env_remove("LLMSELFBOT_FRONT").env_remove("LLMSELFBOT_ARGV").env_remove("LLMSELFBOT_TOLD")
             .stdin(Stdio::null()).stdout(to.try_clone()?).stderr(to);
         if let Some(n) = account { cmd.args(["--account", &n.to_string()]); }
         #[cfg(windows)]

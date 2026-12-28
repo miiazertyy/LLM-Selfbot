@@ -125,6 +125,36 @@ try:
 except Exception as e:
     check("a path out of the folder is refused", "unsafe path" in str(getattr(e, "detail", e)))
 
+print("\n== all of it, or none ==")
+
+
+def restored(name, files, damage=False):
+    """What restoring such a zip says, or its refusal."""
+    at = SANDBOX / name
+    with zipfile.ZipFile(at, "w") as zf:
+        for inside, text in files:
+            zf.writestr(zipfile.ZipInfo(inside), text)
+    if damage:
+        at.write_bytes(at.read_bytes().replace(b"to be damaged", b"to be DAMAGED", 1))
+    try:
+        return asyncio.run(sr.import_everything(_Req({"path": str(at)})))
+    except Exception as e:
+        return str(getattr(e, "detail", repr(e)))
+
+
+pending = SANDBOX / paths.PENDING_RESTORE
+r = restored("damaged.zip", [("config/config.yaml", "half: 1\n"), ("config/b.txt", "to be damaged")], damage=True)
+check("a damaged backup is refused in words", isinstance(r, str) and "zip" in r, str(r))
+check("and none of it waits for the next start", not pending.exists() and not (SANDBOX / f"{paths.PENDING_RESTORE}.part").exists())
+for odd in ("/outside.txt", "C:\\outside.txt", "config/../../outside.txt"):
+    r = restored("odd.zip", [("config/a.txt", "x"), (odd, "x")])
+    check(f"{odd} is refused", "unsafe path" in str(r) and not pending.exists(), str(r))
+r = restored("whole.zip", [("config\\sub\\b.txt", "b"), ("config/personas/", "")])
+check("a zip made with Windows' slashes lands in its folders", isinstance(r, dict) and (pending / "config" / "sub" / "b.txt").is_file(), str(r))
+r = restored("damaged.zip", [("config/config.yaml", "half: 1\n"), ("config/b.txt", "to be damaged")], damage=True)
+check("a damaged one after it leaves the good one waiting", (pending / "config" / "sub" / "b.txt").is_file() and not (pending / "config" / "b.txt").exists(), str(r))
+shutil.rmtree(pending)
+
 print("\n== both processes that own the folder apply it ==")
 cli = (ROOT / "app" / "cli.py").read_text(encoding="utf-8")
 desk = (ROOT / "app" / "desktop.py").read_text(encoding="utf-8")

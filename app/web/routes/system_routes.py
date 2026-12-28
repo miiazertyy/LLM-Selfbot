@@ -10,6 +10,7 @@ import threading
 import time
 import uuid
 import zipfile
+import zlib
 from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
@@ -109,9 +110,6 @@ def chrome_path(force: bool = False) -> str:
         return _chrome_path_cache["value"]
     value = _chrome_path_probe()
     _chrome_path_cache.update(at=now, value=value)
-    if force:       # one was just fetched: the Health page is the Rust half's, when there is one
-        from app.web import front
-        front.tell({"browser": bool(value)})
     return value
 
 
@@ -663,7 +661,8 @@ def backup(request: Request):
             rel = f.relative_to(folder)
             if f.is_file() and rel.parts and not rel.parts[0].startswith(".") and not f.name.endswith((".part", ".tmp")):
                 members.append((f, "config/personas/" + rel.as_posix()))
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+    # Not strict about times: one file from before 1980 (a phone's, or one with no date) stopped the whole backup.
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as zf:
         _zip_members(zf, [(src, name) for src, name in members if src.exists()])
     return FileResponse(path, filename=path.name)
 
@@ -678,28 +677,52 @@ def _stage_restore(zf: zipfile.ZipFile) -> int:
     from app.utils.paths import PENDING_RESTORE
     safe = []
     for name in zf.namelist():
-        if name.endswith("/"):
+        slashed = name.replace("\\", "/")
+        clean = Path(slashed)
+        if slashed.endswith("/") or not (clean.parts or clean.anchor):
             continue
-        clean = Path(name.replace("\\", "/"))
         # Never trust a path out of an archive: an entry called ../../Windows/System32 must not be written where it asks.
-        if clean.is_absolute() or ".." in clean.parts or (clean.parts and ":" in clean.parts[0]):
+        # Its anchor, not is_absolute(): on Windows "/x" has the one without being the other, and joins to the drive's top.
+        if clean.anchor or ".." in clean.parts or (clean.parts and ":" in clean.parts[0]):
             raise HTTPException(status_code=400, detail=f"unsafe path in the archive: {name}")
         safe.append((name, clean))
     if not any(n == "selfbot-export.json" for n, _ in safe) \
             and not any(c.parts and c.parts[0] == "config" for _, c in safe):
         raise HTTPException(status_code=400, detail="that does not look like a LLMSelfbot backup")
 
-    pending = DATA_DIR / PENDING_RESTORE
+    # Under another name until all of it is there: half a backup must not be put in place at the next start.
+    pending, whole = DATA_DIR / f"{PENDING_RESTORE}.part", DATA_DIR / PENDING_RESTORE
     shutil.rmtree(pending, ignore_errors=True)
     count = 0
-    for name, clean in safe:
-        if name == "selfbot-export.json" or (clean.parts and clean.parts[0] in _EXPORT_SKIP_DIRS):
-            continue
-        dest = pending / clean
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(zf.read(name))
-        count += 1
+    try:
+        for name, clean in safe:
+            if name == "selfbot-export.json" or (clean.parts and clean.parts[0] in _EXPORT_SKIP_DIRS):
+                continue
+            dest = pending / clean
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(zf.read(name))
+            count += 1
+        shutil.rmtree(whole, ignore_errors=True)
+        for left in range(40, -1, -1):
+            try:
+                if count:
+                    os.replace(pending, whole)
+                break
+            except PermissionError:     # Windows, for a moment, while a virus scanner looks at what was just written
+                if not left:
+                    raise
+                time.sleep(0.05)
+    except OSError as exc:
+        shutil.rmtree(pending, ignore_errors=True)
+        raise HTTPException(status_code=500, detail=f"Could not unpack it ({exc.strerror or exc}).")
+    except BaseException:
+        shutil.rmtree(pending, ignore_errors=True)
+        raise
     return count
+
+
+#: What reading a zip that is damaged, or locked with a password, raises.
+_BROKEN_ZIP = (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError, NotImplementedError)
 
 
 @router.post("/api/system/restore")
@@ -710,7 +733,7 @@ async def restore(request: Request, file: UploadFile = File(...)):
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as zf:
                 return _stage_restore(zf)
-        except zipfile.BadZipFile:
+        except _BROKEN_ZIP:
             raise HTTPException(status_code=400, detail="not a zip file")
 
     count = await asyncio.to_thread(work)
@@ -722,6 +745,7 @@ async def restore(request: Request, file: UploadFile = File(...)):
 _EXPORT_SKIP_DIRS = {
     "webview",        # the app window's own browser cache and cookies: locked while it is open, and not settings
     "restore-pending",
+    "restore-pending.part",
     "logs",           # noisy, and worthless on another machine
     "backups",        # backups of backups
     "temp",
@@ -794,14 +818,18 @@ def _zip_members(zf: zipfile.ZipFile, members) -> list:
 def _write_export(target: Path) -> dict:
     target.parent.mkdir(parents=True, exist_ok=True)
     members = list(_export_members())
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
-        # A marker, so an import can tell one of ours from any other zip and say something useful instead of extracting nonsense.
-        zf.writestr("selfbot-export.json", json.dumps({
-            "version": __version__,
-            "created": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "portable": is_portable(),
-        }, indent=2))
-        skipped = _zip_members(zf, members)
+    try:
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as zf:
+            # A marker, so an import can tell one of ours from any other zip and say something useful instead of extracting nonsense.
+            zf.writestr("selfbot-export.json", json.dumps({
+                "version": __version__,
+                "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "portable": is_portable(),
+            }, indent=2))
+            skipped = _zip_members(zf, members)
+    except BaseException:
+        target.unlink(missing_ok=True)      # half of one, on a full disk, looks like a backup and is none
+        raise
     return {"ok": True, "path": str(target), "files": len(members) - len(skipped),
             "skipped": skipped[:20], "skipped_count": len(skipped),
             "size": target.stat().st_size}
@@ -854,7 +882,7 @@ async def import_everything(request: Request):
         try:
             with zipfile.ZipFile(path) as zf:
                 return _stage_restore(zf)
-        except zipfile.BadZipFile:
+        except _BROKEN_ZIP:
             raise HTTPException(status_code=400, detail="that is not a zip file")
 
     staged = await asyncio.to_thread(work)
@@ -1199,6 +1227,17 @@ async def opus_install(request: Request):
 
     threading.Thread(target=_run, daemon=True, name="opus-install").start()
     return {"ok": True, "queued": True}
+
+
+def told() -> dict:
+    """What the Rust half can't find out about this copy of the app by itself (rust/src/device.rs)."""
+    import importlib.util
+    import platform
+    from app.utils import device
+    beside = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else APP_DIR
+    return {"install": device.install(), "python": platform.python_version(), "os": platform.platform(),
+            "frozen": bool(getattr(sys, "frozen", False)), "boot": BOOT, "beside": str(beside), "portable": is_portable(),
+            "has": [m for m in ("discord", "curl_cffi", "davey", "nacl", "pillow_heif") if importlib.util.find_spec(m)]}
 
 
 @router.get("/api/system/info")

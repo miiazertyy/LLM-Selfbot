@@ -12,6 +12,9 @@ const NEVER: &str = "no-cache, no-store, must-revalidate";
 
 fn find(name: &str) -> Option<&'static File> { FILES.binary_search_by(|f| f.name.cmp(name)).ok().map(|i| &FILES[i]) }
 
+/// A checkout has none before it has been built.
+pub fn is_built() -> bool { find("index.html").is_some() }
+
 /// The file an address names, or the page: its own addresses are all the same file.
 pub fn serve(path: &str, asked: &HeaderMap) -> Response {
     let name = path.trim_start_matches('/');

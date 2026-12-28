@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 use std::{sync::{LazyLock, Mutex}, time::Duration};
 
 /// The day it is where this computer is.
-fn day(at: f64) -> String { chrono::DateTime::from_timestamp_millis((at * 1000.0) as i64).unwrap_or_default().with_timezone(&chrono::Local).format("%Y-%m-%d").to_string() }
+fn day(at: f64) -> String { clock::local(at.floor() as i64).format("%Y-%m-%d").to_string() }
 
 fn ready(d: &Db) {
     d.run("CREATE TABLE IF NOT EXISTS model_usage (day TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL, job TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0, errors INTEGER NOT NULL DEFAULT 0,

@@ -1,0 +1,125 @@
+[
+ {
+  "ask": "POST /api/system/open",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}"
+  }
+ },
+ {
+  "ask": "POST /api/system/open",
+  "send": {
+   "target": "data"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}"
+  }
+ },
+ {
+  "ask": "POST /api/system/open",
+  "send": {
+   "target": "pictures"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}/config/pictures"
+  }
+ },
+ {
+  "ask": "POST /api/system/open",
+  "send": {
+   "target": "pictures",
+   "persona": "max"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "path": "{DATA}/config/personas/max/pictures"
+  }
+ },
+ {
+  "ask": "POST /api/system/link",
+  "send": {
+   "name": "project"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://github.com/miiazertyy/LLM-Selfbot"
+  }
+ },
+ {
+  "ask": "POST /api/system/link",
+  "send": {
+   "name": "lifeisstrange"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://en.wikipedia.org/wiki/Life_Is_Strange"
+  }
+ },
+ {
+  "ask": "POST /api/system/link",
+  "send": {
+   "name": "nothing"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such link"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/personas/max/pictures": null
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "a program opened",
+    "sent": {
+     "path": "{BOX}/data"
+    }
+   },
+   {
+    "ask": "a program opened",
+    "sent": {
+     "path": "{BOX}/data/config/personas/max/pictures"
+    }
+   },
+   {
+    "ask": "a program opened",
+    "sent": {
+     "path": "{BOX}/data/config/pictures"
+    }
+   },
+   {
+    "ask": "a program opened",
+    "sent": {
+     "path": "https://en.wikipedia.org/wiki/Life_Is_Strange"
+    }
+   },
+   {
+    "ask": "a program opened",
+    "sent": {
+     "path": "https://github.com/miiazertyy/LLM-Selfbot"
+    }
+   }
+  ]
+ }
+]

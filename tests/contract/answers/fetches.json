@@ -1,0 +1,58 @@
+[
+ {
+  "ask": "POST /api/system/ffmpeg/install",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": true
+  }
+ },
+ {
+  "ask": "GET /api/logs?source=ffmpeg-install",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "ffmpeg-install",
+     "level": "error",
+     "text": "Install failed: Auto-install is Windows-only - use your package manager (apt/brew install ffmpeg)."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/system/opus/install",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "queued": true
+  }
+ },
+ {
+  "ask": "GET /api/logs?source=opus-install",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "lines": [
+    {
+     "ts": "*",
+     "time": "*",
+     "source": "opus-install",
+     "level": "error",
+     "text": "Install failed: Auto-install is Windows-only - use your package manager (apt/brew install libopus0)."
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

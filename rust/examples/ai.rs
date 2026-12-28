@@ -35,7 +35,8 @@ fn from(s: &agent::Source) -> Value { json!({ "title": s.title, "url": s.url, "s
 async fn look(o: &Arc<Online>, what: &str, a: &Value) -> Result<Option<Value>, Fail> {
     let s = |k: &str| a[k].as_str().unwrap_or("");
     let texts = || a["all"].as_array().unwrap().iter().map(|t| t.as_str().unwrap());
-    let set = online::set(&llmselfbot::config::scoped(&o.ai.paths, s("persona")).unwrap_or_else(|_| panic!()).1);
+    // Without settings (tests/contract/looks_check.py has none) it is as it comes.
+    let set = online::set(&llmselfbot::config::scoped(&o.ai.paths, s("persona")).map_or(json!({}), |c| (*c.1).clone()));
     let quiet = |_: &str| {};
     Ok(Some(match what {
         "goes" => { let mut out = Vec::new(); for t in texts() { out.push(guard::check(t).await.err()) } json!(out) }

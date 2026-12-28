@@ -51,7 +51,24 @@ def _urlopen(req, *a, **k):
     return _open(req, *a, **k)
 
 
+_opener = urllib.request.build_opener
+
+
+def _build_opener(*handlers):
+    made = _opener(*handlers)
+    _own = made.open
+
+    def open_(req, *a, **k):
+        # urlopen has one too, and comes here with what is there already.
+        if not isinstance(req, str) and req.full_url.startswith("https://"):
+            req.full_url = _there(req.full_url)
+        return _own(req, *a, **k)
+    made.open = open_
+    return made
+
+
 urllib.request.urlopen = _urlopen
+urllib.request.build_opener = _build_opener
 requests.get = lambda url, **k: _get(_there(url), **k)
 httpx.get = lambda url, **k: _httpx_get(_there(url), **k)
 if _web:
@@ -124,6 +141,13 @@ async def echo_config(request: server.front.Request):
     return out
 
 
+@app.get("/api/_told")
+def told_of_this() -> dict:
+    """What the Rust half is told as it starts."""
+    from app.web.routes.system_routes import told as of_this
+    return of_this()
+
+
 @app.websocket("/api/_echo/ws")
 async def echo_ws(ws: server.WebSocket):
     """For tests/test_front.py: what reaches this side of a WebSocket."""
@@ -141,12 +165,12 @@ async def echo(rest: str, request: server.front.Request):
             "headers": dict(request.headers), "key": os.environ.get("GROQ_API_KEY_1")}
 
 # Before the page, which takes every address that is left.
-app.router.routes[:0] = [app.router.routes.pop() for _ in range(3)]
+app.router.routes[:0] = [app.router.routes.pop() for _ in range(4)]
 
 
 async def heard(scope, receive, send):
     """Says what it was asked: behind the Rust half, that is what the Rust half doesn't answer itself yet."""
-    if scope["type"] == "http" and not scope["path"].startswith("/api/_front/"):
+    if scope["type"] == "http" and not scope["path"].startswith(("/api/_front/", "/api/_told")):
         print("asked:", scope["method"], scope["path"], flush=True)
     await app(scope, receive, send)
 

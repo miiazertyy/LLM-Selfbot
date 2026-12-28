@@ -38,7 +38,7 @@ pub async fn file(path: PathBuf, part: Part, keep: &'static str) -> Response {
     /// What is no bigger goes out in one piece.
     const PIECE: u64 = 256 << 10;
     let kind = match &path.extension().unwrap_or_default().to_string_lossy().to_lowercase()[..] {
-        "jpg" | "jpeg" => "image/jpeg", "png" => "image/png", "gif" => "image/gif", "webp" => "image/webp", "avif" => "image/avif", "mp4" => "video/mp4", "wav" => "audio/wav", "json" => "application/json", _ => "application/octet-stream",
+        "jpg" | "jpeg" => "image/jpeg", "png" => "image/png", "gif" => "image/gif", "webp" => "image/webp", "avif" => "image/avif", "mp4" => "video/mp4", "wav" => "audio/wav", "json" => "application/json", "zip" => "application/zip", _ => "application/octet-stream",
     };
     let read = spawn_blocking(move || -> io::Result<Response> {
         let mut f = File::open(path)?;

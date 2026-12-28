@@ -1,0 +1,399 @@
+[
+ {
+  "ask": "POST /api/accounts/discord_1/mood",
+  "send": {
+   "mood": " flirty "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "mood": "flirty"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/discord_1/mood",
+  "send": {
+   "mood": " "
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "mood required"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/discord_1/mood",
+  "send": {
+   "mood": null
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "mood required"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/discord_9/mood",
+  "send": {
+   "mood": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown account"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/discord_9/mood",
+  "send": {
+   "mood": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "mood required"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/discord_2/mood",
+  "send": {
+   "mood": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "no response (runner not running?)"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/nobody/mood",
+  "send": {
+   "mood": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown account"
+  }
+ },
+ {
+  "ask": "POST /api/command",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "target and cmd required"
+  }
+ },
+ {
+  "ask": "POST /api/command",
+  "send": {
+   "target": "discord_1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "target and cmd required"
+  }
+ },
+ {
+  "ask": "POST /api/command",
+  "send": {
+   "cmd": "ping"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "target and cmd required"
+  }
+ },
+ {
+  "ask": "POST /api/command",
+  "send": {
+   "target": "discord_1",
+   "cmd": "ping",
+   "payload": {
+    "a": "é"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "pong": 1
+  }
+ },
+ {
+  "ask": "POST /api/command",
+  "send": {
+   "target": "1",
+   "cmd": "ping",
+   "timeout": 0.5
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "runner did not respond"
+  }
+ },
+ {
+  "ask": "POST /api/command",
+  "send": {
+   "target": "discord_9",
+   "cmd": "ping",
+   "timeout": 0.1
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "unknown account"
+  }
+ },
+ {
+  "ask": "GET /api/stats/leaderboard?target=discord_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "rows": [
+    {
+     "username": "a"
+    }
+   ],
+   "filter_label": "mine"
+  }
+ },
+ {
+  "ask": "GET /api/stats/leaderboard?target=discord_1&filter=7d",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "rows": [
+    {
+     "username": "Person 8 é",
+     "message_count": 56,
+     "first_seen_fmt": "19 Jul 2026"
+    },
+    {
+     "username": "Person 7 é",
+     "message_count": 53,
+     "first_seen_fmt": "24 Jul 2026"
+    },
+    {
+     "username": "Person 5 é",
+     "message_count": 35,
+     "first_seen_fmt": "27 Jul 2026"
+    },
+    {
+     "username": "Person 6 é",
+     "message_count": 28,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 3 é",
+     "message_count": 22,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 4 é",
+     "message_count": 21,
+     "first_seen_fmt": "21 Jul 2026"
+    },
+    {
+     "username": "Person 2 é",
+     "message_count": 13,
+     "first_seen_fmt": "20 Jul 2026"
+    },
+    {
+     "username": "",
+     "message_count": 7,
+     "first_seen_fmt": "23 Jul 2026"
+    },
+    {
+     "username": "Person 0 é",
+     "message_count": 4,
+     "first_seen_fmt": "10 Jan 2027"
+    }
+   ],
+   "filter_label": "last 7 days"
+  }
+ },
+ {
+  "ask": "GET /api/stats/leaderboard?target=discord_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "rows": [
+    {
+     "username": "Person 8 é",
+     "message_count": 177,
+     "first_seen_fmt": "19 Jul 2026"
+    },
+    {
+     "username": "Person 7 é",
+     "message_count": 149,
+     "first_seen_fmt": "24 Jul 2026"
+    },
+    {
+     "username": "Person 6 é",
+     "message_count": 123,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 5 é",
+     "message_count": 99,
+     "first_seen_fmt": "27 Jul 2026"
+    },
+    {
+     "username": "Person 4 é",
+     "message_count": 77,
+     "first_seen_fmt": "21 Jul 2026"
+    },
+    {
+     "username": "Person 3 é",
+     "message_count": 57,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 2 é",
+     "message_count": 39,
+     "first_seen_fmt": "20 Jul 2026"
+    },
+    {
+     "username": "",
+     "message_count": 23,
+     "first_seen_fmt": "23 Jul 2026"
+    },
+    {
+     "username": "Person 0 é",
+     "message_count": 9,
+     "first_seen_fmt": "10 Jan 2027"
+    }
+   ],
+   "filter_label": "all time"
+  }
+ },
+ {
+  "ask": "GET /api/stats/leaderboard?target=discord_9",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "rows": [
+    {
+     "username": "Person 8 é",
+     "message_count": 177,
+     "first_seen_fmt": "19 Jul 2026"
+    },
+    {
+     "username": "Person 7 é",
+     "message_count": 149,
+     "first_seen_fmt": "24 Jul 2026"
+    },
+    {
+     "username": "Person 6 é",
+     "message_count": 123,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 5 é",
+     "message_count": 99,
+     "first_seen_fmt": "27 Jul 2026"
+    },
+    {
+     "username": "Person 4 é",
+     "message_count": 77,
+     "first_seen_fmt": "21 Jul 2026"
+    },
+    {
+     "username": "Person 3 é",
+     "message_count": 57,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 2 é",
+     "message_count": 39,
+     "first_seen_fmt": "20 Jul 2026"
+    },
+    {
+     "username": "",
+     "message_count": 23,
+     "first_seen_fmt": "23 Jul 2026"
+    },
+    {
+     "username": "Person 0 é",
+     "message_count": 9,
+     "first_seen_fmt": "10 Jan 2027"
+    }
+   ],
+   "filter_label": "all time"
+  }
+ },
+ {
+  "ask": "GET /api/stats/leaderboard?target=nobody",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "rows": [
+    {
+     "username": "Person 8 é",
+     "message_count": 177,
+     "first_seen_fmt": "19 Jul 2026"
+    },
+    {
+     "username": "Person 7 é",
+     "message_count": 149,
+     "first_seen_fmt": "24 Jul 2026"
+    },
+    {
+     "username": "Person 6 é",
+     "message_count": 123,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 5 é",
+     "message_count": 99,
+     "first_seen_fmt": "27 Jul 2026"
+    },
+    {
+     "username": "Person 4 é",
+     "message_count": 77,
+     "first_seen_fmt": "21 Jul 2026"
+    },
+    {
+     "username": "Person 3 é",
+     "message_count": 57,
+     "first_seen_fmt": "10 Jan 2027"
+    },
+    {
+     "username": "Person 2 é",
+     "message_count": 39,
+     "first_seen_fmt": "20 Jul 2026"
+    },
+    {
+     "username": "",
+     "message_count": 23,
+     "first_seen_fmt": "23 Jul 2026"
+    },
+    {
+     "username": "Person 0 é",
+     "message_count": 9,
+     "first_seen_fmt": "10 Jan 2027"
+    }
+   ],
+   "filter_label": "all time"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "play/asked.jsonl": [
+    "[\"discord_1\", \"mood_set\", {\"mood\": \"flirty\"}]",
+    "[\"discord_1\", \"ping\", {\"a\": \"é\"}]",
+    "[\"discord_1\", \"ping\", {}]",
+    "[\"discord_1\", \"get_leaderboard\", {\"filter\": null}]",
+    "[\"discord_1\", \"get_leaderboard\", {\"filter\": \"7d\"}]"
+   ]
+  }
+ }
+]

@@ -1,0 +1,209 @@
+[
+ {
+  "ask": "GET /api/system/device",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "device": {
+    "name": "android",
+    "label": "Android",
+    "family": "android",
+    "phone": true,
+    "install": "apk",
+    "single_process": false,
+    "asset": "LLMSelfbot-android.apk",
+    "update": "download",
+    "pretend": true
+   },
+   "missing": {
+    "discord_many": {
+     "label": "Several Discord accounts",
+     "tag": "One at a time",
+     "why": "One Discord account runs at a time on Android."
+    },
+    "browser_login": {
+     "label": "Signing in with a browser",
+     "tag": "Not on Android",
+     "why": "Needs a computer. Paste a token instead."
+    },
+    "snapchat": {
+     "label": "Snapchat",
+     "tag": "Not on Android",
+     "why": "Snapchat needs a computer."
+    },
+    "tiktok": {
+     "label": "TikTok",
+     "tag": "Not on Android",
+     "why": "TikTok needs a computer."
+    },
+    "instagram": {
+     "label": "Instagram",
+     "tag": "Not on Android",
+     "why": "Instagram needs a computer."
+    },
+    "x": {
+     "label": "X (Twitter)",
+     "tag": "Not on Android",
+     "why": "X needs a computer."
+    },
+    "reddit": {
+     "label": "Reddit",
+     "tag": "Not on Android",
+     "why": "Reddit needs a computer."
+    },
+    "whatsapp": {
+     "label": "WhatsApp",
+     "tag": "Not on Android",
+     "why": "WhatsApp needs a computer to run on."
+    },
+    "minecraft": {
+     "label": "Minecraft",
+     "tag": "Not on Android",
+     "why": "Minecraft needs a computer."
+    },
+    "imessage": {
+     "label": "iMessage",
+     "tag": "Not on Android",
+     "why": "iMessage needs a computer to run on, and a Mac running BlueBubbles."
+    },
+    "local_start": {
+     "label": "Starting AI servers",
+     "tag": "Not on Android",
+     "why": "Phones can't run AI servers. Use one on your network."
+    },
+    "voice_messages": {
+     "label": "Voice messages",
+     "tag": "Not on Android",
+     "why": "Needs ffmpeg, which phones don't have."
+    },
+    "voice_calls": {
+     "label": "Voice calls",
+     "tag": "Not on Android",
+     "why": "Needs a computer."
+    },
+    "discord_app": {
+     "label": "Calls through the Discord app",
+     "tag": "Windows only",
+     "why": "Needs Windows, with the Discord app."
+    },
+    "local_voice": {
+     "label": "Voice on this computer",
+     "tag": "Not on Android",
+     "why": "Needs a computer."
+    },
+    "heic": {
+     "label": "iPhone photos (HEIC)",
+     "tag": "No HEIC",
+     "why": "HEIC photos can't be opened here. Save them as JPEG."
+    },
+    "files_save": {
+     "label": "Saving files",
+     "tag": "Not on Android",
+     "why": "Can't save files in the Android app."
+    },
+    "files_pick": {
+     "label": "Picking files",
+     "tag": "Not on Android",
+     "why": "Can't pick files in the Android app yet. Use a computer."
+    },
+    "folders": {
+     "label": "Opening folders",
+     "tag": "Not on Android",
+     "why": "No file manager to open it in."
+    },
+    "background": {
+     "label": "Running in the background",
+     "tag": "Keep it open",
+     "why": "Android may stop it in the background. Keep it open or turn off battery saving for it."
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/system/update/check",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "current": "*",
+   "latest": "v9.9.9",
+   "update_available": true,
+   "ignored": false,
+   "url": "https://github.com/x/y/releases/tag/v9.9.9",
+   "notes": "Notes é nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+   "published": "2027-01-01T00:00:--Z",
+   "device": "Android",
+   "method": "download",
+   "ready": false,
+   "why": "This is a development build. Install a release to update from it.",
+   "asset": null,
+   "size": 0
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "groq",
+     "name": "AI for replies",
+     "ok": true,
+     "detail": "Groq",
+     "why": "The AI that writes the replies.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

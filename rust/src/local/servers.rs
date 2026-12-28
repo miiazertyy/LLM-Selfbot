@@ -225,7 +225,7 @@ impl Here {
     async fn bring_up(&self, s: &'static Server, exe: &Path, base: &str) -> Result<Value, String> {
         let failed = |e: std::io::Error| format!("Could not start {}: {}", s.name, py::os_error(&e));
         let mut cmd = machine::quiet(exe);
-        cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).env_remove("LLMSELFBOT_FRONT").env_remove("LLMSELFBOT_ARGV");
+        cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).env_remove("LLMSELFBOT_FRONT").env_remove("LLMSELFBOT_ARGV").env_remove("LLMSELFBOT_TOLD");
         self.told(s, exe, base, &mut cmd).await?;
         // A hidden console rather than none: every program it starts to load a model would open one of its own, in your face. And
         // out of the reach of the app's Ctrl+C.

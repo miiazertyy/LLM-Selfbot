@@ -1,8 +1,8 @@
 //! The files the socials let you download of your own data, read for the messages their owner wrote (app/utils/chatexports.py).
 //! Only the owner's come out, and the file itself says whose they are. A WhatsApp chat doesn't: its senders are handed back as
 //! they are, and the owner is the name in every chat dropped in. There is no way here to ask for anyone else's side.
-use crate::py::{float, text, text_or_empty as word, truthy};
-use chrono::{Local, NaiveDate, TimeDelta, TimeZone};
+use crate::{clock, py::{float, text, text_or_empty as word, truthy}};
+use chrono::{NaiveDate, TimeDelta};
 use indexmap::IndexMap;
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, json as made};
@@ -488,12 +488,10 @@ fn left_out(said: &str) -> bool {
         || s.strip_prefix("<attached: ").is_some_and(|r| r.ends_with('>') && !r.contains('\n'))
 }
 
-/// A time as the clock of this computer shows it, in seconds since 1970. One the clocks skip in spring is an hour on, and of
-/// the two it can be in autumn it is the first.
+/// A time as the clock of this computer shows it, in seconds since 1970. One the clocks skip in spring is an hour on.
 fn here(day: NaiveDate, hour: u32, minute: u32) -> Option<f64> {
     let t = day.and_hms_opt(hour, minute, 0)?;
-    let to = |t| { let t = Local.from_local_datetime(&t); Some(t.earliest()?.timestamp().min(t.latest()?.timestamp()) as f64) };
-    to(t).or_else(|| Some(to(t - TimeDelta::hours(3))? + 10800.0))
+    clock::from_local(t).or_else(|| Some(clock::from_local(t - TimeDelta::hours(3))? + 10800)).map(|at| at as f64)
 }
 
 /// A chat, with every sender's messages: which of them is the owner, a chat cannot say.

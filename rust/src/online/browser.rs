@@ -5,7 +5,7 @@
 //!
 //! Without Node, the packages, or a Chrome that starts, there is no tab to be had, and pages are read plainly.
 use super::{guard, page::{self, Link, Page}, search::Found};
-use crate::{health, local::machine, logs::Logs, paths::Paths, py};
+use crate::{health, local::machine, logs::Logs, paths::Paths, programs, py};
 use serde_json::{Value, json};
 use std::{collections::{HashMap, VecDeque}, env, fs, io, path::{Path, PathBuf}, process::Stdio, sync::{Arc, Mutex, MutexGuard, atomic::{AtomicU64, Ordering::Relaxed}}, time::{Duration, Instant}};
 use tokio::{io::{AsyncBufReadExt, AsyncWriteExt, BufReader}, process::{Child, ChildStdin}, sync::{Mutex as Turn, oneshot}, task::spawn_blocking, time::timeout};
@@ -52,7 +52,7 @@ impl Helper {
         let mut c = machine::quiet(node);
         c.arg(folder.join(SCRIPT)).current_dir(folder).env("LLMSELFBOT_WEB_PROFILE", &profile).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         // The one this computer has already: about 400 MB less to fetch.
-        if env::var_os("PUPPETEER_EXECUTABLE_PATH").is_none() && let Some(there) = health::installed_browser() { c.env("PUPPETEER_EXECUTABLE_PATH", there); }
+        if env::var_os("PUPPETEER_EXECUTABLE_PATH").is_none() && let Some((_, there)) = programs::installed_browser() { c.env("PUPPETEER_EXECUTABLE_PATH", there); }
         let mut child = c.spawn()?;
         let (Some(input), Some(out), Some(err)) = (child.stdin.take(), child.stdout.take(), child.stderr.take()) else { return Err(io::ErrorKind::BrokenPipe.into()) };
         let (waiting, said): (Waiting, Arc<Mutex<VecDeque<String>>>) = (Arc::new(Mutex::new(Some(HashMap::new()))), Arc::default());

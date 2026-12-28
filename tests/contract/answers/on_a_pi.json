@@ -1,0 +1,260 @@
+[
+ {
+  "ask": "GET /api/system/device",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "device": {
+    "name": "linux-arm64",
+    "label": "Linux on ARM",
+    "family": "linux",
+    "phone": false,
+    "install": "source",
+    "single_process": false,
+    "asset": "LLMSelfbot-linux-aarch64",
+    "update": "git",
+    "pretend": true
+   },
+   "missing": {
+    "snapchat": {
+     "label": "Snapchat",
+     "tag": "Needs Chromium",
+     "why": "Needs Chromium. Chrome has no ARM Linux build.",
+     "fix": {
+      "command": "sudo apt install chromium"
+     }
+    },
+    "tiktok": {
+     "label": "TikTok",
+     "tag": "Needs Chromium",
+     "why": "Needs Chromium. Chrome has no ARM Linux build.",
+     "fix": {
+      "command": "sudo apt install chromium"
+     }
+    },
+    "instagram": {
+     "label": "Instagram",
+     "tag": "Needs Chromium",
+     "why": "Needs Chromium. Chrome has no ARM Linux build.",
+     "fix": {
+      "command": "sudo apt install chromium"
+     }
+    },
+    "x": {
+     "label": "X (Twitter)",
+     "tag": "Needs Chromium",
+     "why": "Needs Chromium. Chrome has no ARM Linux build.",
+     "fix": {
+      "command": "sudo apt install chromium"
+     }
+    },
+    "reddit": {
+     "label": "Reddit",
+     "tag": "Needs Chromium",
+     "why": "Needs Chromium. Chrome has no ARM Linux build.",
+     "fix": {
+      "command": "sudo apt install chromium"
+     }
+    },
+    "discord_app": {
+     "label": "Calls through the Discord app",
+     "tag": "Windows only",
+     "why": "Needs Windows, with the Discord app."
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/system/update/check",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "current": "*",
+   "latest": "v9.9.9",
+   "update_available": true,
+   "ignored": false,
+   "url": "https://github.com/x/y/releases/tag/v9.9.9",
+   "notes": "Notes é nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+   "published": "2027-01-01T00:00:--Z",
+   "device": "Linux on ARM",
+   "method": "git",
+   "ready": true,
+   "why": "",
+   "asset": null,
+   "size": 0
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "node",
+     "name": "Node.js",
+     "ok": false,
+     "detail": "not found",
+     "why": "Snapchat, TikTok, Instagram, X, WhatsApp, Minecraft and iMessage run on it.",
+     "fix": "Install Node.js, then reopen the app so it is found on PATH. Discord works fine without it.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "npm",
+     "name": "npm",
+     "ok": false,
+     "detail": "not found",
+     "why": "Ships with Node.js and installs the packages they need.",
+     "fix": "npm comes with Node.js, so installing Node fixes this too.",
+     "action": {
+      "kind": "link",
+      "label": "Get Node.js",
+      "url": "https://nodejs.org/en/download"
+     },
+     "places": []
+    },
+    {
+     "id": "snap",
+     "name": "Browser packages",
+     "ok": false,
+     "detail": "not installed",
+     "why": "Puppeteer and its stealth plugins, for Snapchat, TikTok, Instagram, X and browsing the web. Uses the browser you have, or downloads one. Baileys too, which is how WhatsApp is spoken to.",
+     "fix": "Install them from Settings, under Snapchat. Skip this if you only use Discord.",
+     "action": {
+      "kind": "goto",
+      "label": "Open Snapchat setup",
+      "route": "settings",
+      "section": "Snapchat setup"
+     },
+     "places": []
+    },
+    {
+     "id": "ffmpeg",
+     "name": "ffmpeg",
+     "ok": false,
+     "detail": "not found",
+     "why": "Encodes voice messages. Everything else works without it.",
+     "fix": "Install it with sudo apt install ffmpeg, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "ffprobe",
+     "name": "ffprobe",
+     "ok": false,
+     "detail": "not found",
+     "why": "Reads the length of a voice clip. Without it the length is estimated from the file header instead.",
+     "fix": "Comes with ffmpeg, so installing ffmpeg fixes this too.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "opus",
+     "name": "opus",
+     "ok": false,
+     "detail": "not found",
+     "why": "Hears and speaks in voice channels. Live Discord calls need it; the app fetches it on its own the first time a call is answered.",
+     "fix": "Install it with sudo apt install libopus0, then reopen the app.",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-hidden-browser-windows",
+     "name": "Hidden browser windows",
+     "ok": true,
+     "detail": "off everywhere",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "stealth-public-actions",
+     "name": "Public actions",
+     "ok": false,
+     "detail": "2 are on",
+     "why": "What it does in public by itself. Platforms watch these the most.",
+     "fix": "",
+     "action": null,
+     "places": [
+      "tiktok/posting",
+      "instagram/posting"
+     ]
+    },
+    {
+     "id": "stealth-voice-channels",
+     "name": "Voice channels",
+     "ok": true,
+     "detail": "off",
+     "why": "",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "groq",
+     "name": "AI for replies",
+     "ok": true,
+     "detail": "Groq",
+     "why": "The AI that writes the replies.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

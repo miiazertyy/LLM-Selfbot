@@ -1,0 +1,15 @@
+[
+ {
+  "ask": "GET /api/system/update/check",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "GitHub API returned 403"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

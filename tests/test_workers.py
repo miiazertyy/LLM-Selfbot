@@ -76,7 +76,7 @@ class App:
             (self.data / "ipc" / "pid_discord_9").write_text(str(self.other.pid))
         port = contract.free_port()
         self.url = f"http://127.0.0.1:{port}"
-        env = {k: v for k, v in contract.environment(self.data, "127.0.0.1:1").items() if k not in ("LLMSELFBOT_NOW", "LLMSELFBOT_FRONT", "TZ")}
+        env = {k: v for k, v in contract.environment(self.data, "127.0.0.1:1").items() if k not in ("LLMSELFBOT_NOW", "LLMSELFBOT_FRONT", "TZ", "LLMSELFBOT_AHEAD")}
         env["LLMSELFBOT_PACE"] = "0.1,0.4,1.5,3,2"
         # An account is waited for as long as it takes, and only asked what somebody asks.
         env["LLMSELFBOT_PATIENCE"] = "60"

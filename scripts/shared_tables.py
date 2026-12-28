@@ -1,6 +1,6 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json, local.json, manner.json, programs.json, providers.json,
+    python scripts/shared_tables.py          write rust/src/devices.json, families.json, local.json, manner.json, programs.json, providers.json,
                                              settings.json, speech.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
@@ -33,12 +33,14 @@ def one_a_line(value) -> str:
 
 def tables() -> dict:
     from app.core import engine
-    from app.utils import appchat, apptools, behavior, credentials, groqmodels, languages, localai, localfix, personas, pictures, providers, socials, stealth, whatsleft
+    from app.core import update
+    from app.utils import appchat, apptools, behavior, binaries, compat, credentials, device, groqmodels, languages, localai, localfix, personas, pictures, providers, socials, stealth, whatsleft
     from app.voice import onboard, speech, voices
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
     from app.web.routes.env_routes import KEY_FAMILIES
-    from app.web.routes.system_routes import _BROWSER_CANDIDATES, _BROWSER_ON_PATH, _PUPPETEER_PATH_JS
+    from app.web.routes.system_routes import (_BROWSER_CANDIDATES, _BROWSER_ON_PATH, _EXPORT_SKIP_DIRS, _EXPORT_SKIP_SUFFIXES,
+                                              _PUPPETEER_PATH_JS, LINKS)
     from app.web.schema import CONFIG_SCHEMA
     built_in = providers._BUILT_IN
     own = {p["env"] for p in built_in if p["env"]}
@@ -46,6 +48,10 @@ def tables() -> dict:
     listed = {p["id"]: rows for p in built_in if p["id"] not in ("cartesia", "fish", "elevenlabs") for rows in [asyncio.run(speech.voices(p["id"]))["voices"]] if rows}
     local = os.environ.get("LOCALAPPDATA") or "%LOCALAPPDATA%"      # Windows puts this person's own in as it reads the list
     return {
+        "devices.json": one_a_line({
+            "devices": device.DEVICES, "assets": update._NAMES, "features": compat.FEATURES, "links": LINKS,
+            "left_out": {"folders": sorted(_EXPORT_SKIP_DIRS), "endings": sorted(e[1:] for e in _EXPORT_SKIP_SUFFIXES)},
+            "fetched": {"ffmpeg": binaries.FFMPEG_WIN_URL, "opus": binaries.PYOGG_JSON_URL}}),
         "families.json": one_a_line({
             "examples": sorted(credentials._KNOWN),
             "families": {name: {"prefix": f["prefix"], "label": f["label"], "secret": f.get("secret", True),

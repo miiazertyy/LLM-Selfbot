@@ -106,7 +106,7 @@ The Windows build makes it first and packs it. Tests: `tests/test_callapp.py` wi
 
 The first piece (`rust/`): the page itself, the app's preferences, keys and `.env`, the settings, everyone's and each
 persona's, what the dashboard and the account cards count, the log, the accounts' processes, the Models page, the personas,
-the pictures, the chats, and the Ask box with its tools. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
+the pictures, the chats, the System page, and the Ask box with its tools. What it doesn't have yet goes on to Python behind it. Linux, 300 questions each, the same made-up data folder:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -156,6 +156,12 @@ the pictures, the chats, and the Ask box with its tools. What it doesn't have ye
 | An old chat of an account that is stopped, opened | up to 25 s of waiting for the account, 60 s for one in a browser | 0.8 ms |
 | Searching one chat | 5.4 ms | 1.9 ms |
 | Searching all of them, a common word and a rare one | 241 and 301 ms | 39 and 84 ms |
+| The System page: what is missing (the doctor) | 1.9 ms | 0.5 ms |
+| Its address and QR code | 2.4 ms | 0.3 ms |
+| How much is kept, 6,000 files and 100 MB of them | 153 ms | 11 ms |
+| Packing all that into a backup | 1.81 s | 0.75 s |
+| Putting one of 23 MB back | 139 to 170 ms | 91 ms |
+| Memory while it does those, at most | 104 MB | 39 MB |
 | Reading someone's own Telegram export, 200,000 messages | 1.22 s | 0.35 s |
 | Discord's, 1,500 channels and 90,000 messages | 0.61 s | 0.11 s |
 | Counting, picking and writing a persona from 280,000 messages, the model's own time left out | 2.36 s | 0.25 s |
@@ -285,9 +291,9 @@ Folders, settings, database, logs, accounts, the web server with the UI inside. 
 | paths, the rest | | `utils/paths.py`, `utils/helpers.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `utils/setup.py` | being written |
 | db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | being written: reading, in `src/db.rs`, and what the pages write themselves. What only an account writes (its messages) comes with the accounts |
 | chats | reading and searching what was kept: `src/chats/log.rs`. The waiting list, calls, a TikTok LIVE, and what an account says happened: `src/chats/mod.rs`. What the page asks of an account: `src/chats/page.rs` | the reading half of `utils/chatlog.py`, the Chats page's part of `web/routes/chat_routes.py` | same answers, the same questions to the accounts and the same list after everything that can happen in a chat, with pretend accounts (`tests/contract/talk.py`). The cards of shared links are Python's until the platforms move. One thing on purpose: an account that is not running is not waited for, and is not left a command it would do whenever it starts |
-| stats, looks | `src/stats.rs`, `src/people.rs`, `src/appearance.rs` | `web/routes/stats_routes.py`, `web/routes/appearance_routes.py` | same answers, but for asking an account that runs |
+| stats, looks | `src/stats.rs`, `src/people.rs`, `src/appearance.rs` | `web/routes/stats_routes.py`, `web/routes/appearance_routes.py` | same answers, asking an account that runs included |
 | logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; what a provider refuses is in `src/health.rs`, which the pages still in Python tell theirs, the other two not started |
-| accounts | today one async task that waits for each process, `src/workers.rs`, and the files in `ipc/`, `src/ipc.rs`; then the accounts themselves as tasks, with messages between them | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | same answers for `web/supervisor.py`, `core/ipc.py` and what `platforms/registry.py` lists; the rest not started |
+| accounts | today one async task that waits for each process, `src/workers.rs`, and the files in `ipc/`, `src/ipc.rs`; then the accounts themselves as tasks, with messages between them | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | same answers for `web/supervisor.py`, `core/ipc.py`, what `platforms/registry.py` lists, `utils/device.py` (`src/device.rs`) and `utils/binaries.py` (`src/programs.rs`); the rest not started |
 | people | `src/people.rs`, `src/memory.rs` | `web/routes/people_routes.py`, `utils/snappeople.py`, `utils/memory.py` | same answers for the card behind a name; what is remembered is read, not written yet |
 | web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py`, `web/routes/chat_routes.py` | being written: the page, the accounts with their cards (`src/cards.rs`), adding, changing and taking them out (`src/slots.rs`, `src/address.rs`), what is stopping the bot (`src/health.rs`), and passing the rest on. The Chats page has a row of its own |
 
@@ -366,7 +372,7 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 | --- | --- | --- | --- |
 | telegram control bot | `frankenstein`, or plain HTTP if that is smaller | `telegram_bot/telegram_controller.py`, `telegram_bot/commands.py`, `web/routes/telegram_routes.py` | not started |
 | community | the HTTP client | `utils/community.py`, `utils/community_rules.py`, `utils/ghhttp.py`, `utils/github_signin.py`, `web/routes/community_routes.py` | not started |
-| backups, updates | plain Rust | `core/update.py`, `web/routes/system_routes.py` | not started |
+| system page | plain Rust: `src/system.rs`. Backups: `src/kept.rs`. Fetching ffmpeg, Opus and the browser packages: `src/programs.rs`. What works on this device: `src/device.rs`, from the Python app's list (`scripts/shared_tables.py`) | `web/routes/system_routes.py`, the looking half of `core/update.py` | same answers, on ten made-up kinds of device. Restarting the app and putting an update in place are not started: they belong to whoever owns the process |
 | window, tray | `wry` and `tao` (the same WebView2 as now), `tray-icon`; Inno Setup stays | `desktop.py`, `tray.py`, `utils/backdrop.py` | not started |
 ### 9. Android and iPhone
 

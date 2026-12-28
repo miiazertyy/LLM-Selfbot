@@ -1,0 +1,209 @@
+[
+ {
+  "ask": "GET /api/system/device",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "device": {
+    "name": "ios",
+    "label": "iPhone",
+    "family": "ios",
+    "phone": true,
+    "install": "ipa",
+    "single_process": false,
+    "asset": "LLMSelfbot-ios.ipa",
+    "update": "sideload",
+    "pretend": true
+   },
+   "missing": {
+    "discord": {
+     "label": "Discord accounts",
+     "tag": "Not on iPhone",
+     "why": "Discord doesn't run on iPhone yet."
+    },
+    "discord_many": {
+     "label": "Several Discord accounts",
+     "tag": "One at a time",
+     "why": "One Discord account runs at a time on an iPhone."
+    },
+    "browser_login": {
+     "label": "Signing in with a browser",
+     "tag": "Not on iPhone",
+     "why": "Needs a computer. Paste a token instead."
+    },
+    "snapchat": {
+     "label": "Snapchat",
+     "tag": "Not on iPhone",
+     "why": "Snapchat needs a computer."
+    },
+    "tiktok": {
+     "label": "TikTok",
+     "tag": "Not on iPhone",
+     "why": "TikTok needs a computer."
+    },
+    "instagram": {
+     "label": "Instagram",
+     "tag": "Not on iPhone",
+     "why": "Instagram needs a computer."
+    },
+    "x": {
+     "label": "X (Twitter)",
+     "tag": "Not on iPhone",
+     "why": "X needs a computer."
+    },
+    "reddit": {
+     "label": "Reddit",
+     "tag": "Not on iPhone",
+     "why": "Reddit needs a computer."
+    },
+    "whatsapp": {
+     "label": "WhatsApp",
+     "tag": "Not on iPhone",
+     "why": "WhatsApp needs a computer to run on."
+    },
+    "minecraft": {
+     "label": "Minecraft",
+     "tag": "Not on iPhone",
+     "why": "Minecraft needs a computer."
+    },
+    "imessage": {
+     "label": "iMessage",
+     "tag": "Not on iPhone",
+     "why": "iMessage needs a computer to run on, and a Mac running BlueBubbles."
+    },
+    "local_start": {
+     "label": "Starting AI servers",
+     "tag": "Not on iPhone",
+     "why": "Phones can't run AI servers. Use one on your network."
+    },
+    "voice_messages": {
+     "label": "Voice messages",
+     "tag": "Not on iPhone",
+     "why": "Needs ffmpeg, which phones don't have."
+    },
+    "voice_calls": {
+     "label": "Voice calls",
+     "tag": "Not on iPhone",
+     "why": "Needs a computer."
+    },
+    "discord_app": {
+     "label": "Calls through the Discord app",
+     "tag": "Windows only",
+     "why": "Needs Windows, with the Discord app."
+    },
+    "local_voice": {
+     "label": "Voice on this computer",
+     "tag": "Not on iPhone",
+     "why": "Needs a computer."
+    },
+    "files_save": {
+     "label": "Saving files",
+     "tag": "Not on iPhone",
+     "why": "Can't save files in the iPhone app."
+    },
+    "folders": {
+     "label": "Opening folders",
+     "tag": "Not on iPhone",
+     "why": "No file manager to open it in."
+    },
+    "update": {
+     "label": "Updating itself",
+     "tag": "Not on iPhone",
+     "why": "iPhone apps can't update themselves. Reinstall the new IPA with AltStore or SideStore."
+    },
+    "background": {
+     "label": "Running in the background",
+     "tag": "Keep it open",
+     "why": "iOS pauses apps in the background. Keep it open."
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/system/update/check",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "current": "*",
+   "latest": "v9.9.9",
+   "update_available": true,
+   "ignored": false,
+   "url": "https://github.com/x/y/releases/tag/v9.9.9",
+   "notes": "Notes é nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+   "published": "2027-01-01T00:00:--Z",
+   "device": "iPhone",
+   "method": "sideload",
+   "ready": false,
+   "why": "This is a development build. Install a release to update from it.",
+   "asset": null,
+   "size": 0
+  }
+ },
+ {
+  "ask": "GET /api/system/doctor",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "checks": [
+    {
+     "id": "web",
+     "name": "Web server",
+     "ok": true,
+     "detail": "running",
+     "why": "Serves this panel and talks to the running accounts.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "port",
+     "name": "Port *",
+     "ok": true,
+     "detail": "listening",
+     "why": "The port this panel is served on.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "data",
+     "name": "Data folder writable",
+     "ok": true,
+     "detail": "{DATA}",
+     "why": "Holds your config, keys, database and pictures.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "groq",
+     "name": "AI for replies",
+     "ok": true,
+     "detail": "Groq",
+     "why": "The AI that writes the replies.",
+     "fix": "",
+     "action": null,
+     "places": []
+    },
+    {
+     "id": "token",
+     "name": "Discord token",
+     "ok": true,
+     "detail": "set",
+     "why": "Signs the bot in to your Discord account.",
+     "fix": "",
+     "action": null,
+     "places": []
+    }
+   ],
+   "data_dir": "{DATA}",
+   "app_dir": "{APP}",
+   "frozen": false
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]
