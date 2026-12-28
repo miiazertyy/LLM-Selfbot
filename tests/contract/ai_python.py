@@ -11,8 +11,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 import elsewhere  # noqa: E402,F401
 import yaml  # noqa: E402
-from app.utils import ai, helpers, providers  # noqa: E402
+from app.utils import ai, helpers, providers, tts, tts_trigger  # noqa: E402
 from app.utils.paths import DATA_DIR  # noqa: E402
+from app.voice import audio, speech  # noqa: E402
+from app.voice.speak import Speaker  # noqa: E402
 
 counting = ThreadPoolExecutor(2)  # where usage.py writes down what was used
 FOLDER, OUT, had = DATA_DIR / "config", sys.stdout, set()
@@ -33,12 +35,36 @@ def new(config, env):
     (FOLDER / ".env").write_text("".join(f"{k}={v}\n" for k, v in env.items()), encoding="utf-8")
     helpers.invalidate_config_cache()
     providers._key_rest.clear()
-    for kept in (ai._resting, ai._no_sampling, ai._wont_load, ai._said, ai._provider_clients):
+    for kept in (ai._resting, ai._no_sampling, ai._wont_load, ai._said, ai._provider_clients, speech._fetched, tts._tts_clients):
         kept.clear()
+    tts._client = None
     ai._initialised = False
 
 
+def heard(pcm, rate):
+    return [rate, base64.b64encode(pcm).decode()]
+
+
+def mono(data):
+    pcm, rate, channels = audio.read_wav(data)
+    return audio.to_mono(pcm, channels), rate
+
+
 async def do(what, a):
+    if what == "note":
+        got = await tts.generate_voice_message(a["text"])
+        return got and [heard(*mono(w)) for w in got]
+    if what == "line":
+        who = Speaker.for_call(calls=a["calls"])
+        out = heard(*await who.say(a["text"]))
+        return [*out, who.failed if "Error code" not in who.failed else "the SDK's words"]
+    if what == "voices":
+        return await speech.voices(a["provider"], a.get("model", ""))
+    if what == "wants":
+        return [tts_trigger.is_tts_request(t) for t in a["all"]]
+    if what == "sound":
+        pcm, rate = mono(base64.b64decode(a["wav"]))
+        return heard(audio.resample(pcm, rate, a["to"]), a["to"])
     if what == "reply":
         return await ai.generate_response(a.get("prompt"), a["instructions"], a.get("history"), a.get("max_tokens"))
     if what == "together":

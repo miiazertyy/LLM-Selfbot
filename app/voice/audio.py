@@ -9,6 +9,7 @@ audioop is already in it because discord.py's player imports it. It is C, so a f
 carries state from one frame to the next, which is what stops a stream of frames clicking at every join.
 """
 import array
+import inspect
 import io
 import threading
 import wave
@@ -98,6 +99,13 @@ def wav_bytes(pcm: bytes, rate: int, channels: int = 1) -> bytes:
         w.setframerate(rate)
         w.writeframes(_whole(pcm, channels))
     return buf.getvalue()
+
+
+async def sound_in(res) -> bytes:
+    """The bytes of a speech answer. Groq's library has them read when asked to, OpenAI's hands them over as they are:
+    awaiting those broke every voice that isn't Groq's."""
+    data = res.read()
+    return await data if inspect.isawaitable(data) else data
 
 
 def read_wav(data: bytes) -> tuple:

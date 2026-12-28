@@ -124,7 +124,10 @@ fn set_address(p: &Paths, at: &str) -> Result<((), Option<Value>), No> {
 
 fn uses_local(k: &Known) -> bool { k.replies().iter().any(|e| e.provider == "local") || jobs().any(|j| k.job(j).provider == "local") }
 
-/// The app's own hearing and voice (app/voice/onboard.py), which need no server.
+/// Whether a model is the app's own, which needs no server.
+pub fn own_model(id: &str) -> bool { servers::TABLES["on_board"].as_array().into_iter().flatten().any(|m| m["id"] == id) }
+
+/// Those of them that are here (app/voice/onboard.py).
 fn on_board(data: &std::path::Path) -> Vec<Model> {
     let home = data.join("voice");
     let engine = home.join("engine").join("sherpa_onnx");

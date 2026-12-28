@@ -1,11 +1,13 @@
 //! For tests/contract/ai_check.py: a JSON line in is something to do with a model, a line out is what came of it.
-use llmselfbot::{ai::{Ai, Fail, For}, logs::Logs, paths::Paths, providers, py};
+use base64::{Engine, prelude::BASE64_STANDARD};
+use llmselfbot::{ai::{Ai, Fail, For}, logs::Logs, paths::Paths, providers, py, sound::Sound, speech};
 use serde_json::{Map, Value, json};
 use std::{fs, io::{BufRead, Write}, sync::Arc};
 
 const F: For = For { job: "replies", persona: "", account: "discord-1", chat: "", hurry: false, first: None };
 
 fn talk(v: &Value) -> Vec<Value> { v.as_array().cloned().unwrap_or_default() }
+fn heard(s: &Sound) -> Value { json!([s.rate, BASE64_STANDARD.encode(&s.pcm)]) }
 fn facts(v: &Value) -> Map<String, Value> { v.as_object().cloned().unwrap_or_default() }
 
 async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
@@ -35,6 +37,17 @@ async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
         "picture" => { let (said, seen) = ai.reply_seeing(&F, s("instructions"), s("prompt"), s("url"), &talk(&a["history"])).await?; json!([said, seen.filter(|_| a["history"].is_array())]) },
         "look" => ai.answer_seeing(&F, s("instructions"), s("prompt"), s("url")).await?.into(),
         "nobody" => ai.nobody_now(&ai.known("").await?).unwrap_or_default().into(),
+        "note" => ai.note(&F, s("text")).await.map(|all| all.iter().map(|w| heard(&Sound::from_wav(w).unwrap())).collect::<Value>()).unwrap_or_default(),
+        "line" => {
+            let (sound, why) = ai.line(&ai.known("").await?, &F, &a["calls"], s("text")).await?;
+            let mut out = heard(&sound);
+            let why = why.map_or(String::new(), |e| e.to_string());
+            out.as_array_mut().unwrap().push(if why.contains(" answered ") { "the SDK's words".into() } else { why.into() });
+            out
+        }
+        "voices" => speech::voices(&ai.known("").await?, s("provider"), s("model")).await,
+        "wants" => talk(&a["all"]).iter().map(|t| speech::wants_a_voice(t.as_str().unwrap())).collect::<Vec<_>>().into(),
+        "sound" => heard(&Sound::from_wav(&BASE64_STANDARD.decode(s("wav")).unwrap()).unwrap().at(a["to"].as_u64().unwrap() as u32)),
         "settle" => { ai.settle().await; Value::Null }
         "rested" => { ai.rested(); Value::Null }
         _ => panic!("{what}"),
@@ -52,6 +65,7 @@ fn main() {
             fs::write(p.config("config.yaml"), llmselfbot::yaml::dump(&a["config"], false)).unwrap();
             fs::write(p.config(".env"), a["env"].as_object().unwrap().iter().map(|(k, v)| format!("{k}={}\n", py::text(v))).collect::<String>()).unwrap();
             providers::rested();
+            speech::forget();
             ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
             Value::Null
         } else {

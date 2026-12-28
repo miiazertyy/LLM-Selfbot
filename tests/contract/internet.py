@@ -1,10 +1,13 @@
 """A made-up internet for contract.py: every https:// address both apps ask becomes a path on this server, the name of the
 site first (rust/src/http.rs, panel.py). What it answers depends on the key and the model it is sent, and it keeps what it
 was asked, so the two halves have to ask for the same things in the same way."""
+import base64
 import hashlib
 import json
+import math
 import re
 import socket
+import struct
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,7 +16,7 @@ from nearby import Nearby
 
 # The headers that say who is asking. The rest is up to whatever writes the request.
 NEAR = re.compile(r"(127\.0\.0\.1|localhost):\d+|huggingface\.co|hf\.co|cdn-avatars\.huggingface\.co|storage\.example")
-WHO = ("authorization", "x-api-key", "anthropic-version", "xi-api-key", "content-type", "x-mine", "x-other")
+WHO = ("authorization", "x-api-key", "anthropic-version", "xi-api-key", "content-type", "x-mine", "x-other", "x-goog-api-key", "cartesia-version", "model")
 
 
 def models(*names, **more):
@@ -83,13 +86,14 @@ class Internet:
                 host, _, path = self.path.lstrip("/").partition("/")
                 if web.near and host in ("_up", "_opened", "_create"):
                     return self.program(host, json.loads(body))
-                sent = form(body) if "multipart" in (self.headers.get("content-type") or "") else json.loads(body) if body else None
+                kind = self.headers.get("content-type") or ""
+                sent = form(body) if "multipart" in kind else {"sound": len(body)} if kind.startswith("audio/") else json.loads(body) if body else None
                 with web._lock:
                     web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in WHO if self.headers.get(h)}, **({"sent": sent} if sent else {})})
                 until = time.monotonic() + 5
                 while len(web.asked) < web.hold and time.monotonic() < until:
                     time.sleep(0.002)
-                got = web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-mine") if self.headers.get(h)),
+                got = web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
                     # Hung up on, with no answer at all.
@@ -166,7 +170,8 @@ class Internet:
         """What it was asked, in an order that is always the same: some are asked side by side."""
         def tidy(a):
             if "messages" not in (a.get("sent") or {}):
-                return a
+                # Which of its fields comes first says nothing here either.
+                return {**a, "sent": dict(sorted(a["sent"].items()))} if "response_format" in (a.get("sent") or {}) else a
             # Which of its fields comes first says nothing, the tools are the same each time, and a change's number never is.
             sent = {k: f"{len(v)} of them, {hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()[:12]}" if k == "tools" else v for k, v in sorted(a["sent"].items())}
             return {**a, "sent": json.loads(re.sub(r'(id\\*": \\*")[0-9a-f]{10}(?=\\*")', r"\1*", re.sub(r'(ts\\*": )[\d.]+', r"\1*", json.dumps(sent))))}
@@ -195,6 +200,9 @@ class Internet:
             return 403, {"message": "not for you"}, {}
         if f"{host}/{path}" in ACCOUNTS:
             return 200, ACCOUNTS[f"{host}/{path}"], {}
+        spoken = speech(host, path.split("?")[0], path, sent, key, more)
+        if spoken:
+            return spoken
         if host == "page.example":
             return 200, "<!doctype html><title>Hello</title>", {}
         if path.endswith("models"):
@@ -229,6 +237,68 @@ class Internet:
         if host == "hook.example":
             return 204, "", {}
         return 404, {"error": "no such page"}, {}
+
+
+def wav(pcm: bytes, rate: int, channels: int = 1, *, ends: bool = True) -> bytes:
+    """`ends=False`: its head was sent before anybody knew how long it would be."""
+    size = len(pcm) if ends else 0xFFFFFFFF
+    return (b"RIFF" + struct.pack("<I", size if not ends else 36 + size) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, channels, rate, rate * 2 * channels, 2 * channels, 16)
+            + b"data" + struct.pack("<I", size) + pcm)
+
+
+def tune(text: str, n: int = 0) -> bytes:
+    """What a text sounds like here: something else for each, and always the same."""
+    n = n or 40 + len(text)
+    return struct.pack(f"<{n}h", *(int(12000 * math.sin(i * (len(text) % 37 + 3) / 40)) for i in range(n)))
+
+
+VOICES = {
+    "api.cartesia.ai/voices": {"data": [{"id": "c-one", "name": "Ona", "gender": "feminine", "description": "é" * 70}, {"id": None, "name": "x"}, {"id": "c-two", "name": None, "gender": "masculine"}]},
+    "api.fish.audio/model": {"items": [{"_id": "f-one", "title": "A name that goes on and on for more than forty", "languages": ["en", "fr"]}, {"_id": "f-two", "title": "", "languages": None}]},
+    "api.elevenlabs.io/v1/voices": {"voices": [{"voice_id": "e-one", "name": "Eve", "labels": {"gender": "female", "age": "young", "accent": "", "description": "calm"}}, {"voice_id": "e-two", "name": "Bob", "labels": None}, {"name": "x"}]},
+}
+
+
+def speech(host, path, whole, sent, key, more):
+    """The ones that hear and speak in a way of their own, as each one's reference has it."""
+    at, text = f"{host}/{path}", (sent or {}).get("text") or (sent or {}).get("transcript") or (sent or {}).get("input") or ""
+    if at in VOICES:
+        return 200, VOICES[at], {}
+    if isinstance(text, list):
+        text = text[0]["content"][0]["text"]
+    raw = {"content-type": "application/octet-stream"}
+    if "BREAK" in text:
+        return 500, {"message": "", "detail": {"message": "it broke"}}, more
+    if at in ("api.deepgram.com/v1/listen", "api.elevenlabs.io/v1/speech-to-text", "api.cartesia.ai/stt"):
+        said = f"  {host} heard {sent.get('sound') or sent['file'][1]} "
+        return 200, {"results": {"channels": [{"alternatives": [{"transcript": said}]}]}} if "deepgram" in host else {"text": said}, more
+    if at == "api.deepgram.com/v1/speak":
+        return 200, tune(text) + b"x", {**raw, **more}
+    if host == "api.elevenlabs.io" and path.startswith("v1/text-to-speech/"):
+        return (200, tune(text), raw) if path.endswith("e-one") else (404, {"detail": {"status": "voice_not_found", "message": "A voice with that name was not found."}}, {})
+    if at == "api.cartesia.ai/tts/bytes":
+        return 200, tune(text), raw
+    if at == "generativelanguage.googleapis.com/v1beta/interactions":
+        sound = base64.b64encode(tune(text)).decode()
+        if "older" in text:
+            return 200, {"candidates": [{"content": {"parts": [{"text": "x"}, {"inlineData": {"data": sound}}]}}]}, {}
+        return 200, {"steps": [{"type": "thought"}] if "quiet" in text else [{"type": "thought", "content": [{"type": "audio", "data": "AAAA"}]}, {"type": "model_output", "content": [{"type": "text", "text": "x"}, {"type": "audio", "data": sound}]}]}, {}
+    if at == "api.mistral.ai/v1/audio/speech":
+        return 200, {"audio_data": base64.b64encode(wav(tune(text), 22050)).decode()}, more
+    if at == "api.x.ai/v1/tts":
+        return (200, {"audio": base64.b64encode(wav(tune(text), 24000)).decode()}, {}) if sent["voice_id"] == "rex" else (200, wav(tune(text), 24000), {"content-type": "audio/wav"})
+    if at == "api.fish.audio/v1/tts":
+        return 200, wav(tune(text, 400), 44100, 2), {"content-type": "audio/wav"}
+    if at == "coda.api.rime.ai/":
+        return 200, wav(tune(text), 24000, ends=False), {"content-type": "audio/wav"}
+    if at == "api.minimax.io/v1/t2a_v2":
+        code = {"m-refused": 1004, "m-limited": 1039, "m-odd": 2013}.get(sent["model"], 0)
+        return 200, {"data": {"audio": wav(tune(text), 24000).hex()} if not code else None, "base_resp": {"status_code": code, "status_msg": "x"}, "message": "MiniMax would not" if code else ""}, {}
+    if path.endswith("audio/speech"):
+        if sent["model"] == "mute":
+            return 404, {"error": {"message": "no such voice"}}, more
+        return 200, wav(tune(sent["voice"] + text), 24000), {"content-type": "audio/wav", **more}
+    return None
 
 
 def form(body: bytes) -> dict:

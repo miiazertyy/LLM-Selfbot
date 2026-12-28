@@ -1,0 +1,269 @@
+[
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=cartesia",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [],
+   "typed": true,
+   "error": "Cartesia said 402: Insufficient Balance"
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=elevenlabs",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [],
+   "typed": true,
+   "error": "ElevenLabs needs a key: add one under Settings > Models > Providers."
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=fish",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [],
+   "typed": true,
+   "error": "Fish Audio needs a key: add one under Settings > Models > Providers."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "deepgram",
+   "model": "x",
+   "voice": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Deepgram said 401: Incorrect API key provided."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "cartesia",
+   "model": "x",
+   "voice": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Cartesia said 402: Insufficient Balance"
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "rime",
+   "model": "x",
+   "voice": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Rime needs a key: add one under Settings > Models > Providers."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {},
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "*"
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": "*",
+     "failed": true
+    },
+    "hear": {
+     "ms": "*",
+     "reason": "Timed on silence: its voice could not be heard."
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": false,
+   "reason": "*"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.cartesia.ai/voices?limit=100",
+    "who": {
+     "authorization": "Bearer broke",
+     "cartesia-version": "2026-08-14"
+    }
+   },
+   {
+    "ask": "POST api.cartesia.ai/tts/bytes",
+    "who": {
+     "authorization": "Bearer broke",
+     "content-type": "application/json",
+     "cartesia-version": "2026-08-14"
+    },
+    "sent": {
+     "model_id": "x",
+     "transcript": "Hey, it's me. How's your day going?",
+     "voice": {
+      "mode": "id",
+      "id": "x"
+     },
+     "output_format": {
+      "container": "raw",
+      "encoding": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/speak?model=aura-2-thalia-en&encoding=linear16&sample_rate=24000&container=none",
+    "who": {
+     "authorization": "Token refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?"
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/speak?model=aura-2-thalia-en&encoding=linear16&sample_rate=24000&container=none",
+    "who": {
+     "authorization": "Token refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me."
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/speak?model=x&encoding=linear16&sample_rate=24000&container=none",
+    "who": {
+     "authorization": "Token refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Hey, it's me. How's your day going?",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer refused",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer refused",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      32044
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer refused",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      32044
+     ]
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-a"
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-a"
+    }
+   }
+  ]
+ }
+]

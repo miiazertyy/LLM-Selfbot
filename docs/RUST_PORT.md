@@ -131,11 +131,13 @@ and the Ask box with its tools. What it doesn't have yet goes on to Python behin
 | A reply, on top of the model's own time | 6.5 ms, 7.6 ms of processor | 0.6 ms, 1.1 ms of processor |
 | The first one after starting | 460 ms | 3 ms |
 | Memory for writing replies alone | 82 MB | 8 MB |
+| Saying a line, on top of the provider's own time | 6.7 ms | 0.7 ms |
+| A call's whole turn (hearing, thinking, saying), on top of theirs | 27 ms | 2.8 ms |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
 
-It is one file of 12.0 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
+It is one file of 13.7 MB, of which 2.7 are for talking to providers over HTTPS. That part starts with the first question it
 is needed for, and takes 4.5 MB of memory from then on.
 
 It costs nothing while nobody asks. Until the accounts move too it comes on top of the Python app, so it is off unless
@@ -255,9 +257,9 @@ Providers and their keys, hearing, speaking, pictures, models on this computer. 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | providers and models | `reqwest` with `rustls`, trusting what the computer trusts: `src/http.rs`. Who there is, their keys and the plan: `src/providers.rs`, `src/own.rs`. The page: `src/models.rs`, `src/usage.rs`, `src/left.rs`. The built-in ones come from the Python app's lists (`src/providers.json`) | `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `utils/usage.py`, `web/routes/models_routes.py` | same answers, and the same questions to the providers (`tests/contract/internet.py` stands in for them) |
-| replies | the same order of keys, models and fallbacks: `src/ai.rs`. What to remember, languages, summaries: `src/tasks.rs`. A picture on its way to a model: `src/pictures.rs`. Counting: `src/usage.rs` | `utils/ai.py`, `utils/usage.py` | same results, the same questions to the providers and the same counts, in 41 made-up situations (`tests/contract/ai_check.py`): limits, refused keys, a model that is down, thinks too long or has no room. Used by nothing yet: that comes with the accounts. Hearing on a provider with an API of its own is part of speech |
+| replies | the same order of keys, models and fallbacks: `src/ai.rs`. What to remember, languages, summaries: `src/tasks.rs`. A picture on its way to a model: `src/pictures.rs`. Counting: `src/usage.rs` | `utils/ai.py`, `utils/usage.py` | same results, the same questions to the providers and the same counts, in 41 made-up situations (`tests/contract/ai_check.py`): limits, refused keys, a model that is down, thinks too long or has no room. Used by nothing yet: that comes with the accounts |
 | local models | the same servers (Ollama, llama.cpp, LM Studio), found and started only when asked: `src/local/servers.rs`. Downloads: `src/local/pulls.rs`, `src/local/files.rs`. What goes wrong with one and its way out: `src/local/fix.rs`. The search: `src/local/search.rs`. What this computer can hold: `src/local/machine.rs` | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | same answers, the same programs started and the same questions to them, with made-up servers (`tests/contract/nearby.py`, `tests/contract/programs.py`); not tried with real ones yet. The pages still in Python hear from Rust which server is where |
-| speech | `sherpa-onnx` 1.13.8, already in Call Bot: no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | not started |
+| speech | the providers' own APIs, for voice messages and a call's lines: `src/speech.rs`. WAV and speeds: `src/sound.rs`. Trying a voice and timing a call's turn: `src/calls.rs`. This computer's voice: `sherpa-onnx` 1.13.8, already in Call Bot, so no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | the providers': same sound, same questions and same counts in 32 made-up situations, never tried with a real one. This computer's voice, the list of its models and the live try-out on the Calls page are Python's |
 | pictures | `image`; `ffmpeg` stays a program fetched when a video needs it | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | not started |
 
 ### 3. How it behaves

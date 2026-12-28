@@ -275,6 +275,24 @@ try:
     check("ElevenLabs with no voice picked says so", False)
 except speech.SpeechError as e:
     check("ElevenLabs with no voice picked says so", "Pick an ElevenLabs voice" in str(e))
+Stand.answers[("GET", "/el/v1/voices")] = (200, J, json.dumps({"voices": [{"voice_id": "v-1", "name": "Eve", "labels": {"gender": "female", "accent": ""}}, {"name": "x"}]}).encode())
+rows = run(speech.voices("elevenlabs"))
+check("its account's voices", rows["voices"] == [{"id": "v-1", "name": "Eve", "about": "female"}] and not rows["typed"], str(rows))
+speech._fetched.clear()
+keys()
+check("and without a key it says what is missing", "needs a key" in run(speech.voices("elevenlabs"))["error"])
+
+print("\n== OpenAI's shape, through its own library ==")
+# The library hands the sound over as it is, where Groq's is waited for: every voice in this shape but Groq's was silent.
+keys(OPENAI_API_KEY="oa-1", GROQ_API_KEY_1="gq-1")
+from app.utils import providers  # noqa: E402
+
+there = {p: providers.BY_ID[p]["base_url"] for p in ("openai", "groq")}
+providers.BY_ID["openai"]["base_url"] = BASE + "/oa/v1"
+Stand.answers[("POST", "/oa/v1/audio/speech")] = (200, "audio/wav", WAV)
+pcm, rate = run(speech.say("openai", "tts-1", "alloy", "hello"))
+check("a line on a call", len(pcm) > 0 and json.loads(last("/oa/v1/audio/speech")["body"])["input"] == "hello")
+providers.BY_ID["openai"]["base_url"] = there["openai"]
 
 print("\n== keys ==")
 keys(DEEPGRAM_API_KEY="dg-bad", DEEPGRAM_API_KEY_1="dg-good")

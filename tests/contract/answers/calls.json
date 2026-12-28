@@ -1,0 +1,2475 @@
+[
+ {
+  "ask": "GET /api/calls/speaker-voices",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [],
+   "typed": true,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=groq",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "autumn",
+     "name": "Autumn",
+     "about": "warm, female"
+    },
+    {
+     "id": "diana",
+     "name": "Diana",
+     "about": "bright, female"
+    },
+    {
+     "id": "hannah",
+     "name": "Hannah",
+     "about": "soft, female"
+    },
+    {
+     "id": "austin",
+     "name": "Austin",
+     "about": "relaxed, male"
+    },
+    {
+     "id": "daniel",
+     "name": "Daniel",
+     "about": "deep, male"
+    },
+    {
+     "id": "troy",
+     "name": "Troy",
+     "about": "upbeat, male"
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=deepgram&persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "aura-2-thalia-en",
+     "name": "Thalia",
+     "about": "woman, clear and confident"
+    },
+    {
+     "id": "aura-2-andromeda-en",
+     "name": "Andromeda",
+     "about": "woman, casual and expressive"
+    },
+    {
+     "id": "aura-2-helena-en",
+     "name": "Helena",
+     "about": "woman, caring and raspy"
+    },
+    {
+     "id": "aura-2-apollo-en",
+     "name": "Apollo",
+     "about": "man, confident and casual"
+    },
+    {
+     "id": "aura-2-arcas-en",
+     "name": "Arcas",
+     "about": "man, natural and smooth"
+    },
+    {
+     "id": "aura-2-aries-en",
+     "name": "Aries",
+     "about": "man, warm and energetic"
+    },
+    {
+     "id": "aura-2-amalthea-en",
+     "name": "Amalthea",
+     "about": "woman, Filipino, cheerful"
+    },
+    {
+     "id": "aura-2-asteria-en",
+     "name": "Asteria",
+     "about": "woman, clear, knowledgeable"
+    },
+    {
+     "id": "aura-2-athena-en",
+     "name": "Athena",
+     "about": "woman, calm, professional"
+    },
+    {
+     "id": "aura-2-atlas-en",
+     "name": "Atlas",
+     "about": "man, enthusiastic, friendly"
+    },
+    {
+     "id": "aura-2-aurora-en",
+     "name": "Aurora",
+     "about": "woman, cheerful, energetic"
+    },
+    {
+     "id": "aura-2-callista-en",
+     "name": "Callista",
+     "about": "woman, clear, energetic"
+    },
+    {
+     "id": "aura-2-cora-en",
+     "name": "Cora",
+     "about": "woman, smooth and melodic"
+    },
+    {
+     "id": "aura-2-cordelia-en",
+     "name": "Cordelia",
+     "about": "woman, approachable and warm"
+    },
+    {
+     "id": "aura-2-delia-en",
+     "name": "Delia",
+     "about": "woman, casual and breathy"
+    },
+    {
+     "id": "aura-2-draco-en",
+     "name": "Draco",
+     "about": "man, British, warm baritone"
+    },
+    {
+     "id": "aura-2-electra-en",
+     "name": "Electra",
+     "about": "woman, engaging"
+    },
+    {
+     "id": "aura-2-harmonia-en",
+     "name": "Harmonia",
+     "about": "woman, empathetic and calm"
+    },
+    {
+     "id": "aura-2-hera-en",
+     "name": "Hera",
+     "about": "woman, smooth and warm"
+    },
+    {
+     "id": "aura-2-hermes-en",
+     "name": "Hermes",
+     "about": "man, expressive"
+    },
+    {
+     "id": "aura-2-hyperion-en",
+     "name": "Hyperion",
+     "about": "man, Australian, caring and warm"
+    },
+    {
+     "id": "aura-2-iris-en",
+     "name": "Iris",
+     "about": "woman, cheerful and positive"
+    },
+    {
+     "id": "aura-2-janus-en",
+     "name": "Janus",
+     "about": "woman, Southern, smooth"
+    },
+    {
+     "id": "aura-2-juno-en",
+     "name": "Juno",
+     "about": "woman, natural and breathy"
+    },
+    {
+     "id": "aura-2-jupiter-en",
+     "name": "Jupiter",
+     "about": "man, expressive baritone"
+    },
+    {
+     "id": "aura-2-luna-en",
+     "name": "Luna",
+     "about": "woman, friendly and natural"
+    },
+    {
+     "id": "aura-2-mars-en",
+     "name": "Mars",
+     "about": "man, patient baritone"
+    },
+    {
+     "id": "aura-2-minerva-en",
+     "name": "Minerva",
+     "about": "woman, positive and friendly"
+    },
+    {
+     "id": "aura-2-neptune-en",
+     "name": "Neptune",
+     "about": "man, patient and polite"
+    },
+    {
+     "id": "aura-2-odysseus-en",
+     "name": "Odysseus",
+     "about": "man, calm and smooth"
+    },
+    {
+     "id": "aura-2-ophelia-en",
+     "name": "Ophelia",
+     "about": "woman, enthusiastic"
+    },
+    {
+     "id": "aura-2-orion-en",
+     "name": "Orion",
+     "about": "man, approachable and calm"
+    },
+    {
+     "id": "aura-2-orpheus-en",
+     "name": "Orpheus",
+     "about": "man, clear and confident"
+    },
+    {
+     "id": "aura-2-pandora-en",
+     "name": "Pandora",
+     "about": "woman, British, calm and breathy"
+    },
+    {
+     "id": "aura-2-phoebe-en",
+     "name": "Phoebe",
+     "about": "woman, energetic and casual"
+    },
+    {
+     "id": "aura-2-pluto-en",
+     "name": "Pluto",
+     "about": "man, calm baritone"
+    },
+    {
+     "id": "aura-2-saturn-en",
+     "name": "Saturn",
+     "about": "man, confident baritone"
+    },
+    {
+     "id": "aura-2-selene-en",
+     "name": "Selene",
+     "about": "woman, expressive and energetic"
+    },
+    {
+     "id": "aura-2-theia-en",
+     "name": "Theia",
+     "about": "woman, Australian, expressive and sincere"
+    },
+    {
+     "id": "aura-2-vesta-en",
+     "name": "Vesta",
+     "about": "woman, natural and patient"
+    },
+    {
+     "id": "aura-2-zeus-en",
+     "name": "Zeus",
+     "about": "man, deep and smooth"
+    },
+    {
+     "id": "aura-2-sirio-es",
+     "name": "Sirio",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-nestor-es",
+     "name": "Nestor",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-carina-es",
+     "name": "Carina",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-celeste-es",
+     "name": "Celeste",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-alvaro-es",
+     "name": "Alvaro",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-diana-es",
+     "name": "Diana",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-aquila-es",
+     "name": "Aquila",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-selena-es",
+     "name": "Selena",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-estrella-es",
+     "name": "Estrella",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-javier-es",
+     "name": "Javier",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-agustina-es",
+     "name": "Agustina",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-antonia-es",
+     "name": "Antonia",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-gloria-es",
+     "name": "Gloria",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-luciano-es",
+     "name": "Luciano",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-olivia-es",
+     "name": "Olivia",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-silvia-es",
+     "name": "Silvia",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-valerio-es",
+     "name": "Valerio",
+     "about": "Spanish"
+    },
+    {
+     "id": "aura-2-agathe-fr",
+     "name": "Agathe",
+     "about": "French"
+    },
+    {
+     "id": "aura-2-hector-fr",
+     "name": "Hector",
+     "about": "French"
+    },
+    {
+     "id": "aura-2-elara-de",
+     "name": "Elara",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-aurelia-de",
+     "name": "Aurelia",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-lara-de",
+     "name": "Lara",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-julius-de",
+     "name": "Julius",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-fabian-de",
+     "name": "Fabian",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-kara-de",
+     "name": "Kara",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-viktoria-de",
+     "name": "Viktoria",
+     "about": "German"
+    },
+    {
+     "id": "aura-2-melia-it",
+     "name": "Melia",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-elio-it",
+     "name": "Elio",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-flavio-it",
+     "name": "Flavio",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-maia-it",
+     "name": "Maia",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-cinzia-it",
+     "name": "Cinzia",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-cesare-it",
+     "name": "Cesare",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-livia-it",
+     "name": "Livia",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-dionisio-it",
+     "name": "Dionisio",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-demetra-it",
+     "name": "Demetra",
+     "about": "Italian"
+    },
+    {
+     "id": "aura-2-beatrix-nl",
+     "name": "Beatrix",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-daphne-nl",
+     "name": "Daphne",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-cornelia-nl",
+     "name": "Cornelia",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-sander-nl",
+     "name": "Sander",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-hestia-nl",
+     "name": "Hestia",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-lars-nl",
+     "name": "Lars",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-roman-nl",
+     "name": "Roman",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-rhea-nl",
+     "name": "Rhea",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-leda-nl",
+     "name": "Leda",
+     "about": "Dutch"
+    },
+    {
+     "id": "aura-2-uzume-ja",
+     "name": "Uzume",
+     "about": "Japanese"
+    },
+    {
+     "id": "aura-2-ebisu-ja",
+     "name": "Ebisu",
+     "about": "Japanese"
+    },
+    {
+     "id": "aura-2-fujin-ja",
+     "name": "Fujin",
+     "about": "Japanese"
+    },
+    {
+     "id": "aura-2-izanami-ja",
+     "name": "Izanami",
+     "about": "Japanese"
+    },
+    {
+     "id": "aura-2-ama-ja",
+     "name": "Ama",
+     "about": "Japanese"
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=cartesia",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "c-one",
+     "name": "Ona",
+     "about": "woman, éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+     "id": "c-two",
+     "name": "",
+     "about": "man"
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=fish",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "f-one",
+     "name": "A name that goes on and on for more than",
+     "about": "yours"
+    },
+    {
+     "id": "f-two",
+     "name": "f-two",
+     "about": "yours"
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=elevenlabs&persona=nobody",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "e-one",
+     "name": "Eve",
+     "about": "female, young, calm"
+    },
+    {
+     "id": "e-two",
+     "name": "Bob",
+     "about": ""
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=minimax",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "English_Graceful_Lady",
+     "name": "Graceful Lady",
+     "about": "woman"
+    },
+    {
+     "id": "English_radiant_girl",
+     "name": "Radiant Girl",
+     "about": "young woman"
+    },
+    {
+     "id": "English_Insightful_Speaker",
+     "name": "Insightful Speaker",
+     "about": ""
+    },
+    {
+     "id": "English_Persuasive_Man",
+     "name": "Persuasive Man",
+     "about": "man"
+    },
+    {
+     "id": "English_expressive_narrator",
+     "name": "Expressive Narrator",
+     "about": ""
+    },
+    {
+     "id": "English_Lucky_Robot",
+     "name": "Lucky Robot",
+     "about": "a robot"
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=local&model=kokoro",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [],
+   "typed": true,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=local&model=builtin%3Asupertonic-3",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [
+    {
+     "id": "F1",
+     "name": "F1",
+     "about": "woman"
+    },
+    {
+     "id": "F2",
+     "name": "F2",
+     "about": "woman, higher"
+    },
+    {
+     "id": "F3",
+     "name": "F3",
+     "about": "woman, lower"
+    },
+    {
+     "id": "F4",
+     "name": "F4",
+     "about": "woman"
+    },
+    {
+     "id": "F5",
+     "name": "F5",
+     "about": "woman, lower"
+    },
+    {
+     "id": "M1",
+     "name": "M1",
+     "about": "man"
+    },
+    {
+     "id": "M2",
+     "name": "M2",
+     "about": "man, deep"
+    },
+    {
+     "id": "M3",
+     "name": "M3",
+     "about": "man"
+    },
+    {
+     "id": "M4",
+     "name": "M4",
+     "about": "man"
+    },
+    {
+     "id": "M5",
+     "name": "M5",
+     "about": "man, deep"
+    }
+   ],
+   "typed": false,
+   "error": ""
+  }
+ },
+ {
+  "ask": "GET /api/calls/speaker-voices?provider=together&model=x",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "voices": [],
+   "typed": true,
+   "error": ""
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {},
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   236,
+   "97ae48ab14514d14"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "voice": "diana"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   236,
+   "97ae48ab14514d14"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "engine": "own",
+   "provider": "same",
+   "persona": "zoe"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   236,
+   "97ae48ab14514d14"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "deepgram",
+   "model": "aura-2"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   194,
+   "5645a3834a06ede7"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "deepgram",
+   "model": "",
+   "voice": "aura-2-luna-en"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   194,
+   "5645a3834a06ede7"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "elevenlabs",
+   "model": "eleven_v3",
+   "voice": "e-one"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   194,
+   "5645a3834a06ede7"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "elevenlabs",
+   "model": "eleven_v3"
+  },
+  "status": 409,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "Pick an ElevenLabs voice first."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "elevenlabs",
+   "voice": "gone"
+  },
+  "status": 409,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "ElevenLabs said 404: A voice with that name was not found."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "cartesia",
+   "model": "sonic-3"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   194,
+   "5645a3834a06ede7"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "gemini",
+   "voice": "Puck"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   194,
+   "5645a3834a06ede7"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "fish"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   44100,
+   444,
+   "b74c66b4e06795dd"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "openai",
+   "model": "tts-1",
+   "voice": "alloy"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   204,
+   "4ca743047e83a648"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "openai",
+   "model": "gpt-4o-mini-tts"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "no-store"
+  },
+  "sound": [
+   24000,
+   204,
+   "4ca743047e83a648"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "xai",
+   "model": "grok-tts"
+  },
+  "status": 409,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "xAI needs a key: add one under Settings > Models > Providers."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "local",
+   "model": "builtin:supertonic-3",
+   "voice": "F1"
+  },
+  "status": 409,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "Supertonic 3 is not on this computer yet: get it under Settings > Calls."
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "provider": "openai",
+   "model": "mute",
+   "voice": "x"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "*"
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": ""
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {
+   "persona": "zoe",
+   "speak": "fish:s1",
+   "voice": "f-one",
+   "hear": "deepgram:nova-3",
+   "think": "openai:talk-quick"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": ""
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {
+   "speaker": "elevenlabs",
+   "voice": "e-one"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": ""
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {
+   "speak": "elevenlabs:eleven_v3",
+   "voice": "gone"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": "ElevenLabs said 404: A voice with that name was not found.",
+     "failed": true
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": false,
+   "reason": "ElevenLabs said 404: A voice with that name was not found."
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {
+   "speak": "local:builtin:supertonic-3"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": "Supertonic 3 is not on this computer yet: get it under Settings > Calls.",
+     "failed": true
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": false,
+   "reason": "Supertonic 3 is not on this computer yet: get it under Settings > Calls."
+  }
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "mistral",
+     "model": "talk-a"
+    }
+   ],
+   "tts": [
+    {
+     "provider": "rime",
+     "model": "coda"
+    }
+   ],
+   "stt": [
+    {
+     "provider": "elevenlabs",
+     "model": "scribe_v2"
+    }
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "elevenlabs",
+     "model": "scribe_v2"
+    },
+    "tts": {
+     "provider": "rime",
+     "model": "coda"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-20b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "elevenlabs",
+       "model": "scribe_v2"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "rime",
+       "model": "coda"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.calls.think",
+   "value": "openai:talk-b"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "openai:talk-b",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.calls.speak",
+   "value": "cartesia:sonic-3"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "cartesia:sonic-3",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.calls.voice",
+   "value": "c-two"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "c-two",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": ""
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {
+   "speak": "",
+   "voice": null,
+   "think": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": ""
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {
+   "voice": "lyra"
+  },
+  "status": 200,
+  "type": "audio/wav",
+  "sound": [
+   24000,
+   194,
+   "5645a3834a06ede7"
+  ]
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "mistral",
+     "model": "talk-a"
+    }
+   ],
+   "tts": [
+    {
+     "provider": "local",
+     "model": "builtin:supertonic-3"
+    }
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-20b"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "elevenlabs",
+     "model": "scribe_v2"
+    },
+    "tts": {
+     "provider": "local",
+     "model": "builtin:supertonic-3"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-20b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "elevenlabs",
+       "model": "scribe_v2"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "local",
+       "model": "builtin:supertonic-3"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/calls/preview",
+  "send": {},
+  "status": 200,
+  "type": "audio/wav",
+  "sound": [
+   24000,
+   236,
+   "97ae48ab14514d14"
+  ]
+ },
+ {
+  "ask": "POST /api/calls/speed",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "legs": {
+    "speak": {
+     "ms": "*",
+     "reason": ""
+    },
+    "hear": {
+     "ms": "*",
+     "reason": ""
+    },
+    "think": {
+     "ms": "*",
+     "reason": ""
+    }
+   },
+   "ms": "*",
+   "ok": true,
+   "reason": ""
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.cartesia.ai/voices?limit=100",
+    "who": {
+     "authorization": "Bearer made-up-cartesia",
+     "cartesia-version": "2026-08-14"
+    }
+   },
+   {
+    "ask": "GET api.elevenlabs.io/v1/voices",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs"
+    }
+   },
+   {
+    "ask": "GET api.fish.audio/model?page_size=40&sort_by=task_count",
+    "who": {
+     "authorization": "Bearer made-up-fish"
+    }
+   },
+   {
+    "ask": "GET api.fish.audio/model?self=true&page_size=50",
+    "who": {
+     "authorization": "Bearer made-up-fish"
+    }
+   },
+   {
+    "ask": "POST api.cartesia.ai/tts/bytes",
+    "who": {
+     "authorization": "Bearer made-up-cartesia",
+     "content-type": "application/json",
+     "cartesia-version": "2026-08-14"
+    },
+    "sent": {
+     "model_id": "sonic-3",
+     "transcript": "Hey, it's me. How's your day going?",
+     "voice": {
+      "mode": "id",
+      "id": "c-one"
+     },
+     "output_format": {
+      "container": "raw",
+      "encoding": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    }
+   },
+   {
+    "ask": "POST api.cartesia.ai/tts/bytes",
+    "who": {
+     "authorization": "Bearer made-up-cartesia",
+     "content-type": "application/json",
+     "cartesia-version": "2026-08-14"
+    },
+    "sent": {
+     "model_id": "sonic-3",
+     "transcript": "Yeah, that sounds good to me.",
+     "voice": {
+      "mode": "id",
+      "id": "c-two"
+     },
+     "output_format": {
+      "container": "raw",
+      "encoding": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    }
+   },
+   {
+    "ask": "POST api.cartesia.ai/tts/bytes",
+    "who": {
+     "authorization": "Bearer made-up-cartesia",
+     "content-type": "application/json",
+     "cartesia-version": "2026-08-14"
+    },
+    "sent": {
+     "model_id": "sonic-3",
+     "transcript": "Yeah, that sounds good to me.",
+     "voice": {
+      "mode": "id",
+      "id": "c-two"
+     },
+     "output_format": {
+      "container": "raw",
+      "encoding": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    }
+   },
+   {
+    "ask": "POST api.cartesia.ai/tts/bytes",
+    "who": {
+     "authorization": "Bearer made-up-cartesia",
+     "content-type": "application/json",
+     "cartesia-version": "2026-08-14"
+    },
+    "sent": {
+     "model_id": "sonic-3",
+     "transcript": "Yeah, that sounds good to me.",
+     "voice": {
+      "mode": "id",
+      "id": "c-two"
+     },
+     "output_format": {
+      "container": "raw",
+      "encoding": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    }
+   },
+   {
+    "ask": "POST api.cartesia.ai/tts/bytes",
+    "who": {
+     "authorization": "Bearer made-up-cartesia",
+     "content-type": "application/json",
+     "cartesia-version": "2026-08-14"
+    },
+    "sent": {
+     "model_id": "sonic-3",
+     "transcript": "Yeah, that sounds good to me.",
+     "voice": {
+      "mode": "id",
+      "id": "c-two"
+     },
+     "output_format": {
+      "container": "raw",
+      "encoding": "pcm_s16le",
+      "sample_rate": 24000
+     }
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/listen?model=nova-3&smart_format=true&language=multi",
+    "who": {
+     "authorization": "Token made-up-deepgram",
+     "content-type": "audio/wav"
+    },
+    "sent": {
+     "sound": 444
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/listen?model=nova-3&smart_format=true&language=multi",
+    "who": {
+     "authorization": "Token made-up-deepgram",
+     "content-type": "audio/wav"
+    },
+    "sent": {
+     "sound": 444
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/speak?model=aura-2-luna-en&encoding=linear16&sample_rate=24000&container=none",
+    "who": {
+     "authorization": "Token made-up-deepgram",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?"
+    }
+   },
+   {
+    "ask": "POST api.deepgram.com/v1/speak?model=aura-2-thalia-en&encoding=linear16&sample_rate=24000&container=none",
+    "who": {
+     "authorization": "Token made-up-deepgram",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?"
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/speech-to-text",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model_id": "scribe_v2",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/speech-to-text",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model_id": "scribe_v2",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/speech-to-text",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model_id": "scribe_v2",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/speech-to-text",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model_id": "scribe_v2",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/speech-to-text",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model_id": "scribe_v2",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/speech-to-text",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model_id": "scribe_v2",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/text-to-speech/e-one?output_format=pcm_24000",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "model_id": "eleven_flash_v2_5"
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/text-to-speech/e-one?output_format=pcm_24000",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "model_id": "eleven_flash_v2_5"
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/text-to-speech/e-one?output_format=pcm_24000",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?",
+     "model_id": "eleven_v3"
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/text-to-speech/gone?output_format=pcm_24000",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?",
+     "model_id": "eleven_flash_v2_5"
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/text-to-speech/gone?output_format=pcm_24000",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "model_id": "eleven_v3"
+    }
+   },
+   {
+    "ask": "POST api.elevenlabs.io/v1/text-to-speech/gone?output_format=pcm_24000",
+    "who": {
+     "xi-api-key": "made-up-elevenlabs",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "model_id": "eleven_v3"
+    }
+   },
+   {
+    "ask": "POST api.fish.audio/v1/tts",
+    "who": {
+     "authorization": "Bearer made-up-fish",
+     "content-type": "application/json",
+     "model": "s1"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "format": "wav",
+     "sample_rate": 24000,
+     "latency": "balanced",
+     "normalize": true,
+     "reference_id": "f-one"
+    }
+   },
+   {
+    "ask": "POST api.fish.audio/v1/tts",
+    "who": {
+     "authorization": "Bearer made-up-fish",
+     "content-type": "application/json",
+     "model": "s1"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "format": "wav",
+     "sample_rate": 24000,
+     "latency": "balanced",
+     "normalize": true,
+     "reference_id": "f-one"
+    }
+   },
+   {
+    "ask": "POST api.fish.audio/v1/tts",
+    "who": {
+     "authorization": "Bearer made-up-fish",
+     "content-type": "application/json",
+     "model": "s2.1-pro"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?",
+     "format": "wav",
+     "sample_rate": 24000,
+     "latency": "balanced",
+     "normalize": true
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Hey, it's me. How's your day going?",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Hey, it's me. How's your day going?",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Hey, it's me. How's your day going?",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Hey, it's me. How's your day going?",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "[casual] [warm] Yeah, that sounds good to me.",
+     "model": "canopylabs/orpheus-v1-english",
+     "response_format": "wav",
+     "voice": "diana"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      182
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      224
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      224
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      224
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      224
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      224
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/audio/transcriptions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "multipart/form-data"
+    },
+    "sent": {
+     "model": "whisper-large-v3-turbo",
+     "file": [
+      "call.wav",
+      224
+     ]
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-a"
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-a"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "Hey, it's me. How's your day going?",
+     "model": "gpt-4o-mini-tts",
+     "response_format": "wav",
+     "voice": "marin"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "Hey, it's me. How's your day going?",
+     "model": "mute",
+     "response_format": "wav",
+     "voice": "x"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/audio/speech",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "input": "Hey, it's me. How's your day going?",
+     "model": "tts-1",
+     "response_format": "wav",
+     "voice": "alloy"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-b"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-b"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-b"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-b"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-quick"
+    }
+   },
+   {
+    "ask": "POST api.openai.com/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-openai",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are on a phone call. Answer in a few words, as you would out loud."
+      },
+      {
+       "role": "user",
+       "content": "say hey back, two words"
+      }
+     ],
+     "model": "talk-quick"
+    }
+   },
+   {
+    "ask": "POST coda.api.rime.ai/",
+    "who": {
+     "authorization": "Bearer made-up-rime",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "speaker": "astra",
+     "samplingRate": 24000
+    }
+   },
+   {
+    "ask": "POST coda.api.rime.ai/",
+    "who": {
+     "authorization": "Bearer made-up-rime",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Yeah, that sounds good to me.",
+     "speaker": "astra",
+     "samplingRate": 24000
+    }
+   },
+   {
+    "ask": "POST coda.api.rime.ai/",
+    "who": {
+     "authorization": "Bearer made-up-rime",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "text": "Hey, it's me. How's your day going?",
+     "speaker": "lyra",
+     "samplingRate": 24000
+    }
+   },
+   {
+    "ask": "POST generativelanguage.googleapis.com/v1beta/interactions",
+    "who": {
+     "content-type": "application/json",
+     "x-goog-api-key": "made-up-gemini"
+    },
+    "sent": {
+     "generation_config": {
+      "speech_config": [
+       {
+        "voice": "Puck"
+       }
+      ]
+     },
+     "input": [
+      {
+       "type": "user_input",
+       "content": [
+        {
+         "type": "text",
+         "text": "Hey, it's me. How's your day going?"
+        }
+       ]
+      }
+     ],
+     "model": "gemini-3.8-flash-tts",
+     "response_format": {
+      "type": "audio"
+     }
+    }
+   }
+  ]
+ }
+]

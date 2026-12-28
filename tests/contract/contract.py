@@ -205,6 +205,10 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
         out["json"] = value
     elif case.get("body") == "picture":
         out["picture"] = picture(got["raw"])
+    elif kind == "audio/wav":
+        import hashlib
+        # How fast it goes, how long it is, and what is in it.
+        out["sound"] = [int.from_bytes(got["raw"][24:28], "little"), len(got["raw"]), hashlib.sha256(got["raw"]).hexdigest()[:16]]
     elif case.get("body") != "length":
         out["text"] = text
     else:

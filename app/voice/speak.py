@@ -11,7 +11,7 @@ voice picked for calls wins over the voice messages'.
 import asyncio
 import time
 
-from app.voice.audio import read_wav
+from app.voice.audio import read_wav, sound_in
 
 ELEVENLABS_URL = "https://api.elevenlabs.io/v1"
 # The fastest ElevenLabs model, the one meant for talking back and forth.
@@ -103,7 +103,7 @@ class Speaker:
                 voice = (self.voice if i == 0 and self.voice else "") or target.get("voice") or "alloy"
                 res = await client.audio.speech.create(model=target["model"], voice=voice, input=text,
                                                        response_format="wav")
-                pcm, rate, channels = read_wav(await res.read())
+                pcm, rate, channels = read_wav(await sound_in(res))
                 return _mono(pcm, channels), rate
             except Exception as e:
                 ai.note_key_trouble(target.get("provider"), target.get("api_key"), e)
@@ -134,7 +134,7 @@ class Speaker:
             client = self._groq[self._groq_at % len(self._groq)]
             try:
                 res = await client.audio.speech.create(model=model, voice=voice, input=line, response_format="wav")
-                pcm, rate, channels = read_wav(await res.read())
+                pcm, rate, channels = read_wav(await sound_in(res))
                 return _mono(pcm, channels), rate
             except Exception as e:
                 last = e
@@ -178,22 +178,6 @@ def _mono(pcm: bytes, channels: int) -> bytes:
         return pcm
     from app.voice.audio import to_mono
     return to_mono(pcm, channels)
-
-
-async def elevenlabs_voices(key: str) -> list:
-    """The voices in an ElevenLabs account: its own, ones designed from a description on their site, and the
-    library ones added to it. [{"id", "name", "about"}]."""
-    import httpx
-    async with httpx.AsyncClient(timeout=20.0) as http:
-        r = await http.get(f"{ELEVENLABS_URL}/voices", headers={"xi-api-key": key})
-    if r.status_code != 200:
-        raise SpeakError(f"ElevenLabs said {r.status_code}: {r.text[:160]}")
-    out = []
-    for v in (r.json() or {}).get("voices") or []:
-        labels = v.get("labels") or {}
-        about = ", ".join(str(labels[k]) for k in ("gender", "age", "accent", "description") if labels.get(k))
-        out.append({"id": str(v.get("voice_id") or ""), "name": str(v.get("name") or ""), "about": about})
-    return [v for v in out if v["id"]]
 
 
 async def gather_lines(speaker: Speaker, lines: list) -> list:

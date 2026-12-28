@@ -134,7 +134,7 @@ async def _generate_voice_message(text: str) -> list[bytes] | None:
         return None
 
     voice = tts_cfg.get("voice", "autumn")
-    # The bracketed tones are Orpheus prompt syntax, not something the audio format carries. Any other engine has no idea and simply reads "casual warm" out loud before the message, so they only go to Groq.
+    # The bracketed tones are Orpheus prompt syntax, not something the audio format carries. Any other engine has no idea and simply reads "casual warm" out loud before the message, so they only go to Orpheus.
     tones = tts_cfg.get("tones", ["[casual]", "[warm]"])
 
     cleaned = _clean_text_for_tts(text)
@@ -170,7 +170,8 @@ async def _generate_voice_message(text: str) -> list[bytes] | None:
         groq = _get_client()
     except RuntimeError:
         return None
-    return await _speak(groq, _tts_model(), voice, " ".join(tones), cleaned)
+    model = _tts_model()
+    return await _speak(groq, model, voice, " ".join(tones) if "orpheus" in model else "", cleaned)
 
 
 _tts_clients: dict = {}
@@ -196,6 +197,7 @@ async def _speak(client, model: str, voice: str, tone_prefix: str, cleaned: str)
     chunk_max = max(40, TTS_MAX_CHARS - len(tone_prefix) - 1)
     text_chunks = _chunk_text(cleaned, max_chars=chunk_max)
 
+    from app.voice.audio import sound_in
     audio_chunks = []
 
     for i, chunk in enumerate(text_chunks):
@@ -208,7 +210,7 @@ async def _speak(client, model: str, voice: str, tone_prefix: str, cleaned: str)
                 input=tts_input,
                 response_format="wav",
             )
-            audio_chunks.append(await response.read())
+            audio_chunks.append(await sound_in(response))
         except Exception as e:
             import traceback
             print(f"[TTS] Error on chunk {i + 1}/{len(text_chunks)}: {type(e).__name__}: {e}")

@@ -12,7 +12,7 @@ stand-ins of their servers (tests/test_speech.py).
 import base64
 import time
 
-from app.voice.audio import read_wav
+from app.voice.audio import read_wav, sound_in
 
 CARTESIA_VERSION = "2026-08-14"
 
@@ -278,7 +278,7 @@ def _gemini_audio(data: dict) -> bytes:
             for part in ((cand.get("content") or {}).get("parts")) or []:
                 found = ((part.get("inlineData") or {}).get("data")) or found
     if not found:
-        raise SpeechError("Gemini sent back no audio.")
+        raise SpeechError(f"{_name('gemini')} sent back no audio.")
     return base64.b64decode(found)
 
 
@@ -302,7 +302,7 @@ async def _openai_shaped(pid: str, model: str, voice: str, text: str) -> tuple:
 
     async def once(client):
         res = await client.audio.speech.create(model=model, voice=voice, input=text, response_format="wav")
-        return await res.read()
+        return await sound_in(res)
 
     return _pcm(await ai._with_each_key(pid, load_config(), once), 24000)
 
@@ -478,9 +478,14 @@ async def _fetch_voices(pid: str) -> list:
                     out.append({"id": vid, "name": str(v.get("title") or vid)[:40],
                                 "about": "yours" if params.get("self") else ", ".join(v.get("languages") or [])[:40]})
         return out
-    from app.utils import providers
-    from app.voice.speak import elevenlabs_voices
-    return await elevenlabs_voices(providers.key_now("elevenlabs"))
+    # An ElevenLabs account's own, the ones designed from a description on their site, and the library ones added to it.
+    r = await _ask(pid, "", "GET", f"{URLS[pid]}/voices", count=False)
+    out = []
+    for v in (r.json() or {}).get("voices") or []:
+        labels = v.get("labels") or {}
+        out.append({"id": str(v.get("voice_id") or ""), "name": str(v.get("name") or ""),
+                    "about": ", ".join(str(labels[k]) for k in ("gender", "age", "accent", "description") if labels.get(k))})
+    return [v for v in out if v["id"]]
 
 
 async def _first_voice(pid: str) -> str:

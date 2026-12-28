@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, cards, cast, clock, config, env, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -177,6 +177,20 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
                 Some(Value::Object(m)) => { let mut all = json!({ "live": true }); for (k, v) in m { all[k] = v } all }
                 _ => json!({ "live": false, "reason": "the account is not running" }),
             })
+        }
+        ["calls", "speaker-voices"] if get => match calls::who(&own.ai, &asked(&r, "persona")).await {
+            Ok((_, k)) => ask.done(speech::voices(&k, &asked(&r, "provider"), &asked(&r, "model")).await),
+            Err(e) => reply::answer(Err(e), false),
+        },
+        ["calls", what @ ("preview" | "speed")] if post => {
+            let (head, body) = r.into_parts();
+            let Ok(raw) = to_bytes(body, BODY).await else { return reply::answer(no(413, "That is too big."), false) };
+            let b = match sent(Request::new(raw.clone().into())).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) };
+            let (id, k) = match calls::who(&own.ai, &py::text_or_empty(&b["persona"])).await { Ok(x) => x, Err(e) => return reply::answer(Err(e), false) };
+            let there = if what == "speed" { calls::times_there(&k, &b) } else { calls::hears_there(&k, &b) };
+            if there { return proxy::pass(&app.backend, from, Request::from_parts(head, raw.into())).await }
+            if what == "speed" { return ask.done(calls::speed(&own.ai, &id, &k, &b).await) }
+            calls::preview(&own.ai, &id, &k, &b).await.unwrap_or_else(|e| reply::answer(Err(e), false))
         }
         ["providers", "local", "models"] if get => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(own.local.listed(again).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["providers", "local", "try"] if post => match sent(r).await { Ok(b) => ask.finish(Ok(own.local.attempt(&b).await)).await, Err(e) => reply::answer(Err(e), false) },

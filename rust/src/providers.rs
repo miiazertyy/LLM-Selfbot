@@ -40,7 +40,7 @@ pub fn spec(job: &str, k: &str) -> &'static str { TABLES["jobs"][job][k].as_str(
 pub struct Entry { pub provider: String, pub model: String, pub voice: Option<String> }
 
 impl Entry {
-    fn new(provider: &str, model: &str) -> Self { Entry { provider: provider.into(), model: model.into(), voice: None } }
+    pub fn new(provider: &str, model: &str) -> Self { Entry { provider: provider.into(), model: model.into(), voice: None } }
     pub fn same(&self, o: &Entry) -> bool { self.provider == o.provider && self.model == o.model }
     pub fn json(&self) -> Value {
         let mut v = json!({ "provider": self.provider, "model": self.model });
@@ -85,8 +85,8 @@ impl Known {
     pub fn read(p: &Paths) -> Result<Self, No> { Ok(Self::of(config::base(p)?, env::read(p))) }
 
     pub fn get(&self, id: &str) -> Option<&Provider> { self.all.iter().find(|p| p.id == id) }
-    fn bot(&self, key: &str) -> &Value { self.cfg.get("bot").and_then(|b| get(b, key)).unwrap_or(&Value::Null) }
-    fn text(&self, key: &str) -> String { py::text_or_empty(self.bot(key)) }
+    pub fn bot(&self, key: &str) -> &Value { self.cfg.get("bot").and_then(|b| get(b, key)).unwrap_or(&Value::Null) }
+    pub fn text(&self, key: &str) -> String { py::text_or_empty(self.bot(key)) }
     /// A setting that is not about models, as text.
     pub fn other(&self, part: &str, key: &str) -> String { self.cfg.get(part).and_then(|b| get(b, key)).map(py::text_or_empty).unwrap_or_default() }
 

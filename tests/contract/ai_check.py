@@ -12,6 +12,7 @@ import io
 import json
 import re
 import sqlite3
+import struct
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from contract import environment  # noqa: E402
-from internet import Internet  # noqa: E402
+from internet import Internet, tune, wav  # noqa: E402
 
 show = "--show" in sys.argv
 EXE, *only = [a for a in sys.argv[1:] if a != "--show"]
@@ -51,6 +52,31 @@ SMALL = [["remember", {"said": "I live in \"Paris\"", "answered": "ok {}", "know
          *(["nudge", {"said": "you there?", "days": d, "instructions": "be nice"}] for d in (0.25, 2, 4.06))]
 WEB = ["web", {"messages": [{"role": "system", "content": "look it up"}, {"role": "user", "content": "tea"}]}]
 HEAR = ["hear", {"sound": base64.b64encode(b"OggS made up").decode(), "name": "voice.ogg"}]
+
+
+TALKS = {**KEYS, **{f"{p}_API_KEY": f"{p.lower()}-one" for p in ("DEEPGRAM", "CARTESIA", "ELEVENLABS", "GEMINI", "XAI", "FISH", "RIME", "MINIMAX")}}
+# Marks, links, faces and dashes that are not for reading out, and enough of it for several pieces.
+NOTE = ["note", {"text": " <@123> **hey** you \u2014 it's `me` \U0001f600\u2600 https://a.example/b?c "}]
+STORY = ["note", {"text": "So we went to the lake. It was cold! Was it? " * 9 + "word " * 60 + "The end."}]
+HEAR_WAV = ["hear", {"sound": base64.b64encode(wav(tune("hi"), 16000)).decode(), "name": "call.wav"}]
+
+
+def line(text="Hey, it's me.", **calls):
+    return ["line", {"calls": calls, "text": text}]
+
+
+def sounds():
+    """Every kind of WAV a speech server sends, from and to the speeds in use."""
+    def kind(kind, bits, body, rate=24000, channels=1, longer=b""):
+        head = struct.pack("<HHIIHH", kind, channels, rate, 0, 0, bits) + longer
+        return b"RIFF\0\0\0\0WAVE" + b"LIST" + struct.pack("<I", 3) + b"abc\0" + b"fmt " + struct.pack("<I", len(head)) + head + b"data" + struct.pack("<I", len(body)) + body + b"tail"
+    loud = [((i * 7919) % 2400 - 1200) / 1000 for i in range(500)]
+    whole = tune("a long one", 1500)
+    ext = struct.pack("<HHIH14s", 22, 16, 4, 3, b"\0" * 14)
+    all_ = [wav(whole, r) for r in (8000, 16000, 22050, 24000, 44100, 48000)] + [
+        wav(whole, 48000, 2), wav(whole, 24000, ends=False), kind(3, 32, struct.pack("<500f", *loud)), kind(3, 64, struct.pack("<500d", *loud)), kind(0xFFFE, 32, struct.pack("<500f", *loud), longer=ext),
+        kind(1, 8, bytes(range(256))), kind(1, 24, bytes((i * 37) % 256 for i in range(900))), kind(1, 32, struct.pack("<500i", *(int(s * 1.7e9) for s in loud)))]
+    return [["sound", {"wav": base64.b64encode(w).decode(), "to": to}] for w in all_ for to in (16000, 24000, 48000)]
 
 
 def pictures():
@@ -100,6 +126,33 @@ STORIES = {
     "hear": ({"groq_models": ["talk-a"], "groq_whisper_model": "ears"}, KEYS, [HEAR]),
     "hear-elsewhere": ({"groq_models": ["talk-a"], "groq_whisper_model": "ears", "models": {"stt": [m("deaf", "openai"), m("ears-2", "openai")]}}, KEYS, [HEAR]),
     "hear-nothing": ({"groq_models": ["talk-a"], "groq_whisper_model": "deaf"}, KEYS, [HEAR]),
+    **{f"speaks-{p}": ({"models": {"tts": [{**m(model, p), "voice": voice}]}}, TALKS, [NOTE, STORY, line(), line(speak=f"{p}:{model}"), line(speak=f"{p}:{model}", voice=voice)])
+       for p, model, voice in (("deepgram", "aura-2", "aura-2-apollo-en"), ("elevenlabs", "eleven_v3", "e-one"), ("cartesia", "sonic-3", "c-two"), ("gemini", "gemini-3.8-flash-tts", "Puck"), ("mistral", "voxtral-mini-tts-3-0", "voice_447"),
+                               ("xai", "grok-tts", "rex"), ("fish", "s1", "f-one"), ("rime", "coda", "lyra"), ("minimax", "speech-2.8-hd", "English_radiant_girl"), ("openai", "gpt-4o-mini-tts", "cedar"))},
+    "speaks-groq": ({}, TALKS, [NOTE, STORY, line(), line(voice="diana"), line(speak="groq:canopylabs/orpheus-v1-english", voice="diana")]),
+    "speaks-groq-set": ({"tts": {"voice": "hannah", "tones": ["[sad]"]}, "groq_tts_model": "other-voice"}, TALKS, [NOTE, STORY, line()]),
+    "speaks-no-tones": ({"tts": {"voice": "hannah", "tones": []}}, TALKS, [NOTE]),
+    "speaks-off": ({"tts": {"enabled": False}}, TALKS, [NOTE]),
+    "speaks-nothing": ({}, TALKS, [["note", {"text": "https://a.example \U0001f600 **"}]]),
+    "speaks-older": ({"models": {"tts": [m("gemini-2.5-pro-preview-tts", "gemini")]}}, TALKS, [["note", {"text": "the older way"}], line("the older way")]),
+    "speaks-quiet": ({"models": {"tts": [m("gemini-3.8-flash-tts", "gemini")]}}, TALKS, [["note", {"text": "quiet"}], ["rested", {}], line("quiet", speak="gemini:gemini-3.8-flash-tts")]),
+    "speaks-chain": ({"models": {"tts": [{**m("eleven_v3", "elevenlabs"), "voice": "gone"}, {**m("mute", "openai"), "voice": "cedar"}, {**m("s1", "fish"), "voice": "f-two"}]}}, TALKS, [NOTE]),
+    "speaks-instead": ({"models": {"tts": [{**m("s1", "fish"), "voice": "f-two"}]}}, TALKS, [line(speak="elevenlabs:eleven_v3", voice="gone"), line(speak="elevenlabs:eleven_v3"), line(speaker="elevenlabs", voice="e-one"),
+                         line(speaker="elevenlabs", voice="e-one", elevenlabs_model="eleven_turbo_v2_5"), line(speak="nowhere:x"), line(speak="openai:mute", voice="cedar"),
+                         *(line(speak=f"minimax:m-{x}") for x in ("odd", "limited", "refused"))]),
+    "speaks-no-key": ({"models": {"tts": [m("aura-2", "deepgram"), {**m("tts-1", "openai"), "voice": "alloy"}]}}, KEYS, [NOTE, line(), line(speak="deepgram:aura-2")]),
+    "speaks-keys": ({"models": {"tts": [m("aura-2", "deepgram")]}}, {**TALKS, "DEEPGRAM_API_KEY": "refused", "DEEPGRAM_API_KEY_2": "limited", "DEEPGRAM_API_KEY_3": "deepgram-three"}, [NOTE, line()]),
+    "speaks-breaks": ({"models": {"tts": [{**m("tts-1", "openai"), "voice": "alloy"}]}}, KEYS, [["note", {"text": STORY[1]["text"].replace("The end", "BREAK")}]]),
+    "speaks-breaks-own": ({"models": {"tts": [m("coda", "rime")]}}, TALKS, [["note", {"text": "word " * 200 + "BREAK."}]]),
+    **{f"hears-{p}": ({"models": {"stt": [m(model, p)]}}, TALKS, [HEAR, HEAR_WAV]) for p, model in (("deepgram", "nova-3"), ("elevenlabs", "scribe_v2"), ("cartesia", "ink-whisper"))},
+    "hears-older": ({"models": {"stt": [m("nova-2", "deepgram")]}}, TALKS, [HEAR]),
+    "hears-instead": ({"groq_whisper_model": "ears", "models": {"stt": [m("nova-3", "deepgram"), m("scribe_v2", "elevenlabs")]}}, {**KEYS, "DEEPGRAM_API_KEY": "broke"}, [HEAR]),
+    "voices": ({}, TALKS, [["voices", {"provider": p, "model": "m"}] for p in ("groq", "openai", "gemini", "mistral", "xai", "deepgram", "rime", "minimax", "cartesia", "fish", "elevenlabs", "cartesia", "local", "together", "nowhere", "")]
+               + [["voices", {"provider": "local", "model": "builtin:supertonic-3"}]]),
+    "voices-refused": ({}, {**KEYS, "CARTESIA_API_KEY": "refused", "FISH_API_KEY": "broke"}, [["voices", {"provider": p}] for p in ("cartesia", "fish")]),
+    "wants-a-voice": ({}, KEYS, [["wants", {"all": ["Send me a voice message", "send it with your voice", "prove that you are human", "prove ur real", "are you a bot?", "are you an ai", "are you reality", "SPEAK", "speaker", "you're a bot", "you are bot", "you're bots",
+                      "let me hear ur voice", "can we hear you", "not real person", "say something", "talk to  me", "hi", "", "é speak é", "voice\nmessage", "SEND\nvoice"]}]]),
+    "sound": ({}, KEYS, sounds()),
     "pictures": ({"groq_models": ["talk-a"], "groq_image_model": "talk-eyes"}, KEYS, pictures()),
     "pictures-elsewhere": ({"groq_models": ["talk-a"], "models": {"vision": [m("talk-eyes")]}}, KEYS, pictures()),
     "pictures-blind": ({"groq_models": ["talk-a"], "groq_image_model": "missing"}, KEYS, pictures()),
@@ -144,7 +197,8 @@ class Half:
         try:
             # Trying again counts again, so failures are there or not, and which of Groq's keys it was is not the same.
             used = c.execute("SELECT provider, model, job, requests, errors > 0, limited > 0, input_tokens, output_tokens, reasoning_tokens FROM model_usage ORDER BY 1, 2, 3").fetchall()
-            left = [(p, n, k[:12], [{x: y for x, y in one.items() if x != "reset_at"} | {"resets": "reset_at" in one} for one in json.loads(d)]) for p, n, k, d in
+            # Python doesn't say which of Groq's keys spoke.
+            left = [(p, n, k[:12] or "GROQ_API_KEY" * (p == "groq"), [{x: y for x, y in one.items() if x != "reset_at"} | {"resets": "reset_at" in one} for one in json.loads(d)]) for p, n, k, d in
                     c.execute("SELECT provider, model, key, data FROM model_limits ORDER BY 1, 2, 3")]
             return used, left
         finally:

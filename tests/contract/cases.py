@@ -455,6 +455,26 @@ GROUPS = {
         delete("/api/providers/own/own-my-server"), delete("/api/providers/own/own-my-server"), delete("/api/providers/own/groq"), get("/api/providers"), get("/api/providers/own-my-server/models"),
         post("/api/providers/own-page/key", {"key": "now it has"}), post("/api/providers/own-page/key", {"key": "k-page"}),
     ]},
+    "calls": {"web": True, "has": {"config/.env": "voices"}, "cases": [
+        *[get(f"/api/calls/speaker-voices{q}") for q in ("", "?provider=groq", "?provider=deepgram&persona=zoe", "?provider=cartesia", "?provider=fish", "?provider=elevenlabs&persona=nobody", "?provider=minimax", "?provider=local&model=kokoro",
+                                                          "?provider=local&model=builtin%3Asupertonic-3", "?provider=together&model=x")],
+        *[post("/api/calls/preview", b, heads=["cache-control"]) for b in (
+            {}, {"voice": "diana"}, {"engine": "own", "provider": "same", "persona": "zoe"}, {"provider": "deepgram", "model": "aura-2"}, {"provider": "deepgram", "model": "", "voice": "aura-2-luna-en"}, {"provider": "elevenlabs", "model": "eleven_v3", "voice": "e-one"},
+            {"provider": "elevenlabs", "model": "eleven_v3"}, {"provider": "elevenlabs", "voice": "gone"}, {"provider": "cartesia", "model": "sonic-3"}, {"provider": "gemini", "voice": "Puck"}, {"provider": "fish"}, {"provider": "openai", "model": "tts-1", "voice": "alloy"},
+            {"provider": "openai", "model": "gpt-4o-mini-tts"}, {"provider": "xai", "model": "grok-tts"}, {"provider": "local", "model": "builtin:supertonic-3", "voice": "F1"})],
+        post("/api/calls/preview", {"provider": "openai", "model": "mute", "voice": "x"}, changes=["detail"]),
+        *[post("/api/calls/speed", b, changes=["ms", "legs.*.ms"]) for b in ({}, {"persona": "zoe", "speak": "fish:s1", "voice": "f-one", "hear": "deepgram:nova-3", "think": "openai:talk-quick"}, {"speaker": "elevenlabs", "voice": "e-one"},
+                                                                            {"speak": "elevenlabs:eleven_v3", "voice": "gone"}, {"speak": "local:builtin:supertonic-3"})],
+        post("/api/models/plan", {"replies": [{"provider": "mistral", "model": "talk-a"}], "tts": [{"provider": "rime", "model": "coda"}], "stt": [{"provider": "elevenlabs", "model": "scribe_v2"}]}),
+        *[post("/api/config/field", {"key": f"bot.calls.{k}", "value": v}) for k, v in (("think", "openai:talk-b"), ("speak", "cartesia:sonic-3"), ("voice", "c-two"))],
+        post("/api/calls/speed", {}, changes=["ms", "legs.*.ms"]), post("/api/calls/speed", {"speak": "", "voice": None, "think": ""}, changes=["ms", "legs.*.ms"]), post("/api/calls/preview", {"voice": "lyra"}),
+        post("/api/models/plan", {"replies": [{"provider": "mistral", "model": "talk-a"}], "tts": [{"provider": "local", "model": "builtin:supertonic-3"}]}), post("/api/calls/preview", {}), post("/api/calls/speed", {}, changes=["ms", "legs.*.ms"]),
+    ]},
+    "calls_broken": {"web": True, "has": {"config/.env": "voiceless"}, "set": {"bot.models": {"replies": [{"provider": "mistral", "model": "talk-a"}], "tts": [{"provider": "deepgram", "model": "aura-2"}]}}, "cases": [
+        *[get(f"/api/calls/speaker-voices?provider={p}") for p in ("cartesia", "elevenlabs", "fish")],
+        *[post("/api/calls/preview", {"provider": p, "model": "x", "voice": "x"}) for p in ("deepgram", "cartesia", "rime")],
+        post("/api/calls/preview", {}, changes=["detail"]), post("/api/calls/speed", {}, changes=["ms", "legs.*.ms", "legs.speak.reason", "reason"]),
+    ]},
     "used": {"web": True, "files": [], "cases": [
         *[get(f"/api/models/usage{q}") for q in ("", "?days=1", "?days=60", "?days=0", "?days=x")],
         *[post(f"/api/providers/{p}/key", {"key": k}) for p, k in (("openai", "k-openai"), ("anthropic", "k-anthropic"), ("gemini", "k-gemini"), ("mistral", "k-mistral"), ("deepseek", "k-deepseek"), ("xai", "k-refused"), ("together", "k-broke"),

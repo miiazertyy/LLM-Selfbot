@@ -43,6 +43,8 @@ FILES = {"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SP
          # Nobody's account, and half of what the control bot needs.
          "nobody": b"TELEGRAM_BOT_TOKEN=123:made-up-token\n", "owner": b"TELEGRAM_OWNER_ID=55\nMINECRAFT_USERNAME_1=made_up\nIMESSAGE_SERVER_1=phone\nIMESSAGE_SERVER_2=http://192.168.1.5:1234\nINSTAGRAM_USERNAME_1=made.up\nOPENAI_API_KEY_1=sk-made-up-key-0001\n",
          "phones": b"IMESSAGE_SERVER_1= Phone \nMINECRAFT_USERNAME_1=made_up\nTELEGRAM_BOT_TOKEN=123:made-up-token\nTELEGRAM_OWNER_ID=me\nSNAP_USERNAME=made.up\nTIKTOK_USERNAME_1=made.up\n",
+         "voices": "".join(f"{p}_API_KEY=made-up-{p.lower()}\n" for p in ("GROQ", "OPENAI", "DEEPGRAM", "CARTESIA", "ELEVENLABS", "GEMINI", "MISTRAL", "FISH", "RIME")).encode(),
+         "voiceless": b"GROQ_API_KEY=refused\nMISTRAL_API_KEY=made-up\nDEEPGRAM_API_KEY=refused\nCARTESIA_API_KEY=broke\n",
          "came_from": json.dumps({"Draft-of-Tiny-4B-it-Q8_0": {"repo": "made/Tiny-4B-it-GGUF", "tag": "Q8_0", "file": "x", "vision": ""}}).encode()}
 
 

@@ -61,8 +61,8 @@ fn place(url: &str) -> String {
 
 pub fn user_agent() -> String { format!("LLMSelfbot/{}", *crate::VERSION) }
 
-/// What goes along with a question. A form has its edge first, and then all of it.
-pub enum Body { Json(String), Form(String, Vec<u8>) }
+/// What goes along with a question. A form has its edge first, and then all of it; anything else what kind of thing it is.
+pub enum Body { Json(String), Form(String, Vec<u8>), Raw(&'static str, Vec<u8>) }
 
 /// Any status is an answer. `wait` is for it to begin, and again for each piece of it.
 pub async fn ask(url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Got, Trouble> {
@@ -111,6 +111,7 @@ async fn open(with: &Client, how: Method, url: &str, headers: &[(String, String)
     match body {
         Some(Body::Json(b)) => r = r.header("content-type", "application/json").body(b),
         Some(Body::Form(edge, b)) => r = r.header("content-type", format!("multipart/form-data; boundary={edge}")).body(b),
+        Some(Body::Raw(kind, b)) => r = r.header("content-type", kind).body(b),
         None => {}
     }
     timeout(wait, r.send()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)

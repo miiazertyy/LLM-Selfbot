@@ -1,8 +1,10 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json, local.json, programs.json, providers.json, settings.json and tools.json
+    python scripts/shared_tables.py          write rust/src/families.json, local.json, programs.json, providers.json, settings.json,
+                                             speech.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
+import asyncio
 import json
 import os
 import sys
@@ -27,7 +29,7 @@ def one_a_line(value) -> str:
 
 def tables() -> dict:
     from app.utils import appchat, apptools, credentials, groqmodels, localai, localfix, personas, providers, socials, stealth, whatsleft
-    from app.voice import onboard, speech
+    from app.voice import onboard, speech, voices
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
     from app.web.routes.env_routes import KEY_FAMILIES
@@ -35,6 +37,8 @@ def tables() -> dict:
     from app.web.schema import CONFIG_SCHEMA
     built_in = providers._BUILT_IN
     own = {p["env"] for p in built_in if p["env"]}
+    # Whose voices are a list here. The rest are asked for theirs, or say none.
+    listed = {p["id"]: rows for p in built_in if p["id"] not in ("cartesia", "fish", "elevenlabs") for rows in [asyncio.run(speech.voices(p["id"]))["voices"]] if rows}
     local = os.environ.get("LOCALAPPDATA") or "%LOCALAPPDATA%"      # Windows puts this person's own in as it reads the list
     return {
         "families.json": one_a_line({
@@ -73,6 +77,16 @@ def tables() -> dict:
             "personal": settings_io.PERSONAL,
             "careful": settings_io.CAREFUL,
             "names": settings_io._NAMES}),
+        "speech.json": one_a_line({
+            "urls": speech.URLS,
+            "hears": speech.HEARS,
+            "speaks": speech.SPEAKS,
+            "models": {job: {p["id"]: m for p in built_in if (m := speech.default_model(job, p["id"]))} for job in ("stt", "tts")},
+            "voice": speech.DEFAULT_VOICE,
+            "voices": listed,
+            "realtime": {pid: voices._rows(pairs) for pid, pairs in voices.REALTIME_VOICES.items()},
+            "near": [{"id": name, "sid": n, "about": about} for name, n, about in onboard.VOICES],
+            "words": onboard._WORDS}),
         "tools.json": one_a_line({
             "tools": apptools.TOOLS,
             "why": {name: getattr(apptools, name) for name in ("SECRET", "WHERE", "SERVICE", "CAREFUL", "PUBLIC", "REACH", "DRY_RUN")},
