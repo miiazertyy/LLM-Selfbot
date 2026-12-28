@@ -1,0 +1,202 @@
+[
+ {
+  "ask": "POST /api/local/import?name=My%20Model_v2.gguf",
+  "send": "3319 bytes",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "model": "my-model_v2",
+   "path": "",
+   "note": ""
+  }
+ },
+ {
+  "ask": "POST /api/local/import?name=refuse%20me.gguf",
+  "send": "3319 bytes",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Ollama would not take it: Error: unsupported architecture"
+  }
+ },
+ {
+  "ask": "POST /api/local/import?name=x.gguf",
+  "send": "0 bytes",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "x.gguf is not a model file this can read."
+  }
+ },
+ {
+  "ask": "GET /api/local/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "settings": {
+    "enabled": false,
+    "base_url": "http://127.0.0.1:11434/v1",
+    "model": "",
+    "api_key": "local",
+    "vision": false,
+    "vision_model": "",
+    "stt_model": "",
+    "tts_model": "",
+    "tts_voice": "",
+    "autostart": true,
+    "context_length": 16384
+   },
+   "reachable": true,
+   "locked": false,
+   "server": "ollama",
+   "server_name": "Ollama",
+   "can_start": true,
+   "start_word": "Start",
+   "starting": false,
+   "restarting": false,
+   "error": "",
+   "models": [
+    "hf.co/made/Draft-14B-GGUF:latest",
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M",
+    "llama3.1:8b",
+    "my-model_v2",
+    "vision-part:latest",
+    "voice-of:latest"
+   ],
+   "pages": {
+    "hf.co/made/Draft-14B-GGUF:latest": {
+     "url": "https://huggingface.co/made/Draft-14B-GGUF",
+     "site": "Hugging Face"
+    },
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M": {
+     "url": "https://huggingface.co/made/Huge-27B-Wild-GGUF",
+     "site": "Hugging Face"
+    },
+    "llama3.1:8b": {
+     "url": "https://ollama.com/library/llama3.1",
+     "site": "Ollama"
+    },
+    "my-model_v2": {
+     "url": "https://ollama.com/library/my-model_v2",
+     "site": "Ollama"
+    },
+    "vision-part:latest": {
+     "url": "https://ollama.com/library/vision-part",
+     "site": "Ollama"
+    },
+    "voice-of:latest": {
+     "url": "https://ollama.com/library/voice-of",
+     "site": "Ollama"
+    }
+   },
+   "sizes": {
+    "llama3.1:8b": 5368709120,
+    "voice-of:latest": 400,
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M": 17179869184,
+    "hf.co/made/Draft-14B-GGUF:latest": 600000000,
+    "vision-part:latest": 9,
+    "my-model_v2": 3319
+   },
+   "details": {
+    "llama3.1:8b": {
+     "size": 5368709120,
+     "params": "8.0B",
+     "quant": "Q4_K_M",
+     "family": "llama"
+    },
+    "voice-of:latest": {
+     "size": 400,
+     "params": "",
+     "quant": "",
+     "family": "omnivoice-lm"
+    },
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M": {
+     "size": 17179869184,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "hf.co/made/Draft-14B-GGUF:latest": {
+     "size": 600000000,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "vision-part:latest": {
+     "size": 9,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "my-model_v2": {
+     "size": 3319,
+     "params": "",
+     "quant": "",
+     "family": ""
+    }
+   },
+   "loaded": {
+    "llama3.1:8b": 5368709120,
+    "x": 7
+   },
+   "can_pull": true,
+   "pull_kind": "ollama",
+   "model_missing": false,
+   "pull": {
+    "active": false,
+    "model": "",
+    "status": "",
+    "percent": 0,
+    "done": 0,
+    "total": 0,
+    "error": "",
+    "finished_at": "*",
+    "cancel": false,
+    "last": null,
+    "queue": []
+   },
+   "fix": {
+    "model": "",
+    "state": "",
+    "why": "",
+    "to": "",
+    "at": "*",
+    "alt": null
+   }
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "models/*": []
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET 127.0.0.1:11434/api/ps",
+    "who": {}
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/api/tags",
+    "who": {}
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "a program create",
+    "sent": {
+     "model": "my-model_v2",
+     "host": "127.0.0.1:11434",
+     "size": 3319
+    }
+   }
+  ]
+ }
+]

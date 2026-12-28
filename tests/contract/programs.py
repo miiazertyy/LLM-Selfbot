@@ -1,0 +1,63 @@
+"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `pgrep` and `xdg-open`, each this file by another
+name (contract.py puts them in a folder that is the whole PATH). A server says it is up by a question that stays open, and is
+down once it ends; the rest say what they were asked to do."""
+import json
+import os
+import re
+import socket
+import sys
+from pathlib import Path
+
+ME = Path(sys.argv[0])
+WEB = os.environ["LLMSELFBOT_WEB_AT"].removeprefix("http://")
+
+
+def tell(what: str, value: dict) -> socket.socket:
+    s = socket.create_connection(WEB.rsplit(":", 1))
+    raw = json.dumps(value).encode()
+    s.sendall(f"POST /_{what}/ HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {len(raw)}\r\n\r\n".encode() + raw)
+    return s
+
+
+def serve(port: str, value: dict) -> None:
+    """Until it is ended, which nobody has to wait for."""
+    (ME.parent / f"{os.getpid()}.pid").write_text(" ".join([ME.name, *sys.argv[1:]]))
+    with tell("up", {"port": port, **value}) as s:
+        while s.recv(100):
+            pass
+
+
+def main(args: list) -> int:
+    if ME.name == "pgrep":
+        for f in ME.parent.glob("*.pid"):
+            if re.search(args[1], f.read_text()):
+                try:
+                    os.kill(int(f.stem), 0)
+                    print(f.stem)
+                except OSError:
+                    pass
+    elif ME.name == "xdg-open":
+        tell("opened", {"path": args[0]}).recv(100)
+    elif ME.name == "llama" and args[0] == "serve":
+        given = dict(zip(args[1::2], args[2::2]))
+        models = {}
+        for f in sorted(Path(given["--models-dir"]).glob("**/*.gguf")):
+            if "mmproj" not in f.name:
+                models[f.stem if f.parent == Path(given["--models-dir"]) else f.parent.name] = str(f)
+        serve(given["--port"], {"args": args, "models": models})
+    elif ME.name == "ollama" and args[0] == "serve":
+        serve(os.environ["OLLAMA_HOST"].rsplit(":", 1)[1], {"ollama": True, "room": os.environ.get("OLLAMA_CONTEXT_LENGTH")})
+    elif ME.name == "ollama" and args[0] == "create":
+        said = Path(args[3]).read_text()
+        size = Path(said.removeprefix("FROM ").strip()).stat().st_size
+        if "refuse" in args[1]:
+            print("gathering\nError: unsupported architecture", file=sys.stderr)
+            return 1
+        tell("create", {"model": args[1], "host": os.environ["OLLAMA_HOST"], "size": size}).recv(100)
+    else:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

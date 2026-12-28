@@ -18,6 +18,7 @@ pub mod ipc;
 pub mod keys;
 pub mod left;
 pub mod link;
+pub mod local;
 pub mod logs;
 pub mod memory;
 pub mod models;

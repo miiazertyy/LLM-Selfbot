@@ -1,8 +1,9 @@
 //! Asking other computers for something, over HTTPS. The certificates and the proxy are the ones this computer has set.
-use reqwest::{Client, Method, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
+use reqwest::{Client, ClientBuilder, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
+pub use reqwest::{Method, Response};
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
-use std::{error::Error, fmt, sync::LazyLock, time::Duration};
+use std::{error::Error, fmt, io, sync::{LazyLock, atomic::{AtomicBool, Ordering::Relaxed}}, time::Duration};
 use tokio::time::timeout;
 
 pub struct Got { pub status: u16, pub headers: HeaderMap, pub body: Vec<u8> }
@@ -24,22 +25,39 @@ impl Trouble {
 /// The biggest answer that is read.
 const MOST: usize = 32 << 20;
 
-/// Made the first time something is asked: reading this computer's certificates takes a moment.
-static CLIENT: LazyLock<Client> = LazyLock::new(|| {
+fn client() -> ClientBuilder {
     // Marked old for having no post-quantum keys. The one that has them, aws-lc, needs CMake to build and is much bigger.
     #[cfg(feature = "tls")]
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
+    Client::builder().pool_max_idle_per_host(4).pool_idle_timeout(Duration::from_secs(60))
+}
+
+/// Made the first time something is asked: reading this computer's certificates takes a moment.
+static CLIENT: LazyLock<Client> = LazyLock::new(|| {
     // A key goes along with most questions, so an answer that points to another computer is not followed there.
     let same = Policy::custom(|a| {
         let last = a.previous().last();
         if a.previous().len() < 10 && last.is_some_and(|u| u.host_str() == a.url().host_str() && !(u.scheme() == "https" && a.url().scheme() == "http")) { a.follow() } else { a.stop() }
     });
-    Client::builder().redirect(same).pool_max_idle_per_host(4).pool_idle_timeout(Duration::from_secs(60)).build().expect("a client")
+    client().redirect(same).build().expect("a client")
 });
+
+/// For Hugging Face, over IPv4, and the other way. On some home connections IPv6 reaches its servers and is then cut as the
+/// connection is made: three tries in four on the computer this was found on, and none in 44 over IPv4. Nothing falls back by
+/// itself, because the connection did open.
+static HUB: [LazyLock<Client>; 2] = [LazyLock::new(|| client().redirect(Policy::none()).local_address(Some([0, 0, 0, 0].into())).build().expect("a client")), LazyLock::new(|| client().redirect(Policy::none()).build().expect("a client"))];
+static OTHER_WAY: AtomicBool = AtomicBool::new(false);
 
 /// Where tests/contract/internet.py stands in for the internet: on this computer only.
 static WEB_AT: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LLMSELFBOT_WEB_AT").ok().filter(|a| a.starts_with("http://127.0.0.1:")));
+
+/// Where a question really goes: a made-up computer's own servers are in the made-up internet too.
+fn place(url: &str) -> String {
+    let Some(at) = &*WEB_AT else { return url.into() };
+    let near = |u: &&str| crate::local::machine::made_up() && !url.starts_with(at.as_str()) && (u.starts_with("127.0.0.1:") || u.starts_with("localhost:"));
+    match url.strip_prefix("https://").or_else(|| url.strip_prefix("http://").filter(near)) { Some(rest) => format!("{at}/{rest}"), None => url.into() }
+}
 
 pub fn user_agent() -> String { format!("LLMSelfbot/{}", crate::VERSION) }
 
@@ -48,33 +66,63 @@ pub enum Body { Json(String), Form(String, Vec<u8>) }
 
 /// Any status is an answer. `wait` is for it to begin, and again for each piece of it.
 pub async fn ask(url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Got, Trouble> {
+    ask_as(if body.is_some() { Method::POST } else { Method::GET }, url, headers, body, wait).await
+}
+
+pub async fn ask_as(how: Method, url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Got, Trouble> {
+    whole(open(&CLIENT, how, url, headers, body, wait).await?, MOST, wait).await
+}
+
+/// The same, its answer still to be read: a piece at a time, for one that goes on for as long as a download does.
+pub async fn begin(url: &str, body: Body, wait: Duration) -> Result<Response, Trouble> { open(&CLIENT, Method::POST, url, &[], Some(body), wait).await }
+
+/// Something of Hugging Face's, or of where it keeps its files. Where it sends on to is not followed.
+pub async fn hub(url: &str, headers: &[(String, String)], wait: Duration) -> Result<Response, Trouble> {
+    let way = OTHER_WAY.load(Relaxed);
+    let got = open(&HUB[way as usize], Method::GET, url, headers, None, wait).await;
+    // Tried the other way from here on, which is all a network with no IPv4 needs.
+    if matches!(got, Err(Trouble::Unreachable(_) | Trouble::Broke(_))) { OTHER_WAY.store(!way, Relaxed) }
+    got
+}
+
+/// The next piece of an answer. None: that was all of it.
+pub async fn piece(a: &mut Response, wait: Duration) -> Result<Option<impl AsRef<[u8]> + use<>>, Trouble> { timeout(wait, a.chunk()).await.map_err(|_| Trouble::Slow)?.map_err(trouble) }
+
+/// All that is left of an answer, up to so much.
+pub async fn whole(mut a: Response, most: usize, wait: Duration) -> Result<Got, Trouble> {
+    let (status, headers, mut all) = (a.status().as_u16(), std::mem::take(a.headers_mut()), Vec::new());
+    while let Some(piece) = piece(&mut a, wait).await? {
+        if all.len() + piece.as_ref().len() > most { return Err(Trouble::Broke("the answer is too big".into())) }
+        all.extend_from_slice(piece.as_ref());
+    }
+    Ok(Got { status, headers, body: all })
+}
+
+async fn open(with: &Client, how: Method, url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Response, Trouble> {
     let broke = |e: &dyn Error| Trouble::Broke(e.to_string());
     let mut h = HeaderMap::new();
     for (k, v) in headers { h.insert(HeaderName::try_from(k.as_str()).map_err(|e| broke(&e))?, HeaderValue::from_str(v).map_err(|e| broke(&e))?); }
     h.entry("accept").or_insert(HeaderValue::from_static("application/json"));
     h.entry("user-agent").or_insert(HeaderValue::from_str(&user_agent()).map_err(|e| broke(&e))?);
-    let url = match (&*WEB_AT, url.strip_prefix("https://")) { (Some(at), Some(rest)) => format!("{at}/{rest}"), _ => url.into() };
-    let mut r = CLIENT.request(if body.is_some() { Method::POST } else { Method::GET }, url).headers(h);
+    // One near by gets a new connection each time. Many of them send an answer in two parts, and on a connection that stays
+    // open the second waits 40 ms and more for word that the first arrived. A new one costs a tenth of a millisecond.
+    if url.starts_with("http://") { h.insert("connection", HeaderValue::from_static("close")); }
+    let mut r = with.request(how, place(url)).headers(h);
     match body {
         Some(Body::Json(b)) => r = r.header("content-type", "application/json").body(b),
         Some(Body::Form(edge, b)) => r = r.header("content-type", format!("multipart/form-data; boundary={edge}")).body(b),
         None => {}
     }
-    let mut a = timeout(wait, r.send()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)?;
-    let (status, headers, mut all) = (a.status().as_u16(), std::mem::take(a.headers_mut()), Vec::new());
-    while let Some(piece) = timeout(wait, a.chunk()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)? {
-        if all.len() + piece.len() > MOST { return Err(Trouble::Broke("the answer is too big".into())) }
-        all.extend_from_slice(&piece);
-    }
-    Ok(Got { status, headers, body: all })
+    timeout(wait, r.send()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)
 }
 
 fn trouble(e: reqwest::Error) -> Trouble {
     if e.is_timeout() { return Trouble::Slow }
     // The one it all came from says it plainest: "Connection refused", not "error sending request".
-    let mut why: &dyn Error = &e;
+    let mut why: &(dyn Error + 'static) = &e;
     while let Some(w) = why.source() { why = w }
-    if e.is_connect() { Trouble::Unreachable(why.to_string()) } else { Trouble::Broke(why.to_string()) }
+    let said = why.downcast_ref::<io::Error>().map_or_else(|| why.to_string(), crate::py::os_error);
+    if e.is_connect() { Trouble::Unreachable(said) } else { Trouble::Broke(said) }
 }
 
 impl Got {

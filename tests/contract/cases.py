@@ -6,6 +6,8 @@ import random
 import re
 import time
 
+from nearby import FILES
+
 # What a runner reads on someone's profile.
 KNOWN = {"tt_three": {"bio": "é" * 500, "followers": 12.0, "verified": True, "posts": [
     {"url": "https://example.com/1", "caption": "one", "views": 1200, "cover": "https://example.com/1.jpg"}, {"url": "javascript:x"}, {"url": "https://example.com/3", "cover": "data:x"}, {"url": "https://example.com/4"}]}}
@@ -208,6 +210,25 @@ def asked(text, **more):
 
 
 PANEL = {"X-LLMSelfbot": "1"}
+
+
+def local(**more):
+    """What the page of this computer's own models shows."""
+    return get("/api/local/status", changes=["pull.finished_at", "pull.last.at", "fix.at"], **more)
+
+
+def pulled(name, **more):
+    """A model asked for, and how that went once it is over."""
+    return [post("/api/local/pull", {"model": name, **more}), get("/api/local/pull/status", changes=["finished_at", "last.at"], until=lambda v: not v["active"])]
+
+
+def on(base, **more):
+    """The server in use."""
+    return post("/api/config/field", {"key": "bot.local.base_url", "value": base}, **more)
+
+
+#: llama.cpp back up after it was started again, with what it has now.
+BACK = {"until": lambda v: v["reachable"] and not v["restarting"]}
 
 
 # A settings file someone passed around: what is the same, what differs, the wrong kinds, what isn't a setting here, and what
@@ -516,5 +537,69 @@ GROUPS = {
         post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-shy"}]}), *asked('do: create_persona {"name": "Ann"} | say Made her.'),
         post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-thinks"}]}), *asked("do: say I thought about it."),
         post("/api/models/plan", {"replies": [{"provider": "openai", "model": "works-mute"}]}), *asked("do: say nothing"),
+    ]},
+    # This computer's own models: Ollama's and the others', and Hugging Face (nearby.py).
+    "local": {"web": True, "near": {"programs": ["ollama"], "there": ["11434", "1234", "8080", "5000", "1337", "12434"]},
+              "files": ["config/config.yaml", "config/personas/zoe/settings.yaml", "cache/hf_pictures/*"], "cases": [
+        get("/api/local/detect"), local(), get("/api/providers/local/models"),
+        *[post("/api/local/probe", x) for x in ({}, {"base_url": " "}, *({"base_url": b} for b in (
+            "localhost:11434", "http://127.0.0.1:1234/", "127.0.0.1:8080", "http://127.0.0.1:5000/v1", "127.0.0.1:1337", "http://127.0.0.1:12434/engines/v1", "127.0.0.1:9", "http://127.0.0.1:8080/nothing")),
+            {"base_url": "127.0.0.1:1234", "api_key": " k-studio "}, {"base_url": "127.0.0.1:1234", "api_key": "wrong"})],
+        get("/api/local/detect", settled=True), post("/api/local/probe", {"base_url": "127.0.0.1:8080", "api_key": 5}),
+        # Trying one, and what is said of one that won't load.
+        *[post("/api/providers/local/try", {"model": m}, changes=["ms"]) for m in ("llama3.1:8b", "nope", "", "hf.co/made/Draft-14B-GGUF:latest", "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M")],
+        # Downloads.
+        *[post("/api/local/pull", x) for x in ({}, {"model": " "}, {"model": "x", "base_url": "127.0.0.1:1234"}, {"model": "made/Nothing-GGUF"})],
+        *[c for m in ("broken", "fine:1b", "hf.co/made/Tiny-4B-it-GGUF:Q8_0", "made/Tiny-4B-it-GGUF", "huggingface.co/made/Draft-14B-GGUF", "made/Mixed-7B-GGUF", "nobody/there") for c in pulled(m)],
+        post("/api/local/pull/cancel", {}), post("/api/local/pull", {"model": "slow:1"}), post("/api/local/pull", {"model": "slow:1"}), post("/api/local/pull", {"model": "slow:2"}), post("/api/local/pull", {"model": "after:1"}), post("/api/local/pull", {"model": "slow:2"}),
+        post("/api/local/pull/unqueue", {}), post("/api/local/pull/unqueue", {"model": "slow:2"}), post("/api/local/pull/unqueue", {"model": "slow:2"}), post("/api/local/pull/cancel", {}),
+        get("/api/local/pull/status", changes=["finished_at", "last.at"], until=lambda v: not v["active"] and v["model"] == "after:1"), get("/api/providers/local/models?refresh=1"),
+        # Taken off, and out of the settings that name it.
+        post("/api/models/plan", {"replies": [{"provider": "local", "model": "llama3.1:8b"}, {"provider": "groq", "model": "x"}], "vision": {"provider": "local", "model": "llama3.1:8b"}, "small": [{"provider": "local", "model": "gone"}, {"provider": "groq", "model": "y"}]}),
+        post("/api/config/field", {"key": "bot.models.replies", "value": [{"provider": "local", "model": "llama3.1:8b"}, {"provider": "local", "model": "after:1"}], "persona": "zoe"}), post("/api/config/field", {"key": "bot.local.vision_model", "value": "llama3.1:8b"}),
+        local(),
+        *[post("/api/local/delete", x) for x in ({}, {"model": "nope"}, {"model": "voice-of:latest"}, {"model": "llama3.1:8b"}, {"model": "llama3.1:8b"}, {"model": "x", "base_url": "127.0.0.1:1234"})],
+        get("/api/providers/local/models"), get("/api/config/schema?persona=zoe"),
+        *[post("/api/local/forget", x) for x in ({}, {"models": [" "]}, {"models": ["gone", "after:1", 5]})], get("/api/providers"),
+        # Where they are.
+        *[post("/api/local/reveal", x) for x in ({}, {"model": "nope"}, {"model": "after:1"})], post("/api/local/open-folder", {}), post("/api/local/open-folder", {"base_url": "127.0.0.1:9"}),
+        # Starting what runs, what can't be started, and what isn't here.
+        *[post("/api/local/start", x) for x in ({}, {"server": "nope"}, {"server": "vllm"}, {"server": "jan"}, {"server": "lmstudio"})], get("/api/local/start/status", changes=["at"]),
+        # Hugging Face.
+        *[get(f"/api/local/hf/sizes?{q}") for q in ("", "repo=x", "repo=made/Tiny-4B-it-GGUF", "repo=https://huggingface.co/made/Sees-4B-GGUF&kind=ollama", "repo=made/Huge-27B-Wild-GGUF", "repo=nobody/there", "repo=made/Old-Name", "repo=made/Flaky-4B-GGUF", "repo=made/Nothing-GGUF")],
+        *[get(f"/api/local/hf/search?{q}") for q in ("q=%20huge-9b%20", "q=made/Tiny-4B-it-GGUF:Q4_K_M", "q=nothing%20answers", "size=medium", "size=huge&kind=sees", "kind=code&sort=new", "sort=nope&size=nope&kind=nope")],
+        get("/api/local/hf/search"), get("/api/local/hf/search?sort=trending"), get("/api/local/hf/search?cursor=abc%3D%3D!"), get("/api/local/hf/search?cursor=abc%3D%3D"),
+        get("/api/local/hf/pictures"), get("/api/local/hf/pictures?authors=made,other,busy,away,nobody,.no,", until=lambda v: not v["waiting"]),
+        *[get(f"/api/local/hf/picture?author={a}", heads=["cache-control"]) for a in ("made", "busy", "other", "away", "../x", "")],
+        # An address that answers nothing.
+        on("http://127.0.0.1:9"), local(), post("/api/local/forget", {"models": ["x"]}), post("/api/local/delete", {"model": "x"}), post("/api/local/pull", {"model": "x"}), get("/api/providers/local/models?refresh=1"), post("/api/providers/local/try", {"model": "x"}),
+        on("http://127.0.0.1:1234"), local(), post("/api/config/field", {"key": "bot.local.api_key", "value": "k-studio"}), local(), get("/api/local/detect"), post("/api/local/reveal", {"model": "qwen/qwen3-8b"}), post("/api/local/restart", {}),
+    ]},
+    # llama.cpp, which the app starts, and gives files to.
+    "llama": {"web": True, "near": {"programs": ["llama"], "there": []}, "has": {"models/Old-Q4_K_M.gguf": "whole", "models/Lora-r8.gguf": "lora"},
+              "files": ["models/*", "models/*/*", "models/sources.json", "config/config.yaml"], "cases": [
+        local(), on("http://127.0.0.1:8080"), local(), post("/api/local/restart", {}), local(), post("/api/local/start", {}), get("/api/local/detect"), get("/api/providers/local/models"),
+        *[c for m in ("nothing", "made/Nothing-GGUF", "nobody/there", "made/Tiny-4B-it-GGUF:Q2_K", "made/Huge-27B-Wild-GGUF", "made/Gated-7B-GGUF") for c in [post("/api/local/pull", {"model": m})]],
+        *pulled("made/Tiny-4B-it-GGUF"), local(**BACK), *pulled("https://huggingface.co/made/Sees-4B-GGUF"), local(**BACK), *pulled("made/Tiny-4B-it-GGUF"), get("/api/local/hf/sizes?repo=made/Tiny-4B-it-GGUF"), get("/api/local/hf/sizes?repo=made/Sees-4B-GGUF"),
+        post("/api/providers/local/try", {"model": "Lora-r8"}, changes=["ms"]), post("/api/providers/local/try", {"model": "Tiny-4B-it-Q4_K_M"}, changes=["ms"]),
+        *[post("/api/local/reveal", {"model": m}) for m in ("Sees-4B-Q4_K_M", "Old-Q4_K_M", "../Old-Q4_K_M")], post("/api/local/open-folder", {}),
+        # Files of one's own.
+        *[post(f"/api/local/import?name={n}", FILES[w]) for n, w in (("a.txt", "whole"), ("", "whole"), (".x.gguf", "whole"), ("Old-Q4_K_M.gguf", "whole"), ("words.gguf", "words"), ("a%20lora.gguf", "lora"), ("eyes.gguf", "sees"), ("helper.gguf", "draft"))],
+        post("/api/local/import?name=New%20one.gguf", FILES["whole"]), local(**BACK), post("/api/local/import?name=Big-00001-of-00002.gguf", FILES["split"]), post("/api/local/import?name=Big-00002-of-00002.GGUF", FILES["split"]), local(**BACK),
+        *[post("/api/local/delete", {"model": m}) for m in ("nope", "a/b", "New one")], local(**BACK), post("/api/local/delete", {"model": "Sees-4B-Q4_K_M"}), local(**BACK), get("/api/local/start/status", changes=["at"]),
+    ]},
+    # What starts with the app, and a model in use that is not one: looked into, and the real one fetched.
+    "repair": {"web": True, "begin": True, "near": {"programs": ["llama"], "there": []}, "has": {"models/Draft-of-Tiny-4B-it-Q8_0.gguf": "draft", "models/sources.json": "came_from"}, "set": {"bot.models": {"replies": [{"provider": "local", "model": "Draft-of-Tiny-4B-it-Q8_0"}]}},
+               "files": ["models/*", "models/sources.json", "config/config.yaml"], "cases": [
+        local(until=lambda v: v["fix"]["state"] == "fixed" and v["reachable"] and not v["restarting"]), get("/api/providers"),
+    ]},
+    # One too big for this computer, with something smaller to switch to.
+    "too_big": {"web": True, "begin": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "set": {"bot.models": {"replies": [{"provider": "local", "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"}]}},
+                "files": ["config/config.yaml"], "cases": [
+        local(until=lambda v: v["fix"]["state"] == "stuck"), post("/api/local/fix/use-alt", {}), local(until=lambda v: v["fix"]["state"] == "fixed"), post("/api/local/fix/use-alt", {}), post("/api/providers/local/try", {"model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M"}, changes=["ms"]),
+    ]},
+    # Files given to Ollama, which makes its own of them.
+    "given": {"web": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "files": ["models/*"], "cases": [
+        post("/api/local/import?name=My%20Model_v2.gguf", FILES["whole"]), post("/api/local/import?name=refuse%20me.gguf", FILES["whole"]), post("/api/local/import?name=x.gguf", b""), local(),
     ]},
 }

@@ -32,8 +32,13 @@ import requests  # noqa: E402
 _web, _open, _get = os.environ.get("LLMSELFBOT_WEB_AT", ""), urllib.request.urlopen, requests.get
 
 
+_near = bool(os.environ.get("LLMSELFBOT_MACHINE"))
+
+
 def _there(url):
-    return f"{_web}/{url.removeprefix('https://')}" if _web and url.startswith("https://") else url
+    if _web and (url.startswith("https://") or _near and url.startswith(("http://127.0.0.1:", "http://localhost:")) and not url.startswith(_web)):
+        return f"{_web}/{url.partition('://')[2]}"
+    return url
 
 
 def _urlopen(req, *a, **k):
@@ -65,6 +70,8 @@ server.front.SECRET = os.environ["LLMSELFBOT_FRONT"]
 from app.web.supervisor import Supervisor  # noqa: E402
 app = server.create_app(Supervisor(port=int(sys.argv[1]), no_web=True))
 from app.utils import appchat, configstore, providers  # noqa: E402
+if _near:
+    import computer  # noqa: E402,F401
 from app.web import live  # noqa: E402
 from app.web.routes import config_routes  # noqa: E402
 from app.web.routes import people_routes  # noqa: E402

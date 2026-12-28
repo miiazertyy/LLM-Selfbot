@@ -50,10 +50,24 @@ impl Entry {
 }
 
 /// bot.local, with what it holds when nothing is written there (app/utils/localai.py).
-struct Local { enabled: bool, base_url: String, model: String, vision: bool, vision_model: String, stt_model: String, tts_model: String, tts_voice: String }
+#[derive(Clone)]
+pub struct Local {
+    pub enabled: bool, pub base_url: String, pub model: String, pub api_key: String, pub vision: bool, pub vision_model: String, pub stt_model: String, pub tts_model: String, pub tts_voice: String,
+    /// Whether its server starts with the app.
+    pub autostart: bool,
+    /// How many tokens a model is given room for, by a server the app starts.
+    pub context_length: i64,
+}
+
+impl Local {
+    pub fn json(&self) -> Value {
+        json!({ "enabled": self.enabled, "base_url": self.base_url, "model": self.model, "api_key": self.api_key, "vision": self.vision, "vision_model": self.vision_model, "stt_model": self.stt_model, "tts_model": self.tts_model, "tts_voice": self.tts_voice,
+            "autostart": self.autostart, "context_length": self.context_length })
+    }
+}
 
 /// Whatever someone typed as the address of the server on this computer, as the address of its API.
-fn local_url(typed: &str) -> String {
+pub fn local_url(typed: &str) -> String {
     let url = typed.trim().trim_end_matches('/');
     if url.is_empty() { return "http://127.0.0.1:11434/v1".into() }
     let url = if url.contains("://") { url.to_string() } else { format!("http://{url}") };
@@ -125,8 +139,7 @@ impl Known {
     pub fn to_ask(&self, p: &Provider) -> Vec<String> {
         if p.id != "local" { return self.in_order(p) }
         if self.base_url(p).is_empty() { return Vec::new() }
-        let set = self.text("local.api_key").trim().to_string();
-        vec![if set.is_empty() { "local".into() } else { set }]
+        vec![self.local().api_key]
     }
 
     /// What says who is asking.
@@ -139,10 +152,15 @@ impl Known {
 
     pub fn base_url(&self, p: &Provider) -> String { if p.id == "local" { self.local().base_url } else { p.base_url.trim_end_matches('/').into() } }
 
-    fn local(&self) -> Local {
+    pub fn local(&self) -> Local {
         let s = |k: &str| self.text(&format!("local.{k}")).trim().to_string();
         let on = |k: &str| py::truthy(self.bot(&format!("local.{k}")));
-        Local { enabled: on("enabled"), base_url: local_url(&s("base_url")), model: s("model"), vision: on("vision"), vision_model: s("vision_model"), stt_model: s("stt_model"), tts_model: s("tts_model"), tts_voice: s("tts_voice") }
+        let room = self.bot("local.context_length");
+        Local { enabled: on("enabled"), base_url: local_url(&s("base_url")), model: s("model"), vision: on("vision"), vision_model: s("vision_model"), stt_model: s("stt_model"), tts_model: s("tts_model"), tts_voice: s("tts_voice"),
+            // Some servers want one, whatever it is.
+            api_key: Some(s("api_key")).filter(|k| !k.is_empty()).unwrap_or_else(|| "local".into()),
+            autostart: get(&self.cfg, "bot.local.autostart").is_none_or(py::truthy),
+            context_length: room.as_f64().map(|n| n as i64).or_else(|| room.as_str()?.trim().parse().ok()).filter(|n| *n != 0).unwrap_or(16384).clamp(2048, 262_144) }
     }
 
     fn entry(&self, raw: &Value) -> Option<Entry> {

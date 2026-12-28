@@ -221,8 +221,10 @@ async def _warm_ai():
     picture, a summary) set them up on the event loop otherwise, loading the OpenAI library while every page waited."""
     await asyncio.sleep(3)
     try:
-        from app.utils import hfsearch
-        hfsearch.warm()
+        from app.web import front
+        if not front.SECRET:        # with the Rust half in front, the search is its
+            from app.utils import hfsearch
+            hfsearch.warm()
     except Exception:
         pass
     try:
@@ -332,6 +334,9 @@ def run_server(supervisor=None, port: int | None = None, no_web: bool = False, b
                    "Prefer 127.0.0.1 plus Tailscale or a Cloudflare Tunnel.")
         bus.append("supervisor", warning, level="warn")
         print(f"[Supervisor] WARNING: {warning}", flush=True)
+    # With the Rust half in front (app/web/front.py) it has the address, and this answers it on a port of its own.
+    rust = getattr(supervisor, "rust", None)
+
     # Ollama / LM Studio, when something is set to run on it and it is installed
     # but not running. Here rather than in the app's startup hook: tests and the
     # sandbox build the app too, and must never launch a real program.
@@ -350,9 +355,10 @@ def run_server(supervisor=None, port: int | None = None, no_web: bool = False, b
             bus.append("local", f"Stopped watching the local model: {e}", "warn")
 
     import threading
-    threading.Thread(target=_autostart_local, daemon=True, name="local-autostart").start()
-    # With the Rust half in front (app/web/front.py) it has the address, and this answers it on a port of its own.
-    rust = getattr(supervisor, "rust", None)
     if rust is not None:
+        # It has the models on this computer to look after as well (rust/src/local).
+        threading.Thread(target=rust.ask, args=("local",), daemon=True, name="local-begin").start()
         bind, port = "127.0.0.1", rust.inner
+    else:
+        threading.Thread(target=_autostart_local, daemon=True, name="local-autostart").start()
     uvicorn.run(create_app(supervisor), host=bind, port=port, log_level="warning")

@@ -1,13 +1,13 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, cards, cast, clock, config, env, ipc, keys, left, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, cards, cast, clock, config, env, ipc, keys, left, local::{self, Here}, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
 use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinError, JoinSet, spawn_blocking}, time::{sleep, timeout}};
 
-pub struct App { pub paths: Paths, pub backend: Backend, pub port: u16, pub began: f64, pub own: Option<Own> }
+pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub asked: Arc<Asked> }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub asked: Arc<Asked>, pub local: Arc<Here> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -96,7 +96,7 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["providers", "own"] if post && told => match sent(r).await { Ok(b) => ask.finish(Ok(models::save_own(&app.paths, b).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["providers", "own", id] if told && m == Method::DELETE => { let id = id.to_string(); ask.run(move |a| models::remove_own(&a.paths, &id)).await }
         ["providers", id, "key"] if post && told => { let id = id.to_string(); ask.body(r, move |a, b| models::set_key(&a.paths, &id, b)).await }
-        // This computer's own models are Python's still.
+        // This computer's own are further down.
         ["providers", id, "models"] if get && id != "local" => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(models::listed(&app.paths, id, again).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["providers", id, "try"] if post && id != "local" => match sent(r).await { Ok(b) => ask.finish(Ok(models::attempt(&app.paths, id, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["models", "plan"] if post && told => { let who = asked(&r, "persona"); ask.body(r, move |a, b| models::save_plan(&a.paths, &who, b)).await }
@@ -175,6 +175,22 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
                 Some(Value::Object(m)) => { let mut all = json!({ "live": true }); for (k, v) in m { all[k] = v } all }
                 _ => json!({ "live": false, "reason": "the account is not running" }),
             })
+        }
+        ["providers", "local", "models"] if get => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(own.local.listed(again).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["providers", "local", "try"] if post => match sent(r).await { Ok(b) => ask.finish(Ok(own.local.attempt(&b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["local", "import"] if post && app.backend.can_tell() => {
+            let name = asked(&r, "name");
+            let (head, body) = r.into_parts();
+            ask.finish(Ok(own.local.clone().import(name, &head.headers, body).await)).await
+        }
+        ["local", "hf", "picture"] if get => { let who = asked(&r, "author"); local::picture(own.local.clone(), who).await },
+        ["local", ref what @ ..] if app.backend.can_tell() && (get || post) && local::has(post, what) => {
+            let query = r.uri().query().unwrap_or("").to_string();
+            let body = if post { match sent(r).await { Ok(b) => b, Err(_) if local::bare(what) => json!({}), Err(e) => return reply::answer(Err(e), false) } } else { json!({}) };
+            let what: Vec<String> = what.iter().map(|s| s.to_string()).collect();
+            // On its own, so that one begun goes to its end when the page that asked goes away: half a restart is no server at all.
+            let got = tokio::spawn(local::route(own.local.clone(), what, local::Asked { body, query })).await;
+            ask.finish(got).await
         }
         ["people", id] if get => {
             // A plus in a path is one.
@@ -256,12 +272,10 @@ fn flag(r: &Request, name: &str) -> Result<bool, No> {
 }
 
 /// A value after the ? of an address. The last one counts, as it does in the Python app.
-fn asked(r: &Request, name: &str) -> String {
-    let mut pairs = r.uri().query().unwrap_or("").split('&').filter_map(|p| p.split_once('='));
-    pairs.rfind(|(k, _)| *k == name).map(|(_, v)| unescape(v)).unwrap_or_default()
-}
+fn asked(r: &Request, name: &str) -> String { value(r.uri().query().unwrap_or(""), name).unwrap_or_default() }
+pub fn value(query: &str, name: &str) -> Option<String> { query.split('&').filter_map(|p| p.split_once('=')).rfind(|(k, _)| *k == name).map(|(_, v)| unescape(v)) }
 
-fn unescape(v: &str) -> String {
+pub fn unescape(v: &str) -> String {
     let (mut out, b) = (Vec::with_capacity(v.len()), v.as_bytes());
     let mut i = 0;
     while i < b.len() {

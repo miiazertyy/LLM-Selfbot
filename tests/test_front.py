@@ -198,6 +198,39 @@ bus.append("panel", "a failure", "info")
 tail = [(e["text"], e["level"]) for e in bus.tail(3)]
 check("it keeps the log from then on, with what was there", tail == [("said before it was there", "info"), ("said to it, é ? half an emoji", "info"), ("a failure", "info")], str(tail))
 check("a question it doesn't know has an answer too", half.ask("no such thing") is None and half.ask("status") == [] and half.ask("running") == [])
+
+# The servers people run models with are its to find and start, and the pages that are still here hear of them.
+import http.server  # noqa: E402
+from app.utils import localai  # noqa: E402
+from app.utils.paths import DATA_DIR  # noqa: E402
+
+
+class Llama(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        got = json.dumps({"data": [{"id": "Tiny-Q4_K_M", "owned_by": "llamacpp"}]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(got)))
+        self.end_headers()
+        self.wfile.write(got)
+
+    def log_message(self, *_a):
+        pass
+
+
+with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Llama) as near:
+    threading.Thread(target=near.serve_forever, daemon=True).start()
+    at = f"http://127.0.0.1:{near.server_port}/v1"
+    (DATA_DIR / "config").mkdir(parents=True, exist_ok=True)
+    (DATA_DIR / "config" / "config.yaml").write_text(f"bot:\n  local:\n    autostart: false\n    base_url: {at}\n", encoding="utf-8")
+    before = localai.server_for(at)
+    half.ask("local")
+    got = contract.ask(f"http://127.0.0.1:{port}", "POST", "/api/local/probe", {"base_url": at})
+    began = time.time()
+    while localai.server_for(at) == before and time.time() - began < 5:
+        time.sleep(0.02)
+    check("a server it finds is known here", (before, localai.server_for(at)) == ("ollama", "llamacpp") and b'"Tiny-Q4_K_M"' in got["raw"], str(got["raw"][:300]))
+    near.shutdown()
+
 half.closing = True
 proc = half.proc
 proc.stdin.close()

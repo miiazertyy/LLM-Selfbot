@@ -720,7 +720,7 @@ def file_sizes() -> dict:
     out = {}
     try:
         folder = app_models_dir()
-        for p in folder.iterdir():
+        for p in sorted(folder.iterdir()):
             if p.is_file() and p.suffix.lower() == ".gguf" and not re.search(r"mmproj|projector", p.name, re.I):
                 out[p.stem] = p.stat().st_size
             elif p.is_dir() and not p.name.startswith("."):
@@ -1033,6 +1033,14 @@ def _plain(hint: str) -> str:
 def start_status() -> dict:
     with _start_lock:
         return dict(_start)
+
+
+def told(what: dict) -> None:
+    """What the Rust half says of the servers when it is the one that starts and finds them (rust/src/local): the pages that
+    are still here speak of them too."""
+    with _start_lock:
+        _start.update(what["start"])
+    _seen.update(what["seen"])
 
 
 def starting() -> bool:

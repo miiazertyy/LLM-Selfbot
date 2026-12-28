@@ -1,5 +1,5 @@
 //! The Models tab (app/web/routes/models_routes.py): what each provider has, trying a model, the providers and keys someone
-//! adds, and which model does which job. This computer's own models are still Python's.
+//! adds, and which model does which job. This computer's own models are in `local`.
 use crate::{clock, config, env::{self, Env}, http::{Body, Trouble, ask}, keys, own::{self, Row}, paths::{Paths, write_whole}, providers::{self, Entry, Known, Provider, TABLES, at_fault, can, refusal}, py, reply::{Answer, Done, No, no}};
 use serde_json::{Map, Value, json};
 use std::{collections::{HashMap, hash_map::DefaultHasher}, hash::{Hash, Hasher}, sync::{Arc, LazyLock, Mutex}, time::{Duration, Instant}};
@@ -18,6 +18,7 @@ pub fn page(p: &Paths, persona: &str) -> Answer { Ok(Known::of(config::scoped(p,
 pub struct Model { pub id: String, pub can: Vec<String> }
 #[derive(Clone, Default)]
 pub struct Listed { pub models: Vec<Model>, pub error: String }
+impl Listed { pub fn json(&self) -> Value { json!({ "models": self.models.iter().map(|m| json!({ "id": m.id, "capabilities": m.can })).collect::<Vec<_>>(), "error": self.error }) } }
 impl Model { fn new(p: &Provider, id: &str) -> Self { Model { id: id.into(), can: can(p, id) } } }
 
 /// When a list was asked for, and what with: another key or another address asks again.
@@ -126,8 +127,7 @@ async fn of_groq(p: &Paths, k: &Known, who: &Provider) -> Listed {
 pub async fn listed(p: &Paths, id: &str, again: bool) -> Answer {
     let k = known(p).await?;
     let Some(who) = k.get(id) else { return no(404, "unknown provider") };
-    let l = list(p, &k, who, again).await;
-    Ok(json!({ "models": l.models.iter().map(|m| json!({ "id": m.id, "capabilities": m.can })).collect::<Vec<_>>(), "error": l.error }).into())
+    Ok(list(p, &k, who, again).await.json().into())
 }
 
 // ── Trying one ──

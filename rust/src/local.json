@@ -1,0 +1,53 @@
+{
+"servers": [
+  {"id": "ollama", "name": "Ollama", "root": "http://127.0.0.1:11434", "path": "/v1", "site": "https://ollama.com/download", "hint": "The app starts it for you.", "start": "command", "owner": ["library"], "mark": "", "can_pull": true, "get": ""},
+  {"id": "lmstudio", "name": "LM Studio", "root": "http://127.0.0.1:1234", "path": "/v1", "site": "https://lmstudio.ai", "hint": "The app starts its server for you.", "start": "command", "owner": ["organization_owner"], "mark": "", "can_pull": false, "get": "Get models in LM Studio, on its Discover tab."},
+  {"id": "jan", "name": "Jan", "root": "http://127.0.0.1:1337", "path": "/v1", "site": "https://jan.ai", "hint": "Turn on Local API Server in its settings.", "start": "app", "owner": ["llama.cpp", "mlx"], "mark": "", "can_pull": false, "get": "Get models in Jan, from its Hub."},
+  {"id": "gpt4all", "name": "GPT4All", "root": "http://127.0.0.1:4891", "path": "/v1", "site": "https://www.nomic.ai/gpt4all", "hint": "Turn on Enable Local API Server in its settings.", "start": "app", "owner": ["humanity"], "mark": "", "can_pull": false, "get": "Get models in GPT4All, on its Models page."},
+  {"id": "koboldcpp", "name": "KoboldCpp", "root": "http://127.0.0.1:5001", "path": "/v1", "site": "https://github.com/LostRuins/koboldcpp/releases/latest", "hint": "Pick a model in its window and launch it.", "start": "app", "owner": ["koboldcpp"], "mark": "", "can_pull": false, "get": "KoboldCpp runs the model file picked in its window as it starts."},
+  {"id": "llamacpp", "name": "llama.cpp server", "root": "http://127.0.0.1:8080", "path": "/v1", "site": "https://github.com/ggml-org/llama.cpp", "hint": "The app starts it for you, with the models it downloads", "start": "command", "owner": ["llamacpp"], "mark": "/props", "can_pull": false, "get": ""},
+  {"id": "localai", "name": "LocalAI", "root": "http://127.0.0.1:8080", "path": "/v1", "site": "https://localai.io", "hint": "Run its Docker image, or `local-ai run`", "start": "command", "owner": [], "mark": "/version", "can_pull": false, "get": "Install models from its gallery, or `local-ai models install <name>`"},
+  {"id": "textgen", "name": "Text Generation Web UI", "root": "http://127.0.0.1:5000", "path": "/v1", "site": "https://github.com/oobabooga/text-generation-webui", "hint": "Start it with `--api`", "start": "", "owner": ["user"], "mark": "", "can_pull": false, "get": "Download models on its Model tab."},
+  {"id": "tabbyapi", "name": "TabbyAPI", "root": "http://127.0.0.1:5000", "path": "/v1", "site": "https://github.com/theroyallab/tabbyAPI", "hint": "Run its start script. Its key is in `api_tokens.yml`", "start": "", "owner": ["tabbyAPI"], "mark": "/health", "can_pull": false, "get": "Put models in its `models` folder"},
+  {"id": "docker", "name": "Docker Model Runner", "root": "http://127.0.0.1:12434", "path": "/engines/v1", "site": "https://docs.docker.com/ai/model-runner/", "hint": "Turn it on in Docker Desktop, with host-side TCP.", "start": "", "owner": [], "mark": "", "can_pull": false, "get": "Get models with `docker model pull <name>`"},
+  {"id": "vllm", "name": "vLLM", "root": "http://127.0.0.1:8000", "path": "/v1", "site": "https://docs.vllm.ai", "hint": "Run `vllm serve <model>`", "start": "", "owner": ["vllm"], "mark": "", "can_pull": false, "get": "vLLM runs the model it was started with."},
+  {"id": "sglang", "name": "SGLang", "root": "http://127.0.0.1:30000", "path": "/v1", "site": "https://github.com/sgl-project/sglang", "hint": "Run `python -m sglang.launch_server --model-path <model>`", "start": "", "owner": ["sglang"], "mark": "", "can_pull": false, "get": "SGLang runs the model it was started with."}
+],
+"sizes": [
+  "Q4_K_M",
+  "Q4_K_S",
+  "IQ4_XS",
+  "IQ4_NL",
+  "Q4_0",
+  "Q4_1",
+  "Q5_K_M",
+  "Q5_K_S",
+  "Q5_0",
+  "Q5_1",
+  "Q6_K",
+  "Q8_0",
+  "Q3_K_L",
+  "Q3_K_M",
+  "IQ3_M",
+  "IQ3_S",
+  "Q3_K_S",
+  "IQ3_XS",
+  "IQ3_XXS",
+  "Q2_K",
+  "Q2_K_S",
+  "IQ2_M",
+  "IQ2_S",
+  "IQ2_XS",
+  "IQ2_XXS",
+  "IQ1_M",
+  "IQ1_S",
+  "BF16",
+  "F16",
+  "F32"
+],
+"on_board": [
+  {"id": "builtin:whisper-tiny", "job": "stt", "folder": "sherpa-onnx-whisper-tiny"},
+  {"id": "builtin:whisper-base", "job": "stt", "folder": "sherpa-onnx-whisper-base"},
+  {"id": "builtin:supertonic-3", "job": "tts", "folder": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"}
+]
+}

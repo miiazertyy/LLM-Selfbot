@@ -4,11 +4,15 @@ was asked, so the two halves have to ask for the same things in the same way."""
 import hashlib
 import json
 import re
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from nearby import Nearby
+
 # The headers that say who is asking. The rest is up to whatever writes the request.
+NEAR = re.compile(r"(127\.0\.0\.1|localhost):\d+|huggingface\.co|hf\.co|cdn-avatars\.huggingface\.co|storage\.example")
 WHO = ("authorization", "x-api-key", "anthropic-version", "xi-api-key", "content-type", "x-mine", "x-other")
 
 
@@ -51,8 +55,14 @@ ACCOUNTS = {
 }
 
 
+class Server(ThreadingHTTPServer):
+    # It is every server on this computer at once, and the app asks them all in the same moment. With room for five to
+    # wait, as it comes, the sixth is told nothing and tries again a second later.
+    request_queue_size = 128
+
+
 class Internet:
-    def __init__(self):
+    def __init__(self, near: dict | None = None):
         self.asked, self._lock = [], threading.Lock()
         #: How many questions have to be in before any is answered, for ones that are asked at the same time.
         self.hold = 0
@@ -69,34 +79,84 @@ class Internet:
             def answer(self):
                 body = self.rfile.read(int(self.headers.get("content-length") or 0))
                 host, _, path = self.path.lstrip("/").partition("/")
+                if web.near and host in ("_up", "_opened", "_create"):
+                    return self.program(host, json.loads(body))
                 sent = form(body) if "multipart" in (self.headers.get("content-type") or "") else json.loads(body) if body else None
                 with web._lock:
                     web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in WHO if self.headers.get(h)}, **({"sent": sent} if sent else {})})
                 until = time.monotonic() + 5
                 while len(web.asked) < web.hold and time.monotonic() < until:
                     time.sleep(0.002)
-                got = web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-mine") if self.headers.get(h)),
+                got = web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
                     # Hung up on, with no answer at all.
                     self.close_connection = True
                     return
+                if not isinstance(got, tuple):
+                    return self.bit_by_bit(got)
                 status, value, more = got
-                raw = value.encode() if isinstance(value, str) else json.dumps(value).encode()
+                raw = value if isinstance(value, bytes) else value.encode() if isinstance(value, str) else json.dumps(value).encode()
                 self.send_response(status)
                 for k, v in {"content-type": "text/html" if isinstance(value, str) else "application/json", "content-length": str(len(raw)), **more}.items():
                     self.send_header(k, v)
                 self.end_headers()
                 self.wfile.write(raw)
+                # Said to be longer than it is: the rest never comes.
+                self.close_connection = self.close_connection or int(more.get("content-length", len(raw))) != len(raw)
 
-            do_GET = do_POST = answer
+            def bit_by_bit(self, pieces):
+                self.send_response(200)
+                self.send_header("content-type", "application/x-ndjson")
+                self.send_header("connection", "close")
+                self.end_headers()
+                try:
+                    for p in pieces:
+                        self.wfile.write((p if isinstance(p, str) else json.dumps(p)).encode() + b"\n")
+                except OSError:
+                    pass        # stopped listening
 
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Site)
+            def program(self, what, value):
+                """One of programs.py, which says what it was asked to do. A server stays on the line for as long as it runs."""
+                near = web.near
+                if what == "_up":
+                    with web._lock:
+                        web.asked.append({"ask": "a program started", "sent": {k: v for k, v in value.items() if k != "models"}})
+                        web.lines.append(self.connection)
+                    near.up[value["port"]] = value
+                    try:
+                        while self.connection.recv(100):
+                            pass
+                    except OSError:
+                        pass
+                    if near.up.get(value["port"]) is value:
+                        del near.up[value["port"]]
+                    self.close_connection = True
+                    return
+                with web._lock:
+                    web.asked.append({"ask": f"a program {what[1:]}", "sent": value})
+                if what == "_create":
+                    near.ollama[value["model"]] = {"size": value["size"]}
+                self.send_response(204)
+                self.send_header("connection", "close")
+                self.end_headers()
+                self.close_connection = True
+
+            do_GET = do_POST = do_DELETE = answer
+
+        self._server = Server(("127.0.0.1", 0), Site)
         self._server.daemon_threads = True
         self.at = f"127.0.0.1:{self._server.server_port}"
+        #: This computer's own servers and Hugging Face, for the groups about them, and the programs that are on the line.
+        self.near, self.lines = Nearby(self.at, near["there"]) if near else None, []
         threading.Thread(target=self._server.serve_forever, args=(0.05,), daemon=True).start()
 
     def stop(self):
+        for line in self.lines:
+            try:
+                line.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
         self._server.shutdown()
         self._server.server_close()
 
@@ -109,7 +169,9 @@ class Internet:
             sent = {k: f"{len(v)} of them, {hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()[:12]}" if k == "tools" else v for k, v in sorted(a["sent"].items())}
             return {**a, "sent": json.loads(re.sub(r'(id\\*": \\*")[0-9a-f]{10}(?=\\*")', r"\1*", re.sub(r'(ts\\*": )[\d.]+', r"\1*", json.dumps(sent))))}
         with self._lock:
-            return sorted(map(tidy, self.asked), key=lambda a: json.dumps(a, sort_keys=True))
+            all_ = sorted(map(tidy, self.asked), key=lambda a: json.dumps(a, sort_keys=True))
+        # How often one that is starting is asked whether it is there yet is a matter of moments.
+        return [a for i, a in enumerate(all_) if not i or a != all_[i - 1]] if self.near else all_
 
     @staticmethod
     def site(host, path, sent, key, agent):

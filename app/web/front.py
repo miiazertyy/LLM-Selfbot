@@ -154,6 +154,9 @@ class Front:
                 self._chats.put(v["chat"])
             elif "down" in v:
                 self.down = v["down"]
+            elif "local" in v:
+                from app.utils import localai
+                localai.told(v["local"])
             elif waiting := self._asked.get(v.get("id")):
                 waiting.put(v.get("got"))
 
@@ -197,6 +200,9 @@ async def changed(request: Request):
         if body.get("keys"):
             from app.utils import providers
             providers.forget(body["keys"])
+    elif body.get("what") == "models":
+        from app.utils import providers
+        providers.forget(body.get("id"))
     elif body.get("what") == "providers":
         from app.utils import providers
         from app.utils.helpers import invalidate_config_cache, load_base_config

@@ -263,7 +263,7 @@ pub fn clear_override(p: &Paths, id: &str, key: &str) -> io::Result<bool> {
     if own.len() == had { Ok(false) } else { save(p, id, own).map(|_| true) }
 }
 
-fn save(p: &Paths, id: &str, own: Map<String, Value>) -> io::Result<()> {
+pub fn save(p: &Paths, id: &str, own: Map<String, Value>) -> io::Result<()> {
     let path = settings(p, id);
     if own.is_empty() { return match fs::remove_file(path) { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
     yaml::write(&path, &own.into(), true)

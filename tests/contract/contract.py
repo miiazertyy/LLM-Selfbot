@@ -31,6 +31,7 @@ ANSWERS = HERE / "answers"
 sys.path.insert(0, str(HERE))
 from cases import GROUPS, make_data  # noqa: E402
 from internet import Internet  # noqa: E402
+from nearby import FILES  # noqa: E402
 
 
 _given, _giving = set(), threading.Lock()
@@ -48,8 +49,22 @@ def free_port() -> int:
                 return port
 
 
-def environment(data: Path, web: str = "") -> dict:
-    """The same on every computer: one made-up device, no keys of whoever runs this. `web`: where the internet is."""
+#: What the made-up computer of the groups about this computer's own models has, in GB: memory, a graphics card's, and room.
+MACHINE = "16,0,100"
+
+
+def programs(box: Path, names) -> None:
+    """A folder with every program there is on it (programs.py)."""
+    on = box / "programs"
+    on.mkdir()
+    for name in (*names, "pgrep", "xdg-open"):
+        (on / name).write_text(f"#!{sys.executable}\n" + (HERE / "programs.py").read_text(encoding="utf-8"), encoding="utf-8")
+        (on / name).chmod(0o755)
+
+
+def environment(data: Path, web: str = "", near: bool = False) -> dict:
+    """The same on every computer: one made-up device, no keys of whoever runs this. `web`: where the internet is. `near`:
+    this computer's own programs, servers and memory are made up as well."""
     keep = {k: v for k, v in os.environ.items()
             if k.upper() in ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "COMSPEC", "PATHEXT", "LANG")}
     return {**keep, "LLMSELFBOT_DATA_DIR": str(data), "LLMSELFBOT_DEVICE": "linux-x64", "PYTHONIOENCODING": "utf-8",
@@ -57,21 +72,28 @@ def environment(data: Path, web: str = "") -> dict:
             # A Friday, three in the morning on a computer five hours behind UTC: the days of the two are not the same.
             "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
             # Never a real account.
-            "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")])}
+            "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")]),
+            **({"LLMSELFBOT_MACHINE": MACHINE, "PATH": str(data.parent / "programs"), "HOME": str(data.parent / "home"),
+                "USERPROFILE": str(data.parent / "home")} if near else {})}
 
 
 class Running:
     """A panel on a data folder: Python's, or Rust's with Python's behind it."""
 
-    def __init__(self, data: Path, rust: str = "", web: str = ""):
+    def __init__(self, data: Path, rust: str = "", web: str = "", near: bool = False, begin: bool = False):
         self.data, self.procs, self.logs = data, [], []
         port = free_port()
-        env = environment(data, web)
+        env = {**environment(data, web, near), **({"LLMSELFBOT_BEGIN": "1"} if begin and not rust else {})}
         self._start([sys.executable, str(HERE / "panel.py"), str(port)], env, port)
         if rust:
             front = free_port()
             self._start([rust, "--with-parent", "--port", str(front), "--backend", f"http://127.0.0.1:{port}"], env, front)
             port = front
+            if begin:
+                self.procs[-1].stdin.write(b'{"id": 1, "do": "local"}\n')
+                self.procs[-1].stdin.flush()
+        if begin:       # it may move to another server's address first: not asked anything before that
+            time.sleep(0.5)
         self.url = f"http://127.0.0.1:{port}"
 
     def _start(self, cmd, env, port):
@@ -107,7 +129,9 @@ class Running:
 def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
     data = None
     headers = dict(headers or {})
-    if isinstance(body, (dict, list)):
+    if isinstance(body, bytes):
+        data = body
+    elif isinstance(body, (dict, list)):
         data, headers["content-type"] = json.dumps(body).encode(), "application/json"
     elif isinstance(body, tuple):
         # A form with one file in it: its field, its name, what is in it.
@@ -125,6 +149,23 @@ def ask(url: str, method: str, path: str, body=None, headers=None) -> dict:
         return {"status": r.status, "head": r.headers, "raw": r.read()}
     finally:
         c.close()
+
+
+def there_yet(value, until):
+    """`until`: a key of the answer that has to be true, or a question about the whole of it."""
+    return until(value) if callable(until) else value[until]
+
+
+def setting(data: Path, key: str, value) -> None:
+    """One of everyone's settings, before the app starts."""
+    path = data / "config" / "config.yaml"
+    all_ = yaml.safe_load(path.read_text(encoding="utf-8"))
+    at = all_
+    *on, last = key.split(".")
+    for k in on:
+        at = at.setdefault(k, {})
+    at[last] = value
+    path.write_text(yaml.safe_dump(all_, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
 def picture(raw: bytes) -> dict:
@@ -153,7 +194,7 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     out = {"status": got["status"], "type": kind}
     for h in case.get("heads", ()):
         out.setdefault("heads", {})[h] = got["head"].get(h)
-    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(web, "{WEB}")
+    text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(str(data.parent), "{BOX}").replace(web, "{WEB}")
     # The seconds a story has been running for.
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
@@ -208,11 +249,20 @@ def files(data: Path, names, web: str = "\0") -> dict:
 def tell(group: str, rust: str = "") -> tuple:
     """One group's story, start to end, and which of it the Rust app left to Python."""
     box = Path(tempfile.mkdtemp(prefix=f"contract-{group}-"))
-    data, web = box / "data", Internet()
+    near = "near" in GROUPS[group]
+    data, web = box / "data", Internet(GROUPS[group].get("near"))
     try:
+        if near:
+            (box / "home").mkdir()
+            programs(box, GROUPS[group]["near"]["programs"])
         subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data()",
                         str(HERE), str(ROOT)], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
-        on = Running(data, rust, web.at)
+        for name, what in GROUPS[group].get("has", {}).items():
+            (data / name).parent.mkdir(parents=True, exist_ok=True)
+            (data / name).write_bytes(FILES[what])
+        for key, value in GROUPS[group].get("set", {}).items():
+            setting(data, key, value)
+        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")))
         try:
             out, kept = [], {"{WEB}": web.at}
 
@@ -227,7 +277,7 @@ def tell(group: str, rust: str = "") -> tuple:
                 try:
                     got = ask(on.url, c.get("method", "GET"), filled(c["path"]), sent, c.get("headers"))
                     until = time.monotonic() + 20
-                    while "until" in c and got["status"] == 200 and not json.loads(got["raw"])[c["until"]] and time.monotonic() < until:
+                    while "until" in c and got["status"] == 200 and not there_yet(json.loads(got["raw"]), c["until"]) and time.monotonic() < until:
                         time.sleep(0.03)
                         got = ask(on.url, c.get("method", "GET"), filled(c["path"]), sent, c.get("headers"))
                     # What a later question needs: {name: where it is in this answer}.
@@ -240,14 +290,14 @@ def tell(group: str, rust: str = "") -> tuple:
                         kept[f"<{name}>"] = value
                 except OSError as e:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
-                out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": c["send"]} if "send" in c else {}),
+                out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": f"{len(sent)} bytes" if isinstance(sent, bytes) else c["send"]} if "send" in c else {}),
                             **answer(got, data, c, web.at)})
         finally:
             on.stop()
         left = re.findall(r"^asked: (.+)$", on.logs[0].read_text(encoding="utf-8", errors="replace"), re.M) if rust else []
         out.append({"ask": "files", "files": files(data, GROUPS[group].get("files", ()), web.at)})
         if GROUPS[group].get("web"):
-            out.append({"ask": "the internet", "asked": web.told()})
+            out.append({"ask": "the internet", "asked": json.loads(json.dumps(web.told()).replace(json.dumps(str(box))[1:-1], "{BOX}"))})
         return out, left
     finally:
         web.stop()
@@ -278,7 +328,8 @@ def main() -> int:
     ap.add_argument("--rust", default="")
     a = ap.parse_args()
     from concurrent.futures import ThreadPoolExecutor
-    names = a.groups or list(GROUPS)
+    # The made-up programs are scripts, which only the others can start.
+    names = a.groups or [g for g in GROUPS if not (sys.platform == "win32" and GROUPS[g].get("near"))]
     bad = 0
     with ThreadPoolExecutor(4) as pool:
         for name, (got, left) in zip(names, pool.map(lambda n: tell(n, a.rust and str(Path(a.rust).resolve())), names)):

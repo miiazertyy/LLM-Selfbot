@@ -1,4 +1,4 @@
-use llmselfbot::{ai::Ai, clock, link, logs::Logs, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use llmselfbot::{ai::Ai, clock, link, local::{Here, machine}, logs::Logs, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
 use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
 use tokio::sync::Notify;
 
@@ -30,12 +30,13 @@ fn args() -> Result<Args, String> {
 }
 
 fn main() -> ExitCode {
+    machine::keep_our_pipes();
     let a = match args() { Ok(a) => a, Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE } };
     // What the two halves know each other by, in the environment: a command line is there for every program to read.
     let backend = match Backend::new(&a.backend, std::env::var("LLMSELFBOT_FRONT").ok()) { Ok(b) => b, Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE } };
     // Two threads are plenty: nothing on them ever waits for a disk or computes for long.
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).max_blocking_threads(8).enable_all().build().expect("a runtime");
-    let (paths, began) = (Paths::find(), clock::now());
+    let (paths, began, backend) = (Paths::find(), clock::now(), Arc::new(backend));
     rt.block_on(async {
         let over = Arc::new(Notify::new());
         let own = a.with_parent.then(|| {
@@ -44,9 +45,10 @@ fn main() -> ExitCode {
             let argv = std::env::var("LLMSELFBOT_ARGV").ok().and_then(|a| serde_json::from_str(&a).ok()).filter(|a: &Vec<String>| !a.is_empty()).unwrap_or_else(|| vec!["llmselfbot".into()]);
             let how = How { argv, cwd: std::env::current_dir().unwrap_or_default() };
             let workers = Arc::new(Workers::new(paths.clone(), logs.clone(), how));
-            link::listen(logs.clone(), workers.clone(), over.clone());
+            let local = Arc::new(Here::new(paths.clone(), logs.clone(), backend.clone()));
+            link::listen(logs.clone(), workers.clone(), local.clone(), over.clone());
             let ai = Arc::new(Ai::new(paths.clone(), logs.clone()));
-            Own { logs, workers, ai, asked: Arc::default() }
+            Own { logs, workers, ai, asked: Arc::default(), local }
         });
         let workers = own.as_ref().map(|o| o.workers.clone());
         let app = App { paths, backend, port: a.port, began, own };

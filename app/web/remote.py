@@ -11,7 +11,12 @@ AWAY = {"ok": False, "reason": "The part of the app that runs the accounts is st
 class Remote:
     def __init__(self, rust: front.Front, port: int):
         self.rust, self.port = rust, port
-        rust.back = lambda: self.start_all(rust.down)
+        rust.back = self._again
+
+    def _again(self) -> None:
+        """It stopped by itself and is up again: what it looked after goes on."""
+        self.rust.ask("local")
+        self.start_all(self.rust.down)
 
     def start(self, child_id: str) -> dict:
         return self.rust.ask("start", child=child_id) or AWAY

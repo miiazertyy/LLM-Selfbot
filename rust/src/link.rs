@@ -1,8 +1,9 @@
 //! The pipe between this program and the Python app that started it: a line of JSON for each thing said (app/web/front.py).
 //!
 //! It says  {"log": [source, text, level]}, {"earlier": [lines]}, {"event": [kind, what]}, {"id": 1, "do": "start", "child": "discord_1"}
-//! We say   {"id": 1, "got": ...}, {"chat": [child, what]}, {"down": [children]}
-use crate::{logs::Logs, workers::Workers};
+//! We say   {"id": 1, "got": ...}, {"chat": [child, what]}, {"down": [children]},
+//!          {"local": {"start": ..., "seen": {address: server}}}
+use crate::{local::Here, logs::Logs, workers::Workers};
 use serde_json::{Value, json};
 use std::{io::{BufRead, Write, stdin, stdout}, sync::Arc};
 use tokio::{runtime::Handle, sync::Notify, task::spawn_blocking};
@@ -13,7 +14,7 @@ pub fn say(what: &Value) {
 }
 
 /// Reads until it ends, which is the Python app ending, and then says so.
-pub fn listen(logs: Arc<Logs>, workers: Arc<Workers>, over: Arc<Notify>) {
+pub fn listen(logs: Arc<Logs>, workers: Arc<Workers>, local: Arc<Here>, over: Arc<Notify>) {
     let on = Handle::current();
     std::thread::spawn(move || {
         for line in stdin().lock().lines() {
@@ -24,15 +25,15 @@ pub fn listen(logs: Arc<Logs>, workers: Arc<Workers>, over: Arc<Notify>) {
             else if let Some([kind, what]) = v["event"].as_array().map(Vec::as_slice) { logs.event(kind.as_str().unwrap_or_default(), what) }
             else if v["earlier"].is_array() { logs.earlier(&v["earlier"]) }
             else if v["do"].is_string() {
-                let (logs, workers) = (logs.clone(), workers.clone());
-                on.spawn(async move { let got = answer(&logs, &workers, &v).await; say(&json!({ "id": v["id"], "got": got })) });
+                let (logs, workers, local) = (logs.clone(), workers.clone(), local.clone());
+                on.spawn(async move { let got = answer(&logs, &workers, &local, &v).await; say(&json!({ "id": v["id"], "got": got })) });
             }
         }
         over.notify_one();
     });
 }
 
-async fn answer(logs: &Arc<Logs>, w: &Arc<Workers>, v: &Value) -> Value {
+async fn answer(logs: &Arc<Logs>, w: &Arc<Workers>, local: &Arc<Here>, v: &Value) -> Value {
     let child = v["child"].as_str().unwrap_or_default().to_string();
     match v["do"].as_str().unwrap_or_default() {
         "start" => w.start(child).await,
@@ -45,6 +46,8 @@ async fn answer(logs: &Arc<Logs>, w: &Arc<Workers>, v: &Value) -> Value {
         "status" => w.status(),
         "running" => w.running(),
         "planned" => { let w = w.clone(); spawn_blocking(move || w.planned().into_iter().map(|c| c.id).collect()).await.unwrap_or_default() }
+        // The app is up: the server on this computer started with it, and the models in use looked after.
+        "local" => { local.begin(); Value::Null }
         "last" => logs.last(v["n"].as_i64().unwrap_or(100)).into(),
         _ => Value::Null,
     }

@@ -30,6 +30,9 @@ pub fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// Only its first letter made big.
+pub fn big_first(s: &str) -> String { let mut c = s.chars(); c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect()) }
+
 /// `s.capitalize()`.
 pub fn capitalize(s: &str) -> String {
     let mut c = s.chars();
@@ -47,6 +50,20 @@ pub fn line(v: &Value) -> String {
     let mut out = Vec::new();
     let _ = v.serialize(&mut Serializer::with_formatter(&mut out, Spaced));
     String::from_utf8(out).unwrap_or_default()
+}
+
+/// What the system said, as Python tells it: "[Errno 111] Connection refused".
+pub fn os_error(e: &io::Error) -> String {
+    let (Some(n), text) = (e.raw_os_error(), e.to_string()) else { return e.to_string() };
+    let text = text.rsplit_once(" (os error").map_or(&*text, |(t, _)| t).trim_end().trim_end_matches('.');
+    format!("[{} {n}] {text}", if cfg!(windows) { "WinError" } else { "Errno" })
+}
+
+/// `urllib.parse.quote(s, safe)`.
+pub fn quote(s: &str, safe: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() { if b.is_ascii_alphanumeric() || b"_.-~".contains(&b) || safe.as_bytes().contains(&b) { out.push(b as char) } else { out += &format!("%{b:02X}") } }
+    out
 }
 
 /// `s[:n]`.

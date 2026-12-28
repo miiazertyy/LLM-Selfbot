@@ -1,6 +1,6 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json, providers.json, settings.json and tools.json
+    python scripts/shared_tables.py          write rust/src/families.json, local.json, providers.json, settings.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
 import json
@@ -25,8 +25,8 @@ def one_a_line(value) -> str:
 
 
 def tables() -> dict:
-    from app.utils import appchat, apptools, credentials, groqmodels, personas, providers, socials, stealth, whatsleft
-    from app.voice import speech
+    from app.utils import appchat, apptools, credentials, groqmodels, localai, localfix, personas, providers, socials, stealth, whatsleft
+    from app.voice import onboard, speech
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
     from app.web.routes.env_routes import KEY_FAMILIES
@@ -40,6 +40,9 @@ def tables() -> dict:
                                 "extras": f.get("extras", []), "provider": f["prefix"] in own}
                          for name, f in KEY_FAMILIES.items()},
             "slots": PLATFORMS}),
+        "local.json": one_a_line({"servers": localai.KNOWN_SERVERS, "sizes": list(localfix.QUANTS),
+                                  "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "folder": m["folder"]}
+                                               for k, m in onboard.MODELS.items()]}),
         "providers.json": one_a_line({
             "providers": [{**p, "cost": providers.COST[p["id"]][0], "cost_note": providers.COST[p["id"]][1]} for p in built_in],
             "jobs": {name: {**job, "default": providers.DEFAULTS[name]} for name, job in providers.JOBS.items()},

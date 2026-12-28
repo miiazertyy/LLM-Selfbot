@@ -122,6 +122,8 @@ and the Ask box with its tools. What it doesn't have yet goes on to Python behin
 | The log's last 500 lines | 0.6 ms | 0.2 ms |
 | The Models page, 32 providers | 7.9 ms | 0.6 ms |
 | What each model was used for | 1.4 ms | 0.6 ms |
+| Looking which local servers run | 4.3 ms | 0.8 ms |
+| The state of the local server in use, 12 models | 2.4 ms | 1.3 ms |
 | The Personas page, three of them | 3.1 ms | 0.9 ms |
 | The Ask box finding a setting | 5.4 ms | 2.5 ms |
 | The Ask box changing one | 19 ms | 4.1 ms |
@@ -251,9 +253,9 @@ Providers and their keys, hearing, speaking, pictures, models on this computer. 
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| providers and models | `reqwest` with `rustls`, trusting what the computer trusts: `src/http.rs`. Who there is, their keys and the plan: `src/providers.rs`, `src/own.rs`. The page: `src/models.rs`, `src/usage.rs`, `src/left.rs`. The built-in ones come from the Python app's lists (`src/providers.json`) | `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `utils/usage.py`, `web/routes/models_routes.py` | same answers, and the same questions to the providers (`tests/contract/internet.py` stands in for them), but for this computer's own models |
+| providers and models | `reqwest` with `rustls`, trusting what the computer trusts: `src/http.rs`. Who there is, their keys and the plan: `src/providers.rs`, `src/own.rs`. The page: `src/models.rs`, `src/usage.rs`, `src/left.rs`. The built-in ones come from the Python app's lists (`src/providers.json`) | `utils/providers.py`, `utils/ownproviders.py`, `utils/groqmodels.py`, `utils/whatsleft.py`, `utils/usage.py`, `web/routes/models_routes.py` | same answers, and the same questions to the providers (`tests/contract/internet.py` stands in for them) |
 | replies | the same order of keys, models and fallbacks: `src/ai.rs`. What to remember, languages, summaries: `src/tasks.rs`. A picture on its way to a model: `src/pictures.rs`. Counting: `src/usage.rs` | `utils/ai.py`, `utils/usage.py` | same results, the same questions to the providers and the same counts, in 41 made-up situations (`tests/contract/ai_check.py`): limits, refused keys, a model that is down, thinks too long or has no room. Used by nothing yet: that comes with the accounts. Hearing on a provider with an API of its own is part of speech |
-| local models | the same servers (Ollama, llama.cpp), started only when asked | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | not started |
+| local models | the same servers (Ollama, llama.cpp, LM Studio), found and started only when asked: `src/local/servers.rs`. Downloads: `src/local/pulls.rs`, `src/local/files.rs`. What goes wrong with one and its way out: `src/local/fix.rs`. The search: `src/local/search.rs`. What this computer can hold: `src/local/machine.rs` | `utils/localai.py`, `utils/localfix.py`, `utils/hfsearch.py`, `web/routes/local_routes.py` | same answers, the same programs started and the same questions to them, with made-up servers (`tests/contract/nearby.py`, `tests/contract/programs.py`); not tried with real ones yet. The pages still in Python hear from Rust which server is where |
 | speech | `sherpa-onnx` 1.13.8, already in Call Bot: no Python engine to download any more | `utils/tts.py`, `utils/tts_trigger.py`, `voice/speech.py`, `voice/speak.py`, `voice/onboard.py`, `voice/voices.py`, `voice/vad.py`, `voice/audio.py` | not started |
 | pictures | `image`; `ffmpeg` stays a program fetched when a video needs it | `utils/pictures.py`, `utils/looks.py`, `utils/picdupes.py`, `utils/imageimport.py`, `utils/videos.py`, `utils/videowatch.py`, `web/routes/media_routes.py` | not started |
 

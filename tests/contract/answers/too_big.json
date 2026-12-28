@@ -1,0 +1,1182 @@
+[
+ {
+  "ask": "GET /api/local/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "settings": {
+    "enabled": false,
+    "base_url": "http://127.0.0.1:11434/v1",
+    "model": "",
+    "api_key": "local",
+    "vision": false,
+    "vision_model": "",
+    "stt_model": "",
+    "tts_model": "",
+    "tts_voice": "",
+    "autostart": true,
+    "context_length": 16384
+   },
+   "reachable": true,
+   "locked": false,
+   "server": "ollama",
+   "server_name": "Ollama",
+   "can_start": true,
+   "start_word": "Start",
+   "starting": false,
+   "restarting": false,
+   "error": "",
+   "models": [
+    "hf.co/made/Draft-14B-GGUF:latest",
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M",
+    "llama3.1:8b",
+    "vision-part:latest",
+    "voice-of:latest"
+   ],
+   "pages": {
+    "hf.co/made/Draft-14B-GGUF:latest": {
+     "url": "https://huggingface.co/made/Draft-14B-GGUF",
+     "site": "Hugging Face"
+    },
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M": {
+     "url": "https://huggingface.co/made/Huge-27B-Wild-GGUF",
+     "site": "Hugging Face"
+    },
+    "llama3.1:8b": {
+     "url": "https://ollama.com/library/llama3.1",
+     "site": "Ollama"
+    },
+    "vision-part:latest": {
+     "url": "https://ollama.com/library/vision-part",
+     "site": "Ollama"
+    },
+    "voice-of:latest": {
+     "url": "https://ollama.com/library/voice-of",
+     "site": "Ollama"
+    }
+   },
+   "sizes": {
+    "llama3.1:8b": 5368709120,
+    "voice-of:latest": 400,
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M": 17179869184,
+    "hf.co/made/Draft-14B-GGUF:latest": 600000000,
+    "vision-part:latest": 9
+   },
+   "details": {
+    "llama3.1:8b": {
+     "size": 5368709120,
+     "params": "8.0B",
+     "quant": "Q4_K_M",
+     "family": "llama"
+    },
+    "voice-of:latest": {
+     "size": 400,
+     "params": "",
+     "quant": "",
+     "family": "omnivoice-lm"
+    },
+    "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M": {
+     "size": 17179869184,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "hf.co/made/Draft-14B-GGUF:latest": {
+     "size": 600000000,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "vision-part:latest": {
+     "size": 9,
+     "params": "",
+     "quant": "",
+     "family": ""
+    }
+   },
+   "loaded": {
+    "llama3.1:8b": 5368709120,
+    "x": 7
+   },
+   "can_pull": true,
+   "pull_kind": "ollama",
+   "model_missing": false,
+   "pull": {
+    "active": false,
+    "model": "",
+    "status": "",
+    "percent": 0,
+    "done": 0,
+    "total": 0,
+    "error": "",
+    "finished_at": "*",
+    "cancel": false,
+    "last": null,
+    "queue": []
+   },
+   "fix": {
+    "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M",
+    "state": "stuck",
+    "why": "it is too big for this computer: it needs about 19.1 GB of memory and this computer can give a model about 8.0 GB, so it runs from the disk and a reply takes minutes",
+    "to": "",
+    "at": "*",
+    "alt": {
+     "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+     "repo": "made/Huge-9B-Wild-GGUF",
+     "tag": "Q4_K_M",
+     "size": 3319,
+     "label": "Huge-9B-Wild-GGUF",
+     "by": ""
+    }
+   }
+  }
+ },
+ {
+  "ask": "POST /api/local/fix/use-alt",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/local/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "settings": {
+    "enabled": false,
+    "base_url": "http://127.0.0.1:11434/v1",
+    "model": "",
+    "api_key": "local",
+    "vision": false,
+    "vision_model": "",
+    "stt_model": "",
+    "tts_model": "",
+    "tts_voice": "",
+    "autostart": true,
+    "context_length": 16384
+   },
+   "reachable": true,
+   "locked": false,
+   "server": "ollama",
+   "server_name": "Ollama",
+   "can_start": true,
+   "start_word": "Start",
+   "starting": false,
+   "restarting": false,
+   "error": "",
+   "models": [
+    "hf.co/made/Draft-14B-GGUF:latest",
+    "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+    "llama3.1:8b",
+    "vision-part:latest",
+    "voice-of:latest"
+   ],
+   "pages": {
+    "hf.co/made/Draft-14B-GGUF:latest": {
+     "url": "https://huggingface.co/made/Draft-14B-GGUF",
+     "site": "Hugging Face"
+    },
+    "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M": {
+     "url": "https://huggingface.co/made/Huge-9B-Wild-GGUF",
+     "site": "Hugging Face"
+    },
+    "llama3.1:8b": {
+     "url": "https://ollama.com/library/llama3.1",
+     "site": "Ollama"
+    },
+    "vision-part:latest": {
+     "url": "https://ollama.com/library/vision-part",
+     "site": "Ollama"
+    },
+    "voice-of:latest": {
+     "url": "https://ollama.com/library/voice-of",
+     "site": "Ollama"
+    }
+   },
+   "sizes": {
+    "llama3.1:8b": 5368709120,
+    "voice-of:latest": 400,
+    "hf.co/made/Draft-14B-GGUF:latest": 600000000,
+    "vision-part:latest": 9,
+    "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M": 1000
+   },
+   "details": {
+    "llama3.1:8b": {
+     "size": 5368709120,
+     "params": "8.0B",
+     "quant": "Q4_K_M",
+     "family": "llama"
+    },
+    "voice-of:latest": {
+     "size": 400,
+     "params": "",
+     "quant": "",
+     "family": "omnivoice-lm"
+    },
+    "hf.co/made/Draft-14B-GGUF:latest": {
+     "size": 600000000,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "vision-part:latest": {
+     "size": 9,
+     "params": "",
+     "quant": "",
+     "family": ""
+    },
+    "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M": {
+     "size": 1000,
+     "params": "",
+     "quant": "",
+     "family": ""
+    }
+   },
+   "loaded": {
+    "llama3.1:8b": 5368709120,
+    "x": 7
+   },
+   "can_pull": true,
+   "pull_kind": "ollama",
+   "model_missing": false,
+   "pull": {
+    "active": false,
+    "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+    "status": "ready",
+    "percent": 100,
+    "done": 0,
+    "total": 0,
+    "error": "",
+    "finished_at": "*",
+    "cancel": false,
+    "last": {
+     "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+     "asked": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+     "error": "",
+     "cancelled": false,
+     "at": "*"
+    },
+    "queue": []
+   },
+   "fix": {
+    "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M",
+    "state": "fixed",
+    "why": "",
+    "to": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+    "at": "*",
+    "alt": null
+   }
+  }
+ },
+ {
+  "ask": "POST /api/local/fix/use-alt",
+  "send": {},
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "There is nothing to switch to."
+  }
+ },
+ {
+  "ask": "POST /api/providers/local/try",
+  "send": {
+   "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "error": "Not enough memory to load it on this computer. A smaller model, or closing other apps, would fit.",
+   "detail": "llama runner process has terminated: error loading model: unable to allocate",
+   "status": 500
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/config.yaml": {
+    "bot": {
+     "owner_id": 123456789012345678,
+     "prefix": "/",
+     "trigger": "John, Jon",
+     "default_language": "en",
+     "groq_models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+     ],
+     "groq_small_model": "openai/gpt-oss-20b",
+     "groq_image_model": "qwen/qwen3.8-27b",
+     "groq_whisper_model": "whisper-large-v3-turbo",
+     "groq_tts_model": "canopylabs/orpheus-v1-english",
+     "providers": [],
+     "local": {
+      "enabled": false,
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "",
+      "api_key": "local",
+      "vision": false,
+      "vision_model": "",
+      "stt_model": "",
+      "tts_model": "",
+      "tts_voice": ""
+     },
+     "memory_summary": {
+      "enabled": true,
+      "messages": 20,
+      "length": "medium",
+      "language": "auto",
+      "include_my_messages": true,
+      "refresh_minutes": 30
+     },
+     "tts": {
+      "enabled": false,
+      "voice": "diana",
+      "tones": [
+       "[casual]",
+       "[warm]"
+      ]
+     },
+     "calls": {
+      "enabled": false,
+      "engine": "realtime",
+      "realtime_provider": "gemini",
+      "realtime_model": "",
+      "realtime_voice": "Kore",
+      "speaker": "same",
+      "voice": "",
+      "hear": "",
+      "think": "",
+      "speak": "",
+      "answer": "known",
+      "max_minutes": 10,
+      "ring_seconds": [
+       2,
+       7
+      ],
+      "quiet_hours": "",
+      "per_day": 10,
+      "remember": true,
+      "you_can_dial": true,
+      "vc": false,
+      "reply_ring": true,
+      "through_app": []
+     },
+     "pictures": {
+      "enabled": true,
+      "video_max_mb": 10,
+      "auto_look": {
+       "mode": "off",
+       "look": "warm",
+       "looks": [],
+       "strength": 0.7,
+       "vary": 0.1
+      },
+      "touches": {
+       "accounts": [],
+       "chance": 0.5,
+       "kinds": [
+        "caption",
+        "big_text",
+        "time",
+        "day",
+        "emoji",
+        "look"
+       ]
+      }
+     },
+     "videos": {
+      "enabled": true,
+      "listen": true,
+      "max_seconds": 180
+     },
+     "web": {
+      "enabled": true,
+      "links": true,
+      "free_time": true,
+      "sessions_per_day": 3,
+      "search_with": "auto",
+      "share_links": true,
+      "per_hour": 12
+     },
+     "allow_dm": true,
+     "allow_gc": true,
+     "allow_server": true,
+     "realistic_typing": true,
+     "batch_messages": true,
+     "batch_wait_times": [
+      {
+       "time": 20,
+       "weight": 30
+      },
+      {
+       "time": 40,
+       "weight": 35
+      },
+      {
+       "time": 90,
+       "weight": 22
+      },
+      {
+       "time": 600,
+       "weight": 10
+      },
+      {
+       "time": 1600,
+       "weight": 3
+      }
+     ],
+     "server_batch_wait_times": [
+      {
+       "time": 8,
+       "weight": 40
+      },
+      {
+       "time": 20,
+       "weight": 35
+      },
+      {
+       "time": 45,
+       "weight": 18
+      },
+      {
+       "time": 120,
+       "weight": 7
+      }
+     ],
+     "ignore_chance": 0.08,
+     "typo_chance": 0.03,
+     "edit_after_send_chance": 0.015,
+     "priority_prefix": "=",
+     "hold_conversation": true,
+     "anti_age_ban": false,
+     "disable_mentions": false,
+     "read_bios": true,
+     "trigger_bypasses_ignore": true,
+     "mention_bypasses_ignore": true,
+     "reply_ping": true,
+     "mood": {
+      "enabled": false,
+      "shift_interval_min": 1800,
+      "shift_interval_max": 3600,
+      "moods": {
+       "chill": "Be relaxed and unbothered. Keep replies easy-going, don't overthink.",
+       "playful": "Be playful and energetic. Tease more, be funnier than usual.",
+       "busy": "You're distracted. Keep replies short, slightly impatient.",
+       "tired": "You're tired. Low energy, shorter replies, less enthusiasm.",
+       "annoyed": "You're mildly annoyed. Be blunt and less patient, but not rude.",
+       "flirty": "Be flirty and a bit more suggestive than usual."
+      }
+     },
+     "client_profile": "desktop",
+     "timezone": "Europe/Paris",
+     "locale": "en-US",
+     "desktop": {
+      "build_source": "auto",
+      "build_number": 407894
+     },
+     "status": {
+      "enabled": true,
+      "change_interval_min": 1800,
+      "change_interval_max": 10800,
+      "statuses": [
+       "online",
+       "idle",
+       "dnd"
+      ]
+     },
+     "max_reply_tokens": 320,
+     "cache": {
+      "max_messages": 200
+     },
+     "night_invisible": {
+      "enabled": true,
+      "hours": "2-8",
+      "timezone": "Europe/Paris",
+      "status": "invisible"
+     },
+     "conservative": {
+      "enabled": false,
+      "until": "",
+      "reply_scale": 0.4,
+      "wait_scale": 1.5
+     },
+     "message_style": {
+      "mode": "balanced"
+     },
+     "reactions": {
+      "enabled": true,
+      "chance": 0.3,
+      "react_only_max_ratio": 0.1,
+      "emojis": [
+       "😂",
+       "🤣",
+       "😭",
+       "💀",
+       "😅",
+       "😆",
+       "😊",
+       "🥹",
+       "😍",
+       "😳",
+       "🤔",
+       "👍",
+       "❤️",
+       "🔥",
+       "🙏",
+       "😎",
+       "🥲",
+       "😢",
+       "😤",
+       "🫡",
+       "🙂",
+       "🫠",
+       "🤝",
+       "👀",
+       "🙄",
+       "😴",
+       "🤷",
+       "🫶",
+       "😐",
+       "🥰"
+      ]
+     },
+     "profile_cache": {
+      "enabled": true
+     },
+     "late_reply": {
+      "enabled": true,
+      "threshold": 300,
+      "style": "casual and offhand, the way someone who was just busy would put it, never formal and never an apology paragraph",
+      "openers": {
+       "en": [
+        "sorry was watching tiktok lol ",
+        "omg sorry just saw this ",
+        "sorry was busy haha ",
+        "oh sorry didn't see this ",
+        "lol sorry took a while ",
+        "sorry was distracted ",
+        "oh wait i just saw this lol "
+       ],
+       "fr": [
+        "déso je viens de voir lol ",
+        "pardon j'étais occupée haha ",
+        "mdrr déso je t'avais pas vu ",
+        "oh pardon je regardais tiktok ",
+        "déso j'ai mis du temps "
+       ]
+      }
+     },
+     "sampling": {
+      "temperature": null,
+      "top_p": null,
+      "frequency_penalty": null,
+      "presence_penalty": null
+     },
+     "refusal": {
+      "enabled": true,
+      "fallbacks": [
+       "wtf",
+       "??"
+      ],
+      "extra_phrases": [],
+      "replace_phrases": false
+     },
+     "stale_reply": {
+      "enabled": true,
+      "max_messages": 10,
+      "min_age": 120
+     },
+     "friend_requests": {
+      "enabled": true,
+      "accept_delay_min": 120,
+      "accept_delay_max": 600
+     },
+     "nudge": {
+      "enabled": false,
+      "threshold_days": 2,
+      "check_interval_hours": 6,
+      "send_during_hours": [
+       10,
+       22
+      ]
+     },
+     "models": {
+      "replies": [
+       {
+        "provider": "local",
+        "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M"
+       }
+      ]
+     }
+    },
+    "notifications": {
+     "error_webhook": "",
+     "ratelimit_notifications": true,
+     "telegram_error_notifications": true,
+     "telegram_crash_alerts": true,
+     "telegram_quiet": false
+    },
+    "services": {
+     "discord": {
+      "enabled": true
+     },
+     "snapchat": {
+      "enabled": true
+     },
+     "tiktok": {
+      "enabled": true
+     },
+     "instagram": {
+      "enabled": true
+     },
+     "x": {
+      "enabled": true
+     },
+     "reddit": {
+      "enabled": true
+     },
+     "whatsapp": {
+      "enabled": true
+     },
+     "minecraft": {
+      "enabled": true
+     },
+     "imessage": {
+      "enabled": true
+     },
+     "telegram": {
+      "enabled": true
+     },
+     "telegram_accounts": {
+      "enabled": true
+     },
+     "webui": {
+      "enabled": true,
+      "port": 8787,
+      "bind": "127.0.0.1"
+     }
+    },
+    "discord": {
+     "enabled": true,
+     "gifts": {
+      "mode": "notify",
+      "only_friends": false
+     }
+    },
+    "snapchat": {
+     "enabled": true,
+     "pictures": {
+      "as_chat_picture": false
+     },
+     "poll_interval_ms": 8000,
+     "response_timeout_ms": 60000,
+     "max_recipients": 20,
+     "headless": false,
+     "min_send_gap_ms": 12000,
+     "max_send_gap_ms": 40000,
+     "max_sends_per_hour": 30,
+     "quiet_hours": "",
+     "auto_add_friends": false,
+     "verify_wait_ms": 0,
+     "reload_interval_ms": 2700000
+    },
+    "tiktok": {
+     "enabled": true,
+     "headless": false,
+     "poll_interval_ms": 10000,
+     "max_recipients": 15,
+     "response_timeout_ms": 90000,
+     "min_send_gap_ms": 15000,
+     "max_send_gap_ms": 45000,
+     "max_sends_per_hour": 20,
+     "quiet_hours": "",
+     "accept_message_requests": false,
+     "follow_back": false,
+     "night_activity_status": false,
+     "reload_interval_ms": 2700000,
+     "comments": {
+      "enabled": false,
+      "per_hour": 10,
+      "videos": 3
+     },
+     "live": {
+      "enabled": false,
+      "chat": true,
+      "voice": true,
+      "per_minute": 4,
+      "reply_delay": 2,
+      "answer_comments": true,
+      "answer_mode": "all",
+      "thank_gifts": true,
+      "gift_min_coins": 1,
+      "welcome_follows": true,
+      "greet_joins": false,
+      "thank_shares": true,
+      "thank_likes": false,
+      "viewer_cooldown": 30,
+      "max_per_viewer": 10,
+      "skip_emoji_only": true,
+      "blocked_words": [],
+      "ignore_viewers": [],
+      "tone": "persona",
+      "topic": "",
+      "language": "viewer",
+      "max_words": 15,
+      "use_names": true,
+      "emoji": true,
+      "read_comment": false,
+      "fill_silence": false,
+      "silence_seconds": 60,
+      "overlay_seconds": 8,
+      "overlay_position": "bottom",
+      "overlay_comment": true,
+      "overlay_size": "medium",
+      "overlay_theme": "dark"
+     },
+     "watch": {
+      "enabled": true,
+      "their_posts": true
+     },
+     "engage": {
+      "like_sent": false,
+      "like_theirs": false,
+      "comment_sent": false,
+      "comment_theirs": false,
+      "mentions": false,
+      "likes_per_day": 30,
+      "comments_per_day": 5
+     },
+     "visits": {
+      "enabled": false,
+      "chats": true,
+      "shared": true,
+      "following": false,
+      "stay_minutes": 10,
+      "lines_per_5min": 3,
+      "per_day": 4,
+      "follow_host": false
+     },
+     "foryou": {
+      "enabled": false,
+      "sessions_per_day": 3,
+      "minutes": 5,
+      "like_percent": 15
+     },
+     "share": {
+      "enabled": false
+     },
+     "posting": {
+      "enabled": true,
+      "per_day": 3,
+      "privacy": "everyone"
+     }
+    },
+    "instagram": {
+     "enabled": true,
+     "headless": false,
+     "poll_interval_ms": 12000,
+     "max_recipients": 10,
+     "response_timeout_ms": 90000,
+     "min_send_gap_ms": 20000,
+     "max_send_gap_ms": 60000,
+     "max_sends_per_hour": 20,
+     "quiet_hours": "",
+     "accept_message_requests": false,
+     "follow_back": false,
+     "accept_follow_requests": false,
+     "night_activity_status": false,
+     "reload_interval_ms": 2700000,
+     "watch": {
+      "enabled": true,
+      "their_posts": true,
+      "voice_notes": false
+     },
+     "stories": {
+      "watch": true,
+      "reply": false,
+      "replies_per_day": 3,
+      "post": false,
+      "post_per_day": 2
+     },
+     "reels": {
+      "enabled": false,
+      "sessions_per_day": 3,
+      "minutes": 5,
+      "like_percent": 10
+     },
+     "engage": {
+      "like_sent": false,
+      "like_theirs": false,
+      "comment_sent": false,
+      "comment_theirs": false,
+      "likes_per_day": 20,
+      "comments_per_day": 3
+     },
+     "comments": {
+      "enabled": false,
+      "per_hour": 8,
+      "posts": 3
+     },
+     "notes": {
+      "enabled": false,
+      "every_hours": 12
+     },
+     "share": {
+      "enabled": false
+     },
+     "posting": {
+      "enabled": true,
+      "per_day": 3
+     }
+    },
+    "x": {
+     "enabled": true,
+     "headless": false,
+     "poll_interval_ms": 20000,
+     "max_recipients": 8,
+     "response_timeout_ms": 90000,
+     "min_send_gap_ms": 30000,
+     "max_send_gap_ms": 90000,
+     "max_sends_per_hour": 12,
+     "quiet_hours": "",
+     "accept_message_requests": false,
+     "reload_interval_ms": 2700000,
+     "mentions": {
+      "enabled": false,
+      "replies": true,
+      "own_posts": true,
+      "own_posts_watched": 3,
+      "per_hour": 3,
+      "per_pass": 3,
+      "scrolls": 3,
+      "skip_strangers": true
+     },
+     "engage": {
+      "like_sent": false,
+      "repost_sent": false,
+      "like_theirs": false,
+      "repost_theirs": false,
+      "follow_back": false,
+      "likes_per_day": 10,
+      "reposts_per_day": 2,
+      "follows_per_day": 3,
+      "replies_per_day": 10
+     },
+     "posting": {
+      "enabled": false,
+      "per_day": 2,
+      "min_gap_minutes": 180,
+      "max_chars": 270,
+      "thread_max": 1,
+      "with_image": false,
+      "from": {
+       "saw_online": true,
+       "on_its_mind": true
+      }
+     },
+     "watch": {
+      "enabled": true,
+      "their_posts": true,
+      "threads": true
+     }
+    },
+    "reddit": {
+     "enabled": false,
+     "headless": false,
+     "poll_interval_ms": 25000,
+     "max_recipients": 8,
+     "response_timeout_ms": 90000,
+     "reload_interval_ms": 2700000,
+     "min_send_gap_ms": 30000,
+     "max_send_gap_ms": 90000,
+     "max_sends_per_hour": 12,
+     "quiet_hours": "",
+     "accept_chat_invites": false,
+     "subreddits": "",
+     "check_shadowban": true,
+     "inbox": {
+      "enabled": true,
+      "replies": true,
+      "mentions": true,
+      "per_hour": 3,
+      "per_pass": 3,
+      "scrolls": 3,
+      "skip_strangers": true
+     },
+     "comments": {
+      "enabled": false,
+      "per_day": 6,
+      "max_chars": 1200,
+      "fresh_only": true,
+      "min_score": 5,
+      "skip_locked": true
+     },
+     "posting": {
+      "enabled": false,
+      "where": "profile",
+      "per_day": 1,
+      "min_gap_minutes": 240,
+      "max_chars": 1500,
+      "with_image": false,
+      "flair": true,
+      "from": {
+       "saw_online": true,
+       "on_its_mind": true
+      }
+     },
+     "engage": {
+      "upvote_sent": false,
+      "upvote_theirs": false,
+      "save": false,
+      "join_subs": false,
+      "follow_users": false,
+      "upvotes_per_day": 15,
+      "joins_per_day": 2,
+      "follows_per_day": 3,
+      "replies_per_day": 10
+     },
+     "watch": {
+      "enabled": true,
+      "their_posts": true,
+      "threads": true,
+      "links": true
+     }
+    },
+    "whatsapp": {
+     "enabled": true,
+     "poll_interval_ms": 20000,
+     "response_timeout_ms": 120000,
+     "burst_ms": 4000,
+     "accept_unknown": false,
+     "min_send_gap_ms": 4000,
+     "max_send_gap_ms": 20000,
+     "max_sends_per_hour": 60,
+     "quiet_hours": "",
+     "presence": {
+      "online": false,
+      "typing": true,
+      "read_receipts": false
+     },
+     "groups": {
+      "enabled": true,
+      "only_when_named": true,
+      "max_per_pass": 4,
+      "leave_on_request": false
+     },
+     "status": {
+      "watch": true,
+      "post": false,
+      "per_day": 1
+     },
+     "calls": {
+      "decline": true,
+      "say_why": true,
+      "text": ""
+     },
+     "media": {
+      "voice_notes": true,
+      "pictures": true
+     },
+     "watch": {
+      "enabled": true,
+      "their_status": true
+     }
+    },
+    "minecraft": {
+     "enabled": true,
+     "host": "localhost",
+     "port": 25565,
+     "version": "auto",
+     "auth": "offline",
+     "only_chat_with": [],
+     "greet": true,
+     "max_brain_calls_per_hour": 120,
+     "brain_timeout_s": 45,
+     "persona": "brief",
+     "remember_world": true,
+     "modes": {
+      "self_defense": true,
+      "hunting": true,
+      "item_collecting": true,
+      "torch_placing": true,
+      "cowardice": false
+     },
+     "max_messages": 15,
+     "cooldown_ms": 2000,
+     "join_when_asked": true,
+     "never_join": [],
+     "translate_versions": "auto",
+     "auto_login": true,
+     "view_distance": 6,
+     "show_window": false
+    },
+    "imessage": {
+     "enabled": true,
+     "min_send_gap_ms": 4000,
+     "max_send_gap_ms": 20000,
+     "max_sends_per_hour": 60,
+     "quiet_hours": "",
+     "burst_ms": 4000,
+     "poll_interval_ms": 15000,
+     "response_timeout_ms": 120000,
+     "read_receipts": true,
+     "typing_indicator": true,
+     "tapbacks": true,
+     "thread_replies": "late",
+     "effects": true,
+     "fix_typos": true,
+     "groups": true,
+     "answer_sms": true,
+     "voice_notes": true,
+     "facetime_text": true,
+     "send_method": "auto",
+     "dry_run": false
+    },
+    "telegram": {
+     "enabled": true,
+     "min_send_gap_ms": 8000,
+     "max_send_gap_ms": 30000,
+     "max_sends_per_hour": 30,
+     "burst_ms": 4000,
+     "quiet_hours": "",
+     "read_receipts": true,
+     "typing_indicator": true,
+     "reactions": true,
+     "voice_notes": true,
+     "fix_typos": true,
+     "keep_media": true,
+     "groups": false,
+     "channels": false,
+     "answer_first": false,
+     "call_text": true,
+     "night_offline": true,
+     "stories": false,
+     "gifts": "notify",
+     "dry_run": false
+    },
+    "mine": {
+     "on_off": "on",
+     "really": true,
+     "octal": "0o17",
+     "old_octal": 15,
+     "time": 90,
+     "day": "2026-12-27",
+     "text": "two\nlines\n",
+     "table": {
+      "enabled": true,
+      "some_thing": [
+       1,
+       2.5,
+       null,
+       {
+        "a": "b"
+       }
+      ]
+     },
+     "empty": null
+    }
+   }
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "DELETE 127.0.0.1:11434/api/delete",
+    "who": {
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M",
+     "name": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/api/ps",
+    "who": {}
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/api/tags",
+    "who": {}
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/v1/models",
+    "who": {}
+   },
+   {
+    "ask": "GET huggingface.co/api/models/made/Huge-9B-Wild-GGUF?blobs=true",
+    "who": {}
+   },
+   {
+    "ask": "GET huggingface.co/api/models/other/Huge-27B-Wild-GGUF?blobs=true",
+    "who": {}
+   },
+   {
+    "ask": "GET huggingface.co/api/models?author=made&limit=200",
+    "who": {}
+   },
+   {
+    "ask": "GET huggingface.co/api/models?search=Huge-27B-Wild&filter=gguf&limit=50",
+    "who": {}
+   },
+   {
+    "ask": "GET huggingface.co/v2/made/Huge-9B-Wild-GGUF/manifests/Q4_K_M",
+    "who": {}
+   },
+   {
+    "ask": "POST 127.0.0.1:11434/api/pull",
+    "who": {
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M",
+     "stream": true
+    }
+   },
+   {
+    "ask": "POST 127.0.0.1:11434/api/show",
+    "who": {
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"
+    }
+   },
+   {
+    "ask": "POST 127.0.0.1:11434/api/show",
+    "who": {
+     "content-type": "application/json"
+    },
+    "sent": {
+     "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M"
+    }
+   },
+   {
+    "ask": "POST 127.0.0.1:11434/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer local",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 320,
+     "messages": [
+      {
+       "role": "user",
+       "content": "Reply with just the word: ok"
+      }
+     ],
+     "model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M"
+    }
+   }
+  ]
+ }
+]
