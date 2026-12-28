@@ -19,7 +19,9 @@ fn named(name: &str) -> Option<&'static str> {
         let mid = (from + to) / 2;
         let at = NAMES.as_bytes()[..mid].iter().rposition(|c| *c == b'\n').map_or(0, |i| i + 1);
         let end = at + NAMES.as_bytes()[at..].iter().position(|c| *c == b'\n')?;
-        let (key, what) = NAMES.get(at..end)?.split_once('\t')?;
+        // Git on Windows ends its lines with two characters.
+        let line = NAMES.get(at..end)?;
+        let (key, what) = line.strip_suffix('\r').unwrap_or(line).split_once('\t')?;
         match key.cmp(name) { std::cmp::Ordering::Equal => return Some(what), std::cmp::Ordering::Less => from = end + 1, _ => to = at }
     }
     None
