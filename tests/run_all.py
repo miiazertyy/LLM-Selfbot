@@ -42,9 +42,20 @@ for path in sorted(HERE.glob("test_*.py")):
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     out = proc.stdout + proc.stderr
+    fails, under = [], 0
     for line in out.splitlines():
-        if line.startswith(("  PASS", "  FAIL", "==")) or "passed," in line:
-            print(line)
+        if line.startswith("  FAIL"):
+            fails.append(line.strip())
+            under = 40
+        # What is set further in below one that failed says what was wrong with it.
+        elif under and line.startswith("    "):
+            fails[-1] += "\n" + line
+            under -= 1
+        else:
+            under = 0
+            if not line.startswith(("  PASS", "==")) and "passed," not in line:
+                continue
+        print(line)
     # The LAST one: a module that runs a Node test first prints that test's
     # count before its own, and taking the first counted the sub-test instead
     # of the module, so the grand total came out lower than the real one.
@@ -58,7 +69,6 @@ for path in sorted(HERE.glob("test_*.py")):
         if not summary:
             print(out[-2000:])
         # What failed, in its own words: the FAIL lines, or how it ended when it stopped before saying.
-        fails = [line.strip() for line in out.splitlines() if line.startswith("  FAIL")]
         annotate(path.name, "\n".join(fails[:8]) if fails else out[-1200:])
 
 print(f"\n{'=' * 60}")
