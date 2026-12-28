@@ -13,6 +13,7 @@ Two properties matter beyond "it works":
     has to land as an ordinary IMG_n.png inside the pictures folder.
 """
 import io
+import os
 import shutil
 import sys
 import tempfile
@@ -91,6 +92,25 @@ print("\n== absurd sizes are brought down ==")
 blob, ext, note = convert(img("PNG", size=(9000, 200)), "huge.png")
 check("an oversized picture is scaled", max(Image.open(io.BytesIO(blob)).size) <= 4096, note)
 
+# A phone's photo has a second picture in its file. It is a photo all the same, and came out as a GIF of the two.
+two = img("MPO", save_all=True, append_images=[Image.new("RGB", (80, 60))])
+blob, ext, _ = convert(two, "IMG_0002.JPG")
+check("a photo with a second picture in it stays as it is", blob == two and ext == ".jpg", ext)
+blob, ext, _ = convert(img("TIFF", save_all=True, append_images=[Image.new("RGB", (80, 60))]), "scan.tif")
+check("the pages of a scan are not a moving picture", ext == ".png", ext)
+
+# A phone's photo lies on its side, with a note saying which way is up: it has to come out upright.
+side = Image.new("RGB", (5000, 2500), (200, 0, 0))
+side.paste((0, 0, 200), (0, 0, 2500, 2500))
+turned = Image.Exif()
+turned[0x112] = 6
+out = io.BytesIO()
+side.save(out, "JPEG", exif=turned)
+blob, ext, note = convert(out.getvalue(), "IMG_0001.JPG")
+up = Image.open(io.BytesIO(blob))
+check("a big photo lying on its side comes out upright",
+      up.size == (2048, 4096) and up.convert("RGB").getpixel((1000, 100))[2] > 150, f"{up.size} {note}")
+
 print("\n== junk is refused with a reason ==")
 try:
     convert(b"just some text, definitely not a picture", "notes.txt")
@@ -151,6 +171,15 @@ check("names are numbered without gaps",
 
 print("\n== the listing sees them all ==")
 check("every imported file is listed", len(media._files()) == 5, str(media._files()))
+for name in ("b.png", "a.png", "Z.png"):
+    (SANDBOX / "config" / "pictures" / name).write_bytes(b"x")
+handed = os.listdir
+try:
+    for backwards in (False, True):
+        media.os.listdir = lambda folder: sorted(handed(folder), reverse=backwards)
+        check("in one order, whatever order the disk has them in", media._files()[5:] == ["Z.png", "a.png", "b.png"], str(media._files()))
+finally:
+    media.os.listdir = handed
 
 print(f"\n{len(PASS)} passed, {len(FAIL)} failed")
 shutil.rmtree(SANDBOX, ignore_errors=True)

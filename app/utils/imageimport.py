@@ -48,7 +48,7 @@ def is_zip(data: bytes, filename: str = "") -> bool:
 def convert(data: bytes, filename: str = "") -> tuple[bytes, str, str]:
     """Normalise one image. Returns (bytes, extension, note). The note is empty unless something was changed that is worth telling the user about. Raises ValueError when the bytes are not an image at all."""
     _ensure_openers()
-    from PIL import Image, ImageSequence     # noqa: F401  (Pillow is a hard dependency)
+    from PIL import Image, ImageOps     # (Pillow is a hard dependency)
 
     try:
         img = Image.open(io.BytesIO(data))
@@ -58,12 +58,13 @@ def convert(data: bytes, filename: str = "") -> tuple[bytes, str, str]:
 
     ext = os.path.splitext(filename or "")[1].lower()
     fmt = (img.format or "").upper()
-    animated = getattr(img, "n_frames", 1) > 1
+    # Only these move. A phone's photo has a second picture in its file (how bright each part is), a scan its pages, and a Photoshop file its layers.
+    animated = fmt in ("GIF", "WEBP", "PNG", "AVIF") and getattr(img, "n_frames", 1) > 1
     oversized = max(img.size) > MAX_EDGE
     too_big = len(data) > TARGET_MAX_BYTES
 
     # Already sendable, sane size: keep the original bytes exactly as they are.
-    canonical_fmt = {"PNG": ".png", "JPEG": ".jpg", "GIF": ".gif", "WEBP": ".webp"}.get(fmt)
+    canonical_fmt = {"PNG": ".png", "JPEG": ".jpg", "MPO": ".jpg", "GIF": ".gif", "WEBP": ".webp"}.get(fmt)
     if canonical_fmt and not too_big and not oversized:
         # Trust the format, not the name: a .png that is really a JPEG gets the extension it has actually earned.
         return data, canonical_fmt, "" if ext == canonical_fmt else f"saved as {canonical_fmt}"
@@ -79,6 +80,8 @@ def convert(data: bytes, filename: str = "") -> tuple[bytes, str, str]:
         except Exception:
             img.seek(0)      # fall through and save the first frame as a still
 
+    # A phone keeps a photo lying on its side with a note of which way is up. The note goes when it is written again, so it is turned now.
+    img = ImageOps.exif_transpose(img)
     if oversized:
         img.thumbnail((MAX_EDGE, MAX_EDGE))
 

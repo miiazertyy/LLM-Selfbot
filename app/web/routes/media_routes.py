@@ -63,11 +63,12 @@ def _files():
     folder = _dir()
     if not folder.exists():
         return []
+    # By number, and those without one after them by name: a disk hands them out in an order of its own.
     return sorted(
         [f for f in os.listdir(folder) if os.path.splitext(f)[1].lower() in _EXTS],
-        key=lambda f: int(os.path.splitext(f)[0][4:])
+        key=lambda f: (int(os.path.splitext(f)[0][4:])
         if os.path.splitext(f)[0].startswith("IMG_") and os.path.splitext(f)[0][4:].isdigit()
-        else 99999,
+        else 99999, f),
     )
 
 
