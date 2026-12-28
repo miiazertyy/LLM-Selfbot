@@ -189,7 +189,7 @@ whatsleft.providers.keys_for = lambda pid: keyring.get(pid, [])
 whatsleft.providers._env_value = lambda name: {"GROQ_API_KEY_1": "g1", "GROQ_API_KEY_2": "g2", "GROQ_API_KEY_3": "g3"}.get(name, "")
 config = {"bot": {"groq_models": ["qwen/qwen3.8-27b"], "models": {"replies": [{"provider": "groq", "model": "qwen/qwen3.8-27b"}, {"provider": "cerebras", "model": "gpt-oss-120b"}]}}}
 GROQ_HEADERS = {"x-ratelimit-limit-requests": "1000", "x-ratelimit-remaining-requests": "990", "x-ratelimit-limit-tokens": "8000",
-                "x-ratelimit-remaining-tokens": "7900", "x-ratelimit-reset-requests": "1m26.4s", "x-ratelimit-reset-tokens": "547ms"}
+                "x-ratelimit-remaining-tokens": "7900", "x-ratelimit-reset-requests": "1m26.4s", "x-ratelimit-reset-tokens": "58.7s"}
 answers = lambda url, data, headers: Answer(headers=GROQ_HEADERS)
 g = whatsleft.ask("groq", config)
 asked = [s for s in sent if s[0].endswith("/chat/completions")]
