@@ -52,6 +52,26 @@ pub fn line(v: &Value) -> String {
     String::from_utf8(out).unwrap_or_default()
 }
 
+/// `round(x, n)`.
+pub fn rounded(x: f64, n: usize) -> f64 { format!("{x:.n$}").parse().unwrap_or(x) }
+
+/// `repr(value)`.
+pub fn repr(v: &Value) -> String {
+    match v {
+        Value::String(s) => {
+            let q = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
+            let inside: String = s.chars().map(|c| match c {
+                '\\' => "\\\\".into(), '\n' => "\\n".into(), '\r' => "\\r".into(), '\t' => "\\t".into(),
+                c if c == q => format!("\\{c}"), c if c.is_control() => format!("\\x{:02x}", c as u32), c => c.to_string(),
+            }).collect();
+            format!("{q}{inside}{q}")
+        }
+        Value::Array(a) => format!("[{}]", a.iter().map(repr).collect::<Vec<_>>().join(", ")),
+        Value::Object(o) => format!("{{{}}}", o.iter().map(|(k, v)| format!("{}: {}", repr(&k.as_str().into()), repr(v))).collect::<Vec<_>>().join(", ")),
+        v => text(v),
+    }
+}
+
 /// What the system said, as Python tells it: "[Errno 111] Connection refused".
 pub fn os_error(e: &io::Error) -> String {
     let (Some(n), text) = (e.raw_os_error(), e.to_string()) else { return e.to_string() };
@@ -98,6 +118,11 @@ mod tests {
         assert!(!same(&json!("1"), &json!(1)) && !same(&json!(null), &json!(0)));
         assert_eq!((capitalize("max DM words"), capitalize("")), ("Max dm words".into(), String::new()));
         assert_eq!((text(&json!(true)), text_or_empty(&json!(null)), text_or_empty(&json!(0))), ("True".into(), String::new(), String::new()));
+    }
+    #[test]
+    fn as_python_writes_it() {
+        for (v, want) in [(json!("a"), "'a'"), (json!("it's"), "\"it's\""), (json!("'\""), r#"'\'"'"#), (json!("a\\b\n\u{1}é"), r"'a\\b\n\x01é'"), (json!([5, null, true]), "[5, None, True]"), (json!({ "a": 1.0 }), "{'a': 1.0}")] { assert_eq!(repr(&v), want); }
+        assert_eq!([rounded(12.349, 1), rounded(0.25, 1), rounded(0.35, 1), rounded(-1.05, 1)], [12.3, 0.2, 0.3, -1.1]);
     }
     #[test]
     fn in_a_line() {

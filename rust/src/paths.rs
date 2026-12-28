@@ -1,5 +1,5 @@
 //! Where everything is kept: the same folder as the Python app (app/utils/paths.py), found the same way.
-use std::{env, fs, io, path::{Path, PathBuf}};
+use std::{env, fs, io, path::{Path, PathBuf}, sync::atomic::{AtomicU32, Ordering::Relaxed}};
 
 #[derive(Clone, Debug)]
 pub struct Paths { pub data: PathBuf }
@@ -23,8 +23,10 @@ fn pick(exe: &Path, given: Option<String>, appdata: Option<PathBuf>, home: Optio
 /// Written beside it and then put in its place: a crash or a full disk leaves the old file whole.
 pub fn write_whole(path: &Path, text: impl AsRef<[u8]>) -> io::Result<()> {
     if let Some(dir) = path.parent() { fs::create_dir_all(dir)? }
+    // Two at once each have their own.
+    static ONE: AtomicU32 = AtomicU32::new(0);
     let mut name = path.file_name().unwrap_or_default().to_os_string();
-    name.push(format!(".{}.tmp", std::process::id()));
+    name.push(format!(".{}-{}.tmp", std::process::id(), ONE.fetch_add(1, Relaxed)));
     let new = path.with_file_name(name);
     fs::write(&new, text)?;
     // Windows says no while someone else is reading the old one; they are done in a moment.

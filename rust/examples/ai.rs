@@ -2,7 +2,7 @@
 use base64::{Engine, prelude::BASE64_STANDARD};
 use llmselfbot::{ai::{Ai, Fail, For}, logs::Logs, paths::Paths, providers, py, sound::Sound, speech};
 use serde_json::{Map, Value, json};
-use std::{fs, io::{BufRead, Write}, sync::Arc};
+use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::Arc};
 
 const F: For = For { job: "replies", persona: "", account: "discord-1", chat: "", hurry: false, first: None };
 
@@ -55,10 +55,10 @@ async fn act(ai: &Arc<Ai>, what: &str, a: &Value) -> Result<Value, Fail> {
     })
 }
 
-fn main() {
+fn main() -> ExitCode {
     // Started by itself, to hear or to speak, as the app does.
     #[cfg(feature = "voice")]
-    if std::env::args().nth(1).as_deref() == Some("--voice") { llmselfbot::voice::run(); return }
+    if std::env::args().nth(1).as_deref() == Some("--voice") { return llmselfbot::voice::run() }
     let p = Paths::find();
     let mut ai = Arc::new(Ai::new(p.clone(), Arc::new(Logs::new(&p.data))));
     let run = tokio::runtime::Builder::new_multi_thread().enable_all().worker_threads(2).build().unwrap();
@@ -84,4 +84,5 @@ fn main() {
         println!("{out}");
         std::io::stdout().flush().unwrap();
     }
+    ExitCode::SUCCESS
 }

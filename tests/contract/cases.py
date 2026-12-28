@@ -252,6 +252,10 @@ def shared(**changes) -> str:
     return json.dumps({**SHARED, **changes})
 
 
+#: What of a picture depends on the file it is, and on who packed it.
+FILMS = ("film", "short", "first", "song", "timeless", "unseen", "torn", "nothing")
+PICTURES = ["pictures.*.id", "pictures.*.size", "pictures.*.dupes.*"]
+
 GROUPS = {
     # Not found, the wrong method, and a body that is not JSON: what every route shares.
     "shared": {"cases": [
@@ -389,6 +393,41 @@ GROUPS = {
         post("/api/appearance/font", ("file", "b.woff", "another")), get("/api/appearance"),
         *[post("/api/appearance/font", f) for f in (("file", "b.woff", ""), ("file", "b.exe", "x"), ("file", ".ttf", "x"), ("other", "b.ttf", "x"))],
         post("/api/appearance/font", {"file": 1}), get("/api/appearance"),
+    ]},
+    "pictures": {"web": True, "album": "config/personas/max/pictures", "has": {f"cache/chat_media/{n}": "seen" for n in ("123_0.gif", "a-b_c_12.png", "123_0.exe", "123.png")},
+                 "files": ["config/personas/*/pictures/*", "config/pictures_originals/*", "cache/thumbs/*", "cache/posters/*", "cache/stickers/*"], "cases": [
+        get("/api/pictures"), get("/api/pictures?persona=nobody"), get("/api/pictures?persona=zoe", changes=["pictures.*.id", "pictures.*.size"], keep={"turned": "pictures.1.id", "fake": "pictures.0.id"}),
+        get("/api/pictures?persona=max", changes=PICTURES, keep={n: f"pictures.{i}.id" for i, n in enumerate(("photo", "png", "webp", "side", "gif", "still", "moves", "grey", "black", "white", "clear", "tiny", "cmyk", "video"))}),
+        *[get(f"/api/pictures/id/<{n}>", heads=["cache-control", "accept-ranges"], body="picture") for n in ("photo", "png", "webp", "gif")], get("/api/pictures/id/<fake>?persona=zoe"),
+        *[get(f"/api/pictures/id/{n}") for n in ("<photo>?persona=zoe", "<photo>?persona=nobody", "000000000000", "0", "a.b", "0" * 41, "%20")],
+        # Filters are still Python's: it has to know a picture by the same id.
+        get("/api/pictures/id/<photo>/preview?look=noir&strength=0", body="picture"), get("/api/pictures/id/<side>/preview?look=noir&strength=0&persona=max", body="picture"),
+        # Part of one, as a video is played.
+        *[get("/api/pictures/id/<video>", headers={"Range": r}, heads=["content-range", "accept-ranges", "content-length"]) for r in ("bytes=0-", "bytes=0-9", "bytes=30-", "bytes=30-900", "bytes=-5", "bytes=-500")],
+        *[get("/api/pictures/id/<video>", headers={"Range": "bytes=34-"}, heads=["content-range"], body="length"), get("/api/pictures/id/<video>", headers={"Range": "bytes=2-5", "If-Range": "another"})],
+        *[get(f"/api/pictures/id/<{n}>/thumb?w={w}", heads=["cache-control"], body="picture") for n, w in (("photo", 200), ("photo", 97), ("photo", 9999), ("photo", -5), ("photo", 96), ("side", 160), ("turned", 240), ("png", 640), ("webp", 360),
+                                                                                                           ("gif", 100), ("still", 100), ("moves", 100), ("grey", 160), ("black", 96), ("white", 96), ("clear", 96), ("tiny", 160), ("cmyk", 160))],
+        get("/api/pictures/id/<photo>/thumb", body="picture"), get("/api/pictures/id/<photo>/thumb?w=x"), get("/api/pictures/id/<fake>/thumb", heads=["cache-control"]), get("/api/pictures/id/nothing/thumb"), get("/api/pictures/id/<photo>/thumb?persona=zoe"),
+        get("/api/pictures/id/<photo>/poster"), get("/api/pictures/id/<video>/poster"), get("/api/pictures/id/<video>/thumb"), get("/api/pictures/id/nothing/poster"),
+        get("/api/pictures/IMG_2.png?persona=max", heads=["cache-control"], body="picture"), get("/api/pictures/IMG_2.png"), get("/api/pictures/IMG_2.png?persona=nobody"), get("/api/pictures/a%20holiday%20%C3%A9.jpg?persona=max", body="picture"),
+        get("/api/pictures/..%5Cpersona.yaml?persona=max"), get("/api/pictures/IMG_8.png?persona=max"),
+        *[post(f"/api/pictures/{n}/desc?persona=max", x) for n, x in (("IMG_2.png", {"description": "  A house, é  "}), ("IMG_2.png", {"description": " "}), ("IMG_2.png", {}), ("IMG_8.png", {"description": "x"}),
+                                                                      ("whatever", {"description": "By its id", "id": "<gif>"}), ("IMG_2.png", {"description": "x", "id": "000000000000"}), ("IMG_20.jpg", {"description": "Printed"}))],
+        post("/api/pictures/turned.jpg/desc?persona=zoe", {"description": "Changed, and its look stays"}), post("/api/pictures/x.jpg/desc?persona=nobody", {"description": "x"}),
+        *[post("/api/pictures/delete?persona=max", x) for x in ({}, {"items": []}, {"names": "x"}, {"items": ["x"]}, {"names": [5]}, {"names": ["../persona.yaml"]}, {"names": ["it's é\n"]}, {"names": [""]}, {"items": [{"name": "IMG_8.png"}, {"id": "nothing"}, {}]})],
+        # Those after it move up, and what is said of them goes along.
+        delete("/api/pictures/IMG_1.jpg?persona=max"), delete("/api/pictures/IMG_1.jpg?persona=max&id=<photo>"), delete("/api/pictures/whatever?persona=max&id=<side>"), delete("/api/pictures/x?persona=nobody"),
+        get("/api/pictures?persona=max", changes=PICTURES),
+        post("/api/pictures/delete?persona=max", {"items": [{"name": "whatever", "id": "<gif>"}, {"name": "gone", "id": "<gif>x"}, {"name": "IMG_1.png"}]}), post("/api/pictures/delete?persona=max", {"names": ["IMG_2.jpeg", "IMG_2.jpeg", "IMG_77.jpg"]}),
+        get("/api/pictures?persona=max", changes=PICTURES), get("/api/pictures/id/<cmyk>/thumb?w=96", body="picture"), get("/api/pictures/id/<gif>"), get("/api/pictures?persona=zoe", changes=PICTURES),
+        *[get(f"/api/media/chat/{n}", heads=["cache-control"]) for n in ("123_0.gif", "a-b_c_12.png", "123_0.exe", "123.png", "123_1.gif", "..%5C..%5Cconfig%5C.env", "..%5C123_0.gif")],
+        *[get(f"/api/media/sticker/{n}.json", heads=["cache-control"]) for n in ("1", "1", "3", "4", "6", "x", "1" * 25, "..")], get("/api/media/sticker/5.json", changes=["detail"]),
+    ]},
+    "videos": {"web": True, "near": {"programs": ["ffmpeg", "ffprobe"], "there": []}, "has": {f"config/personas/max/pictures/IMG_{i}.mp4": n for i, n in enumerate(FILMS, 1)}, "files": ["cache/thumbs/*", "cache/posters/*"], "cases": [
+        get("/api/pictures?persona=max", changes=PICTURES[:1], keep={n: f"pictures.{i}.id" for i, n in enumerate(FILMS)}),
+        *[get(f"/api/pictures/id/<{n}>/poster", heads=["cache-control"], **({"body": "picture"} if n in FILMS[:3] or n == "timeless" else {})) for n in FILMS],
+        *[get(f"/api/pictures/id/<{n}>/thumb?w=160", heads=["cache-control"], body="picture") for n in ("film", "short")], get("/api/pictures/id/<song>/thumb?w=160"), get("/api/pictures/id/<film>/thumb", body="picture"),
+        delete("/api/pictures/IMG_1.mp4?persona=max"), get("/api/pictures?persona=max", changes=PICTURES[:1]),
     ]},
     "people": {"files": [], "cases": [
         get("/api/people/settings"), *[get(f"/api/people/{who}", changes=["fetched_at"]) for who in (

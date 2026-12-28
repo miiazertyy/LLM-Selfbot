@@ -195,6 +195,8 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     for h in case.get("heads", ()):
         out.setdefault("heads", {})[h] = got["head"].get(h)
     text = got["raw"].decode("utf-8", "replace").replace(json.dumps(str(data))[1:-1], "{DATA}").replace(str(data), "{DATA}").replace(str(data.parent), "{BOX}").replace(web, "{WEB}")
+    # A length that was looked for and not found is the same nothing.
+    text = re.sub(r'(?<="duration":)( ?)0\.0(?=[,}])', r"\g<1>0", text)
     # The seconds a story has been running for.
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
@@ -235,7 +237,8 @@ def files(data: Path, names, web: str = "\0") -> dict:
     out = {}
     for n in names:
         if "*" in n:
-            out[n] = sorted(re.sub(r"-\d{10}(?=\.)", "-*", p.relative_to(data).as_posix()) for p in data.glob(n))
+            # A small copy is called after the file it was made from.
+            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
             continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None
@@ -264,6 +267,9 @@ def tell(group: str, rust: str = "") -> tuple:
         for name, what in GROUPS[group].get("has", {}).items():
             (data / name).parent.mkdir(parents=True, exist_ok=True)
             (data / name).write_bytes(FILES[what])
+        if "album" in GROUPS[group]:
+            from album import fill
+            fill(data / GROUPS[group]["album"])
         for key, value in GROUPS[group].get("set", {}).items():
             setting(data, key, value)
         on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")))
@@ -288,9 +294,9 @@ def tell(group: str, rust: str = "") -> tuple:
                     for name, path in c.get("keep", {}).items():
                         value = json.loads(got["raw"])
                         for k in path.split("."):
-                            if not isinstance(value, dict) or k not in value:
+                            if not (k.isdigit() and int(k) < len(value) if isinstance(value, list) else isinstance(value, dict) and k in value):
                                 raise SystemExit(f"{group}: {c['path']} has no {path}: {got['raw'][:300]}")
-                            value = value[k]
+                            value = value[int(k) if isinstance(value, list) else k]
                         kept[f"<{name}>"] = value
                 except OSError as e:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e

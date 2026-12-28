@@ -33,16 +33,21 @@ image = { version = "0.25.10", default-features = false, features = ["gif", "jpe
 http-body-util = "0.1"
 hyper = { version = "1.13", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+jpeg-decoder = { version = "0.3", default-features = false } # the one that can read a photo small
+jpeg-encoder = "0.6"
 multer = "3.1"
 regex-lite = "0.1"
 reqwest = { version = "0.13.5", default-features = false, features = ["gzip", "rustls-no-provider", "socks", "system-proxy"] }
 rusqlite = "0.44"
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
 saphyr-parser = "0.5"
+sha1 = "0.10"
 serde = { version = "1", default-features = false, features = ["std"] }
 sherpa-onnx = { version = "=1.13.8", optional = true } # the last version that can speak: 2.x dropped the text-to-sounds part
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
+
+tokio-util = { version = "0.7", features = ["io"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

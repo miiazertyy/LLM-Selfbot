@@ -1,0 +1,815 @@
+[
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.mp4",
+     "id": "*",
+     "description": "",
+     "size": 114,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 12.3,
+     "dupes": []
+    },
+    {
+     "name": "IMG_2.mp4",
+     "id": "*",
+     "description": "",
+     "size": 107,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 2.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_3.mp4",
+     "id": "*",
+     "description": "",
+     "size": 87,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_4.mp4",
+     "id": "*",
+     "description": "",
+     "size": 130,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.mp4",
+     "id": "*",
+     "description": "",
+     "size": 86,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_6.mp4",
+     "id": "*",
+     "description": "",
+     "size": 85,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_7.mp4",
+     "id": "*",
+     "description": "",
+     "size": 18,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_8.mp4",
+     "id": "*",
+     "description": "",
+     "size": 0,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<film>/poster",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    640,
+    360
+   ],
+   "quarters": [
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<short>/poster",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    640,
+    360
+   ],
+   "quarters": [
+    [
+     64,
+     0,
+     96
+    ],
+    [
+     64,
+     0,
+     96
+    ],
+    [
+     64,
+     0,
+     96
+    ],
+    [
+     64,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<first>/poster",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    640,
+    360
+   ],
+   "quarters": [
+    [
+     0,
+     0,
+     96
+    ],
+    [
+     0,
+     0,
+     96
+    ],
+    [
+     0,
+     0,
+     96
+    ],
+    [
+     0,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<song>/poster",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<timeless>/poster",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    640,
+    360
+   ],
+   "quarters": [
+    [
+     0,
+     0,
+     96
+    ],
+    [
+     0,
+     0,
+     96
+    ],
+    [
+     0,
+     0,
+     96
+    ],
+    [
+     0,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<unseen>/poster",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<torn>/poster",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<nothing>/poster",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<film>/thumb?w=160",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    284,
+    160
+   ],
+   "quarters": [
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<short>/thumb?w=160",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    284,
+    160
+   ],
+   "quarters": [
+    [
+     64,
+     0,
+     96
+    ],
+    [
+     64,
+     0,
+     96
+    ],
+    [
+     64,
+     0,
+     96
+    ],
+    [
+     64,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<song>/thumb?w=160",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<film>/thumb",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    284,
+    160
+   ],
+   "quarters": [
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ],
+    [
+     224,
+     0,
+     96
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "DELETE /api/pictures/IMG_1.mp4?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": "IMG_1.mp4"
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.mp4",
+     "id": "*",
+     "description": "",
+     "size": 107,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 2.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_2.mp4",
+     "id": "*",
+     "description": "",
+     "size": 87,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 4.0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_3.mp4",
+     "id": "*",
+     "description": "",
+     "size": 130,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_4.mp4",
+     "id": "*",
+     "description": "",
+     "size": 86,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.mp4",
+     "id": "*",
+     "description": "",
+     "size": 85,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_6.mp4",
+     "id": "*",
+     "description": "",
+     "size": 18,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_7.mp4",
+     "id": "*",
+     "description": "",
+     "size": 0,
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "cache/thumbs/*": [
+    "cache/thumbs/*_160.jpg"
+   ],
+   "cache/posters/*": [
+    "cache/posters/*.jpg",
+    "cache/posters/*.jpg",
+    "cache/posters/*.jpg"
+   ]
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_6.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.006",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_6.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.300",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "0.600",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-ss",
+      "1.000",
+      "-i",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=640:-2",
+      "-q:v",
+      "3",
+      "-f",
+      "image2pipe",
+      "-vcodec",
+      "mjpeg",
+      "pipe:1"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_1.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_2.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_3.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_4.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_5.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_6.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_7.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/max/pictures/IMG_8.mp4"
+     ]
+    }
+   }
+  ]
+ }
+]

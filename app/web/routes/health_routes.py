@@ -1,6 +1,7 @@
 """app/web/routes/health_routes.py - what is stopping the bot from working. Returns a flat list of issues, each tagged with the page that can fix it: the sidebar puts a dot on that page's icon and the Dashboard lists them in full, so "it isn't working" turns into a specific thing to go and do. Every check is cheap enough to poll: the only expensive one (asking Puppeteer where Chrome is, which spawns node) is cached."""
 
 import os
+import re
 import threading
 import time
 
@@ -21,7 +22,13 @@ def _chrome_path_cached() -> str:
 
 
 _RATE_MARKERS = ("rate_limit_exceeded", "RateLimitError", "rate limited",
-                 "RATE LIMITED", "429", "tokens per minute")
+                 "RATE LIMITED", "tokens per minute")
+# By itself: a person's id or an account's process number can have it in it too.
+_REFUSED = re.compile(r"(?<!\d)(?<!pid )429(?!\d)")
+
+
+def _is_rate_limit(text: str) -> bool:
+    return any(m in text for m in _RATE_MARKERS) or bool(_REFUSED.search(text))
 
 
 def _rate_limited_in_log(within: float = 300.0) -> bool:
@@ -32,8 +39,7 @@ def _rate_limited_in_log(within: float = 300.0) -> bool:
         for entry in bus.tail(300):
             if entry.get("ts", 0) < cutoff:
                 continue
-            text = entry.get("text", "")
-            if any(m in text for m in _RATE_MARKERS):
+            if _is_rate_limit(entry.get("text", "")):
                 return True
     except Exception:
         pass

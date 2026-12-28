@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_number, takes}, settings_io, slots, speech, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -146,7 +146,7 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         ["personas", id, "avatar"] if post => cast::set_face(app, from, id, r).await,
         ["personas", id, "avatar"] if r.method() == Method::DELETE => { let id = id.to_string(); ask.run(move |a| cast::remove_face(&a.paths, &id)).await }
         ["personas", id, "settings", ref key @ ..] if r.method() == Method::DELETE && !key.is_empty() && app.backend.can_tell() => {
-            let (id, key) = (id.to_string(), unescape(&key.join("/").replace('+', "%2B")));
+            let (id, key) = (id.to_string(), named(&key.join("/")));
             ask.run(move |a| cast::reset(&a.paths, &id, &key)).await
         }
         // Another website's page can make a browser ask, and not with this on it.
@@ -210,9 +210,22 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             let got = tokio::spawn(local::route(own.local.clone(), what, local::Asked { body, query })).await;
             ask.finish(got).await
         }
+        ["pictures"] if get => { let who = asked(&r, "persona"); ask.run(move |a| gallery::list(&a.paths, &gallery::whose(&a.paths, &who)?)).await }
+        ["pictures", "id", id] if get => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Whole, Part::of(r.headers())).await,
+        ["pictures", "id", id, "poster"] if get => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Still, Part::of(r.headers())).await,
+        ["pictures", "id", id, "thumb"] if get => match number(&r, "w", 160) { Ok(w) => gallery::show(app.paths.clone(), asked(&r, "persona"), named(id), Shown::Small(w), Part::of(r.headers())).await, Err(e) => reply::answer(Err(e), false) },
+        ["pictures", "delete"] if post => { let who = asked(&r, "persona"); ask.body(r, move |a, b| gallery::delete_many(&a.paths, &logs, &gallery::whose(&a.paths, &who)?, b)).await }
+        ["pictures", name, "desc"] if post => { let (who, name) = (asked(&r, "persona"), named(name)); ask.body(r, move |a, b| gallery::describe(&a.paths, &gallery::whose(&a.paths, &who)?, &name, b)).await }
+        // The others by these names are no pictures.
+        ["pictures", name] if get && !matches!(name, "status" | "looks" | "sample-preview") => gallery::show_named(app.paths.clone(), asked(&r, "persona"), named(name), Part::of(r.headers())).await,
+        ["pictures", name] if r.method() == Method::DELETE => {
+            let (who, name, id) = (asked(&r, "persona"), named(name), asked(&r, "id"));
+            ask.run(move |a| gallery::delete(&a.paths, &gallery::whose(&a.paths, &who)?, &name, &id)).await
+        }
+        ["media", "chat", name] if get => gallery::from_chat(&app.paths, &named(name), Part::of(r.headers())).await,
+        ["media", "sticker", id] if get && id.ends_with(".json") => gallery::sticker(&app.paths, id.trim_end_matches(".json"), Part::of(r.headers())).await,
         ["people", id] if get => {
-            // A plus in a path is one.
-            let (id, persona) = (unescape(&id.replace('+', "%2B")), asked(&r, "persona"));
+            let (id, persona) = (named(id), asked(&r, "persona"));
             let on: Vec<String> = w.running().as_array().into_iter().flatten().filter_map(|c| account(c.as_str()?)).filter(|(p, _)| p.id == "discord").map(|(p, n)| p.target(n)).collect();
             ask.finish(Ok(people::card(&app.paths, id, persona, on).await)).await
         }
@@ -292,6 +305,9 @@ fn flag(r: &Request, name: &str) -> Result<bool, No> {
 /// A value after the ? of an address. The last one counts, as it does in the Python app.
 fn asked(r: &Request, name: &str) -> String { value(r.uri().query().unwrap_or(""), name).unwrap_or_default() }
 pub fn value(query: &str, name: &str) -> Option<String> { query.split('&').filter_map(|p| p.split_once('=')).rfind(|(k, _)| *k == name).map(|(_, v)| unescape(v)) }
+
+/// A name in the path of an address: a plus there is one.
+fn named(v: &str) -> String { unescape(&v.replace('+', "%2B")) }
 
 pub fn unescape(v: &str) -> String {
     let (mut out, b) = (Vec::with_capacity(v.len()), v.as_bytes());

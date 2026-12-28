@@ -13,6 +13,7 @@ pub mod clock;
 pub mod config;
 pub mod db;
 pub mod env;
+pub mod gallery;
 pub mod health;
 pub mod http;
 pub mod ipc;
@@ -42,6 +43,7 @@ pub mod stats;
 pub mod tasks;
 pub mod ui;
 pub mod usage;
+pub mod videos;
 #[cfg(feature = "voice")]
 pub mod voice;
 pub mod web;

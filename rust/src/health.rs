@@ -126,6 +126,14 @@ async fn newer() -> Option<String> {
 /// All that a disk or a list in memory says, read in one go.
 struct Seen { k: Known, off: Vec<&'static str>, count: HashMap<&'static str, u32>, by_mac: bool, children: Vec<Value>, limited: bool, nobody: bool, node: Option<PathBuf>, packages: Option<PathBuf>, mindcraft: bool, ffmpeg: bool, opus: bool, token: bool, owner: bool, left_alone: String }
 
+/// Whether a line of the log is about a rate limit. 429 counts by itself: a person's id or an account's process number can
+/// have it in it too.
+fn rate_limit(line: &str) -> bool {
+    let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
+    ["rate_limit_exceeded", "RateLimitError", "rate limited", "RATE LIMITED", "tokens per minute"].iter().any(|m| line.contains(m))
+        || line.match_indices("429").any(|(i, _)| !digit(line[..i].chars().next_back()) && !digit(line[i + 3..].chars().next()) && !line[..i].ends_with("pid "))
+}
+
 fn seen(p: &Paths, w: &Workers, logs: &Logs) -> Result<Seen, String> {
     let k = Known::read(p).map_err(|e| py::text_or_empty(&e.1["detail"]))?;
     let (off, v) = (config::socials_off(p), env::read(p));
@@ -135,7 +143,7 @@ fn seen(p: &Paths, w: &Workers, logs: &Logs) -> Result<Seen, String> {
     let mut limited = false;
     logs.back(|l| {
         lines -= 1;
-        limited = l.ts >= since && ["rate_limit_exceeded", "RateLimitError", "rate limited", "RATE LIMITED", "429", "tokens per minute"].iter().any(|m| l.text.contains(m));
+        limited = l.ts >= since && rate_limit(&l.text);
         lines > 0 && !limited && l.ts >= since
     });
     let snap = p.data.join("snapchat");
@@ -360,6 +368,11 @@ pub async fn page(app: &Arc<App>, now: bool) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_rate_limit_in_the_log() {
+        for l in ["Error code: 429 - {'error': {}}", "HTTP 429", "429", "Groq said RateLimitError", "Rate limit reached on tokens per minute (TPM)"] { assert!(rate_limit(l), "{l}"); }
+        for l in ["Discord #1 started (pid 429)", "Discord #1 started (pid 14293)", "a message from 123429567890123456", "port 4290", "all fine", "é429é4290"] { assert_eq!(rate_limit(l), l.starts_with('é'), "{l}"); }
+    }
     #[test]
     fn newer_ones() {
         assert!(is_newer("v1.8.2", "1.8.1") && is_newer("1.9", "v1.8.9") && is_newer("v0.1", "0.0.0-dev"));

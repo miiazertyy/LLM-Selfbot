@@ -142,7 +142,7 @@ pub fn answer(provider: &str, own: bool, speaks: bool, a: Got, v: Option<Value>)
         "minimax" if own => {
             let v = json(&a)?;
             let hex = v["data"]["audio"].as_str().unwrap_or("").as_bytes();
-            hex.chunks_exact(2).map(|b| u8::from_str_radix(std::str::from_utf8(b).ok()?, 16).ok()).collect::<Option<Vec<u8>>>().ok_or_else(nothing)?
+            hex.as_chunks::<2>().0.iter().map(|b| u8::from_str_radix(std::str::from_utf8(b).ok()?, 16).ok()).collect::<Option<Vec<u8>>>().ok_or_else(nothing)?
         }
         _ => a.body,
     };

@@ -3,7 +3,7 @@
 use crate::paths::Paths;
 use rusqlite::{Connection, OpenFlags, Params, Row, types::ValueRef};
 use serde_json::Value;
-use std::time::Duration;
+use std::{collections::HashMap, time::Duration};
 
 pub struct Db(Option<Connection>);
 
@@ -57,6 +57,31 @@ pub fn originals(p: &Paths) -> Option<Vec<String>> {
     let d = open(p);
     if !d.has_column("pictures", "original") { return None }
     d.try_rows("SELECT DISTINCT original FROM pictures WHERE original != ''", (), |r| r.get(0)).ok()
+}
+
+/// What is written down about a picture.
+#[derive(Clone, Default)]
+pub struct Picture { pub description: String, pub look: String, pub strength: f64, pub original: String }
+
+/// Those of a persona, by their names.
+pub fn pictures(d: &Db, who: &str) -> HashMap<String, Picture> {
+    d.rows("SELECT filename, description, look, strength, original FROM pictures WHERE persona = ?", [who], |r| {
+        Ok((r.get(0)?, Picture { description: text(r, 1)?, look: text(r, 2)?, strength: r.get::<_, Option<f64>>(3)?.unwrap_or(0.0), original: text(r, 4)? }))
+    }).into_iter().collect()
+}
+
+/// Only what it shows: the look on it stays.
+pub fn describe_picture(p: &Paths, who: &str, name: &str, said: &str) -> rusqlite::Result<()> {
+    open(p).try_run("INSERT INTO pictures (persona, filename, description) VALUES (?, ?, ?) ON CONFLICT(persona, filename) DO UPDATE SET description = excluded.description", (who, name, said)).map(|_| ())
+}
+
+/// Some pictures went, and the ones after them have other names now.
+pub fn pictures_moved(p: &Paths, who: &str, gone: &[String], moved: &[(String, String)]) -> rusqlite::Result<()> {
+    let Some(mut c) = open(p).0 else { return Ok(()) };
+    let t = c.transaction()?;
+    for name in gone { t.execute("DELETE FROM pictures WHERE persona = ? AND filename = ?", (who, name))?; }
+    for (old, new) in moved { t.execute("UPDATE OR REPLACE pictures SET filename = ? WHERE persona = ? AND filename = ?", (new, who, old))?; }
+    t.commit()
 }
 
 /// Replies stay with the account that sent them when one is taken out and the ones after it move up a number. Its own are

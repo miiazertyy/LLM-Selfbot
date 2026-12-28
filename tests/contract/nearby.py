@@ -39,7 +39,15 @@ SEES = gguf({"general.type": "mmproj", "general.architecture": "clip"}, pad=500)
 DRAFT = gguf({"general.architecture": "qwen3", "general.size_label": "27B"}, sizes=((1000, 1000),), pad=100)
 SPLIT = gguf({"general.architecture": "llama", "split.count": 2, "split.no": 0}, pad=50)
 FILES = {"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all", "nothing": b"", "blank": b" \n\t\n",
-         "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {",
+         "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {", "seen": b"GIF says so",
+         # What programs.py's ffprobe says of each, and what its ffmpeg makes of it.
+         **{name: json.dumps(said).encode() for name, said in {
+             "film": {"streams": [{"codec_type": "audio"}, {"codec_type": "video", "duration": "9"}], "format": {"duration": "12.349"}},
+             "short": {"streams": [{"codec_type": "video", "duration": "2.0", "disposition": {"attached_pic": 0}}], "format": {}},
+             "first": {"streams": [{"codec_type": "video"}], "format": {"duration": 4, "is": "only at once"}},
+             "song": {"streams": [{"codec_type": "video", "disposition": {"attached_pic": 1}}, {"codec_type": "audio"}], "format": {"duration": "200"}},
+             "timeless": {"streams": [{"codec_type": "video", "duration": "N/A"}], "format": {"duration": "x"}},
+             "unseen": {"streams": [{"codec_type": "video"}], "format": {"duration": "0.04", "is": "never"}}}.items()},
          # Nobody's account, and half of what the control bot needs.
          "nobody": b"TELEGRAM_BOT_TOKEN=123:made-up-token\n", "owner": b"TELEGRAM_OWNER_ID=55\nMINECRAFT_USERNAME_1=made_up\nIMESSAGE_SERVER_1=phone\nIMESSAGE_SERVER_2=http://192.168.1.5:1234\nINSTAGRAM_USERNAME_1=made.up\nOPENAI_API_KEY_1=sk-made-up-key-0001\n",
          "phones": b"IMESSAGE_SERVER_1= Phone \nMINECRAFT_USERNAME_1=made_up\nTELEGRAM_BOT_TOKEN=123:made-up-token\nTELEGRAM_OWNER_ID=me\nSNAP_USERNAME=made.up\nTIKTOK_USERNAME_1=made.up\n",

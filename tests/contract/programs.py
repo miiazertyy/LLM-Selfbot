@@ -1,4 +1,4 @@
-"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `node`, `pgrep` and `xdg-open`, each this file by another
+"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `node`, `ffmpeg`, `ffprobe`, `pgrep` and `xdg-open`, each this file by another
 name (contract.py puts them in a folder that is the whole PATH). A server says it is up by a question that stays open, and is
 down once it ends; the rest say what they were asked to do."""
 import json
@@ -36,6 +36,20 @@ def main(args: list) -> int:
                     print(f.stem)
                 except OSError:
                     pass
+    elif ME.name == "ffprobe":
+        # A made-up video is what is to be said of it.
+        tell("ran", {"args": args}).recv(100)
+        sys.stdout.write(Path(args[-1]).read_text(encoding="utf-8"))
+        return "x" in args[-1]
+    elif ME.name == "ffmpeg":
+        from PIL import Image
+        tell("ran", {"args": args}).recv(100)
+        given = dict(zip(args, args[1:]))
+        late = float(given["-ss"])
+        if "never" in Path(given["-i"]).read_text(encoding="utf-8") or late and "only at once" in Path(given["-i"]).read_text(encoding="utf-8"):
+            return 1
+        # The later in it, the redder.
+        Image.new("RGB", (640, 360), (int(late * 224), 0, 96)).save(sys.stdout.buffer, "JPEG")
     elif ME.name == "xdg-open":
         tell("opened", {"path": args[0]}).recv(100)
     elif ME.name == "node" and args[0] == "-e" and "puppeteer" in args[1]:

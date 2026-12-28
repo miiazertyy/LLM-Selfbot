@@ -5,7 +5,7 @@ use std::io;
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sound { pub pcm: Vec<u8>, pub rate: u32 }
 
-pub fn samples(pcm: &[u8]) -> impl Iterator<Item = i16> + '_ { pcm.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])) }
+pub fn samples(pcm: &[u8]) -> impl Iterator<Item = i16> + '_ { pcm.as_chunks().0.iter().map(|b| i16::from_le_bytes(*b)) }
 
 impl Sound {
     /// What came back from a provider: a WAV says its own speed and kind of samples, anything else is 16-bit at the speed asked for.
@@ -66,8 +66,8 @@ impl Sound {
 fn sixteen(all: &[u8], kind: u32, bits: u32) -> Vec<u8> {
     let of = |s: f64| ((s * 32767.0) as i64).clamp(-32768, 32767) as i16;
     match (kind, bits / 8) {
-        (3, 8) => all.chunks_exact(8).flat_map(|b| of(f64::from_le_bytes(b.try_into().unwrap())).to_le_bytes()).collect(),
-        (3, _) => all.chunks_exact(4).flat_map(|b| of(f32::from_le_bytes(b.try_into().unwrap()) as f64).to_le_bytes()).collect(),
+        (3, 8) => all.as_chunks().0.iter().flat_map(|b| of(f64::from_le_bytes(*b)).to_le_bytes()).collect(),
+        (3, _) => all.as_chunks().0.iter().flat_map(|b| of(f32::from_le_bytes(*b) as f64).to_le_bytes()).collect(),
         // Eight bits have no sign.
         (_, ..=1) => all.iter().flat_map(|b| ((*b as i16 - 128) << 8).to_le_bytes()).collect(),
         // Of a wider one, its two highest bytes.

@@ -44,7 +44,7 @@ fn answer(loaded: &mut Option<(String, Loaded)>, q: &Value, sound: &[u8]) -> Res
     }
     match &loaded.as_ref().unwrap().1 {
         Loaded::Ears(e) => {
-            let heard: Vec<f32> = sound.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
+            let heard: Vec<f32> = sound.as_chunks().0.iter().map(|b| i16::from_le_bytes(*b) as f32 / 32768.0).collect();
             let stream = e.create_stream();
             stream.accept_waveform(q["rate"].as_i64().unwrap_or(16000) as i32, &heard);
             e.decode(&stream);

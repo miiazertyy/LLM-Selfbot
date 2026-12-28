@@ -39,6 +39,14 @@ for tab in re.finditer(r'^\s{4}id: "([a-z-]+)",(.*?)(?=^\s{4}id: "[a-z-]+",|\Z)'
 check("the settings map was read", {"ai/careful", "tiktok/browser", "calls/voice"} <= PATHS and len(PATHS) > 60, str(len(PATHS)))
 
 
+print("\n== a rate limit in the log ==")
+from app.web.routes.health_routes import _is_rate_limit  # noqa: E402
+
+for line in ("Error code: 429 - {'error': {}}", "HTTP 429", "429", "Groq said RateLimitError", "Rate limit reached on tokens per minute (TPM)"):
+    check(f"is one: {line}", _is_rate_limit(line))
+for line in ("Discord #1 started (pid 429)", "Discord #1 started (pid 14293)", "a message from 123429567890123456", "port 4290", "all fine"):
+    check(f"is none: {line}", not _is_rate_limit(line))
+
 print("\n== where each one is changed ==")
 everything_on = {"bot": {"calls": {"enabled": True, "vc": True}, "conservative": {}}}
 shipped = yaml.safe_load(read("resources/config.yaml"))

@@ -2,7 +2,9 @@
 //! a moving one, as they come, are turned away as "invalid image data".
 use crate::{ai::{Ai, Fail, For}, http};
 use base64::{Engine, prelude::BASE64_STANDARD};
-use image::{DynamicImage, ImageDecoder, ImageReader, Limits, Rgb, RgbImage, codecs::jpeg::JpegEncoder, imageops::FilterType};
+use image::{DynamicImage, GrayImage, ImageDecoder, ImageReader, Limits, Rgb, RgbImage, codecs::jpeg::JpegEncoder, imageops::FilterType};
+use jpeg_decoder::PixelFormat;
+use jpeg_encoder::{ColorType, SamplingFactor};
 use serde_json::{Map, Value, json};
 use std::{io::Cursor, time::Duration};
 use tokio::task::spawn_blocking;
@@ -37,20 +39,54 @@ pub fn still(data: &[u8]) -> Result<Vec<u8>, String> {
     }
 }
 
-/// A square of it for a persona's face, a little above the middle, which is where a face is.
-pub fn face(data: &[u8]) -> Result<Vec<u8>, String> {
+/// A picture, the first of a moving one, turned the way it is looked at. When it is wanted small, with its shorter side at
+/// least this long, a photo is read small as well: in half the time, and in a little of the memory.
+pub fn open(data: &[u8], least: u32) -> Result<DynamicImage, String> {
     let why = |e: image::ImageError| e.to_string();
     let mut d = ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?.into_decoder().map_err(why)?;
     if d.total_bytes() > ROOM { return Err("it is too big".into()) }
-    let turned = d.orientation().map_err(why)?;
-    let mut p = DynamicImage::from_decoder(d).map_err(why)?;
+    let (turned, (w, h)) = (d.orientation().map_err(why)?, d.dimensions());
+    let small = if data.starts_with(b"\xff\xd8") && w.min(h) / 2 >= least { a_part(data, (w, h), least) } else { None };
+    let mut p = match small { Some(p) => p, None => DynamicImage::from_decoder(d).map_err(why)? };
     p.apply_orientation(turned);
+    Ok(p)
+}
+
+fn a_part(data: &[u8], (w, h): (u32, u32), least: u32) -> Option<DynamicImage> {
+    let to = |n: u32| (n as u64 * least as u64).div_ceil(w.min(h) as u64) as u16;
+    let mut d = jpeg_decoder::Decoder::new(data);
+    let (w, h) = d.scale(to(w), to(h)).ok()?;
+    let p = d.decode().ok()?;
+    match d.info()?.pixel_format {
+        PixelFormat::RGB24 => RgbImage::from_raw(w.into(), h.into(), p).map(Into::into),
+        PixelFormat::L8 => GrayImage::from_raw(w.into(), h.into(), p).map(Into::into),
+        _ => None,
+    }
+}
+
+/// Smaller, and sharp. The quick way does most of it when there is a lot to do.
+pub fn shrink(p: &DynamicImage, w: u32, h: u32) -> DynamicImage {
+    if p.width() > w * 4 && p.height() > h * 4 { p.thumbnail_exact(w * 2, h * 2).resize_exact(w, h, FilterType::Lanczos3) } else { p.resize_exact(w, h, FilterType::Lanczos3) }
+}
+
+/// A JPEG, packed as tightly as it goes: a fifth smaller than the usual way.
+pub fn jpeg(p: &RgbImage, quality: u8) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    let mut e = jpeg_encoder::Encoder::new(&mut out, quality);
+    e.set_sampling_factor(SamplingFactor::R_4_2_0);
+    e.set_optimized_huffman_tables(true);
+    let side = |n: u32| u16::try_from(n).map_err(|_| "it is too big".to_string());
+    e.encode(p, side(p.width())?, side(p.height())?, ColorType::Rgb).map_err(|e| e.to_string())?;
+    Ok(out)
+}
+
+/// A square of it for a persona's face, a little above the middle, which is where a face is.
+pub fn face(data: &[u8]) -> Result<Vec<u8>, String> {
+    let p = open(data, 256)?;
     let (w, h) = (p.width(), p.height());
     let side = w.min(h);
     let p = p.crop_imm((w - side) / 2, ((h - side) as f64 * 0.3) as u32, side, side).resize_exact(256, 256, FilterType::Lanczos3).into_rgb8();
-    let mut out = Vec::new();
-    JpegEncoder::new_with_quality(&mut out, 88).encode_image(&p).map_err(why)?;
-    Ok(out)
+    jpeg(&p, 88)
 }
 
 /// On white: a sticker's cutout would be a black block.

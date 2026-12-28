@@ -1,0 +1,2534 @@
+[
+ {
+  "ask": "GET /api/pictures",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": []
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "not one.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "turned.jpg",
+     "id": "*",
+     "description": "é",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "wide.PNG",
+     "id": "*",
+     "description": "é",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.GIF",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_7.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpeg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_10.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_11.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_12.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_13.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_20.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_21.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_x.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "a holiday é.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "accept-ranges": "bytes"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    1600,
+    1200
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<png>",
+  "status": 200,
+  "type": "image/png",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "accept-ranges": "bytes"
+  },
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    400,
+    300
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<webp>",
+  "status": 200,
+  "type": "image/webp",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "accept-ranges": "bytes"
+  },
+  "picture": {
+   "kind": "WEBP",
+   "size": [
+    640,
+    480
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<gif>",
+  "status": 200,
+  "type": "image/gif",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "accept-ranges": "bytes"
+  },
+  "picture": {
+   "kind": "GIF",
+   "size": [
+    300,
+    300
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<fake>?persona=zoe",
+  "status": 200,
+  "type": "image/gif",
+  "text": "GIF says so"
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>?persona=zoe",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/000000000000",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/0",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/a.b",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/00000000000000000000000000000000000000000",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/%20",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/preview?look=noir&strength=0",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<side>/preview?look=noir&strength=0&persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    360,
+    480
+   ],
+   "quarters": [
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     224,
+     224,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 206,
+  "type": "video/mp4",
+  "heads": {
+   "content-range": "bytes 0-33/34",
+   "accept-ranges": "bytes",
+   "content-length": "34"
+  },
+  "text": "not a video, whatever it is called"
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 206,
+  "type": "video/mp4",
+  "heads": {
+   "content-range": "bytes 0-9/34",
+   "accept-ranges": "bytes",
+   "content-length": "10"
+  },
+  "text": "not a vide"
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 206,
+  "type": "video/mp4",
+  "heads": {
+   "content-range": "bytes 30-33/34",
+   "accept-ranges": "bytes",
+   "content-length": "4"
+  },
+  "text": "lled"
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 206,
+  "type": "video/mp4",
+  "heads": {
+   "content-range": "bytes 30-33/34",
+   "accept-ranges": "bytes",
+   "content-length": "4"
+  },
+  "text": "lled"
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 206,
+  "type": "video/mp4",
+  "heads": {
+   "content-range": "bytes 29-33/34",
+   "accept-ranges": "bytes",
+   "content-length": "5"
+  },
+  "text": "alled"
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 206,
+  "type": "video/mp4",
+  "heads": {
+   "content-range": "bytes 0-33/34",
+   "accept-ranges": "bytes",
+   "content-length": "34"
+  },
+  "text": "not a video, whatever it is called"
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 416,
+  "type": "text/plain",
+  "heads": {
+   "content-range": "bytes */34"
+  },
+  "length": 0
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>",
+  "status": 200,
+  "type": "video/mp4",
+  "text": "not a video, whatever it is called"
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?w=200",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?w=97",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    213,
+    160
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?w=9999",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    853,
+    640
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?w=-5",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    128,
+    96
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?w=96",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    128,
+    96
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<side>/thumb?w=160",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    160,
+    213
+   ],
+   "quarters": [
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     224,
+     224,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<turned>/thumb?w=240",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    240,
+    240
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     224,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<png>/thumb?w=640",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    400,
+    300
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<webp>/thumb?w=360",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    480,
+    360
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<gif>/thumb?w=100",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    160,
+    160
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<still>/thumb?w=100",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    160,
+    160
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<moves>/thumb?w=100",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    160,
+    160
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<grey>/thumb?w=160",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    213,
+    160
+   ],
+   "quarters": [
+    [
+     96,
+     96,
+     96
+    ],
+    [
+     128,
+     128,
+     128
+    ],
+    [
+     64,
+     64,
+     64
+    ],
+    [
+     192,
+     192,
+     192
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<black>/thumb?w=96",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    96,
+    960
+   ],
+   "quarters": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<white>/thumb?w=96",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    96,
+    960
+   ],
+   "quarters": [
+    [
+     256,
+     256,
+     256
+    ],
+    [
+     256,
+     256,
+     256
+    ],
+    [
+     256,
+     256,
+     256
+    ],
+    [
+     256,
+     256,
+     256
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<clear>/thumb?w=96",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    192,
+    96
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<tiny>/thumb?w=160",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    40,
+    30
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<cmyk>/thumb?w=160",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    213,
+    160
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    213,
+    160
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?w=x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "query",
+      "w"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<fake>/thumb",
+  "status": 200,
+  "type": "image/gif",
+  "heads": {
+   "cache-control": "private, max-age=600"
+  },
+  "text": "GIF says so"
+ },
+ {
+  "ask": "GET /api/pictures/id/nothing/thumb",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/thumb?persona=zoe",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<photo>/poster",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not a video"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>/poster",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<video>/thumb",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no still could be taken from it"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/nothing/poster",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/IMG_2.png?persona=max",
+  "status": 200,
+  "type": "image/png",
+  "heads": {
+   "cache-control": "no-cache"
+  },
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    400,
+    300
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/IMG_2.png",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/IMG_2.png?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/pictures/a%20holiday%20%C3%A9.jpg?persona=max",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    300,
+    300
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/..%5Cpersona.yaml?persona=max",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures/IMG_8.png?persona=max",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_2.png/desc?persona=max",
+  "send": {
+   "description": "  A house, é  "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_2.png/desc?persona=max",
+  "send": {
+   "description": " "
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "description required"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_2.png/desc?persona=max",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "description required"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_8.png/desc?persona=max",
+  "send": {
+   "description": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/whatever/desc?persona=max",
+  "send": {
+   "description": "By its id",
+   "id": "<gif>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_2.png/desc?persona=max",
+  "send": {
+   "description": "x",
+   "id": "000000000000"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/IMG_20.jpg/desc?persona=max",
+  "send": {
+   "description": "Printed"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/turned.jpg/desc?persona=zoe",
+  "send": {
+   "description": "Changed, and its look stays"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/pictures/x.jpg/desc?persona=nobody",
+  "send": {
+   "description": "x"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "names must be a non-empty list"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "items": []
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "names must be a non-empty list"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "names": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "names must be a non-empty list"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "items": [
+    "x"
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "items must be objects"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "names": [
+    5
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "bad picture name: 5"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "names": [
+    "../persona.yaml"
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "bad picture name: '../persona.yaml'"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "names": [
+    "it's é\n"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": 0,
+   "missing": [
+    "it's é\n"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "names": [
+    ""
+   ]
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "bad picture name: ''"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "items": [
+    {
+     "name": "IMG_8.png"
+    },
+    {
+     "id": "nothing"
+    },
+    {}
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": 0,
+   "missing": [
+    "IMG_8.png",
+    "nothing",
+    ""
+   ]
+  }
+ },
+ {
+  "ask": "DELETE /api/pictures/IMG_1.jpg?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": "IMG_1.jpg"
+  }
+ },
+ {
+  "ask": "DELETE /api/pictures/IMG_1.jpg?persona=max&id=<photo>",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "DELETE /api/pictures/whatever?persona=max&id=<side>",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": "IMG_3.jpg"
+  }
+ },
+ {
+  "ask": "DELETE /api/pictures/x?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.png",
+     "id": "*",
+     "description": "A house, é",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.gif",
+     "id": "*",
+     "description": "By its id",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.GIF",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_5.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_6.jpeg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_7.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_8.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_9.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_10.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_11.jpg",
+     "id": "*",
+     "description": "Printed",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_12.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_x.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "a holiday é.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*",
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "items": [
+    {
+     "name": "whatever",
+     "id": "<gif>"
+    },
+    {
+     "name": "gone",
+     "id": "<gif>x"
+    },
+    {
+     "name": "IMG_1.png"
+    }
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": 2,
+   "missing": [
+    "gone"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/pictures/delete?persona=max",
+  "send": {
+   "names": [
+    "IMG_2.jpeg",
+    "IMG_2.jpeg",
+    "IMG_77.jpg"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "deleted": 0,
+   "missing": [
+    "IMG_2.jpeg",
+    "IMG_77.jpg"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "IMG_1.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_2.GIF",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_3.webp",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_4.jpeg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_5.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_6.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_7.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_8.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_9.jpg",
+     "id": "*",
+     "description": "Printed",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*"
+     ]
+    },
+    {
+     "name": "IMG_10.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "IMG_x.png",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "a holiday é.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": [
+      "*",
+      "*"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<cmyk>/thumb?w=96",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    128,
+    96
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures/id/<gif>",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "not one.gif",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "turned.jpg",
+     "id": "*",
+     "description": "Changed, and its look stays",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "wide.PNG",
+     "id": "*",
+     "description": "é",
+     "size": "*",
+     "look": "",
+     "strength": 0.0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/media/chat/123_0.gif",
+  "status": 200,
+  "type": "image/gif",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "text": "GIF says so"
+ },
+ {
+  "ask": "GET /api/media/chat/a-b_c_12.png",
+  "status": 200,
+  "type": "image/png",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable"
+  },
+  "text": "GIF says so"
+ },
+ {
+  "ask": "GET /api/media/chat/123_0.exe",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not kept"
+  }
+ },
+ {
+  "ask": "GET /api/media/chat/123.png",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not kept"
+  }
+ },
+ {
+  "ask": "GET /api/media/chat/123_1.gif",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not kept"
+  }
+ },
+ {
+  "ask": "GET /api/media/chat/..%5C..%5Cconfig%5C.env",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not kept"
+  }
+ },
+ {
+  "ask": "GET /api/media/chat/..%5C123_0.gif",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not kept"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/1.json",
+  "status": 200,
+  "type": "application/json",
+  "heads": {
+   "cache-control": "public, max-age=31536000, immutable"
+  },
+  "json": {
+   "v": "5.5",
+   "layers": []
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/1.json",
+  "status": 200,
+  "type": "application/json",
+  "heads": {
+   "cache-control": "public, max-age=31536000, immutable"
+  },
+  "json": {
+   "v": "5.5",
+   "layers": []
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/3.json",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not an animation"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/4.json",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "Discord has no animation for it"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/6.json",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "Discord has no animation for it"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/x.json",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not a sticker"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/1111111111111111111111111.json",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not a sticker"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/...json",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null
+  },
+  "json": {
+   "detail": "not a sticker"
+  }
+ },
+ {
+  "ask": "GET /api/media/sticker/5.json",
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "*"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/personas/*/pictures/*": [
+    "config/personas/max/pictures/IMG_1.webp",
+    "config/personas/max/pictures/IMG_10.mp4",
+    "config/personas/max/pictures/IMG_2.GIF",
+    "config/personas/max/pictures/IMG_3.webp",
+    "config/personas/max/pictures/IMG_4.jpeg",
+    "config/personas/max/pictures/IMG_5.jpg",
+    "config/personas/max/pictures/IMG_6.png",
+    "config/personas/max/pictures/IMG_7.png",
+    "config/personas/max/pictures/IMG_8.png",
+    "config/personas/max/pictures/IMG_9.jpg",
+    "config/personas/max/pictures/IMG_x.png",
+    "config/personas/max/pictures/a holiday é.jpg",
+    "config/personas/max/pictures/notes.txt",
+    "config/personas/zoe/pictures/not one.gif",
+    "config/personas/zoe/pictures/notes.txt",
+    "config/personas/zoe/pictures/turned.jpg",
+    "config/personas/zoe/pictures/wide.PNG"
+   ],
+   "config/pictures_originals/*": [
+    "config/pictures_originals/hers.jpg",
+    "config/pictures_originals/just-now.jpg",
+    "config/pictures_originals/kept.jpg"
+   ],
+   "cache/thumbs/*": [
+    "cache/thumbs/*_160.jpg",
+    "cache/thumbs/*_160.jpg",
+    "cache/thumbs/*_160.jpg",
+    "cache/thumbs/*_160.jpg",
+    "cache/thumbs/*_160.jpg",
+    "cache/thumbs/*_240.jpg",
+    "cache/thumbs/*_360.jpg",
+    "cache/thumbs/*_96.jpg",
+    "cache/thumbs/*_96.jpg",
+    "cache/thumbs/*_96.jpg",
+    "cache/thumbs/*_96.jpg"
+   ],
+   "cache/posters/*": [],
+   "cache/stickers/*": [
+    "cache/stickers/1.json"
+   ]
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET discord.com/stickers/1.json",
+    "who": {}
+   },
+   {
+    "ask": "GET discord.com/stickers/3.json",
+    "who": {}
+   },
+   {
+    "ask": "GET discord.com/stickers/4.json",
+    "who": {}
+   },
+   {
+    "ask": "GET discord.com/stickers/5.json",
+    "who": {}
+   },
+   {
+    "ask": "GET discord.com/stickers/6.json",
+    "who": {}
+   }
+  ]
+ }
+]
