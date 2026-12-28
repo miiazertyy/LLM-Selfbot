@@ -3,7 +3,7 @@
 //! A model answers at speed only while all of it sits in memory. The memory is not all its own: Windows, a browser and whatever
 //! else is open take about half. Past that the computer pages the model to the disk as it answers, and a reply takes minutes.
 use crate::clock;
-use std::{path::Path, process::Stdio, sync::LazyLock, time::Duration};
+use std::{env, fs, path::{Path, PathBuf}, process::Stdio, sync::LazyLock, time::Duration};
 use tokio::{process::Command, sync::Mutex, time::{sleep, timeout}};
 
 pub const GB: i64 = 1 << 30;
@@ -64,6 +64,20 @@ pub async fn run(cmd: &mut Command, wait: Duration) -> std::io::Result<Said> {
     let o = timeout(wait, cmd.stdin(Stdio::null()).kill_on_drop(true).output()).await.map_err(|_| std::io::Error::other("it took too long"))??;
     let text = |b: &[u8]| String::from_utf8_lossy(b).replace("\r\n", "\n");
     Ok(Said { ok: o.status.success(), code: o.status.code().unwrap_or(-1), out: text(&o.stdout), err: text(&o.stderr) })
+}
+
+/// A file, and on Windows one of the Store's own too: opening those says the system can't.
+pub fn is_file(p: &Path) -> bool { p.is_file() || cfg!(windows) && fs::symlink_metadata(p).is_ok_and(|m| m.is_file()) }
+
+#[cfg(unix)]
+pub fn startable(p: &Path) -> bool { use std::os::unix::fs::PermissionsExt; p.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0) }
+#[cfg(not(unix))]
+pub fn startable(p: &Path) -> bool { is_file(p) }
+
+/// A program by its name, where the system looks for one.
+pub fn which(name: &str) -> Option<PathBuf> {
+    let ends: Vec<String> = if cfg!(windows) { env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into()).split(';').filter(|e| !e.is_empty()).map(String::from).collect() } else { vec![String::new()] };
+    env::split_paths(&env::var_os("PATH")?).filter(|d| d.is_absolute()).flat_map(|d| ends.iter().map(move |e| d.join(format!("{name}{e}"))).collect::<Vec<_>>()).find(|p| startable(p))
 }
 
 pub fn quiet(program: impl AsRef<std::ffi::OsStr>) -> Command {

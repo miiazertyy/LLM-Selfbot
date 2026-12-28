@@ -43,4 +43,5 @@ pub mod workers;
 pub mod yaml;
 
 /// A release's number is put in when it is built; without one this is honestly a development build (app/version.py).
-pub const VERSION: &str = match option_env!("LLMSELFBOT_VERSION") { Some(v) => v, None => "0.0.0-dev" };
+/// The Python half says its own as it starts this one.
+pub static VERSION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| std::env::var("LLMSELFBOT_VERSION").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| option_env!("LLMSELFBOT_VERSION").unwrap_or("0.0.0-dev").into()));

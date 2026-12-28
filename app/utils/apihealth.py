@@ -12,6 +12,8 @@ _MAX = 40
 FRESH_SECONDS = 300
 
 _events = deque(maxlen=_MAX)
+#: Given to the Rust half as well while there is one, whose the Health page is then (app/web/front.py).
+tell = None
 _lock = Lock()
 
 
@@ -59,6 +61,8 @@ def record(kind: str, message: str, model: str = "") -> dict:
     }
     with _lock:
         _events.append(event)
+    if tell:
+        tell({"refused": event})
     # The log stream is where someone actually looks, so it goes there too, at a level the Logs page paints red.
     try:
         from app.web.logbus import bus

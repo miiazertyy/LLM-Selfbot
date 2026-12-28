@@ -1,0 +1,824 @@
+[
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "local",
+     "model": "llama3.1:8b"
+    }
+   ],
+   "small": {
+    "provider": "local",
+    "model": "gone"
+   },
+   "vision": {
+    "provider": "local",
+    "model": "gone"
+   },
+   "tts": {
+    "provider": "local",
+    "model": "voice"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "local",
+      "model": "llama3.1:8b"
+     }
+    ],
+    "small": {
+     "provider": "local",
+     "model": "gone"
+    },
+    "vision": {
+     "provider": "local",
+     "model": "gone"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "local",
+     "model": "voice"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "local",
+       "model": "gone"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "local",
+       "model": "gone"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "local",
+       "model": "voice"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_small_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Some local models are not on that server",
+     "detail": "Background work, reading pictures and speaking use them, but this computer does not have them, so every request using them fails. Download them again, or stop using them.",
+     "where": "Models, This computer",
+     "section": "local ai",
+     "fix": {
+      "label": "Stop using them",
+      "call": "local_forget",
+      "models": [
+       "gone",
+       "voice"
+      ]
+     }
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 2,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "local",
+     "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"
+    },
+    {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b"
+    }
+   ],
+   "small": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b"
+   },
+   "vision": {
+    "provider": "local",
+    "model": "gone"
+   },
+   "tts": null
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "local",
+      "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"
+     },
+     {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "openai/gpt-oss-120b"
+    },
+    "vision": {
+     "provider": "local",
+     "model": "gone"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "groq",
+     "model": "canopylabs/orpheus-v1-english",
+     "voice": "diana"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "openai/gpt-oss-120b"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "local",
+       "model": "gone"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "groq",
+       "model": "canopylabs/orpheus-v1-english",
+       "voice": "diana"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "gone is not on that server",
+     "detail": "Reading pictures uses it, but this computer does not have it, so every request using it fails. Download it again, or stop using it.",
+     "where": "Models, This computer",
+     "section": "local ai",
+     "fix": {
+      "label": "Stop using it",
+      "call": "local_forget",
+      "models": [
+       "gone"
+      ]
+     }
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M is too big for this computer",
+     "detail": "It needs about 19.1 GB of memory and this computer can give a model about 8.0 GB, so it runs from the disk and a reply takes minutes. A smaller one answers in seconds: This computer offers one when it can find it.",
+     "where": "Models, This computer",
+     "section": "local ai"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:1234"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:1234",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "LM Studio wants an API key",
+     "detail": "It is running, but the key set under This computer is not the one it wants, so it turns every request away. Put its key in there.",
+     "where": "Models, This computer",
+     "section": "local ai"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 2
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:8080"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:8080",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "llama.cpp server is not running",
+     "detail": "Replies and pictures are set to run on it, at 127.0.0.1:8080. Until it is back, the next model in line does the work.",
+     "where": "Models, This computer",
+     "section": "local ai",
+     "fix": {
+      "label": "Start llama.cpp server",
+      "call": "local_start"
+     }
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 2
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:4891"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:4891",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "GPT4All is not running",
+     "detail": "Replies and pictures are set to run on it, at 127.0.0.1:4891. Until it is back, the next model in line does the work.",
+     "where": "Models, This computer",
+     "section": "local ai"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 2
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:9/v1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:9/v1",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "The local AI server is not answering",
+     "detail": "Replies and pictures are set to run on it, at 127.0.0.1:9. Until it is back, the next model in line does the work.",
+     "where": "Models, This computer",
+     "section": "local ai"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 2
+  }
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "local",
+     "model": "x"
+    }
+   ],
+   "small": {
+    "provider": "local",
+    "model": "x"
+   },
+   "vision": {
+    "provider": "local",
+    "model": "x"
+   },
+   "stt": {
+    "provider": "local",
+    "model": "x"
+   },
+   "tts": {
+    "provider": "local",
+    "model": "x"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "local",
+      "model": "x"
+     }
+    ],
+    "small": {
+     "provider": "local",
+     "model": "x"
+    },
+    "vision": {
+     "provider": "local",
+     "model": "x"
+    },
+    "stt": {
+     "provider": "local",
+     "model": "x"
+    },
+    "tts": {
+     "provider": "local",
+     "model": "x"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "local",
+       "model": "x"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "local",
+       "model": "x"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "local",
+       "model": "x"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "local",
+       "model": "x"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "The local AI server is not answering",
+     "detail": "Replies, background work, pictures, voice messages and speaking are set to run on it, at 127.0.0.1:9. Start it and this clears by itself, or move them to another model under Models.",
+     "where": "Models, This computer",
+     "section": "local ai"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 2,
+   "warnings": 1
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.local.base_url",
+   "value": "http://127.0.0.1:8080"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "http://127.0.0.1:8080",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "llama.cpp server is not running",
+     "detail": "Replies, background work, pictures, voice messages and speaking are set to run on it, at 127.0.0.1:8080. Start llama.cpp server and this clears by itself, or move them to another model under Models.",
+     "where": "Models, This computer",
+     "section": "local ai",
+     "fix": {
+      "label": "Start llama.cpp server",
+      "call": "local_start"
+     }
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 2,
+   "warnings": 1
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET 127.0.0.1:11434/api/tags",
+    "who": {}
+   },
+   {
+    "ask": "GET 127.0.0.1:11434/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:1234/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:4891/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:8080/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET 127.0.0.1:9/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest",
+    "who": {}
+   },
+   {
+    "ask": "GET api.groq.com/openai/v1/models",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    }
+   }
+  ]
+ }
+]

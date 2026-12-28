@@ -1,0 +1,324 @@
+[
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Nothing can write replies",
+     "detail": "No model for replies has a key or a server. Connect a provider, or pick another model, under Models.",
+     "where": "Models",
+     "section": "models"
+    },
+    {
+     "route": "accounts",
+     "level": "error",
+     "title": "No accounts configured",
+     "detail": "Nothing can run until one is configured.",
+     "where": "Add Discord account",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "Telegram is half configured",
+     "detail": "TELEGRAM_BOT_TOKEN is set but TELEGRAM_OWNER_ID is not, so the control bot will not start.",
+     "where": "App, Telegram, TELEGRAM_OWNER_ID",
+     "section": "telegram bot"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "opus library not found",
+     "detail": "Voice channels (Discord) need it to hear and be heard. It downloads itself on first use.",
+     "where": "Dependency doctor → opus",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "settings": "error",
+    "accounts": "error",
+    "system": "warn"
+   },
+   "errors": 2,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "services.telegram.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/instructions",
+  "send": {
+   "text": " \n"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Nothing can write replies",
+     "detail": "No model for replies has a key or a server. Connect a provider, or pick another model, under Models.",
+     "where": "Models",
+     "section": "models"
+    },
+    {
+     "route": "accounts",
+     "level": "error",
+     "title": "No accounts configured",
+     "detail": "Nothing can run until one is configured.",
+     "where": "Add Discord account",
+     "section": ""
+    },
+    {
+     "route": "persona",
+     "level": "warn",
+     "title": "No persona instructions",
+     "detail": "The bot has no character to play.",
+     "where": "the instructions editor",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "opus library not found",
+     "detail": "Voice channels (Discord) need it to hear and be heard. It downloads itself on first use.",
+     "where": "Dependency doctor → opus",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "settings": "error",
+    "accounts": "error",
+    "persona": "warn",
+    "system": "warn"
+   },
+   "errors": 2,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "POST /api/models/plan",
+  "send": {
+   "replies": [
+    {
+     "provider": "openai",
+     "model": "a"
+    },
+    {
+     "provider": "local",
+     "model": "b"
+    }
+   ],
+   "small": {
+    "provider": "groq",
+    "model": "x"
+   },
+   "tts": {
+    "provider": "openai",
+    "model": "y"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "plan": {
+    "replies": [
+     {
+      "provider": "openai",
+      "model": "a"
+     },
+     {
+      "provider": "local",
+      "model": "b"
+     }
+    ],
+    "small": {
+     "provider": "groq",
+     "model": "x"
+    },
+    "vision": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "stt": {
+     "provider": "groq",
+     "model": "whisper-large-v3-turbo"
+    },
+    "tts": {
+     "provider": "openai",
+     "model": "y"
+    },
+    "web": {
+     "provider": "groq",
+     "model": "qwen/qwen3.8-27b"
+    },
+    "chains": {
+     "small": [
+      {
+       "provider": "groq",
+       "model": "x"
+      }
+     ],
+     "vision": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ],
+     "stt": [
+      {
+       "provider": "groq",
+       "model": "whisper-large-v3-turbo"
+      }
+     ],
+     "tts": [
+      {
+       "provider": "openai",
+       "model": "y"
+      }
+     ],
+     "web": [
+      {
+       "provider": "groq",
+       "model": "qwen/qwen3.8-27b"
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "OpenAI is in the reply list but not connected",
+     "detail": "It has no key, so a is skipped and the next model writes instead. Add the key under Providers, or take it out of the list.",
+     "where": "Models, Providers",
+     "section": "providers"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Ollama is not running",
+     "detail": "Replies is set to run on it, at 127.0.0.1:11434. Start Ollama and this clears by itself, or move it to another model under Models.",
+     "where": "Models, This computer",
+     "section": "local ai"
+    },
+    {
+     "route": "settings",
+     "level": "info",
+     "title": "Some things need a Groq key",
+     "detail": "With no Groq key, reading pictures and hearing voice messages cannot happen until another provider is picked for it under Models.",
+     "where": "Models",
+     "section": "models"
+    },
+    {
+     "route": "accounts",
+     "level": "error",
+     "title": "No accounts configured",
+     "detail": "Nothing can run until one is configured.",
+     "where": "Add Discord account",
+     "section": ""
+    },
+    {
+     "route": "persona",
+     "level": "warn",
+     "title": "No persona instructions",
+     "detail": "The bot has no character to play.",
+     "where": "the instructions editor",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "opus library not found",
+     "detail": "Voice channels (Discord) need it to hear and be heard. It downloads itself on first use.",
+     "where": "Dependency doctor → opus",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "settings": "error",
+    "accounts": "error",
+    "persona": "warn",
+    "system": "warn"
+   },
+   "errors": 2,
+   "warnings": 4
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET 127.0.0.1:11434/v1/models",
+    "who": {
+     "authorization": "Bearer local"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest",
+    "who": {}
+   }
+  ]
+ }
+]

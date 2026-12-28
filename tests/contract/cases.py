@@ -222,6 +222,10 @@ def pulled(name, **more):
     return [post("/api/local/pull", {"model": name, **more}), get("/api/local/pull/status", changes=["finished_at", "last.at"], until=lambda v: not v["active"])]
 
 
+#: What is stopping the bot from working, now.
+WELL = get("/api/health/blocking")
+
+
 def on(base, **more):
     """The server in use."""
     return post("/api/config/field", {"key": "bot.local.base_url", "value": base}, **more)
@@ -597,6 +601,29 @@ GROUPS = {
     "too_big": {"web": True, "begin": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "set": {"bot.models": {"replies": [{"provider": "local", "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"}]}},
                 "files": ["config/config.yaml"], "cases": [
         local(until=lambda v: v["fix"]["state"] == "stuck"), post("/api/local/fix/use-alt", {}), local(until=lambda v: v["fix"]["state"] == "fixed"), post("/api/local/fix/use-alt", {}), post("/api/providers/local/try", {"model": "hf.co/made/Huge-9B-Wild-GGUF:Q4_K_M"}, changes=["ms"]),
+    ]},
+    # What is stopping the bot from working: nothing it runs on, half of it, or all of it here.
+    "health": {"web": True, "near": {"programs": [], "there": []}, "cases": [
+        get("/api/health"), get("/api/health"), WELL,
+        *[post("/api/config/field", {"key": k, "value": v}) for k, v in (("bot.calls.vc", True), ("bot.groq_models", ["gone-model", "never-was", "new-vl-é", "whisper-large-v3-turbo"]), ("bot.groq_small_model", ""), ("bot.groq_image_model", "openai/gpt-oss-120b"), ("bot.groq_whisper_model", "canopylabs/orpheus-v1-english"), ("bot.groq_tts_model", "whisper-large-v3-turbo"))], WELL,
+        # Switched off, it is said of nowhere.
+        post("/api/config/field", {"key": "discord.enabled", "value": False}), post("/api/config/field", {"key": "snapchat.enabled", "value": False}), WELL, post("/api/config/field", {"key": "tiktok.enabled", "value": False}), WELL,
+    ]},
+    "health_nobody": {"web": True, "near": {"programs": [], "there": []}, "has": {"config/.env": "nobody", "config/instructions.txt": "blank", "config/update_ignored.json": "ignored"}, "set": {"bot.calls.vc": True}, "cases": [
+        WELL, post("/api/config/field", {"key": "services.telegram.enabled", "value": False}), post("/api/instructions", {"text": " \n"}), WELL, post("/api/models/plan", {"replies": [{"provider": "openai", "model": "a"}, {"provider": "local", "model": "b"}], "small": {"provider": "groq", "model": "x"}, "tts": {"provider": "openai", "model": "y"}}), WELL,
+    ]},
+    "health_apart": {"web": True, "near": {"programs": ["node", "ffmpeg", "google-chrome-stable"], "there": []}, "has": {"config/.env": "owner", "bin/opus.dll": "nothing"}, "set": {"bot.calls.vc": True}, "cases": [WELL, post("/api/models/plan", {"replies": [{"provider": "groq", "model": "x"}, {"provider": "openai", "model": "talk-minute"}]}), WELL]},
+    "health_browser": {"web": True, "near": {"programs": ["node"], "there": []}, "cases": [WELL], "has": {"config/.env": "phones", "snapchat/node_modules/x": "nothing", "snapchat/chrome.txt": "no_chrome", "mindcraft/main.js": "nothing", "mindcraft/node_modules/mineflayer/x": "nothing"}},
+    "health_well": {"web": True, "near": {"programs": ["node"], "there": []}, "cases": [WELL], "has": {"config/.env": "phones", "snapchat/node_modules/x": "nothing", "snapchat/chrome.txt": "chrome", "bin/ffmpeg": "nothing",
+                    "mindcraft/main.js": "nothing", "mindcraft/node_modules/mineflayer/x": "nothing", "mindcraft/node_modules/socket.io-client/x": "nothing"}},
+    "health_torn": {"web": True, "near": {"programs": [], "there": []}, "has": {"config/config.yaml": "torn"}, "cases": [get("/api/health/blocking", changes=["issues.*.detail"])]},
+    # The models on this computer: down, in the middle of starting, locked, without what is asked of it, and too big.
+    "health_local": {"web": True, "near": {"programs": ["llama"], "there": ["11434", "1234"]}, "cases": [
+        post("/api/models/plan", {"replies": [{"provider": "local", "model": "llama3.1:8b"}], "small": {"provider": "local", "model": "gone"}, "vision": {"provider": "local", "model": "gone"}, "tts": {"provider": "local", "model": "voice"}}), WELL,
+        post("/api/models/plan", {"replies": [{"provider": "local", "model": "hf.co/made/Huge-27B-Wild-GGUF:Q4_K_M"}, {"provider": "groq", "model": "openai/gpt-oss-120b"}], "small": {"provider": "groq", "model": "openai/gpt-oss-120b"}, "vision": {"provider": "local", "model": "gone"}, "tts": None}), WELL,
+        on("http://127.0.0.1:1234"), WELL, on("http://127.0.0.1:8080"), WELL, on("http://127.0.0.1:4891"), WELL, on("http://127.0.0.1:9/v1"), WELL,
+        post("/api/models/plan", {"replies": [{"provider": "local", "model": "x"}], "small": {"provider": "local", "model": "x"}, "vision": {"provider": "local", "model": "x"}, "stt": {"provider": "local", "model": "x"}, "tts": {"provider": "local", "model": "x"}}), WELL,
+        on("http://127.0.0.1:8080"), WELL,
     ]},
     # Files given to Ollama, which makes its own of them.
     "given": {"web": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "files": ["models/*"], "cases": [

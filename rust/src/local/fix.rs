@@ -25,7 +25,7 @@ struct State { model: String, state: &'static str, why: String, to: String, at: 
 pub struct Fix { now: Mutex<State>, busy: Arc<tokio::sync::Mutex<()>> }
 
 /// How far off a model is that this computer has no room to run at speed.
-pub struct Big { size: i64, need: i64, room: i64 }
+pub struct Big { size: i64, pub need: i64, pub room: i64 }
 
 impl Big {
     pub fn why(&self) -> String { format!("it needs about {} of memory and this computer can give a model about {}, so it runs from the disk and a reply takes minutes", gb(self.need), gb(self.room)) }

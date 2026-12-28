@@ -1,4 +1,4 @@
-"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `pgrep` and `xdg-open`, each this file by another
+"""The made-up programs of contract.py's made-up computer: `llama`, `ollama`, `node`, `pgrep` and `xdg-open`, each this file by another
 name (contract.py puts them in a folder that is the whole PATH). A server says it is up by a question that stays open, and is
 down once it ends; the rest say what they were asked to do."""
 import json
@@ -38,6 +38,9 @@ def main(args: list) -> int:
                     pass
     elif ME.name == "xdg-open":
         tell("opened", {"path": args[0]}).recv(100)
+    elif ME.name == "node" and args[0] == "-e" and "puppeteer" in args[1]:
+        # Where Puppeteer's browser is: what the folder it is asked in says.
+        sys.stdout.write(Path("chrome.txt").read_text(encoding="utf-8").replace("{HERE}", os.getcwd()))
     elif ME.name == "llama" and args[0] == "serve":
         given = dict(zip(args[1::2], args[2::2]))
         models = {}

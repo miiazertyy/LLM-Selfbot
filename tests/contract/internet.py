@@ -47,7 +47,9 @@ HEADERS = {
     "api.mistral.ai": {"x-ratelimitbysize-limit-minute": "500000", "x-ratelimitbysize-remaining-minute": "499000.0", "x-ratelimitbysize-limit-month": "1000000000"},
     "api.cerebras.ai": {"x-ratelimit-limit-requests-day": "14400", "x-ratelimit-remaining-requests-day": "14399", "x-tokenlimit-limit": "9"},
 }
+#: What a site answers with whoever asks, and no key.
 ACCOUNTS = {
+    "api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest": {"tag_name": "v9.9.9", "body": "made up"},
     "openrouter.ai/api/v1/key": {"data": {"is_free_tier": True, "limit": 10, "limit_remaining": 7.25, "usage": 2.75, "usage_daily": 0, "usage_monthly": 1.5,
                                           "free_model_daily_requests": {"limit": 50, "remaining": 41}}},
     "api.deepseek.com/user/balance": {"is_available": False, "balance_infos": [{"currency": "CNY", "total_balance": "110.50", "granted_balance": "10", "topped_up_balance": "x"}]},

@@ -75,7 +75,7 @@ class App:
             (self.data / "ipc" / "pid_discord_9").write_text(str(self.other.pid))
         port = contract.free_port()
         self.url = f"http://127.0.0.1:{port}"
-        env = {k: v for k, v in contract.environment(self.data).items() if k not in ("LLMSELFBOT_NOW", "LLMSELFBOT_FRONT", "TZ")}
+        env = {k: v for k, v in contract.environment(self.data, "127.0.0.1:1").items() if k not in ("LLMSELFBOT_NOW", "LLMSELFBOT_FRONT", "TZ")}
         env["LLMSELFBOT_PACE"] = "0.1,0.4,1.5,3,2"
         if rust:
             env["LLMSELFBOT_RUST"] = rust
@@ -195,8 +195,11 @@ def story(rust: str):
         began = time.monotonic()
         check("one that won't log out is ended", a.act("discord_2", "stop") == {"ok": True, "clean": False} and not alive(old) and a.said("Discord #2 stopped (forced)"))
         check("after the time it had for it", 2.8 < time.monotonic() - began < 7, time.monotonic() - began)
-        a.play("discord_2")
+        wrong = lambda page: [(i["level"], i["title"]) for i in a.ask("GET", "/api/health/blocking")[1].get("issues", []) if i["route"] == page]  # noqa: E731
+        check("nothing is wrong with the accounts", wrong("accounts") == [] and wrong("logs") == [], (wrong("accounts"), wrong("logs")))
+        a.play("discord_2", "limited")
         a.act("discord_2", "start")
+        check("one whose provider refuses it says so in its own words, and Health hears of it", until(lambda: wrong("logs") == [("warn", "Groq is rate limiting an account")]), wrong("logs"))
         check("an account there is not", a.act("discord_7", "start") == {"ok": False, "reason": "unknown child discord_7"}
               == a.act("discord_7", "stop"), a.act("discord_7", "stop"))
         check("the services' own names", a.ask("POST", "/api/services/telegram/restart")[1] == {"ok": True, "state": "starting"}
@@ -220,7 +223,9 @@ def story(rust: str):
         a.act("tiktok_1", "restart")
         seen = until(lambda: (lambda c: c if c["state"] == "crashing" else None)(a.child("tiktok_1")))
         check("one that crashes says when it is tried again", bool(seen) and seen["retry_in"] in (0, 1) and seen["restarts"] >= 1 and seen["gave_up"] is False, seen)
+        check("Health says so", until(lambda: wrong("accounts") == [("error", "TikTok #1 keeps crashing")]), wrong("accounts"))
         gone = until(lambda: (lambda c: c if c["gave_up"] else None)(a.child("tiktok_1")), 30)
+        check("and after it was left stopped", wrong("accounts") == [("warn", "TikTok #1 has restarted 11 times")], wrong("accounts"))
         check("eleven in a row and it is left stopped", bool(gone) and gone["state"] == "stopped" and gone["restarts"] == 11 and a.said("TikTok #1 crashed 11 times, giving up."), gone)
         check("it was counted", len(a.said("TikTok #1 exited (code 3), restart #")) == 10)
         card = next(c for c in a.ask("GET", "/api/accounts")[1]["accounts"] if c["id"] == "tiktok_1")

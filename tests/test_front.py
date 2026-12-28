@@ -178,7 +178,7 @@ try:
     on.procs[0].terminate()
     on.procs[0].wait(5)
     began = time.time()
-    s, got = ask("GET", "/api/health")
+    s, got = ask("GET", "/api/_echo/x")
     check("without the Python half it says so", s == 502 and "Try again" in got["detail"] and time.time() - began < 3, f"{s} {got}")
     check("and what is in Rust still answers", ask("GET", "/api/prefs")[0] == 200)
 finally:
@@ -190,6 +190,9 @@ with socket.socket() as s:
     port = s.getsockname()[1]
 from app.web.logbus import bus  # noqa: E402
 bus.append("panel", "said before it was there")
+import app.version  # noqa: E402
+app.version.__version__ = "1.2.3"
+os.environ["LLMSELFBOT_WEB_AT"] = "http://127.0.0.1:1"      # it asks GitHub for a newer release, and nothing here goes out
 heard = []
 half = front.start("127.0.0.1", port, lambda who, what: heard.append((who, what)))
 check("the app starts it, and gets a port of its own", bool(half) and half.inner != port and len(front.SECRET) > 30)
@@ -230,6 +233,22 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Llama) as near:
         time.sleep(0.02)
     check("a server it finds is known here", (before, localai.server_for(at)) == ("ollama", "llamacpp") and b'"Tiny-Q4_K_M"' in got["raw"], str(got["raw"][:300]))
     near.shutdown()
+
+# What is wrong is its page: what is still refused here has to get there, and that a browser was found after all.
+from app.utils import apihealth  # noqa: E402
+
+
+def wrong():
+    return json.loads(contract.ask(f"http://127.0.0.1:{port}", "GET", "/api/health/blocking")["raw"])["issues"]
+
+
+check("nobody has been refused anything", [i["title"] for i in wrong() if i["route"] == "logs"] == [], str(wrong()))
+apihealth.record("rate_limit", "Rate limit reached (TPM): Limit 8000, Requested 9000", model="image")
+got = [i for i in wrong() if i["route"] == "logs"]
+check("what is refused here is on its page", [(i["level"], i["title"], i["detail"]) for i in got] == [
+    ("warn", "Groq is rate limiting the bot", apihealth.recent()[-1]["message"])], str(got))
+got = json.loads(contract.ask(f"http://127.0.0.1:{port}", "GET", "/api/config/export")["raw"])
+check("it says it is the version this is", json.loads(got["text"])["version"] == "1.2.3", str(got)[:200])
 
 half.closing = True
 proc = half.proc

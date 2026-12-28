@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, cards, cast, clock, config, env, ipc, keys, left, local::{self, Here}, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
+use crate::{accounts::account, ai::Ai, appearance, apptools, ask::{self, Asked}, cards, cast, clock, config, env, health, ipc, keys, left, local::{self, Here}, logs::Logs, models, paths::Paths, people, prefs, proxy::{self, Backend}, reply::{self, Answer, Done, No, no, not_a_flag, not_a_number, takes}, settings_io, slots, stats, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub asked: Arc<Asked>, pub local: Arc<Here> }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub health: health::Last }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -119,6 +119,8 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
     let (w, logs) = (own.workers.clone(), own.logs.clone());
     match *parts {
         ["status"] if get => { let up = (clock::now() - app.began).round_ties_even() as u64; ask.run(move |a| cards::status(&a.paths, &w, up, a.port)).await }
+        ["health"] if get => { let app = app.clone(); ask.finish(tokio::spawn(async move { Ok(health::page(&app, false).await.into()) }).await).await }
+        ["health", "blocking"] if get => { let app = app.clone(); ask.finish(tokio::spawn(async move { Ok(health::page(&app, true).await.into()) }).await).await }
         ["accounts"] if get => ask.run(move |a| cards::all(&a.paths, &w, &logs)).await,
         ["accounts", "slots"] if get => ask.run(|a| slots::list(&a.paths)).await,
         ["accounts", "slots", platform] if post && app.backend.can_tell() => { let on = platform.to_string(); ask.body(r, move |a, b| slots::add(&a.paths, &on, b)).await }

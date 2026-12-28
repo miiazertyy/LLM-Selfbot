@@ -48,7 +48,7 @@ fn main() -> ExitCode {
             let local = Arc::new(Here::new(paths.clone(), logs.clone(), backend.clone()));
             link::listen(logs.clone(), workers.clone(), local.clone(), over.clone());
             let ai = Arc::new(Ai::new(paths.clone(), logs.clone()));
-            Own { logs, workers, ai, asked: Arc::default(), local }
+            Own { logs, workers, ai, asked: Arc::default(), local, health: Default::default() }
         });
         let workers = own.as_ref().map(|o| o.workers.clone());
         let app = App { paths, backend, port: a.port, began, own };

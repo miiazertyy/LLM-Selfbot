@@ -1,0 +1,54 @@
+[
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Nothing can write replies",
+     "detail": "No model for replies has a key or a server. Connect a provider, or pick another model, under Models.",
+     "where": "Models",
+     "section": "models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "Telegram is half configured",
+     "detail": "TELEGRAM_BOT_TOKEN is set but TELEGRAM_OWNER_ID is not, so the control bot will not start.",
+     "where": "App, Telegram, TELEGRAM_OWNER_ID",
+     "section": "telegram bot"
+    }
+   ],
+   "routes": {
+    "system": "info",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 1
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest",
+    "who": {}
+   }
+  ]
+ }
+]

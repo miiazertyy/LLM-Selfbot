@@ -1,0 +1,32 @@
+[
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "config.yaml could not be read",
+     "detail": "*",
+     "where": "",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": []
+ }
+]

@@ -1,6 +1,6 @@
 //! The servers people run models with on their own computer: which one answers where, what each has, and starting, stopping and
 //! opening them. They are in local.json, which scripts/shared_tables.py writes from the Python app's.
-use super::{Here, hub, lock, machine::{self, nap, said}};
+use super::{Here, hub, lock, machine::{self, is_file, nap, said, which}};
 use crate::{address, clock, link, http::{self, Got, Method, Trouble}, models::aside, providers::{local_url as normal, strings}, py};
 use indexmap::IndexMap;
 use regex_lite::Regex;
@@ -132,6 +132,9 @@ impl Here {
         let p = port(&url);
         KNOWN.iter().find(|s| port(&s.root) == p)
     }
+
+    /// What it is called, or nothing when it can't be told.
+    pub fn called(&self, base: &str) -> &'static str { self.known_at(base).map_or("", |s| &s.name) }
 
     /// Ollama, when it can't be told.
     pub fn server_for(&self, base: &str) -> &'static str { self.known_at(base).map_or("ollama", |s| &s.id) }
@@ -368,20 +371,6 @@ fn local() -> PathBuf { dir("LOCALAPPDATA", "AppData/Local") }
 /// The all-in-one `llama`, not the older `llama-server`.
 fn is_llama(exe: &Path) -> bool { exe.to_string_lossy().rsplit(['/', '\\']).next().is_some_and(|n| n.rsplit_once('.').map_or(n, |(n, _)| n).eq_ignore_ascii_case("llama")) }
 
-/// A file, and on Windows one of the Store's own too: opening those says the system can't.
-fn is_file(p: &Path) -> bool { p.is_file() || cfg!(windows) && fs::symlink_metadata(p).is_ok_and(|m| m.is_file()) }
-
-#[cfg(unix)]
-fn runs(p: &Path) -> bool { use std::os::unix::fs::PermissionsExt; p.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0) }
-#[cfg(not(unix))]
-fn runs(p: &Path) -> bool { is_file(p) }
-
-/// A program by its name, where the system looks for one.
-fn which(name: &str) -> Option<PathBuf> {
-    let ends: Vec<String> = if cfg!(windows) { env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into()).split(';').filter(|e| !e.is_empty()).map(String::from).collect() } else { vec![String::new()] };
-    env::split_paths(&env::var_os("PATH")?).filter(|d| d.is_absolute()).flat_map(|d| ends.iter().map(move |e| d.join(format!("{name}{e}"))).collect::<Vec<_>>()).find(|p| runs(p))
-}
-
 /// Where the program of a server is, when it is installed.
 fn find(id: &str) -> Option<PathBuf> {
     let (home, local) = (home(), local());
@@ -409,7 +398,7 @@ fn kobold(home: &Path) -> Vec<PathBuf> {
     let mut all: Vec<_> = [home.join("Downloads"), home.join("Desktop"), home.to_path_buf()].iter().filter_map(|d| fs::read_dir(d).ok()).flatten().flatten().filter(|f| {
         let n = f.file_name().to_string_lossy().to_lowercase();
         // Its saved settings sit beside it, named the same way.
-        n.starts_with("koboldcpp") && (!cfg!(windows) || n.ends_with(".exe")) && ![".kcpps", ".kcppt", ".json", ".txt", ".zip"].iter().any(|e| n.ends_with(e)) && runs(&f.path())
+        n.starts_with("koboldcpp") && (!cfg!(windows) || n.ends_with(".exe")) && ![".kcpps", ".kcppt", ".json", ".txt", ".zip"].iter().any(|e| n.ends_with(e)) && machine::startable(&f.path())
     }).map(|f| (std::cmp::Reverse(f.metadata().and_then(|m| m.modified()).ok()), f.path())).collect();
     all.sort();
     all.into_iter().map(|(_, p)| p).collect()

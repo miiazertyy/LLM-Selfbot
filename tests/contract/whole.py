@@ -9,6 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))
+import httpx  # noqa: E402
 from app import cli  # noqa: E402
 
 cli.bootstrap()
@@ -23,6 +24,10 @@ from app.web import remote, server, supervisor  # noqa: E402
 async def _nothing(*_a, **_k):
     return None
 
+def _offline(*_a, **_k):
+    raise OSError("nothing goes out")
+
+httpx.get = _offline
 server._warm_ai = server.chat_routes.warm_chats = freetime.loop = _nothing
 localai.autostart = localfix.watch = lambda *_a, **_k: None
 first, most, stable, log_out, _end = (float(n) for n in os.environ["LLMSELFBOT_PACE"].split(","))

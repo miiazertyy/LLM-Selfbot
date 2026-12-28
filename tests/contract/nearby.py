@@ -38,7 +38,11 @@ LORA = gguf({"general.type": "adapter", "adapter.type": "lora", "general.archite
 SEES = gguf({"general.type": "mmproj", "general.architecture": "clip"}, pad=500)
 DRAFT = gguf({"general.architecture": "qwen3", "general.size_label": "27B"}, sizes=((1000, 1000),), pad=100)
 SPLIT = gguf({"general.architecture": "llama", "split.count": 2, "split.no": 0}, pad=50)
-FILES = {"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all",
+FILES = {"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all", "nothing": b"", "blank": b" \n\t\n",
+         "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {",
+         # Nobody's account, and half of what the control bot needs.
+         "nobody": b"TELEGRAM_BOT_TOKEN=123:made-up-token\n", "owner": b"TELEGRAM_OWNER_ID=55\nMINECRAFT_USERNAME_1=made_up\nIMESSAGE_SERVER_1=phone\nIMESSAGE_SERVER_2=http://192.168.1.5:1234\nINSTAGRAM_USERNAME_1=made.up\nOPENAI_API_KEY_1=sk-made-up-key-0001\n",
+         "phones": b"IMESSAGE_SERVER_1= Phone \nMINECRAFT_USERNAME_1=made_up\nTELEGRAM_BOT_TOKEN=123:made-up-token\nTELEGRAM_OWNER_ID=me\nSNAP_USERNAME=made.up\nTIKTOK_USERNAME_1=made.up\n",
          "came_from": json.dumps({"Draft-of-Tiny-4B-it-Q8_0": {"repo": "made/Tiny-4B-it-GGUF", "tag": "Q8_0", "file": "x", "vision": ""}}).encode()}
 
 

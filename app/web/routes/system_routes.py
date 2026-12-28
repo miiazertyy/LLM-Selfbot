@@ -109,6 +109,9 @@ def chrome_path(force: bool = False) -> str:
         return _chrome_path_cache["value"]
     value = _chrome_path_probe()
     _chrome_path_cache.update(at=now, value=value)
+    if force:       # one was just fetched: the Health page is the Rust half's, when there is one
+        from app.web import front
+        front.tell({"browser": bool(value)})
     return value
 
 

@@ -36,6 +36,8 @@ say("\x1eTHINK " + json.dumps({"model": "made-up", "text": "one\ntwo"}))
 say("\x1eCHAT " + json.dumps({"t": "typing", "uid": "42", "at": 1}))
 say("\x1eWORK not json")
 do = play()
+if do[:1] == ["limited"]:
+    say("Error 429: made up, too many tokens per minute")
 if do[:1] == ["crash"]:
     print("Traceback (most recent call last):\n  File \"x.py\", line 1\nValueError: made up", file=sys.stderr, flush=True)
     sys.stdout.write("and no end to the last line")

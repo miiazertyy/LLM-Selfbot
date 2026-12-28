@@ -124,6 +124,7 @@ and the Ask box with its tools. What it doesn't have yet goes on to Python behin
 | What each model was used for | 1.4 ms | 0.6 ms |
 | Looking which local servers run | 4.3 ms | 0.8 ms |
 | The state of the local server in use, 12 models | 2.4 ms | 1.3 ms |
+| What is stopping the bot (Health), looked at afresh | 1.2 ms | 0.4 ms |
 | The Personas page, three of them | 3.1 ms | 0.9 ms |
 | The Ask box finding a setting | 5.4 ms | 2.5 ms |
 | The Ask box changing one | 19 ms | 4.1 ms |
@@ -242,10 +243,10 @@ Folders, settings, database, logs, accounts, the web server with the UI inside. 
 | paths, the rest | | `utils/paths.py`, `utils/helpers.py`, `utils/atomic.py`, `utils/credentials.py`, `utils/socials.py`, `utils/proxies.py`, `utils/setup.py` | being written |
 | db | `rusqlite` (SQLite built in): the same file, tables and indexes, one writer that groups its writes | `utils/db.py`, `utils/chatlog.py`, `utils/usage.py` | being written: reading, in `src/db.rs` |
 | stats, looks | `src/stats.rs`, `src/people.rs`, `src/appearance.rs` | `web/routes/stats_routes.py`, `web/routes/appearance_routes.py` | same answers, but for asking an account that runs, and for taking in a new picture (a phone's HEIC needs a reader first) |
-| logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; what a provider refuses is in `src/health.rs`, the other two not started |
+| logs | `src/logs.rs`: the same file, and the panel's live log over a WebSocket | `web/logbus.py`; then `utils/logger.py`, `utils/error_notifications.py`, `utils/apihealth.py` | same answers; what a provider refuses is in `src/health.rs`, which the pages still in Python tell theirs, the other two not started |
 | accounts | today one async task that waits for each process, `src/workers.rs`, and the files in `ipc/`, `src/ipc.rs`; then the accounts themselves as tasks, with messages between them | `web/supervisor.py`, `core/ipc.py`, `core/launcher.py`, `core/inprocess.py`, `web/live.py`, `web/attention.py`, `utils/procs.py`, `platforms/registry.py`, `utils/device.py`, `utils/compat.py`, `cli.py`, `version.py`, `utils/binaries.py`, `utils/tempsweep.py`, `utils/tls.py`, `utils/ratelimit.py` | same answers for `web/supervisor.py`, `core/ipc.py` and what `platforms/registry.py` lists; the rest not started |
 | people | `src/people.rs`, `src/memory.rs` | `web/routes/people_routes.py`, `utils/snappeople.py`, `utils/memory.py` | same answers for the card behind a name; what is remembered is read, not written yet |
-| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py` (after the AI part, which it asks), `web/routes/chat_routes.py` | being written: the page, the accounts with their cards (`src/cards.rs`), adding, changing and taking them out (`src/slots.rs`, `src/address.rs`), and passing the rest on |
+| web | `axum`; the Svelte UI embedded already compressed | `web/server.py`, `web/routes/status_routes.py`, `web/routes/account_routes.py`, `web/routes/health_routes.py`, `web/routes/chat_routes.py` | being written: the page, the accounts with their cards (`src/cards.rs`), adding, changing and taking them out (`src/slots.rs`, `src/address.rs`), what is stopping the bot (`src/health.rs`), and passing the rest on |
 
 ### 2. The AI
 

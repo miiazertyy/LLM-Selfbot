@@ -1,0 +1,17 @@
+{
+"browsers": {
+  "win32": [["Chrome", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"], ["Chrome", "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe"], ["Chrome", "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"], ["Edge", "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"], ["Edge", "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"]],
+  "darwin": [["Chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"], ["Edge", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"], ["Chromium", "/Applications/Chromium.app/Contents/MacOS/Chromium"]]
+},
+"on_path": [
+  ["Chrome", "google-chrome"],
+  ["Chrome", "google-chrome-stable"],
+  ["Edge", "microsoft-edge"],
+  ["Edge", "microsoft-edge-stable"],
+  ["Chromium", "chromium"],
+  ["Chromium", "chromium-browser"]
+],
+"puppeteer": [
+  "import('puppeteer').then(p => process.stdout.write(p.default.executablePath())).catch(() => process.exit(1))"
+]
+}

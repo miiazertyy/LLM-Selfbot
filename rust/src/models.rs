@@ -17,7 +17,8 @@ pub fn page(p: &Paths, persona: &str) -> Answer { Ok(Known::of(config::scoped(p,
 #[derive(Clone, Debug, PartialEq)]
 pub struct Model { pub id: String, pub can: Vec<String> }
 #[derive(Clone, Default)]
-pub struct Listed { pub models: Vec<Model>, pub error: String }
+/// `gone`: ones a provider still names and no longer runs.
+pub struct Listed { pub models: Vec<Model>, pub gone: Vec<String>, pub error: String }
 impl Listed { pub fn json(&self) -> Value { json!({ "models": self.models.iter().map(|m| json!({ "id": m.id, "capabilities": m.can })).collect::<Vec<_>>(), "error": self.error }) } }
 impl Model { fn new(p: &Provider, id: &str) -> Self { Model { id: id.into(), can: can(p, id) } } }
 
@@ -121,7 +122,8 @@ async fn of_groq(p: &Paths, k: &Known, who: &Provider) -> Listed {
         if there { let _ = write_whole(&path, py::json(&json!({ "at": clock::now(), "models": rows }))); return rows }
         py::read(&path).and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["models"].as_array().cloned()).unwrap_or_default()
     }).await.unwrap_or_default();
-    Listed { models: rows.iter().filter(|m| m.get("active").is_none_or(py::truthy)).filter_map(|m| { let id = m["id"].as_str()?; Some(Model { id: id.into(), can: Some(providers::strings(&m["capabilities"])).filter(|c| !c.is_empty()).unwrap_or_else(|| can(who, id)) }) }).collect(), error }
+    let gone = rows.iter().filter(|m| m.get("active").is_some_and(|a| !py::truthy(a))).filter_map(|m| m["id"].as_str()).map(String::from).collect();
+    Listed { gone, models: rows.iter().filter(|m| m.get("active").is_none_or(py::truthy)).filter_map(|m| { let id = m["id"].as_str()?; Some(Model { id: id.into(), can: Some(providers::strings(&m["capabilities"])).filter(|c| !c.is_empty()).unwrap_or_else(|| can(who, id)) }) }).collect(), error }
 }
 
 pub async fn listed(p: &Paths, id: &str, again: bool) -> Answer {

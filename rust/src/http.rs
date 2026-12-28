@@ -59,7 +59,7 @@ fn place(url: &str) -> String {
     match url.strip_prefix("https://").or_else(|| url.strip_prefix("http://").filter(near)) { Some(rest) => format!("{at}/{rest}"), None => url.into() }
 }
 
-pub fn user_agent() -> String { format!("LLMSelfbot/{}", crate::VERSION) }
+pub fn user_agent() -> String { format!("LLMSelfbot/{}", *crate::VERSION) }
 
 /// What goes along with a question. A form has its edge first, and then all of it.
 pub enum Body { Json(String), Form(String, Vec<u8>) }

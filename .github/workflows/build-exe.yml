@@ -391,8 +391,8 @@ jobs:
   # Mac because only Xcode builds for iOS.
   ios:
     name: ios
-    # An Intel one first: fewer wait for those, and it builds for a phone all the same.
-    runs-on: ${{ github.run_attempt == 2 && 'macos-15' || github.run_attempt == 3 && 'macos-26' || 'macos-15-intel' }}
+    # Never an Intel one: Briefcase then looks for libraries for a phone with an Intel chip, which there are none of.
+    runs-on: ${{ github.run_attempt == 2 && 'macos-15' || github.run_attempt == 3 && 'macos-latest' || 'macos-26' }}
     # The newest of the builds, and one no computer here could try first: a
     # failure in it is shown, but does not hold back the rest of the release.
     continue-on-error: true

@@ -27,9 +27,11 @@ datetime.date = _Date
 # The internet is contract.py's (internet.py), and rust/src/http.rs goes there the same way.
 import urllib.request  # noqa: E402
 
+import httpx  # noqa: E402
 import requests  # noqa: E402
 
 _web, _open, _get = os.environ.get("LLMSELFBOT_WEB_AT", ""), urllib.request.urlopen, requests.get
+_httpx_get = httpx.get
 
 
 _near = bool(os.environ.get("LLMSELFBOT_MACHINE"))
@@ -50,6 +52,7 @@ def _urlopen(req, *a, **k):
 
 urllib.request.urlopen = _urlopen
 requests.get = lambda url, **k: _get(_there(url), **k)
+httpx.get = lambda url, **k: _httpx_get(_there(url), **k)
 if _web:
     import elsewhere  # noqa: E402,F401
 from app import cli  # noqa: E402

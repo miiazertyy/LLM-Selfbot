@@ -1,0 +1,608 @@
+[
+ {
+  "ask": "GET /api/health",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_small_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "GET /api/health",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_small_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-20b is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_small_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 3
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.calls.vc",
+   "value": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": true,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_models",
+   "value": [
+    "gone-model",
+    "never-was",
+    "new-vl-é",
+    "whisper-large-v3-turbo"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": [
+    "gone-model",
+    "never-was",
+    "new-vl-é",
+    "whisper-large-v3-turbo"
+   ],
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_small_model",
+   "value": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_image_model",
+   "value": "openai/gpt-oss-120b"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "openai/gpt-oss-120b",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_whisper_model",
+   "value": "canopylabs/orpheus-v1-english"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "canopylabs/orpheus-v1-english",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.groq_tts_model",
+   "value": "whisper-large-v3-turbo"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "whisper-large-v3-turbo",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "gone-model is not available",
+     "detail": "Groq has retired this model. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "never-was is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "whisper-large-v3-turbo cannot write replies",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-120b cannot read images",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_image_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "canopylabs/orpheus-v1-english cannot transcribe speech",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_whisper_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "whisper-large-v3-turbo cannot speak out loud",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_tts_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "Snapchat drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "Snapchat, Install, Node.js",
+     "section": "Snapchat setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "opus library not found",
+     "detail": "Voice channels (Discord) need it to hear and be heard. It downloads itself on first use.",
+     "where": "Dependency doctor → opus",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 8
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "discord.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "snapchat.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "gone-model is not available",
+     "detail": "Groq has retired this model. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "never-was is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "whisper-large-v3-turbo cannot write replies",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-120b cannot read images",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_image_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "canopylabs/orpheus-v1-english cannot transcribe speech",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_whisper_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "whisper-large-v3-turbo cannot speak out loud",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_tts_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "TikTok drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "TikTok, Install, Node.js",
+     "section": "TikTok setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "opus library not found",
+     "detail": "Voice channels (Discord) need it to hear and be heard. It downloads itself on first use.",
+     "where": "Dependency doctor → opus",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 8
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "tiktok.enabled",
+   "value": false
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/health/blocking",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "issues": [
+    {
+     "route": "system",
+     "level": "info",
+     "title": "Version v9.9.9 is available",
+     "detail": "You are running 0.0.0-dev. Update from the System page, or ignore this release and you will not be told about it again.",
+     "where": "the Updates card",
+     "section": ""
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "gone-model is not available",
+     "detail": "Groq has retired this model. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "never-was is not available",
+     "detail": "Groq does not offer this model on your account. Requests using it will fail. Pick another from the list.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "whisper-large-v3-turbo cannot write replies",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_models",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "openai/gpt-oss-120b cannot read images",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_image_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "canopylabs/orpheus-v1-english cannot transcribe speech",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_whisper_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "warn",
+     "title": "whisper-large-v3-turbo cannot speak out loud",
+     "detail": "It is a real model, but not the sort this setting needs, so every request using it fails. The picker only lists models that can do the job.",
+     "where": "Groq, Models, groq_tts_model",
+     "section": "Groq models"
+    },
+    {
+     "route": "settings",
+     "level": "error",
+     "title": "Node.js is not installed",
+     "detail": "X drives a real browser through Node. Install it from nodejs.org first.",
+     "where": "X, Install, Node.js",
+     "section": "X setup"
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "ffmpeg not found",
+     "detail": "Voice messages fall back to a lower-quality path.",
+     "where": "Dependency doctor → ffmpeg",
+     "section": ""
+    },
+    {
+     "route": "system",
+     "level": "warn",
+     "title": "opus library not found",
+     "detail": "Voice channels (Discord) need it to hear and be heard. It downloads itself on first use.",
+     "where": "Dependency doctor → opus",
+     "section": ""
+    }
+   ],
+   "routes": {
+    "system": "warn",
+    "settings": "error"
+   },
+   "errors": 1,
+   "warnings": 8
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/releases/latest",
+    "who": {}
+   },
+   {
+    "ask": "GET api.groq.com/openai/v1/models",
+    "who": {
+     "authorization": "Bearer gsk_made_up_key_one_0001",
+     "content-type": "application/json"
+    }
+   }
+  ]
+ }
+]

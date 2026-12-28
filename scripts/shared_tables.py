@@ -1,9 +1,10 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json, local.json, providers.json, settings.json and tools.json
+    python scripts/shared_tables.py          write rust/src/families.json, local.json, programs.json, providers.json, settings.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -30,9 +31,11 @@ def tables() -> dict:
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
     from app.web.routes.env_routes import KEY_FAMILIES
+    from app.web.routes.system_routes import _BROWSER_CANDIDATES, _BROWSER_ON_PATH, _PUPPETEER_PATH_JS
     from app.web.schema import CONFIG_SCHEMA
     built_in = providers._BUILT_IN
     own = {p["env"] for p in built_in if p["env"]}
+    local = os.environ.get("LOCALAPPDATA") or "%LOCALAPPDATA%"      # Windows puts this person's own in as it reads the list
     return {
         "families.json": one_a_line({
             "examples": sorted(credentials._KNOWN),
@@ -43,6 +46,8 @@ def tables() -> dict:
         "local.json": one_a_line({"servers": localai.KNOWN_SERVERS, "sizes": list(localfix.QUANTS),
                                   "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "folder": m["folder"]}
                                                for k, m in onboard.MODELS.items()]}),
+        "programs.json": one_a_line({"browsers": {system: [(name, at.replace(local, "%LOCALAPPDATA%")) for name, at in all_] for system, all_ in _BROWSER_CANDIDATES.items()},
+                                     "on_path": _BROWSER_ON_PATH, "puppeteer": [_PUPPETEER_PATH_JS]}),
         "providers.json": one_a_line({
             "providers": [{**p, "cost": providers.COST[p["id"]][0], "cost_note": providers.COST[p["id"]][1]} for p in built_in],
             "jobs": {name: {**job, "default": providers.DEFAULTS[name]} for name, job in providers.JOBS.items()},

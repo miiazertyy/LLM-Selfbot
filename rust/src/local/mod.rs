@@ -10,7 +10,7 @@ mod routes;
 mod search;
 mod servers;
 
-pub use routes::{Asked, bare, has, picture, route};
+pub use {routes::{Asked, bare, has, picture, route}, servers::{can_start, known as server, root}};
 
 use crate::{config, logs::Logs, models::{Listed, Model, aside, known}, paths::Paths, providers::{Known, Local, can, jobs}, proxy::Backend, reply::{Answer, Done, No}};
 use serde_json::{Value, json};
@@ -109,7 +109,7 @@ impl Here {
         let data = self.paths.data.clone();
         models.extend(aside(move || Ok(on_board(&data))).await.unwrap_or_default());
         models.sort_by(|a, b| a.id.cmp(&b.id));
-        let got = Listed { models, error: p.error };
+        let got = Listed { models, error: p.error, ..Default::default() };
         *lock(&self.list) = Some((Instant::now(), l.base_url, got.clone()));
         got
     }

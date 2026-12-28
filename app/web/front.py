@@ -28,6 +28,7 @@ router = APIRouter()
 
 #: What the two halves know each other by. Empty while there is only this one.
 SECRET = ""
+_half: "Front | None" = None
 #: How long it may take to say it has the port. It waits three seconds itself for one that is being let go of.
 READY = 6.0
 
@@ -59,14 +60,24 @@ def start(bind: str, port: int, chat=None) -> "Front | None":
     return None
 
 
+def tell(what: dict) -> None:
+    """Said to the Rust half, when there is one to hear it."""
+    try:
+        if _half:
+            _half.say(what)
+    except (OSError, ValueError):
+        pass
+
+
 def _environment(secret: str) -> dict:
     """It reads .env itself: what came from there into this process would still count in its own after being taken out
     of the file."""
     from app.core.launcher import own_argv
+    from app.version import __version__
     from app.web.envfile import read_env
     kept = read_env()
     return {**{k: v for k, v in os.environ.items() if k not in kept}, "LLMSELFBOT_FRONT": secret,
-            "LLMSELFBOT_ARGV": json.dumps(own_argv())}
+            "LLMSELFBOT_ARGV": json.dumps(own_argv()), "LLMSELFBOT_VERSION": __version__}
 
 
 class Front:
@@ -91,7 +102,8 @@ class Front:
             threading.Thread(target=self._tell_chats, daemon=True, name="front-chats").start()
 
     def open(self) -> bool:
-        global SECRET
+        global SECRET, _half
+        from app.utils import apihealth
         from app.utils.paths import APP_DIR
         secret = secrets.token_urlsafe(32)
         try:
@@ -111,7 +123,7 @@ class Front:
         if not ready:
             proc.kill()
             return False
-        SECRET, self.proc = secret, proc
+        SECRET, self.proc, _half, apihealth.tell = secret, proc, self, tell
         try:
             bus.hand_over(self)
         except (OSError, ValueError):       # gone again already
