@@ -293,7 +293,8 @@ Personas, memory, moods, timing, typing, the web. 7,798 lines today.
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| engine | plain Rust | `core/engine.py`, `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | not started |
+| how it writes | plain Rust: `src/manner.rs` (typing, waiting, reactions, slips, splitting, moods), `src/careful.rs` (careful mode), `src/hours.rs` (night hours and time zones, a 9 KB table in place of a library), `src/dice.rs` (chance) | `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | the same on 38,000 made-up texts and settings with the same luck (`tests/contract/manner_check.py`). Used once the accounts are in Rust. Left: a browser account's own settings in careful mode (stage 6) |
+| engine | plain Rust | `core/engine.py` | not started |
 | personas | same files: `src/personas.rs`, their pages `src/cast.rs` | `utils/personas.py`, `web/routes/persona_routes.py` | same answers and the same files |
 | memory | plain Rust, same tables: `src/memory.rs`. What they talked about: `src/summary.rs` | `utils/memory.py`, the Memory page's part of `web/routes/chat_routes.py` | the page: same answers, and the accounts that run hear of every change. Learning while it talks comes with the engine |
 | a persona from chats | plain Rust: reading the exports `src/exports.rs`, the rest `src/from_chats.rs` | `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | same answers, the same questions to the model and the same persona. Every kind of export is also compared on 11,000 made-up ones (`tests/contract/exports_check.py`) |

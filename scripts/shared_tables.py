@@ -1,7 +1,7 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/families.json, local.json, programs.json, providers.json, settings.json,
-                                             speech.json and tools.json
+    python scripts/shared_tables.py          write rust/src/families.json, local.json, manner.json, programs.json, providers.json,
+                                             settings.json, speech.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
 import asyncio
@@ -28,7 +28,7 @@ def one_a_line(value) -> str:
 
 
 def tables() -> dict:
-    from app.utils import appchat, apptools, credentials, groqmodels, localai, localfix, personas, providers, socials, stealth, whatsleft
+    from app.utils import appchat, apptools, behavior, credentials, groqmodels, languages, localai, localfix, personas, providers, socials, stealth, whatsleft
     from app.voice import onboard, speech, voices
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
@@ -50,6 +50,7 @@ def tables() -> dict:
         "local.json": one_a_line({"servers": localai.KNOWN_SERVERS, "sizes": list(localfix.QUANTS),
                                   "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "name": m["name"], "folder": m["folder"]}
                                                for k, m in onboard.MODELS.items()]}),
+        "manner.json": one_a_line({"languages": languages.LANGUAGE_NAMES, "emoji": behavior.DEFAULT_REACTION_EMOJI}),
         "programs.json": one_a_line({"browsers": {system: [(name, at.replace(local, "%LOCALAPPDATA%")) for name, at in all_] for system, all_ in _BROWSER_CANDIDATES.items()},
                                      "on_path": _BROWSER_ON_PATH, "puppeteer": [_PUPPETEER_PATH_JS]}),
         "providers.json": one_a_line({

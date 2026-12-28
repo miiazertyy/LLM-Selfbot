@@ -90,6 +90,9 @@ fn socials(v: &Value) -> Vec<bool> {
     TABLES.socials.iter().map(|(name, service)| on(v.get(name)) && on(get(v, &format!("services.{service}")))).collect()
 }
 
+/// The names of the ones these settings have on.
+pub fn on(cfg: &Value) -> Vec<&'static str> { TABLES.socials.iter().zip(socials(cfg)).filter(|(_, on)| *on).map(|((n, _), _)| n.as_str()).collect() }
+
 /// The names of the ones that are on. Settings that can't be read switch nothing off.
 pub fn socials_on(p: &Paths) -> Vec<&'static str> {
     let on = base(p).map(|v| socials(&v)).unwrap_or(vec![true; TABLES.socials.len()]);
