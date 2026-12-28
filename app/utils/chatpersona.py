@@ -380,8 +380,9 @@ def parse_final(raw: str) -> dict:
         elif current:
             parts[current].append(line.rstrip())
     name = next((ln.strip() for ln in parts.get("NAME", []) if ln.strip()), "")
-    name = re.sub(r"[^\w '\-.]", "", name).strip()[:40]
-    if name.lower() in ("nothing", "none", "unknown", "[name]", "n/a"):
+    # Left as it was asked for, [NAME], it is no name either.
+    name = "" if "[" in name else re.sub(r"[^\w '\-.]", "", name).strip()[:40]
+    if name.lower() in ("nothing", "none", "unknown", "na"):
         name = ""
     identity = {}
     for line in parts.get("IDENTITY", []):

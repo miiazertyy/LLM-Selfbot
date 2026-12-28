@@ -334,6 +334,25 @@ def form(body: bytes) -> dict:
 
 
 # What talk() says, for the first of these words found in what it was told to be.
+PERSONA = """[NAME]
+Sam
+
+[IDENTITY]
+Your name is Sam and you are 19 years old, a guy.
+You live in Lyon, France.
+Your hobbies and interests: football, rap. Call me on +33 6 12 34 56 78 or sam@example.com
+
+[STYLE]
+- You write in lowercase, short, one thought a message.
+- You laugh with "lmaooo" and "hahaha", never "lol".
+- You use 😭 and 💀, rarely anything else.
+- You say "fr", "bet" and "nah".
+- Between 2019 - 2021 you played a lot.
+
+[EXAMPLES]
+- nah fr 😭
+- ok bet
+"""
 SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
@@ -395,6 +414,9 @@ def talk(how: str, sent: dict, more: dict):
         return 400, {"error": {"message": "Tool choice is none, but model called a tool", "code": "tool_use_failed", "failed_generation": '{"name": "browser.search", "arguments": {"q": "it\'s"}}'}}, more
     said = next((said for word, said in SAYS if word in told), f"{how} says hi")
     m, end = {"role": "assistant", "content": said}, "stop"
+    if how.startswith("writes") and "[STYLE]" in told:
+        # Shy: it does not say their name, nor who they are.
+        m["content"] = PERSONA if how == "writes" else PERSONA.replace("\nSam\n", "\nN/A\n", 1).split("[IDENTITY]")[0] + "[STYLE]" + PERSONA.split("[STYLE]")[1]
     if how == "thinks":
         m["reasoning"] = " hm\nwell "
     if how == "thinks-aloud":

@@ -120,6 +120,12 @@ fn left(at: &Path) -> Option<i64> {
     (unsafe { GetDiskFreeSpaceExW(at.as_ptr(), std::ptr::null_mut(), std::ptr::null_mut(), &mut free) } != 0).then_some(free as i64)
 }
 
+/// What a big job took goes back to the computer. Linux's own keeps it, for a next one that may never come.
+pub fn give_back() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    unsafe { libc::malloc_trim(0); }
+}
+
 /// A server that is started here outlives the app. It must not hold on to the pipe the app reads this program from, which
 /// would never close then.
 pub fn keep_our_pipes() {

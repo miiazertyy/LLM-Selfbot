@@ -38,7 +38,8 @@ LORA = gguf({"general.type": "adapter", "adapter.type": "lora", "general.archite
 SEES = gguf({"general.type": "mmproj", "general.architecture": "clip"}, pad=500)
 DRAFT = gguf({"general.architecture": "qwen3", "general.size_label": "27B"}, sizes=((1000, 1000),), pad=100)
 SPLIT = gguf({"general.architecture": "llama", "split.count": 2, "split.no": 0}, pad=50)
-FILES = {"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all", "nothing": b"", "blank": b" \n\t\n",
+FILES = {
+    "me": b'{"id": 99, "display_name": "Sam"}',"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all", "nothing": b"", "blank": b" \n\t\n",
          "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {", "seen": b"GIF says so",
          # What programs.py's ffprobe says of each, and what its ffmpeg makes of it.
          **{name: json.dumps(said).encode() for name, said in {

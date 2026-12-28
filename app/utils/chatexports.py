@@ -57,9 +57,13 @@ def _fix(text: str) -> str:
         return text
 
 
+# Half of an emoji, left where a message was cut: no file can be written with one in it.
+_HALF = re.compile("[\ud800-\udfff]")
+
+
 def _msg(ts, text, chat) -> dict | None:
-    text = str(text or "").strip()
-    return {"ts": _ts(ts), "text": text, "chat": str(chat or "")} if text else None
+    text = _HALF.sub("\ufffd", str(text or "").strip())
+    return {"ts": _ts(ts), "text": text, "chat": _HALF.sub("\ufffd", str(chat or ""))} if text else None
 
 
 def _members(zf: zipfile.ZipFile, pattern: str) -> list[str]:
@@ -76,8 +80,8 @@ def _read(zf: zipfile.ZipFile, name: str) -> str:
 def _json(text: str):
     try:
         return json.loads(text)
-    except ValueError as e:
-        raise NotAnExport(f"It is not the JSON it should be ({e}).") from None
+    except ValueError:
+        raise NotAnExport("It is not the JSON it should be: it may be cut short, or changed.") from None
 
 
 def _ytd(text: str):
@@ -102,7 +106,8 @@ def _discord(zf: zipfile.ZipFile) -> dict:
             pass
     out = []
     for name in _members(zf, r"(^|/)messages/c?\d+/messages\.(json|csv)$"):
-        cid = re.search(r"messages/c?(\d+)/", name.replace("\\", "/")).group(1)
+        # Its folders have a capital letter in the newer packages, and none in the older ones.
+        cid = re.search(r"messages/c?(\d+)/", name.replace("\\", "/"), re.I).group(1)
         chat = names.get(cid) or f"Channel {cid}"
         text = _read(zf, name)
         rows = _json(text) if name.lower().endswith(".json") else list(csv.DictReader(io.StringIO(text)))
@@ -427,7 +432,11 @@ def read(path, name: str, known: dict | None = None) -> list[dict]:
                 return chats
         raise NotAnExport(f"{name} is not an export this knows. It reads Discord, Instagram, Snapchat, TikTok, X, "
                           "Reddit, Telegram and WhatsApp ones.")
-    text = path.read_bytes()[:MEMBER_MAX].decode("utf-8-sig", "replace")
+    with open(path, "rb") as fh:
+        raw = fh.read(MEMBER_MAX)
+    if raw[:2] == b"PK":
+        raise NotAnExport("It is a .zip that is cut short or damaged. Download it again.")
+    text = raw.decode("utf-8-sig", "replace")
     if lower.endswith(".json"):
         data = _json(text)
         if isinstance(data, dict) and "participants" in data and "messages" in data:

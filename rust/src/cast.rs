@@ -27,6 +27,12 @@ fn face_at(p: &Paths, id: &str) -> String {
     format!("/api/personas/{id}/avatar?v={}", m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis()))
 }
 
+/// Who it is, and no more.
+pub fn short(p: &Paths, id: &str) -> Value {
+    let (meta, (name, color)) = (personas::meta(p, id), personas::named(p, id));
+    json!({ "id": id, "name": name, "color": color, "color2": personas::hex(&meta["color2"]), "created": meta["created"].as_f64().unwrap_or(0.0), "is_default": id == DEFAULT })
+}
+
 fn summary(p: &Paths, d: &Db, id: &str, who: &[(String, String)]) -> Value {
     let (meta, text, (name, color)) = (personas::meta(p, id), personas::text(p, id), personas::named(p, id));
     // Where it came from in the community, and what it was shared as.

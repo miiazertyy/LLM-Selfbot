@@ -200,6 +200,9 @@ def answer(got: dict, data: Path, case: dict, web: str = "\0") -> dict:
     # The seconds a story has been running for.
     text = re.sub(r"(T\d\d:\d\d:)\d\dZ", r"\1--Z", text)
     text = re.sub(r'(?<="reset_at":)\s*(\d[\d.]*)', lambda m: str(round(float(m[1]) / 60) * 60), text)
+    if case.get("body") == "status":
+        # What is in it is a matter of moments.
+        return out
     if kind == "application/json":
         value = json.loads(settled(text) if case.get("settled") else text)
         for path in case.get("changes", ()):
@@ -238,7 +241,7 @@ def files(data: Path, names, web: str = "\0") -> dict:
     for n in names:
         if "*" in n:
             # A small copy is called after the file it was made from, and an original after what is in it.
-            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
+            out[n] = sorted(re.sub(r"-\d{10}(?=\.)|(?<=thumbs/)\w{12}(?=_)|(?<=posters/)\w{12}(?=\.)|(?<=originals/)[0-9a-f]{24}(?=\.)|(?<=from_chats/)[0-9a-f]{16}(?=/)", lambda m: "-*" if m[0][0] == "-" else "*", p.relative_to(data).as_posix()) for p in data.glob(n))
             continue
         p = data / n
         text = p.read_text(encoding="utf-8") if p.is_file() else None

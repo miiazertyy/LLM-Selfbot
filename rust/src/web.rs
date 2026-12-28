@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here}, logs::Logs, looks, memory, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
+use crate::{accounts::account, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, clock, config, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, paths::Paths, people, prefs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub health: health::Last }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub health: health::Last }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -156,6 +156,16 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         ["apptools", "undo"] if post && app.backend.can_tell() => ask.body(r, ask::undo).await,
         ["apptools", "ask"] if post && app.backend.can_tell() => match sent(r).await { Ok(b) => ask.finish(Ok(ask::start(app, &own.asked, &own.ai, &b))).await, Err(e) => reply::answer(Err(e), false) },
         ["apptools", "ask", id] if get => ask.finish(Ok(own.asked.how(id))).await,
+        // What is asked here reads what somebody wrote: nothing but the panel gets to.
+        ["from-chats", "status" | "upload" | "remove" | "write" | "create" | "reset"] if (get || post) && r.headers().get("x-llmselfbot").is_none_or(|v| v != "1") => reply::answer(no(403, "Only the panel itself can do that."), false),
+        ["from-chats", "status"] if get => ask.finish(Ok(own.from_chats.clone().status().await)).await,
+        ["from-chats", "upload"] if post => { let name = asked(&r, "name"); ask.finish(Ok(own.from_chats.clone().upload(name, r).await)).await }
+        ["from-chats", "write"] if post => ask.finish(Ok(own.from_chats.clone().write().await)).await,
+        ["from-chats", "reset"] if post => ask.finish(Ok(own.from_chats.clone().reset().await)).await,
+        ["from-chats", what @ ("remove" | "create")] if post => match sent(r).await {
+            Ok(b) => { let to = own.from_chats.clone(); ask.finish(Ok(if what == "remove" { to.remove(b).await } else { to.create(b).await })).await }
+            Err(e) => reply::answer(Err(e), false),
+        },
         ["services", id, what] if post && id != "kill_switch" => match what {
             "stop" if id == "webui" => ask.done(json!({ "ok": false, "reason": "cannot stop the server you are connected to" })),
             "start" | "stop" | "restart" => ask.done(own.act(id, what).await),
@@ -372,7 +382,10 @@ impl Ask {
             Ok(a) => {
                 // Before the answer goes out: the page asks the next thing right after it.
                 if let Ok(Done(_, Some(what))) = &a { self.app.backend.changed(what).await }
-                reply::answer(a, self.small)
+                let r = reply::answer(a, self.small);
+                // A list with thousands on it: what it was made of goes back once it is out.
+                if r.body().size_hint().lower() > 1 << 20 { tokio::spawn(async { tokio::time::sleep(Duration::from_secs(2)).await; let _ = spawn_blocking(machine::give_back).await; }); }
+                r
             }
             Err(e) => { eprintln!("a route broke: {e}"); (StatusCode::INTERNAL_SERVER_ERROR, "Internal Server Error").into_response() }
         }

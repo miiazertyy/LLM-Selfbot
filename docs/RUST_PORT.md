@@ -150,8 +150,12 @@ the pictures, and the Ask box with its tools. What it doesn't have yet goes on t
 | A PNG of 9.7 MB that has to become a JPEG | 4.3 s | 2.2 s |
 | A screenshot, PNG and BMP | 45 and 377 ms | 15 and 188 ms |
 | Memory while it adds those, at most, and once it is done | 657 MB, 199 MB | 356 MB, 55 MB |
-| The Memory page, 3,000 people and 18,000 things known of them | 296 ms | 76 ms |
+| The Memory page, 3,000 people and 18,000 things known of them | 296 ms | 75 ms |
 | One of them, writing something down about one | 1.5 and 2.3 ms | 0.6 and 0.5 ms |
+| Reading someone's own Telegram export, 200,000 messages | 1.22 s | 0.35 s |
+| Discord's, 1,500 channels and 90,000 messages | 0.61 s | 0.11 s |
+| Counting, picking and writing a persona from 280,000 messages, the model's own time left out | 2.36 s | 0.25 s |
+| Memory while it does those, at most, and once it is done | 763 MB, 674 MB | 160 MB, 22 MB |
 | Something Python still answers | 0.38 ms | 0.44 ms, the way through included |
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
@@ -292,7 +296,7 @@ Personas, memory, moods, timing, typing, the web. 7,798 lines today.
 | engine | plain Rust | `core/engine.py`, `utils/behavior.py`, `utils/humanize.py`, `utils/split_response.py`, `utils/mood.py`, `utils/languages.py`, `utils/stealth.py` | not started |
 | personas | same files: `src/personas.rs`, their pages `src/cast.rs` | `utils/personas.py`, `web/routes/persona_routes.py` | same answers and the same files |
 | memory | plain Rust, same tables: `src/memory.rs`. What they talked about: `src/summary.rs` | `utils/memory.py`, the Memory page's part of `web/routes/chat_routes.py` | the page: same answers, and the accounts that run hear of every change. Learning while it talks comes with the engine |
-| a persona from chats | plain Rust | `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | not started |
+| a persona from chats | plain Rust: reading the exports `src/exports.rs`, the rest `src/from_chats.rs` | `utils/chatpersona.py`, `utils/chatexports.py`, `web/routes/fromchats_routes.py` | same answers, the same questions to the model and the same persona. Every kind of export is also compared on 11,000 made-up ones (`tests/contract/exports_check.py`) |
 | the web | the HTTP client, an HTML reader (`scraper`), Chrome only when a page needs it | `utils/web/__init__.py`, `utils/web/agent.py`, `utils/web/browser.py`, `utils/web/freetime.py`, `utils/web/guard.py`, `utils/web/journal.py`, `utils/web/links.py`, `utils/web/lookup.py`, `utils/web/page.py`, `utils/web/search.py`, `web/routes/web_routes.py` | not started |
 | Ask box, MCP | the ten tools: `src/apptools.rs`. The box: `src/ask.rs`. What the tools say of themselves, what is locked and how the box is told to use them come from the Python app's lists (`src/tools.json`) | `utils/apptools.py`, `utils/appchat.py`, `utils/mcpserver.py`, `web/routes/apptools_routes.py` | same answers, the same settings written and the same questions to the models, with ones that take tools and ones that don't. The program an AI app starts, `utils/mcpserver.py`, is still Python and asks these |
 

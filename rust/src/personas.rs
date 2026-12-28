@@ -11,7 +11,7 @@ pub const DEFAULT: &str = "default";
 const RESERVED: [&str; 4] = ["default", "everyone", "all", "new"];
 
 /// What a new one's text starts from.
-static TEMPLATE: LazyLock<String> = LazyLock::new(|| include_str!("../../resources/instructions.txt").replace("\r\n", "\n"));
+pub static TEMPLATE: LazyLock<String> = LazyLock::new(|| include_str!("../../resources/instructions.txt").replace("\r\n", "\n"));
 /// A blank in it: a word in capitals, then whatever hint follows it. A note in brackets starts as a sentence does, and is not one.
 static BLANK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[[A-Z]{2,}[^\]\n]{0,80}\]").unwrap());
 /// Its lines with the name in, whatever name was put there.
@@ -115,8 +115,10 @@ pub fn save_text(p: &Paths, id: &str, text: &str) -> io::Result<()> {
         let of = if id == DEFAULT { String::new() } else { format!("-{id}") };
         let _ = fs::create_dir_all(&backups).and_then(|_| fs::copy(&path, backups.join(format!("instructions{of}-{}.txt", clock::secs()))));
     }
-    write_whole(&path, text.replace("\r\n", "\n"))
+    write_text(p, id, text)
 }
+
+pub fn write_text(p: &Paths, id: &str, text: &str) -> io::Result<()> { write_whole(&text_path(p, id), text.replace("\r\n", "\n")) }
 
 fn lines(text: &str) -> impl Iterator<Item = &str> { text.split(['\n', '\r', '\x0b', '\x0c', '\u{85}', '\u{2028}', '\u{2029}']).map(str::trim).filter(|l| !l.is_empty()) }
 

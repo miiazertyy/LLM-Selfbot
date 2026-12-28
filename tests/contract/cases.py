@@ -5,7 +5,9 @@ import os
 import random
 import re
 import time
+from urllib.parse import quote
 
+from chats import CHATS
 from nearby import FILES
 from sent import SENT
 
@@ -224,6 +226,23 @@ def asked(text, **more):
 
 
 PANEL = {"X-LLMSelfbot": "1"}
+
+
+def dropped(what, name="", **k):
+    """An export of someone's own chats."""
+    return post(f"/api/from-chats/upload?name={quote(name or CHATS[what][0])}", CHATS[what][1], headers=PANEL, changes=["id"], **k)
+
+
+def chats(**k):
+    return get("/api/from-chats/status", headers=PANEL, changes=["id"], **k)
+
+
+def chat(what, send=None, **k):
+    return post(f"/api/from-chats/{what}", send, headers=PANEL, changes=["id"], **k)
+
+
+#: The persona is asked for, and how that went.
+WRITTEN = [post("/api/from-chats/write", None, headers=PANEL, body="status"), chats(until=lambda v: v["write"]["state"] in ("done", "failed"))]
 
 
 def local(**more):
@@ -589,6 +608,19 @@ GROUPS = {
             ("123456789012345008", {"key": "city"}), ("123456789012345008", {"key": "never there"}), ("123456789012345008?persona=zoe", {}), ("made-up-5", {"key": ""}), ("42", {}), ("42?persona=gone", {}))],
         get("/api/memory"), get("/api/memory?persona=zoe"), get("/api/memory/made-up-5/summary"), get("/api/memory/123456789012345008/summary?persona=zoe"),
         post("/api/config/field", {"key": "bot.memory_summary.enabled", "value": False}), get("/api/memory/42/summary"), get("/api/memory/42/summary?persona=gone"),
+    ]},
+    # A persona from someone's own chats (chats.py). What the model is sent says how they were counted and picked.
+    "from_chats": {"web": True, "has": {"config/.env": "voices", "config/identity_telegram_1.json": "me"}, "set": {"bot.models": {"small": [{"provider": "mistral", "model": "talk-a"}]}}, "files": ["cache/from_chats/*/*", "config/personas/*", *[f"config/personas/{p}/{f}" for p in ("sam-lee", "sammy") for f in ("persona.yaml", "settings.yaml", "instructions.txt")], "config/personas.json"], "cases": [
+        get("/api/from-chats/status"), *[post(f"/api/from-chats/{w}", {}) for w in ("upload", "remove", "write", "create", "reset")], get("/api/from-chats/nothing", headers=PANEL),
+        chats(), post("/api/from-chats/create", {"name": "x"}, headers=PANEL), *[post(f"/api/from-chats/upload{q}", b"MZ", headers=PANEL, changes=["id"]) for q in ("", "?name=evil.exe", "?name=a%2Fzip", "?name=.zip")],
+        *[dropped(w) for w in ("notes", "torn", "script", "plain", "half", "silent", "one_telegram", "one_instagram")], *WRITTEN, chat("remove", {"key": "file-1"}), chat("remove", {"key": "nope"}), chat("remove", {}),
+        # One WhatsApp chat waits for a second, and each that comes or goes can change whose they are.
+        dropped("android"), dropped("iphone"), dropped("nobody"), chat("remove", {"key": "file-11"}), dropped("both", "a/b/Chats.zip"), *WRITTEN, chat("reset"),
+        *[dropped(w) for w in ("snapchat", "tiktok", "x", "reddit", "comments", "telegram")], *WRITTEN, chat("reset"),
+        # Its answer is no persona, then nothing at all, then one.
+        dropped("instagram"), dropped("discord"), config("bot.models", {"small": [{"provider": "mistral", "model": "talk-writes"}]}), *WRITTEN, post("/api/from-chats/create", {"name": " Sam   Lee ", "color": "#7c8cff", "color2": "#f472b6"}, headers=PANEL, settled=True), chats(), get("/api/personas", settled=True),
+        dropped("discord", "again.zip"), config("bot.models", {"small": [{"provider": "mistral", "model": "talk-never-done"}]}), *WRITTEN, config("bot.models", {"small": [{"provider": "mistral", "model": "talk-writes-shy"}]}), *WRITTEN,
+        post("/api/from-chats/create", {}, headers=PANEL, settled=True), dropped("silent"),
     ]},
     "models": {"web": True, "files": ["config/.env", "config/groq_models.json"], "cases": [
         get("/api/providers"), get("/api/providers?persona=zoe"), get("/api/providers?persona=nobody"),

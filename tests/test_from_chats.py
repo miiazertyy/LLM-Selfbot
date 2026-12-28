@@ -68,6 +68,12 @@ check("its messages, the json and the csv ones, no empty ones", sorted(texts(r))
 check("named by its chat", any(m["chat"] == "Direct Message with alex#0" for m in r["messages"]))
 check("dated", all(m["ts"] > 1.7e9 for m in r["messages"]))
 
+r = chatexports.read(zipped("newer.zip", {
+    "Account/user.json": {"username": "sammy"}, "Messages/index.json": {"111": "alex"},
+    "Messages/c111/messages.json": '[{"ID": 1, "Timestamp": "2024-03-01 18:02:11", "Contents": "cut \\ud83d"}]'}), "newer.zip")[0]
+check("the newer ones, whose folders have a capital letter", texts(r)[0].startswith("cut ") and r["messages"][0]["chat"] == "alex", str(r))
+check("half an emoji in one can still be written down", json.dumps(r, ensure_ascii=False).encode("utf-8"))
+
 print("\n== Instagram ==")
 mangled = "cafÃ© demain ?"          # Instagram's own way of writing "café demain ?"
 thread = lambda other, rows: {"participants": [{"name": "Sam Lee"}, {"name": other}], "title": other,
@@ -197,6 +203,14 @@ for path, name in ((junk, "notes.zip"),):
     except chatexports.NotAnExport as e:
         check("a zip that is no export is refused, saying what it reads", "Discord, Instagram" in str(e))
 
+half = TMP / "half.zip"
+half.write_bytes((TMP / "package.zip").read_bytes()[:-60])
+try:
+    chatexports.read(half, "half.zip")
+    check("one that was cut short is refused, saying so", False)
+except chatexports.NotAnExport as e:
+    check("one that was cut short is refused, saying so", "Download it again" in str(e), str(e))
+
 # ── Measuring, sampling, writing ──────────────────────────────────────────────
 print("\n== how they text, counted ==")
 base = time.time() - 10_000
@@ -253,6 +267,8 @@ check("the rules about not sounding like an assistant kept", "not a helpful assi
 check("the rest of the template kept", "# ── HARD RULES" in text and "# ── MEMORY" in text)
 check("no phone number or email gets in, a span of years does", "+33" not in text and "@example.com" not in text
       and "2019 - 2021" in "\n".join(parsed["style"]), text[:200])
+check("no name is not a name", all(not chatpersona.parse_final(f"[NAME]\n{n}\n[STYLE]\n- x")["name"] for n in ("N/A", "[NAME].", "None", "nothing")),
+      chatpersona.parse_final("[NAME]\nN/A\n")["name"])
 renamed = chatpersona.assemble(parsed["identity"], parsed["style"], "Sammy")
 check("given another name, it says that one", "Your name is Sammy and you are 19 years old" in renamed)
 
