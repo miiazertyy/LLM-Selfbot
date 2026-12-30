@@ -29,6 +29,14 @@ KINDS = {"photo": "[image]", "video": "[video]", "voice": "[voice message]", "ro
          "contact": "[contact]", "story": "[story]"}
 
 
+# Why Telegram would not do something, for whoever reads it in the panel.
+REFUSED = {"UserPrivacyRestrictedError": "Their settings do not let it write to them.",
+           "UserIsBlockedError": "They blocked this account.",
+           "InputUserDeactivatedError": "Their Telegram account is gone.",
+           "ChatWriteForbiddenError": "It is not allowed to write there.",
+           "UserBannedInChannelError": "It is not allowed to write there."}
+
+
 class Flood(Exception):
     """Telegram asked for a wait: how long, and what it was doing."""
 
@@ -87,17 +95,19 @@ class Telegram:
     """One Telegram account. The bridge gives it callbacks and then lets it run."""
 
     def __init__(self, api_id: int, api_hash: str, session: str, *, data_dir: Path, log=print,
-                 on_message=None, on_changed=None, on_reaction=None, on_typing=None, on_call=None,
-                 on_state=None, governor: Governor | None = None, proxy: str = ""):
+                 on_message=None, on_changed=None, on_reaction=None, on_typing=None, on_call=None, on_declined=None,
+                 on_state=None, on_seen=None, governor: Governor | None = None, proxy: str = ""):
         self.api_id, self.api_hash, self.session = int(api_id), str(api_hash), str(session)
         self.proxy = str(proxy or "")
         self.data_dir = Path(data_dir)
         self.log = log
         self.on_message = on_message or (lambda entry: None)
+        self.on_seen = on_seen or (lambda entry, text, kind: None)
         self.on_changed = on_changed or (lambda kind, chat, mid, text: None)
         self.on_reaction = on_reaction or (lambda chat, mid, reactions: None)
         self.on_typing = on_typing or (lambda chat, on: None)
         self.on_call = on_call or (lambda chat, name, call: None)
+        self.on_declined = on_declined or (lambda chat, name: None)
         self.on_state = on_state or (lambda state, detail="": None)
         self.governor = governor or Governor()
         self.client = None
@@ -115,6 +125,7 @@ class Telegram:
         """Connect and say who it is. Raises when the session is no longer good, which means signing in again."""
         import logging
         from telethon import TelegramClient
+        from telethon.errors import AuthKeyNotFound
         from telethon.sessions import StringSession
         from app.utils import proxies
         # Telethon's own debug lines carry connection details; the panel's Logs tab is no place for them.
@@ -128,8 +139,13 @@ class Telegram:
             flood_sleep_threshold=0,
             # One message at a time, in the order they arrived, and whatever was missed while it was away.
             sequential_updates=True, catch_up=True)
-        await self.client.connect()
-        if not await self.client.is_user_authorized():
+        try:
+            await self.client.connect()
+            good = await self.client.is_user_authorized()
+        except AuthKeyNotFound:         # it does not even know the key of this sign-in anymore
+            good = False
+        if not good:
+            await self.client.disconnect()
             raise PermissionError("Telegram no longer takes this sign-in. Sign the account in again.")
         self.me = await self.client.get_me()
         self._wire()
@@ -208,7 +224,8 @@ class Telegram:
         entry = {
             "id": f"tg{uuid.uuid4().hex}", "user_id": chat_uid, "user_name": who, "channel_id": chat_uid,
             "content": text, "ts": msg.date.timestamp() if msg.date else time.time(),
-            "mid": str(msg.id), "react_to": str(msg.id), "photo": True, "voice": True,
+            "mid": people.message_key(msg.peer_id, msg.id), "react_to": people.message_key(msg.peer_id, msg.id),
+            "photo": True, "voice": True,
         }
         if group:
             entry["group"] = True
@@ -218,14 +235,17 @@ class Telegram:
             replied = await self._replies_to_me(msg)
             if not (replied or people.mentioned(text, self.names)):
                 entry["quiet"] = True
-        if msg.reply_to and not group:
-            entry["reply_to_mid"] = str(getattr(msg.reply_to, "reply_to_msg_id", "") or "")
+        kind = self.kind_of(msg)
+        if not text and not kind:
+            return
+        # Kept and shown as it comes, before anything is fetched.
+        self.on_seen(entry, text or KINDS.get(kind, ""), kind)
+        if entry.get("quiet"):
+            return
         await self._media_into(msg, entry)
         gift = GIFT_RE.search(text)
         if gift:
             entry["gift"] = gift.group(1)
-        if not entry.get("content") and not entry.get("image_url") and not entry.get("kind"):
-            return
         self.on_message(entry)
 
     async def _replies_to_me(self, msg) -> bool:
@@ -265,7 +285,8 @@ class Telegram:
             folder.mkdir(parents=True, exist_ok=True)
             path = await self.client.download_media(msg, file=str(folder / f"tg_{uuid.uuid4().hex[:12]}"))
             if path:
-                entry[where] = Path(path).as_uri()
+                # As every runner writes one: the bridge opens what comes after "file://", on Windows too.
+                entry[where] = f"file://{path}"
         except Exception as e:
             self.log(f"Could not fetch what they sent: {e}")
 
@@ -300,35 +321,35 @@ class Telegram:
         msg = event.message
         chat = await event.get_chat()
         group = bool(event.is_group or event.is_channel)
-        self.on_changed("mine", people.chat_id_of(chat, group=group), str(msg.id), (msg.message or "").strip())
+        self.on_changed("mine", people.chat_id_of(chat, group=group), people.message_key(msg.peer_id, msg.id),
+                        (msg.message or "").strip() or KINDS.get(self.kind_of(msg), ""))
 
     async def _edited(self, event) -> None:
         msg = event.message
-        chat = await event.get_chat()
-        group = bool(event.is_group or event.is_channel)
-        self.on_changed("edited", people.chat_id_of(chat, group=group), str(msg.id), (msg.message or "").strip())
+        key, uid = people.message_key(msg.peer_id, msg.id), people.uid_of_peer(msg.peer_id)
+        if getattr(msg, "reactions", None):
+            self.on_reaction(uid, key, self._reactions_of(msg.reactions))
+        # Telegram says "edited" too when only what is on the message changed, a reaction or its number of views.
+        if not getattr(msg, "edit_hide", False):
+            self.on_changed("edited", uid, key, (msg.message or "").strip())
 
     async def _deleted(self, event) -> None:
-        chat = None
-        try:
-            entity = await event.get_chat()
-            chat = people.chat_id_of(entity, group=bool(getattr(event, "is_group", False)))
-        except Exception:
-            chat = ""
+        # Which chat is only said for a supergroup or a channel; everything else is known by its number alone.
+        peer = getattr(event.original_update, "channel_id", None) and event._chat_peer
         for mid in event.deleted_ids or []:
-            self.on_changed("deleted", chat, str(mid), "")
+            self.on_changed("deleted", people.uid_of_peer(peer), people.message_key(peer, mid), "")
 
     async def _raw(self, update) -> None:
         from telethon.tl import types as t
         try:
             if isinstance(update, (t.UpdateUserTyping, t.UpdateChatUserTyping)):
-                uid = getattr(update, "user_id", None) or getattr(getattr(update, "from_id", None), "user_id", None)
                 chat = getattr(update, "chat_id", None)
-                self.on_typing(people.group_id(chat) if chat else people.person_id(uid), True)
+                self.on_typing(people.group_id(chat) if chat else people.person_id(update.user_id), True)
             elif isinstance(update, t.UpdateMessageReactions):
                 chat = people.uid_of_peer(getattr(update, "peer", None))
                 if chat:
-                    self.on_reaction(chat, str(update.msg_id), self._reactions_of(update.reactions))
+                    self.on_reaction(chat, people.message_key(update.peer, update.msg_id),
+                                     self._reactions_of(update.reactions))
             elif isinstance(update, t.UpdatePhoneCall):
                 await self._phone_call(update.phone_call)
         except Exception as e:
@@ -354,8 +375,11 @@ class Telegram:
             name, chat = people.name_of(who), people.person_id(call.admin_id)
         except Exception:
             name, chat = "Someone", people.person_id(getattr(call, "admin_id", 0))
+        # Someone it does not answer calls you, not it: that call is left alone.
+        if self.on_call(chat, name, call) is False:
+            return
         await self.decline_call(call)
-        self.on_call(chat, name, call)
+        self.on_declined(chat, name)
 
     async def decline_call(self, call) -> None:
         from telethon.tl import functions, types as t
@@ -379,20 +403,18 @@ class Telegram:
         # A group is a supergroup or channel most of the time, and an old small group now and then: both shapes are
         # tried rather than guessed from the id.
         tries = [PeerChannel(tid), PeerChat(tid)] if people.is_group(chat_uid) else [PeerUser(tid)]
-        last = None
         for peer in tries:
             try:
                 entity = await self.client.get_entity(peer)
-            except Exception as e:
-                last = e
+            except Exception:
                 continue
             self._entities[chat_uid] = entity
             return entity
-        raise ValueError(f"Telegram does not know {chat_uid}: {last}")
+        raise ValueError(f"Telegram does not know {chat_uid}")
 
     async def _call(self, what: str, coro):
         """One Telegram call, with the waits it asks for turned into something the account card can say."""
-        from telethon.errors import FloodWaitError, PeerFloodError, UserPrivacyRestrictedError
+        from telethon.errors import FloodWaitError, PeerFloodError, RPCError
         try:
             return await coro
         except FloodWaitError as e:
@@ -403,8 +425,8 @@ class Telegram:
             # Telegram's "you are writing to too many people who do not know you": hours, not seconds.
             self.governor.hold(3600)
             raise Flood(3600, what) from e
-        except UserPrivacyRestrictedError as e:
-            raise PermissionError("Their settings do not let it write to them.") from e
+        except RPCError as e:
+            raise PermissionError(REFUSED.get(type(e).__name__) or str(e).split(" (caused by")[0]) from e
 
     async def typing(self, chat_uid: str, seconds: float) -> None:
         """The dots, for as long as the words would take to type."""
@@ -432,39 +454,59 @@ class Telegram:
         if file:
             msg = await self._call("sending a file", self.client.send_file(
                 peer, str(file), caption=caption or None, voice_note=bool(voice), video_note=bool(round_video),
-                reply_to=int(reply_to) if reply_to else None))
+                parse_mode=None, reply_to=people.message_id(reply_to) or None))
         else:
             # parse_mode=None on purpose: the persona writes plain words, and Telethon's markdown would eat its
             # asterisks and underscores, or refuse the message over an unmatched one.
             msg = await self._call("sending", self.client.send_message(
-                peer, text, reply_to=int(reply_to) if reply_to else None, link_preview=False, parse_mode=None))
+                peer, text, reply_to=people.message_id(reply_to) or None, link_preview=False, parse_mode=None))
         self.governor.sent()
         return int(getattr(msg, "id", 0) or 0)
 
+    async def key(self, chat_uid: str, mid) -> str:
+        """What one of this chat's messages is kept under."""
+        from telethon import utils
+        try:
+            return people.message_key(utils.get_peer(await self._peer(chat_uid)), mid)
+        except Exception:
+            return f"t{mid}"
+
     async def react(self, chat_uid: str, mid, emoji: str) -> None:
+        """A reaction on a message, or with no emoji the one it had taken back."""
         from telethon.tl import functions, types as t
         peer = await self._peer(chat_uid)
+        # Telegram knows its own without the mark that asks for a coloured one, and has no 😂.
+        emoji = {"\U0001f602": "\U0001f923"}.get(emoji, emoji.replace("\ufe0f", ""))
         await self._call("reacting", self.client(functions.messages.SendReactionRequest(
-            peer=peer, msg_id=int(mid), reaction=[t.ReactionEmoji(emoticon=emoji)])))
+            peer=peer, msg_id=people.message_id(mid), reaction=[t.ReactionEmoji(emoticon=emoji)] if emoji else [])))
 
     async def edit(self, chat_uid: str, mid, text: str) -> None:
-        await self._call("editing", self.client.edit_message(await self._peer(chat_uid), int(mid), text))
+        await self._call("editing", self.client.edit_message(await self._peer(chat_uid), people.message_id(mid), text,
+                                                             parse_mode=None, link_preview=False))
 
     async def delete(self, chat_uid: str, mid) -> None:
-        await self._call("deleting", self.client.delete_messages(await self._peer(chat_uid), [int(mid)], revoke=True))
+        await self._call("deleting", self.client.delete_messages(await self._peer(chat_uid), [people.message_id(mid)],
+                                                                 revoke=True))
 
     async def pin(self, chat_uid: str, mid) -> None:
-        await self._call("pinning", self.client.pin_message(await self._peer(chat_uid), int(mid), notify=False))
+        await self._call("pinning", self.client.pin_message(await self._peer(chat_uid), people.message_id(mid),
+                                                            notify=False))
 
     async def history(self, chat_uid: str, limit: int = 25, search: str = "", before=None) -> list:
         """What was said in a chat, oldest first, as the Chats tab draws it."""
         peer = await self._peer(chat_uid)
         got = await self.client.get_messages(peer, limit=max(1, min(200, int(limit))),
-                                             search=search or None, max_id=int(before) if before else 0)
+                                             search=search or None, max_id=people.message_id(before) if before else 0)
         out = []
         for m in reversed(list(got)):
-            body = {"mid": str(m.id), "mine": bool(m.out), "ts": m.date.timestamp() if m.date else time.time(),
+            if getattr(m, "action", None):
+                continue                    # "X joined", a pinned message: nobody said it
+            ts = m.date.timestamp() if m.date else time.time()
+            key = people.message_key(m.peer_id, m.id)
+            body = {"mid": key, "key": key, "mine": bool(m.out), "ts": ts, "at": ts * 1000,
                     "text": (m.message or "")}
+            if people.is_group(chat_uid) and not m.out and m.sender is not None:
+                body["author"] = {"name": people.name_of(m.sender)}
             kind = self.kind_of(m)
             if kind:
                 body["kind"] = kind
@@ -498,12 +540,15 @@ class Telegram:
         except Exception:
             return None
 
-    async def add_contact(self, who: str, first_message: str = "") -> dict:
+    async def add_contact(self, who: str) -> dict:
         """Someone new: by @username, or by phone number, which also adds them to the account's contacts."""
         from telethon.tl import functions, types as t
         who = str(who or "").strip()
         if who.startswith("@") or re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", who):
-            entity = await self.client.get_entity(who if who.startswith("@") else f"@{who}")
+            try:
+                entity = await self.client.get_entity(who if who.startswith("@") else f"@{who}")
+            except ValueError:
+                raise ValueError(f"Nobody on Telegram is called @{who.lstrip('@')}.") from None
         else:
             phone = re.sub(r"\D", "", who)
             if not 6 <= len(phone) <= 20:
@@ -515,8 +560,6 @@ class Telegram:
             entity = r.users[0]
         chat = people.person_id(entity.id)
         self._entities[chat] = entity
-        if first_message:
-            await self.send(chat, first_message)
         return {"chat": chat, "name": people.name_of(entity), "username": str(getattr(entity, "username", "") or "")}
 
     # ── Itself ───────────────────────────────────────────────────────────────

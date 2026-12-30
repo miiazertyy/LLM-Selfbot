@@ -62,11 +62,13 @@ pub mod stats;
 pub mod summary;
 pub mod system;
 pub mod tasks;
+pub mod telegram;
 pub mod ui;
 pub mod usage;
 pub mod videos;
 #[cfg(feature = "voice")]
 pub mod voice;
+pub mod watching;
 pub mod web;
 pub mod workers;
 pub mod yaml;

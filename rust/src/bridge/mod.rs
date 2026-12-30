@@ -6,6 +6,7 @@ mod nudges;
 mod replies;
 mod runner;
 mod said;
+mod telegram;
 mod wake;
 
 use crate::{accounts::{self, Platform}, chats::{keep, log}, clock, config, db, dice::Dice, engine::Engine, gallery::lock, hours, ipc, logs::Logs, online::Online, paths::{Paths, write_whole}, people, personas, py};
@@ -17,7 +18,7 @@ use tokio::{sync::{Notify, Semaphore, mpsc, oneshot}, task::{JoinSet, spawn_bloc
 /// What a platform's runner is, and what the platform has.
 pub struct Kind {
     pub id: &'static str,
-    /// What its settings begin with in the environment, and its program.
+    /// What its settings begin with in the environment, and its program: none when this one has the platform open itself.
     env: &'static str, runner: &'static str,
     /// The platform's own chats, which are never answered.
     system: &'static [&'static str],
@@ -28,8 +29,9 @@ pub struct Kind {
 }
 
 /// The platforms whose accounts run in here.
-const KINDS: [Kind; 1] = [
+const KINDS: [Kind; 2] = [
     Kind { id: "whatsapp", env: "WHATSAPP", runner: "whatsapp_runner.js", system: &["whatsapp", "0", "status"], reactions: &["👍", "❤️", "😂", "😮", "😢", "🙏"], any: true, photo: "📷 sent a photo" },
+    Kind { id: "telegram", env: "TELEGRAM", runner: "", system: &["telegram"], reactions: &["👍", "👎", "❤️", "🔥", "🥰", "😁", "🤔", "😢"], any: true, photo: "📷 sent a photo" },
 ];
 
 /// How an account of this platform runs in here, or nothing: it is the Python app's then. LLMSELFBOT_OURS says otherwise.
@@ -73,7 +75,8 @@ pub struct Bridge {
     now: Mutex<Now>, dice: Mutex<Dice>,
     /// One reply at a time to a chat, and three at a time to all of them.
     doors: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>, slots: Semaphore,
-    came: Notify, links: Mutex<Vec<(u64, mpsc::UnboundedSender<String>)>>, asked: Mutex<HashMap<String, oneshot::Sender<Value>>>,
+    /// Something came in, and something has to go out (a runner looks for itself).
+    came: Notify, go: Notify, line: Mutex<telegram::Line>, links: Mutex<Vec<(u64, mpsc::UnboundedSender<String>)>>, asked: Mutex<HashMap<String, oneshot::Sender<Value>>>,
     /// Reading a file and writing it again is one step.
     files: Mutex<()>,
     jobs: Mutex<JoinSet<()>>, leave: mpsc::UnboundedSender<i32>, left: Mutex<Option<mpsc::UnboundedReceiver<i32>>>,
@@ -86,7 +89,7 @@ impl Bridge {
         let pace = std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0);
         Arc::new(Bridge {
             on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
-            now: Mutex::default(), dice: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), links: Mutex::default(), asked: Mutex::default(),
+            now: Mutex::default(), dice: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
             files: Mutex::default(), jobs: Mutex::default(), leave, left: Mutex::new(Some(left)),
         })
     }
@@ -103,11 +106,17 @@ impl Bridge {
         self.aside(|b| { let _ = fs::remove_file(b.file("port")); b.begin() }).await;
         let (here, asked) = ipc::listen(&self.paths, &target);
         let mut parts: JoinSet<()> = JoinSet::new();
-        parts.spawn(self.clone().wake());
         parts.spawn(self.clone().commands(asked));
         parts.spawn(self.clone().commands_left(here));
-        let mut runner = self.clone().start_runner().await;
-        self.say(&format!("Bridge ready, waiting for messages from the {} runner", self.on.name));
+        let mut runner = None;
+        if self.kind.runner.is_empty() {
+            self.say("[Telegram] Signing in to its Telegram account.");
+            parts.spawn(self.clone().telegram());
+        } else {
+            parts.spawn(self.clone().wake());
+            runner = self.clone().start_runner().await;
+        }
+        self.say(&format!("Bridge ready, waiting for messages from {}", if self.kind.runner.is_empty() { self.on.name.into() } else { format!("the {} runner", self.on.name) }));
         let cfg = self.cfg().await.1;
         if config::get(&cfg, "bot.mood.enabled").is_none_or(py::truthy) {
             self.shift_mood(&cfg);
@@ -131,6 +140,7 @@ impl Bridge {
         };
         parts.abort_all();
         if let Some(r) = &mut runner { r.stop().await }
+        self.leaves();
         lock(&self.jobs).abort_all();
         let _ = fs::remove_file(self.file("port"));
         // What it was still writing down about someone.

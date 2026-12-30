@@ -3,6 +3,8 @@ things come in from the same pretended runner, and the same is asked of both.
 
     python tests/contract/bridge_check.py <rust/target/debug/examples/bridge> [story ...] [--show]
 
+Telegram has no runner: both talk to the same made-up Telegram (telegram_there.py) instead.
+
 What is left for the runner, what it is told, the answers to commands, what the pages hear, what is kept in the database, what
 the models are asked and what is in the log have to be the same.
 """
@@ -30,6 +32,8 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 from contract import environment  # noqa: E402
 from internet import Internet, alike  # noqa: E402
+from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
+from telethon.tl import types as t  # noqa: E402
 
 show = "--show" in sys.argv
 EXE, *only = [a for a in sys.argv[1:] if a != "--show"]
@@ -84,7 +88,7 @@ STORIES = {
     "ignored": ({}, {}, [come(1, "say:hi"), ask("ignore_toggle", user_id=SAM), come(2, "say:no"), ask("get_status"), ask("reply_check"), ask("ignore_toggle", user_id=SAM), come(3, "say:yes"), ask("ignore_add", user_id=LOU),
                          ask("ignore_add", user_id=LOU), come(4, "say:no", LOU, "Lou"), ask("ignore_remove", user_id=LOU), ask("reply_all")]),
     "dropped": ({}, {}, [come(1, "say:hi"), ["quiet", "responses"], ask("cancel_reply", user_id=SAM), ask("cancel_reply", user_id=SAM), ask("cancel_reply", user_id=LOU), come(2, "say:again"), ask("ignore_add", user_id=SAM)]),
-    "stopped": ({}, {"slow": 0.3}, [["come?", come(1, "say:hi")[1]], ["until", "cooldown"], ask("reply_check"), ask("cancel_reply", user_id=SAM), ["done", f"{SAM}:1"],
+    "stopped": ({}, {"slow": 0.8}, [["come?", come(1, "say:hi")[1]], ["until", "cooldown"], ask("reply_check"), ask("cancel_reply", user_id=SAM), ["done", f"{SAM}:1"],
                                  ["come?", come(2, "say:hi")[1]], ["until", "cooldown"], ask("send_message", user_id=SAM, text="me"), ["done", f"{SAM}:2"],
                                  ["come?", come(3, "say:hi")[1]], ["until", "cooldown"], ask("ignore_add", user_id=SAM), ["done", f"{SAM}:3"]]),
     "panel": ({}, {}, [come(1, "say:hi"), ask("chat_history", user_id=SAM, limit=3), ask("chat_history", user_id=LOU), ask("send_message", user_id=SAM, text="  from me  "), ask("reply_check"),
@@ -130,6 +134,108 @@ STORIES = {
 }
 
 
+# ── And Telegram's ────────────────────────────────────────────────────────────
+
+def says(chat, text="", **more):
+    """Somebody writes: `media` is what makes it, given the made-up Telegram."""
+    def there(a):
+        a.last = a.tg.message(chat, text, **{k: v(a.tg) if callable(v) else v for k, v in more.items()})
+        a.tg.comes(a.last)
+    there.__name__ = f"says {text!r}"
+    return ["there", there]
+
+
+def then(what, name=""):
+    what.__name__ = name or "then"
+    return ["there", what]
+
+
+#: So many messages went out, and what is said of the last one has been said.
+def out(n):
+    return ["out", n]
+
+
+PNG, WAV = picture(), b"RIFF made up"
+NOTE = t.DocumentAttributeAudio(duration=3, voice=True)
+S, L, G, G2, N = "tg_5001", "tg_5002", "tgg_1200", "tgg_300", "tgg_1300"
+FAST = {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "burst_ms": 0}
+
+
+def on_telegram(steps, how=None, **settings):
+    return {"telegram": {"enabled": True, **FAST, **settings.pop("telegram", {})}, **settings}, {"on": "telegram", **(how or {})}, steps
+
+
+TELEGRAM = {
+    "tg-hello": on_telegram([says(SAM_T, "say:hi there é *you*"), out(1), says(LOU_T, "say:one\ntwo"), out(3), ask("get_status"), ask("chat_history", user_id=S), ask("guilds"), ask("get_leaderboard"), ask("reply_check")]),
+    "tg-files": on_telegram([says(SAM_T, "look say:nice", media=lambda a: a.photo(71, PNG)), out(1), says(SAM_T, "", media=lambda a: a.photo(72, PNG)), out(2), says(SAM_T, media=lambda a: a.document(73, b"OggS made up", "audio/ogg", NOTE)), out(3),
+                             says(SAM_T, media=lambda a: a.document(74, PNG, "image/webp", t.DocumentAttributeSticker(alt="😀", stickerset=t.InputStickerSetEmpty()))), out(4),
+                             says(SAM_T, media=lambda a: a.document(75, b"x", "application/x-tgsticker", t.DocumentAttributeSticker(alt="🦀", stickerset=t.InputStickerSetEmpty()))), out(5),
+                             says(SAM_T, "say:where", media=t.MessageMediaGeo(geo=t.GeoPoint(long=1.0, lat=2.0, access_hash=1))), out(6), says(SAM_T, media=lambda a: a.document(76, b"%PDF", "application/pdf", t.DocumentAttributeFilename("a.pdf"))), out(7), ask("chat_history", user_id=S)],
+                            bot={"groq_whisper_model": "ears", "groq_image_model": "talk-eyes"}),
+    "tg-groups": on_telegram([says(US_T, "nobody in particular", who=LOU_T), says(US_T, "zoé say:yes?", who=LOU_T), out(1), says(US_T, "and @zoe_r say:you", who=SAM_T), out(2), then(lambda a: a.tg.comes(a.tg.message(US_T, "say:to that", who=LOU_T, reply_to=t.MessageReplyHeader(reply_to_msg_id=a.sent_id()))), "answers it"), out(3),
+                              says(SMALL, "zoé say:small", who=SAM_T), out(4), says(NEWS, "zoé, news", ago=100), ask("chat_history", user_id=G), ask("guilds"), ask("reply_check")], telegram={"groups": True}),
+    "tg-channels": on_telegram([says(NEWS, "say:news zoé"), out(1), says(NEWS, "nothing"), ask("chat_history", user_id=N)], telegram={"channels": True}),
+    "tg-changes": on_telegram([says(SAM_T, "say:hi"), out(1), then(lambda a: a.tg.comes(a.edited(a.last, "say:hi you"), edited=True), "edits"), then(lambda a: a.tg.comes(a.edited(a.last, "say:hi you", edit_hide=True, reactions=REACTED), edited=True), "reacts"),
+                               then(lambda a: a.tg.updates(t.UpdateMessageReactions(peer=t.PeerUser(SAM_T), msg_id=a.sent_id(), reactions=REACTED)), "reacts to it"), then(lambda a: a.tg.updates(t.UpdateUserTyping(user_id=SAM_T, action=t.SendMessageTypingAction())), "types"),
+                               then(lambda a: a.tg.updates(t.UpdateChatUserTyping(chat_id=SMALL, from_id=t.PeerUser(SAM_T), action=t.SendMessageTypingAction())), "types there"), says(US_T, "one"), then(lambda a: a.tg.deleted(US_T, a.last.id), "deletes there"),
+                               says(SAM_T, "say:gone"), out(2), then(lambda a: a.tg.deleted(SAM_T, a.last.id), "deletes"), ["there-is", "deleted"], ask("chat_history", user_id=S), ask("chat_history", user_id=G)], telegram={"groups": True}),
+    "tg-panel": on_telegram([then(lambda a: [a.tg.message(SAM_T, f"earlier {i}", at=NOW - 900 + i, mine=i % 2 == 1) for i in range(4)], "were said"), ask("chat_history", user_id=S), ask("send_message", user_id=S, text=" from me *b* \n and this "), ask("send_message", user_id=S, text="as an answer", reply_to="t901"),
+                             ask("send_message", user_id=S, text="with", files=[{"name": "d.png", "data": B64}]), ask("react", user_id=S, mid="t901", emoji="❤️"), ask("react", user_id=S, mid="t901", emoji="❤️", remove=True), ask("react", user_id=S, mid="t901", emoji="😂"), ask("react", user_id=S, mid="t901", emoji=""),
+                             ask("send_message", user_id="tg_404", text="?"), ask("friends_pending"), ask("friend_accept", user_id="Kim"), ask("friend_add", username="@sammy", text="yo"), ask("friend_add", username="+33 6 00 00 00 09", text="hey"), ask("friend_add", username="nobody_x"), ask("friend_add", username="12"),
+                             ask("chat_history", user_id=S), ask("chat_history", user_id=L), ask("persona_get", user_id=S), ask("summarize_user", user_id=S)]),
+    "tg-by-hand": on_telegram([["later", says(SAM_T, "say:hi")], ["until", "cooldown"], says(SAM_T, "me, from my phone", mine=True), ["done"], says(LOU_T, "say:yes"), out(1), ask("chat_history", user_id=S), ask("reply_check")], how={"slow": 0.2}),
+    "tg-quiet": on_telegram([ask("pauseuser", user_id=S), says(SAM_T, "say:no"), ask("ignore_toggle", user_id=L), says(LOU_T, "say:no"), ["done"], ask("reply_check"), then(lambda a: a.tg.updates(calls(SAM_T)), "calls"), ask("unpauseuser", user_id=S), ask("reply_user", user_id=S), out(1)]),
+    "tg-calls": on_telegram([then(lambda a: a.tg.updates(calls(SAM_T), peers=(t.PeerUser(SAM_T),)), "calls"), out(1), ask("chat_history", user_id=S)]),
+    "tg-no-words": on_telegram([then(lambda a: a.tg.updates(calls(SAM_T), peers=(t.PeerUser(SAM_T),)), "calls"), says(SAM_T, "say:hi"), out(1)], telegram={"call_text": False, "typing_indicator": False, "read_receipts": False, "keep_media": False}),
+    "tg-reacts": on_telegram([says(SAM_T, "say:lol\n[[REACT:👍]]"), out(1), says(LOU_T, "say:[[REACT_ONLY:❤️]]"), ["reacted", 1], says(LOU_T, "say:ok"), out(2), ask("chat_history", user_id=S)]),
+    "tg-typos": on_telegram([says(SAM_T, "say:the weather is nice today"), ["did", "EditMessageRequest"], ask("chat_history", user_id=S)], how={"luck": [0.3]}, bot={"typo_chance": 1}),
+    "tg-flood": on_telegram([then(lambda a: a.tg.refuse.update(SendMessageRequest=(420, "FLOOD_WAIT_2")), "asks to wait"), says(SAM_T, "say:hi"), ["is", "needs-you"], then(lambda a: a.tg.refuse.clear(), "lets it"), out(1), ["is", "ready"],
+                             then(lambda a: a.tg.refuse.update(SendMessageRequest=(420, "FLOOD_WAIT_4000")), "asks for long"), says(LOU_T, "say:lost"), ["until", "failed"], ask("send_message", user_id=S, text="me")]),
+    "tg-refused": on_telegram([then(lambda a: a.tg.refuse.update(SendMessageRequest=(400, "USER_IS_BLOCKED")), "blocks it"), says(SAM_T, "say:hi"), ["until", "failed"], then(lambda a: a.tg.refuse.update(SendMessageRequest=(400, "PEER_FLOOD")), "limits it"), says(LOU_T, "say:hi"), ["is", "needs-you"], ["until", "failed"]]),
+    "tg-dry": on_telegram([says(SAM_T, "say:hi"), ["logged", "Dry run"], ask("send_message", user_id=S, text="me")], telegram={"dry_run": True}),
+    "tg-night": on_telegram([ask("get_status"), ask("send_message", user_id=S, text="you may"), says(SAM_T, "say:in the morning"), ["until", "cooldown"]], telegram={"quiet_hours": "0-23"}),
+    "tg-signed-out": on_telegram([["is", "logged-out"], ask("chat_history", user_id=S), ask("send_message", user_id=S, text="me")], how={"before": lambda tg: setattr(tg, "known", False), "state": "logged-out"}),
+    "tg-no-login": on_telegram([["is", "needs-you"], ask("chat_history", user_id=S), ask("guilds")], how={"env": {"TELEGRAM_SESSION_1": ""}, "state": "needs-you"}),
+}
+REACTED = t.MessageReactions(results=[t.ReactionCount(reaction=t.ReactionEmoji("🔥"), count=2, chosen_order=0), t.ReactionCount(reaction=t.ReactionEmoji("❤"), count=1)])
+
+
+def calls(who):
+    return t.UpdatePhoneCall(t.PhoneCallRequested(id=88, access_hash=99, date=NOW, admin_id=who, participant_id=ME, g_a_hash=b"x" * 32, protocol=t.PhoneCallProtocol(min_layer=65, max_layer=92, library_versions=["1"])))
+
+
+STORIES.update(TELEGRAM)
+
+
+def went_through(a):
+    """Everything it said to Telegram went through the proxy, and the proxy was told to go nowhere else."""
+    where = f"127.0.0.1:{a['tg'].port}"
+    return a["way"].went and set(a["way"].went) == {where} and a["tg"].came == len(a["way"].went)
+
+
+def sent(a):
+    return [d["message"] for d in a["did"] if d["_"] == "SendMessageRequest"]
+
+
+# What only the Rust app does (Python's side stays as it is until this one takes over), and what has to come of it.
+ALONE = {
+    "tg-in-a-row": (on_telegram([says(SAM_T, "hey"), says(LOU_T, "say:to lou"), says(SAM_T, "you there?"), says(SAM_T, "say:all of it"), out(2)], telegram={"burst_ms": 700}),
+                    lambda a: sorted(sent(a)) == ["all of it", "to lou"] and "▸ hey\\nyou there?\\nsay:all of it" in json.dumps(a["log"], ensure_ascii=False).replace('", "', "\\n")),
+    "tg-two-pictures": (on_telegram([says(SAM_T, "say:one", media=lambda a: a.photo(71, PNG)), says(SAM_T, "say:two", media=lambda a: a.photo(72, PNG)), out(2)], telegram={"burst_ms": 700}), lambda a: sent(a) == ["one", "two"]),
+    # A connection that breaks is made again at once, and nothing that came meanwhile is lost.
+    "tg-breaks-off": (on_telegram([says(SAM_T, "say:hi"), out(1), then(lambda a: a.tg.hang_up(), "breaks off"), says(LOU_T, "say:in between"), out(2), ["is", "ready"], says(SAM_T, "say:still here"), out(3)]),
+                      lambda a: sent(a) == ["hi", "in between", "still here"] and a["tg"].came == 2 and not any("Lost its connection" in line for line in a["log"])),
+    "tg-away": (on_telegram([says(SAM_T, "say:hi"), out(1), then(lambda a: a.tg.away(), "goes away"), ["because", "Lost its connection"], says(LOU_T, "say:in between"), then(lambda a: a.tg.back(), "is back"), out(2), ["is", "ready"], says(SAM_T, "say:still here"), out(3)]),
+                lambda a: sent(a) == ["hi", "in between", "still here"] and [sum(what in line for line in a["log"]) for what in ("Lost its connection", "Connected again.")] == [1, 1]),
+    "tg-socks": (on_telegram([says(SAM_T, "say:hi", media=lambda a: a.photo(71, PNG)), out(1)], how={"way": "socks5"}), lambda a: sent(a) == ["hi"] and went_through(a)),
+    "tg-http-proxy": (on_telegram([says(SAM_T, "say:hi"), out(1)], how={"way": "http"}), lambda a: sent(a) == ["hi"] and went_through(a)),
+    # Without a way through it never goes by itself.
+    "tg-bad-proxy": (on_telegram([["is", "needs-you"]], how={"env": {"TELEGRAM_PROXY_1": "nonsense://"}, "state": "needs-you"}), lambda a: a["tg"].came == 0),
+    "tg-no-proxy": (on_telegram([["is", "starting"], ["because", "could not be reached"]], how={"env": {"TELEGRAM_PROXY_1": "socks5://127.0.0.1:9"}, "state": "starting"}), lambda a: a["tg"].came == 0),
+}
+STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
+
+
 # ── The pretended runner ──────────────────────────────────────────────────────
 
 def runs(op, a):
@@ -154,7 +260,18 @@ def runs(op, a):
 class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how = Internet(), folder, folder / "ipc", [], how
-        env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": "whatsapp", "LLMSELFBOT_WAITS": str(how.get("slow", 0.01))}
+        self.on = how.get("on", "whatsapp")
+        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
+        env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01))}
+        if self.tg:
+            env.update(TELEGRAM_API_ID_1="1", TELEGRAM_API_HASH_1="a" * 32, TELEGRAM_SESSION_1=self.tg.session)
+            for i, who in enumerate((SAM_T, LOU_T, US_T)):      # it knows them already
+                self.tg.message(who, "long ago", ago=90000 - i, mid=800 + i, who=LOU_T if who == US_T else None)
+            self.tg.mid = 900
+            how.get("before", lambda _: None)(self.tg)
+            self.way = Way(how["way"]) if "way" in how else None
+            if self.way:
+                env["TELEGRAM_PROXY_1"] = self.way.url
         if how.get("real"):     # Node has the real time
             env["LLMSELFBOT_NOW"] = str(int(time.time()))
             people = folder / "cache" / "whatsapp_people"
@@ -169,12 +286,17 @@ class Account:
         more = {k: v.replace("{here}", folder.as_posix()) for k, v in {**KEYS, **how.get("env", {})}.items()}
         (folder / "config" / "config.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True, sort_keys=False), encoding="utf-8")
         (folder / "config" / ".env").write_text("".join(f"{k}={v}\n" for k, v in more.items()), encoding="utf-8")
-        (self.ipc / "wa_incoming.json").write_text("[]")
+        (self.ipc / f"{self.key}_incoming.json").write_text("[]")
         self.err = open(folder.parent / f"{folder.name}.log", "w+b")
-        self.p = subprocess.Popen([*cmd, "whatsapp", "1", json.dumps(how.get("luck", [0.5]))], env={**env, **more}, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err)
+        self.p = subprocess.Popen([*cmd, self.on, "1", json.dumps(how.get("luck", [0.5]))], env={**env, **more}, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err)
         self.lines, self.events, self.answers, self.moved = [], [], [], threading.Condition()
         self.reads = threading.Thread(target=self._read, daemon=True)
         self.reads.start()
+        if self.tg:
+            self.step("is", how.get("state", "ready"))
+            if "state" not in how:
+                self.until(lambda: len(self.config("../cache/telegram_people/contacts_1.json") or {}) > 2, "the ones it knows")
+            return
         self.until(lambda: (self.ipc / "wa_port").exists() and (self.ipc / "wa_port").read_text().strip(), "its port")
         if how.get("real"):
             return
@@ -189,6 +311,12 @@ class Account:
                 self.moved.notify_all()
 
     def _runner(self):
+        try:
+            self._runs()
+        except OSError:     # it is gone, which is how Windows says so
+            pass
+
+    def _runs(self):
         for line in self.s.makefile("rb"):
             v = json.loads(line)
             n = v.pop("id", None)
@@ -235,9 +363,24 @@ class Account:
     def done(self, n):
         self.until(lambda: n in (self.file("wa_processed.json") or []) and not any(m.get("id") == n for m in self.file("wa_incoming.json") or []), f"end of {n}")
 
+    # What a Telegram story looks at.
+    def sent_id(self):
+        """The number of the last one it sent."""
+        return max(mid for (_, mid), m in self.tg.kept.items() if m.out)
+
+    def edited(self, m, text, **more):
+        self.tg.kept[(SAM_T, m.id)] = one = t.Message(id=m.id, peer_id=m.peer_id, date=m.date, message=text, out=m.out, edit_date=NOW + 60, **more)
+        return one
+
+    def did(self, *what):
+        return [d for d in self.tg.did() if d["_"] in what]
+
+    def queued(self):
+        return any(self.file(f"tg_{f}.json") for f in ("incoming", "responses", "outgoing"))
+
     def leave(self, cmd, with_):
         self.n = getattr(self, "n", 0) + 1
-        self.write("tg_commands_wa.json", [*(self.file("tg_commands_wa.json") or []), {"id": f"c{self.n}", "cmd": cmd, "payload": with_, "ts": NOW}])
+        self.write(f"tg_commands_{self.key}.json", [*(self.file(f"tg_commands_{self.key}.json") or []), {"id": f"c{self.n}", "cmd": cmd, "payload": with_, "ts": NOW}])
         if self.how.get("told", True):
             try:
                 self.p.stdin.write(b"look\n")
@@ -247,7 +390,7 @@ class Account:
         return f"c{self.n}"
 
     def answer(self, n):
-        return self.until(lambda: (self.file("tg_results_wa.json") or {}).get(n) or None, f"answer to {n}")
+        return self.until(lambda: (self.file(f"tg_results_{self.key}.json") or {}).get(n) or None, f"answer to {n}")
 
     def step(self, what, *a):
         if what in ("come", "come?"):
@@ -256,6 +399,28 @@ class Account:
             self.say({"kind": "incoming"})
             if what == "come":
                 self.done(e["id"])
+        elif what == "there":
+            a[0](self)
+            time.sleep(0.05)
+        elif what == "later":
+            a[0][1](self)
+        elif what == "out":
+            self.until(lambda: len(self.did("SendMessageRequest", "SendMediaRequest")) >= a[0] and not self.queued(), f"{a[0]} out, only {self.did('SendMessageRequest', 'SendMediaRequest')}")
+            self.until(lambda: sum(e["t"] == "sent" for e in self.events) >= a[0], f"{a[0]} said to be out")
+        elif what == "did":
+            self.until(lambda: self.did(a[0]) and not self.queued(), a[0])
+        elif what == "reacted":
+            self.until(lambda: sum(e["t"] == "reactions" for e in self.events) >= a[0], f"{a[0]} reactions")
+        elif what == "there-is":
+            self.until(lambda: any(e["t"] == a[0] for e in self.events), a[0])
+        elif what == "is":
+            self.until(lambda: (self.file("tg_state.json") or {}).get("state") == a[0], f"state {a[0]}")
+        elif what == "because":
+            self.until(lambda: a[0] in (self.file("tg_state.json") or {}).get("detail", ""), a[0])
+        elif what == "logged":      # the Rust one says its log at the end
+            time.sleep(1)
+        elif what == "done" and self.tg:
+            self.until(lambda: not self.queued(), "end")
         elif what == "done":
             self.done(a[0])
         elif what == "ask":
@@ -287,9 +452,20 @@ class Account:
         code = self.p.wait(20)
         self.reads.join(5)
         self.web.stop()
-        return {"code": code, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
-                **{n: self.file(f"wa_{n}.json") for n in ("incoming", "responses", "outgoing", "processed", "unanswered")}, "notes": self.file("tg_commands_wa.json") or [],
+        if self.tg:
+            self.tg.stop()
+        more = {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), "contacts": self.config("../cache/telegram_people/contacts_1.json"),
+                "faces": sorted(p.name for p in self.folder.glob("cache/telegram_people/*.jpg"))} if self.tg else {}
+        self.there = {"tg": self.tg, "way": getattr(self, "way", None)}
+        return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
+                **{n: self.file(f"{self.key}_{n}.json") for n in ("incoming", "responses", "outgoing", "processed", "unanswered")}, "notes": self.file(f"tg_commands_{self.key}.json") or [],
                 "asked": sorted((alike(a) for a in self.web.told()), key=lambda a: json.dumps(a, sort_keys=True))}
+
+    def config(self, name):
+        try:
+            return json.loads((self.folder / "config" / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
 
     def log(self):
         rust = [json.loads(line[5:])["text"] for line in self.lines if line.startswith("\x1eLOG ")]
@@ -302,8 +478,8 @@ class Account:
         try:
             tables = {t for t, in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
             rows = lambda t, what, more="": c.execute(f"SELECT {what} FROM {t} {more}").fetchall() if t in tables else []
-            return {"chats": rows("chat_log", "uid, mid, mine, ts, body", f"WHERE account = {9000 + 1} ORDER BY uid, ts, mid"), "counted": rows("user_stats_whatsapp", "chat_id, username, message_count", "ORDER BY chat_id"),
-                    "log rows": rows("message_log_whatsapp", "chat_id, username, account", "ORDER BY chat_id, username"), "ignored": rows("ignored_users_whatsapp", "id", "ORDER BY id"), "memory": rows("user_memory", "*", "ORDER BY 1, 2, 3"),
+            return {"chats": rows("chat_log", "uid, mid, mine, ts, body", f"WHERE account = {self.log_at} ORDER BY uid, ts, mid"), "counted": rows(f"user_stats_{self.on}", "chat_id, username, message_count", "ORDER BY chat_id"),
+                    "log rows": rows(f"message_log_{self.on}", "chat_id, username, account", "ORDER BY chat_id, username"), "ignored": rows(f"ignored_users_{self.on}", "id", "ORDER BY id"), "memory": rows("user_memory", "*", "ORDER BY 1, 2, 3"),
                     "pictures": rows("pictures", "*", "ORDER BY 1, 2"), "files": sorted(p.name for p in (self.folder / "config").rglob("*") if p.suffix in (".png", ".jpg", ".webp", ".gif"))}
         finally:
             c.close()
@@ -325,8 +501,12 @@ def tidy(v, folder):
             except ValueError:
                 pass
         v = re.sub(r"Error code: \d+ - \{.*\}|[A-Z]\w+ · \S+ answered \d+: .*", "NOT ANSWERED", v)
+        # Python opens a file and asks for one in two ways, and on Windows they say it differently.
+        v = v.replace("[WinError 2] The system cannot find the file specified", "[Errno 2] No such file or directory")
         v = v.replace(str(folder), "HERE").replace(folder.as_posix(), "HERE")
-        v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b[0-9a-f]{32}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
+        v = re.sub(r"\?v=\d+", "", v)
+        v = re.sub(r"\btg_[0-9a-f]{12}\b|(?<=_voice_)[0-9a-f]{10}", "ID", v).replace("ID.oga", "ID.ogg")
+        v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg)?[0-9a-f]{32}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
         return re.sub(r"\(\d+s old\)|PID \d+|127\.0\.0\.1:\d+|\bin \d+s\b|_1[78]\d{8}(\.\d+)?", "N", v)
     return v
 
@@ -336,25 +516,31 @@ def tidy(v, folder):
 ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ")
 
 
+NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram"}
+
+
 def alike_all(got: dict, folder: Path, how: dict):
     got = tidy(got, folder)
     if how.get("real"):         # what the runner says comes in between
         got["log"].sort()
     # Asked to start again, Python does so itself, and the Rust app's keeper does it for this one.
+    got["files"].sort()
+    for one in (got.get("contacts") or {}).values():
+        one.pop("face", None)       # which picture it is, so that a new one is fetched: only the Rust app keeps that
     if again := next((i for i, line in enumerate(got["log"]) if line.startswith("Restart requested")), 0):
         got["log"], got["code"] = got["log"][:again + 1], 0
     # A computer's own model is asked twice by Python's library, and only the Rust app says on the page why one won't load.
     got["asked"] = [a for i, a in enumerate(got["asked"]) if not (i and a == got["asked"][i - 1] and "mine.example" in a["ask"])]
     got = json.loads(re.sub(r'"reason": "[^"]*will not load: [^"]*"', '"reason": "no reply was generated, see the log"', json.dumps(got)))
     # When it had it remembered is up to the two models.
-    got["remembered"] = [line for line in got["log"] if line.startswith("Remembered for")]
-    got["log"] = [line.replace("Snap AI Error", "WhatsApp AI Error").replace("Snap voice read error", "WhatsApp voice read error").replace("Snap image read error", "WhatsApp image read error")
+    got["remembered"] = sorted(line for line in got["log"] if line.startswith("Remembered for"))
+    got["log"] = [line.replace("Snap ", f"{NAMES[how.get('on', 'whatsapp')]} ") if re.match(r"Snap (AI|voice read|image read) [Ee]rror", line) else line
                   for line in got["log"] if not any(o in line for o in ONE)]
     return got
 
 
 def play(name):
-    settings, how, steps = STORIES[name]
+    (settings, how, steps), right = STORIES[name][:3], next(iter(STORIES[name][3:]), None)
     whole = json.loads(json.dumps(BASE))
     for k, v in settings.items():
         whole[k] = {**whole.get(k, {}), **v} if isinstance(v, dict) and k in whole else v
@@ -367,10 +553,17 @@ def play(name):
                     try:
                         a.step(*s)
                     except RuntimeError as e:
-                        raise RuntimeError(f"{who}, step {i + 1} {json.dumps(s, ensure_ascii=False)[:200]}: {e}") from None
-                return alike_all(a.end(), folder, how)
+                        raise RuntimeError(f"{who}, step {i + 1} {json.dumps(s, ensure_ascii=False, default=lambda f: getattr(f, "__name__", "?"))[:200]}: {e}") from None
+                return alike_all(a.end(), folder, how) if not right else {**alike_all(a.end(), folder, how), **a.there}
             finally:
                 a.p.kill()
+        if right:
+            try:
+                got = one("rust", [EXE])
+            except (RuntimeError, subprocess.TimeoutExpired, OSError) as e:
+                return name, [str(e)], 0, True
+            fine = right(got)
+            return name, [] if fine else [f"  {k}: {json.dumps(got[k], ensure_ascii=False)[:1500]}" for k in ("log", "did", "state")], len(got["log"]) + len(got["did"]), not fine
         with ThreadPoolExecutor(2) as both:
             theirs, ours = both.submit(one, "python", [sys.executable, str(HERE / "bridge_python.py")]), both.submit(one, "rust", [EXE])
             try:

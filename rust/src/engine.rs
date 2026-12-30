@@ -285,7 +285,7 @@ impl Engine {
         if !with.context.is_empty() { s += &format!("\n\n[{}]", with.context) }
         let style = |mode: &str| STYLES.iter().find(|(name, _)| *name == mode).map(|(_, how)| *how);
         s += &format!("\n\n[MESSAGE STYLE: {}]", style(get(bot, "message_style.mode").and_then(Value::as_str).unwrap_or("balanced")).unwrap_or(STYLES[1].1));
-        if m.on.id == "discord" { s += &REACTIONS.replace("{emojis}", &manner::emojis(&bot["reactions"]["emojis"]).concat()) } else if !with.tapbacks.is_empty() { s += &TAPBACKS.replace("{marks}", &with.tapbacks.join(" ")) }
+        if m.on.id == "discord" { s += &REACTIONS.replace("{emojis}", &manner::emojis(&bot["reactions"]["emojis"]).concat()) } else if !with.tapbacks.is_empty() { s += &TAPBACKS.replace("{on}", m.on.name).replace("{marks}", &with.tapbacks.join(" ")) }
         if with.effects { s += EFFECTS }
         if with.acts { s += ACTS } else { s += &ONLY.replace("{typed}", if with.tapbacks.is_empty() { "You cannot send a reaction here, so if an emoji is the whole response, type the emoji itself. " } else { "" }) }
         s += &k.playing;
@@ -295,6 +295,19 @@ impl Engine {
                 that implies you are NOT sending a {what} - you already are. Do NOT describe or caption the {shown}. Just react casually like a real person who just hit send on a {sent}, short, natural, confident.]");
         }
         s
+    }
+
+    /// What to write somebody whose call isn't taken.
+    pub async fn excuse(self: &Arc<Self>, who: &str, name: &str, on: &str) -> Option<String> {
+        let (me, id) = (self.clone(), who.to_string());
+        let k = spawn_blocking(move || me.known(&id, "", false, false)).await.ok()??;
+        let mut how = k.text.clone();
+        if let Some(tone) = k.facts.get(memory::TONE).filter(|t| py::truthy(t)) { how += &format!("\n\n[PERSONA OVERRIDE FOR THIS USER: {}]", py::text(tone)) }
+        let speaks = lock(&self.speaks).get(who).map_or("en".into(), |s| s.0.clone());
+        how += &format!("\n\n[INCOMING CALL: {name} is trying to voice/video call you on {on} right now, but you can't or don't want to hop on a call. Reply with ONE short, casual chat message that brushes it off so you avoid the call, \
+            e.g. 'cant talk rn sorry', 'im busy atm cant rn'. Reply in {}. One short sentence, not rude, no over-explaining.]", manner::language(&speaks));
+        let f = For { job: "replies", persona: &k.persona, account: &self.account, chat: who, hurry: false, first: None, turn: 0 };
+        self.ai.reply(&f, &how, &[turn("user", "(politely decline the call in one short message)")], None).await.ok().filter(|s| !s.trim().is_empty())
     }
 
     /// It took a while: how to begin (bot.late_reply). In the owner's words where there are some for the language, else in its own.
@@ -378,7 +391,7 @@ const REACTIONS: &str = "\n\n[REACTIONS: You are chatting on Discord. Reacting i
     - If you do, put [[REACT:emoji]] on the VERY LAST line of your whole reply, after every message you are sending, never at the end of the first one. Use one of: {emojis}. One tag per reply at most. The tag is invisible to the user and is removed automatically.\n\
     - VERY rarely - only when a subject naturally ends, or you just want to laugh at something without words - reply with ONLY [[REACT_ONLY:emoji]] and no other text. Never use REACT_ONLY for questions, new topics, or anything that expects an answer. \
     At most about 1 in 10 of your reactions should be REACT_ONLY.]";
-const TAPBACKS: &str = "\n\n[TAPBACKS: You are texting on iMessage, where you can tap back on their message with one of: {marks}. Tapping back is rare. Most replies carry no tag at all: you just answer. Only add one when you would genuinely have tapped it, before saying the rest.\n\
+const TAPBACKS: &str = "\n\n[TAPBACKS: You are texting on {on}, where you can tap back on their message with one of: {marks}. Tapping back is rare. Most replies carry no tag at all: you just answer. Only add one when you would genuinely have tapped it, before saying the rest.\n\
     - If you do, put [[REACT:emoji]] on the VERY LAST line of your whole reply, after every message you are sending. Use one of: {marks}. One tag per reply at most. The tag is invisible to them and is removed automatically.\n\
     - VERY rarely - only when a subject naturally ends, or you just want to laugh at something without words - reply with ONLY [[REACT_ONLY:emoji]] and no other text. Never for questions, new topics, or anything that expects an answer.]";
 const EFFECTS: &str = "\n\n[EFFECTS: For a big moment only (big news, a birthday, a surprise, something to shout about), you may send your message with an iMessage effect: put [[EFFECT:name]] on the last line, one of: slam, loud, gentle, \

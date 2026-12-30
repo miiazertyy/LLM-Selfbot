@@ -93,7 +93,7 @@ impl Bridge {
             "reload" => json!({ "ok": true, "errors": [] }),
             "get_leaderboard" => stats::leaders(&self.paths, self.on, with["filter"].as_str().unwrap_or(""), 20),
             "reply_check" => self.waiting_list(),
-            "guilds" => json!({ "ok": true, "guilds": [], "unsupported": true }),
+            "guilds" if self.on.id != "telegram" => json!({ "ok": true, "guilds": [], "unsupported": true }),
             "relay" => no("This iMessage account reads through a Mac, not a phone"),
             "cancel_reply" => self.cancel(&who),
             c if c.starts_with("image_") && c != "image_analyse" => return self.picture(c, with),
@@ -116,6 +116,7 @@ impl Bridge {
                 s
             }
             "chat_history" => self.history(&who, py::int(&with["limit"]).filter(|n| *n != 0).unwrap_or(25).clamp(5, 200)).await,
+            "guilds" => self.panel("guilds", json!({ "limit": with["limit"] }), 50.0).await,
             "send_message" => self.send_for(&who, with).await,
             "react" => self.react(&who, with).await,
             "friends_pending" => {
@@ -201,10 +202,10 @@ impl Bridge {
     }
 
     /// Takes back the replies to a chat that the runner has not sent.
-    fn drop_replies(&self, chat: &str) -> bool {
+    pub(super) fn drop_replies(&self, chat: &str) -> bool {
         self.change("responses", json!({}), |all| { let all = all.as_object_mut()?; let n = all.len(); all.retain(|_, r| py::text(&r["chat"]) != chat); (all.len() < n).then_some(()) }).is_some()
     }
-    fn drop_outgoing(&self, chat: &str) -> bool {
+    pub(super) fn drop_outgoing(&self, chat: &str) -> bool {
         self.change("outgoing", json!([]), |all| { let all = all.as_array_mut()?; let n = all.len(); all.retain(|r| py::text(&r["chat"]) != chat); (all.len() < n).then_some(()) }).is_some()
     }
 

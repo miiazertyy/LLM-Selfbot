@@ -21,12 +21,24 @@ pub fn split(s: &str) -> Option<Url<'_>> {
     Some(Url { scheme: scheme.to_lowercase(), at: whole, user, password, host: host.to_lowercase(), port, path })
 }
 
+/// A proxy, ready to be used.
+#[derive(Clone)]
+pub struct Proxy { pub scheme: String, pub host: String, pub port: u16, pub user: String, pub password: String }
+
+/// None: it is no proxy. Without a scheme it is an http one.
+pub fn proxy(given: &str) -> Option<Proxy> {
+    let t = given.trim();
+    let whole = if t.contains("://") { t.to_string() } else { format!("http://{t}") };
+    let u = split(&whole).filter(|u| matches!(u.scheme.as_str(), "http" | "https" | "socks5" | "socks5h" | "socks4") && !u.host.is_empty())?;
+    let plain = |s| crate::py::unquote(s);
+    Some(Proxy { port: u.port.filter(|p| *p > 0)?, user: plain(u.user), password: plain(u.password), scheme: u.scheme, host: u.host })
+}
+
 /// Why an account can't go out through this one. Nothing at all is fine: no proxy.
 pub fn proxy_problem(given: &str, platform: &str) -> Option<&'static str> {
     let t = given.trim();
     if t.is_empty() { return None }
-    let whole = if t.contains("://") { t.to_string() } else { format!("http://{t}") };
-    let Some(u) = split(&whole).filter(|u| matches!(u.scheme.as_str(), "http" | "https" | "socks5" | "socks5h" | "socks4") && !u.host.is_empty() && u.port.is_some_and(|p| p > 0)) else {
+    let Some(u) = proxy(t) else {
         return Some("That is not a proxy. Write it like http://user:pass@host:port or socks5://host:port.");
     };
     // What runs in a Chrome of its own: that takes a password for an http proxy, and has no way to take one for SOCKS.
@@ -64,6 +76,8 @@ mod tests {
         for no in ["host", "http://h", "ftp://h:1", "h:0", "h:99999", "h:80x", "://h:1", "http://:80", "a:b:c", "http://[::1:80"] { assert!(proxy_problem(no, "x").unwrap().starts_with("That is not"), "{no}") }
         assert!(proxy_problem("socks5://u:p@h:1", "x").unwrap().starts_with("Chrome"));
         assert!(proxy_problem("socks5://u:p@h:1", "discord").is_none());
+        let p = proxy(" Socks5h://me:p%40s%s@[::1]:9/ ").unwrap();
+        assert_eq!((&*p.scheme, &*p.host, p.port, &*p.user, &*p.password), ("socks5h", "::1", 9, "me", "p@s%s"));
     }
     #[test]
     fn a_mac() {

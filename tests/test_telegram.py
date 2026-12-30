@@ -47,6 +47,10 @@ check("a group or a channel keeps its own number, without the wire's -100",
       people.group_id(-1001234567890) == "tgg_1234567890" and people.group_id(-987654) == "tgg_987654")
 check("and back again", people.telegram_id("tg_133712345") == 133712345
       and people.telegram_id("tgg_1234567890") == 1234567890 and people.telegram_id("snapperson") == 0)
+check("a message's number, which a supergroup and a channel count for themselves",
+      people.message_key(types.SimpleNamespace(channel_id=9), 12) == "t9_12" and people.message_id("t9_12") == 12
+      and people.message_key(types.SimpleNamespace(user_id=9), 12) == "t12" and people.message_id("t12") == 12
+      and people.message_id("12") == 12 and people.message_id("") == 0 and people.message_id("wa_x") == 0)
 check("a group is told from a person", people.is_group("tgg_5") and not people.is_group("tg_5"))
 check("Telegram's own bare peers, whose id is under a different name each",
       people.uid_of_peer(types.SimpleNamespace(user_id=7)) == "tg_7"
@@ -189,14 +193,14 @@ check("its client runs beside the reply pipeline, as a task of its own",
 check("a message from Telegram goes into the same queue a runner fills",
       "_write_json(INCOMING_FILE, queued[-300:])" in br and "_wake_incoming.set()" in br)
 check("a group message that does not call it by name is kept, not answered",
-      'if entry.get("quiet"):' in br and "def _telegram_keep" in br)
+      'if entry.get("quiet"):' in read("app/platforms/telegram/client.py") and "def _telegram_keep" in br)
 check("its answers go out through the governor, a line at a time, with the dots",
       "async def _telegram_turn" in br and 'cfg.get("typing_indicator", True)' in br
       and "await tg.typing(chat," in br)
 check("what it sent is kept and shown, the way a transcript would bring it back",
-      "def _telegram_sent" in br and '_emit_chat({"t": "sent"' in br)
+      "def _telegram_live" in br and '_emit_chat({"t": "sent"' in br)
 check("you answering from Telegram yourself drops the reply it had lined up",
-      'if _drop_outgoing(chat):' in br and 'kind == "mine"' in br)
+      '_drop_outgoing(chat) or dropped' in br and 'kind == "mine"' in br)
 check("a wait Telegram asks for is said on the card and to you, not swallowed",
       "def _telegram_flood" in br and '_set_runner_state("needs-you"' in br and "_notify_owner(" in br)
 check("a call it cannot take is declined and answered in words",

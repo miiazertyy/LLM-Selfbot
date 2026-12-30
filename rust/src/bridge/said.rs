@@ -16,6 +16,7 @@ fn body(m: &Value) -> Map<String, Value> {
     links.truncate(3);
     if !links.is_empty() { out.insert("embeds".into(), links.into()); }
     if py::truthy(&m["quote"]) { out.insert("reply_to".into(), json!({ "text": py::cut(&py::text(&m["quote"]), 200) })); }
+    if let Some(by) = m["author"]["name"].as_str() { out.insert("author".into(), json!({ "name": by })); }
     if py::truthy(&m["reactions"]) { out.insert("reactions".into(), reactions(&m["reactions"])); }
     out
 }
@@ -70,6 +71,20 @@ impl Bridge {
         log.keep(&rows);
         for (mid, now) in keep::reactions_of(&self.paths, self.log, &reacted) { self.tell(json!({ "t": "reactions", "uid": chat, "mid": mid, "reactions": now })) }
         fresh
+    }
+
+    /// One message as it is said, by either side. `tell`: the page too, where a chat somebody only reads isn't one that waits.
+    pub(super) fn live(&self, chat: &str, name: &str, m: &Value, tell: bool) {
+        let (mid, log) = (py::text_or_empty(&m["key"]), self.chat(chat));
+        if !name.is_empty() { lock(&self.now).names.insert(chat.into(), name.into()); }
+        if mid.is_empty() || log.known([&*mid].into_iter()).contains_key(&mid) { return }
+        // The platform knows the second. In the same one they stay in order.
+        let (at, last) = (py::float(&m["at"]).unwrap_or(0.0) / 1000.0, log.last(1).last().and_then(|l| py::float(&l["ts"])).unwrap_or(0.0));
+        let (ts, mine, b) = (if last >= at && last - at < 2.0 { last + 0.001 } else { at }, py::truthy(&m["mine"]), body(m));
+        let mut one = Map::from_iter([("mid".into(), mid.clone().into()), ("mine".into(), mine.into()), ("ts".into(), ts.into())]);
+        one.extend(b.clone());
+        log.keep(&[New { mid, mine, ts, body: b }]);
+        if tell { self.announce(chat, name, vec![one.into()]) }
     }
 
     /// Tells the page what was said. When its own word was the last, the chat is answered.

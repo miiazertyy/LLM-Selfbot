@@ -168,14 +168,19 @@ pub fn poster(p: &Paths, path: &Path, to: &Path) -> Result<(), String> {
     write_whole(to, frame(p, path, at, 640)?).map_err(|e| e.to_string())
 }
 
-/// What a model gets of a video: frames from all of it on one picture, and what can be heard in it.
-pub fn shown(p: &Paths, path: &Path) -> Result<(Vec<u8>, Option<Vec<u8>>), String> {
+/// The frames on one picture, the sound, and how many seconds it lasts.
+pub type Shown = (Vec<u8>, Option<Vec<u8>>, f64);
+
+/// What a model gets of a video: frames from all of it on one picture, and what can be heard in it. And how long it is. `most`: only
+/// its first so many seconds.
+pub fn shown(p: &Paths, path: &Path, most: f64, listen: bool) -> Result<Shown, String> {
     let i = probe(p, path)?;
-    let times: Vec<f64> = if i.duration <= 0.5 { vec![0.0] } else { (0..6).map(|n| i.duration * (0.06 + 0.88 * n as f64 / 5.0)).collect() };
+    let long = i.duration.min(most);
+    let times: Vec<f64> = if long <= 0.5 { vec![0.0] } else { (0..6).map(|n| long * (0.06 + 0.88 * n as f64 / 5.0)).collect() };
     let frames: Vec<RgbImage> = times.into_iter().filter_map(|t| Some(pictures::open(&frame(p, path, t, 480).ok()?, pictures::WHOLE).ok()?.into_rgb8())).collect();
     if frames.is_empty() { return Err("No picture could be taken from that video.".into()) }
     let sheet = pictures::jpeg(&board(&frames), 85)?;
-    Ok((sheet, if i.sound { sound(p, path) } else { None }))
+    Ok((sheet, if listen && i.sound { sound(p, path, most.min(90.0) as u32) } else { None }, i.duration))
 }
 
 /// Pictures on one, from left to right and then down, each with its number in its corner: "first" and "last" mean something
@@ -199,9 +204,10 @@ fn board(all: &[RgbImage]) -> RgbImage {
     out
 }
 
-/// The first minute and a half of its sound, small enough to be written down.
-fn sound(p: &Paths, path: &Path) -> Option<Vec<u8>> {
-    let args = ["-hide_banner", "-nostdin", "-i"].map(OsStr::new).into_iter().chain([path.as_os_str()]).chain(["-vn", "-t", "90", "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "48k", "-f", "mp3", "pipe:1"].map(OsStr::new));
+/// The first seconds of its sound, small enough to be written down.
+fn sound(p: &Paths, path: &Path, secs: u32) -> Option<Vec<u8>> {
+    let secs = secs.to_string();
+    let args = ["-hide_banner", "-nostdin", "-i"].map(OsStr::new).into_iter().chain([path.as_os_str()]).chain(["-vn", "-t", &secs, "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "48k", "-f", "mp3", "pipe:1"].map(OsStr::new));
     run(&tools(p).ok()?.0, args, 120).filter(|(fine, out)| *fine && out.len() > 2000).map(|(_, out)| out)
 }
 

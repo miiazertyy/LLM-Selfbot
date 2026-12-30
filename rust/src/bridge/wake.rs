@@ -46,13 +46,14 @@ impl Bridge {
         lock(&self.links).retain(|(i, _)| *i != n);
     }
 
-    pub(super) fn connected(&self) -> bool { !lock(&self.links).is_empty() }
+    pub(super) fn connected(&self) -> bool { !lock(&self.links).is_empty() || self.there().is_some() }
     /// Said to the runner, if it is there.
     fn send(&self, v: &Value) { let line = format!("{v}\n"); lock(&self.links).retain(|(_, to)| to.send(line.clone()).is_ok()) }
-    pub(super) fn poke(&self, kind: &str) { self.send(&json!({ "kind": kind })) }
+    pub(super) fn poke(&self, kind: &str) { self.send(&json!({ "kind": kind })); self.go.notify_one() }
 
     /// Has the runner do something for the panel, and waits for how that went.
-    pub(super) async fn panel(&self, op: &str, with: Value, secs: f64) -> Value {
+    pub(super) async fn panel(self: &Arc<Self>, op: &str, with: Value, secs: f64) -> Value {
+        if self.kind.runner.is_empty() { return self.on_telegram(op, with).await }
         let no = |why: String| json!({ "ok": false, "reason": why });
         if !self.connected() { return no(format!("{} is not ready yet; try again in a moment", self.on.name)) }
         let (id, (to, answer)) = (format!("{:016x}{:016x}", getrandom::u64().unwrap_or(0), getrandom::u64().unwrap_or(0)), oneshot::channel());
@@ -73,14 +74,8 @@ impl Bridge {
             "panel_result" => { let to = lock(&self.asked).remove(&text("id")); if let Some(to) = to { let _ = to.send(v); } }
             "transcript" => self.aside(move |b| { let name = py::text_or_empty(&v["name"]); let new = b.store(&chat, &name, &v["messages"]); b.announce(&chat, &name, new) }).await,
             "typing" if !chat.is_empty() => self.tell(json!({ "t": "typing", "uid": chat })),
-            "unsent" if !text("key").is_empty() => self.aside(move |b| {
-                let key = py::text(&v["key"]);
-                if let Some(with) = keep::deleted(&b.paths, b.log, &key) { b.tell(json!({ "t": "deleted", "uid": with, "mid": key, "at": clock::now() })) }
-            }).await,
-            "edited" if !text("key").is_empty() => self.aside(move |b| {
-                let (key, new) = (py::text(&v["key"]), py::cut(&py::text_or_empty(&v["text"]), 2000).to_string());
-                if let Some(with) = keep::edited(&b.paths, b.log, &key, &Map::from_iter([("text".into(), new.clone().into())])) { b.tell(json!({ "t": "edited", "uid": with, "mid": key, "text": new, "at": clock::now() })) }
-            }).await,
+            "unsent" if !text("key").is_empty() => self.aside(move |b| b.deleted(&py::text(&v["key"]))).await,
+            "edited" if !text("key").is_empty() => self.aside(move |b| b.edited(&py::text(&v["key"]), &py::text_or_empty(&v["text"]))).await,
             "call" if !chat.is_empty() => { let state = text("state"); self.aside(move |b| b.call(&chat, &state)).await }
             // A status they put up: the page shows that there is one.
             "posts" if py::truthy(&v["fresh"]) && !text("newest").is_empty() => self.tell(json!({ "t": "posts", "uid": chat })),
@@ -89,7 +84,17 @@ impl Bridge {
         }
     }
 
-    fn call(&self, chat: &str, state: &str) {
+    /// Somebody took back a message.
+    pub(super) fn deleted(&self, key: &str) {
+        if let Some(with) = keep::deleted(&self.paths, self.log, key) { self.tell(json!({ "t": "deleted", "uid": with, "mid": key, "at": clock::now() })) }
+    }
+    /// Or wrote it anew.
+    pub(super) fn edited(&self, key: &str, new: &str) {
+        let new = py::cut(new, 2000);
+        if let Some(with) = keep::edited(&self.paths, self.log, key, &Map::from_iter([("text".into(), new.into())])) { self.tell(json!({ "t": "edited", "uid": with, "mid": key, "text": new, "at": clock::now() })) }
+    }
+
+    pub(super) fn call(&self, chat: &str, state: &str) {
         if !matches!(state, "ringing" | "in_call") {
             lock(&self.now).calls.remove(chat);
             return self.tell(json!({ "t": "call", "uid": chat, "call": null }))

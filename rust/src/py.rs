@@ -100,6 +100,17 @@ pub fn quote(s: &str, safe: &str) -> String {
     out
 }
 
+/// `urllib.parse.unquote(s)`.
+pub fn unquote(s: &str) -> String {
+    let (b, mut out, mut i) = (s.as_bytes(), Vec::with_capacity(s.len()), 0);
+    while i < b.len() {
+        let two = b.get(i + 1..i + 3).filter(|t| b[i] == b'%' && t.iter().all(u8::is_ascii_hexdigit)).and_then(|t| u8::from_str_radix(std::str::from_utf8(t).ok()?, 16).ok());
+        out.push(two.unwrap_or(b[i]));
+        i += if two.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// `s[:n]`.
 pub fn cut(s: &str, n: usize) -> &str { s.char_indices().nth(n).map_or(s, |(i, _)| &s[..i]) }
 

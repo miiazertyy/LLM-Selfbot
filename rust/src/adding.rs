@@ -260,7 +260,7 @@ impl Adding {
                 let path = folder.join(&name);
                 // Made ready for nobody otherwise.
                 if !asked { return Ok(Some((false, String::new(), None))) }
-                if is_video(&name) { let (sheet, sound) = videos::shown(&p, &path)?; return Ok(Some((true, url("jpeg", &sheet), sound))) }
+                if is_video(&name) { let (sheet, sound, _) = videos::shown(&p, &path, f64::INFINITY, true)?; return Ok(Some((true, url("jpeg", &sheet), sound))) }
                 let data = fs::read(&path).map_err(|e| py::os_error(&e))?;
                 Ok::<_, String>(Some((false, to_look_at(&name, &data)?, None)))
             }).await.map_err(|e| e.to_string())??

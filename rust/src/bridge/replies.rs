@@ -1,8 +1,8 @@
 //! What came in, one after the other, and what is said to it.
 use super::{Bridge, LOOK};
-use crate::{ai::For, clock, config, engine::{Message, Reply, With}, gallery::{ending, lock}, manner::touched_up, pictures, py};
+use crate::{ai::For, clock, config, engine::{Message, Reply, With}, gallery::{ending, lock}, manner::touched_up, pictures, py, sound::Sound, speech, videos, watching};
 use serde_json::{Map, Value, json};
-use std::{fs, path::Path, sync::Arc, time::{Duration, SystemTime}};
+use std::{ffi::OsStr, fs, path::{Path, PathBuf}, sync::Arc, time::{Duration, SystemTime}};
 use tokio::time::timeout;
 
 /// Older than this when it is seen first, it isn't answered any more.
@@ -58,8 +58,12 @@ impl Bridge {
         if !who.is_empty() { lock(&self.now).names.insert(who.clone(), name.clone()); }
         if self.kind.system.contains(&&*name.trim().to_lowercase()) { return }
 
-        let picture = match e["image_url"].as_str() { Some(url) if url.starts_with("file://") => self.shown(url).await, url => url.filter(|u| !u.is_empty()).map(String::from) };
+        let mut picture = match e["image_url"].as_str() { Some(url) if url.starts_with("file://") => self.shown(url).await, url => url.filter(|u| !u.is_empty()).map(String::from) };
         if let Some(said) = match e["audio_url"].as_str() { Some(url) => self.heard(url, &chat, &name).await, None => None } { text = format!("{text} [voice message: {said}]").trim().into() }
+        if let Some((note, seen)) = match e["video_url"].as_str() { Some(url) => self.watched(url, &chat).await, None => None } {
+            text = format!("{text}\n{note}").trim().into();
+            if seen { picture = None }
+        }
         if text.is_empty() && picture.is_none() { return }
 
         let age = clock::now() - at;
@@ -89,11 +93,11 @@ impl Bridge {
         let looking = move |what: &str| if let Some(b) = me.upgrade() { b.state(&to, if what.is_empty() { "writing" } else { "looking" }, None, what) };
         let m = Message {
             on: self.on, who: who.clone(), name: name.clone(), channel: chat.clone(), text: text.clone(), picture, private: !py::truthy(&e["group"]), waited: age,
-            with: With { account: Some(self.n.into()), looking: Some(Arc::new(looking)), ..With::default() },
+            with: With { account: Some(self.n.into()), looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| py::truthy(&e["tapbacks"])).map(|r| r.to_string()).collect(), ..With::default() },
         };
         self.quote(&format!("{name} in #{0} DM ({0})", self.on.name), &text);
         let began = clock::now();
-        if !text.is_empty() { let to = chat.clone(); self.aside(move |b| b.waits(&to, &text)).await }
+        if !text.is_empty() { let (to, text) = (chat.clone(), text.clone()); self.aside(move |b| b.waits(&to, &text)).await }
         self.state(&chat, "writing", None, "");
         let got = { let _turn = self.turn(&chat).await; self.engine.reply(&m).await };
         let reply = match got {
@@ -108,10 +112,13 @@ impl Bridge {
         if reply.text.is_empty() {
             let Some(react) = &reply.react else { return };
             self.rest(self.between(2.0, 6.0)).await;
-            self.answer(id, &chat, &name, "", &reply, e).await;
+            self.answer(id, &chat, &name, ["", ""], &reply, e).await;
             self.quote(&format!("Responding to {name}"), &format!("[tapback only] {react}"));
         } else {
             let words = self.touched_up(&reply.text, &cfg);
+            // It sees the typo in half of them, and puts it right.
+            let plain = if py::truthy(&e["typos"]) { touched_up(&reply.text, 0.0, &mut lock(&self.dice)) } else { words.clone() };
+            let fixed = if plain != words && self.roll() < 0.5 { plain } else { String::new() };
             self.quote(&format!("Responding to {name}"), &words);
             // As long as somebody takes to get to it.
             let mut think = self.between(3.0, 10.0);
@@ -119,7 +126,13 @@ impl Bridge {
             self.state(&chat, "cooldown", Some(clock::now() + think * self.pace), "");
             self.rest(think).await;
             if self.held_back(&chat, &name, began) { return }
-            self.answer(id, &chat, &name, &words, &reply, e).await;
+            match self.spoken(&chat, &words, &text, e).await {
+                Some((file, secs)) => {
+                    self.leave(&chat, "", json!({ "voice": file.to_string_lossy(), "seconds": secs })).await;
+                    self.say(&format!("Sending {name} a voice note ({}s)", secs.round_ties_even()));
+                }
+                None => self.answer(id, &chat, &name, [&words, &fixed], &reply, e).await,
+            }
             self.send_picture(&chat, &reply).await;
         }
         let me = self.clone();
@@ -147,17 +160,18 @@ impl Bridge {
         } else if ignored {
             self.say(&format!("Not sending the reply to {name}: the bot was turned off for them"));
         } else if by_hand {
-            self.say(&format!("Not sending the reply to {name}: you answered them yourself from the panel"));
+            self.say(&format!("Not sending the reply to {name}: you answered them yourself"));
             self.state(chat, "skipped", None, "you answered them yourself");
         }
         cancelled || ignored || by_hand
     }
 
     /// Left for the runner to send.
-    async fn answer(self: &Arc<Self>, id: &str, chat: &str, name: &str, words: &str, reply: &Reply, e: &Value) {
+    async fn answer(self: &Arc<Self>, id: &str, chat: &str, name: &str, [words, fixed]: [&str; 2], reply: &Reply, e: &Value) {
         let mut one = Map::from_iter([("text".into(), words.into()), ("chat".into(), chat.into()), ("name".into(), name.into())]);
         if let Some(r) = &reply.react { one.insert("react".into(), r.clone().into()); one.insert("react_to".into(), py::text_or_empty(&e["react_to"]).into()); }
         if let Some(how) = &reply.effect { one.insert("effect".into(), how.clone().into()); }
+        if !fixed.is_empty() { one.insert("fixed".into(), fixed.into()); }
         let id = id.to_string();
         self.aside(move |b| b.change("responses", json!({}), |all| { all[id] = one.into(); Some(()) })).await;
         self.poke("response");
@@ -165,9 +179,14 @@ impl Bridge {
 
     /// Something to say that answers no message in particular.
     pub(super) async fn send_on_its_own(self: &Arc<Self>, chat: &str, words: &str, picture: Option<&Path>) {
+        self.leave(chat, words, picture.map_or(Value::Null, |f| json!({ "image": f.to_string_lossy() }))).await
+    }
+
+    async fn leave(self: &Arc<Self>, chat: &str, words: &str, with: Value) {
         let mut one = json!({ "id": format!("{:016x}{:016x}", getrandom::u64().unwrap_or(0), getrandom::u64().unwrap_or(0)), "chat": chat, "name": Some(self.name_now(chat)).filter(|n| !n.is_empty()).unwrap_or(chat.into()), "message": words, "ts": clock::now() });
-        if let Some(f) = picture { one["image"] = f.to_string_lossy().into(); }
+        if let (Some(one), Value::Object(with)) = (one.as_object_mut(), with) { one.extend(with) }
         self.aside(move |b| b.change("outgoing", json!([]), |all| { all.as_array_mut()?.push(one); Some(()) })).await;
+        self.go.notify_one();
     }
 
     pub(super) async fn send_picture(self: &Arc<Self>, chat: &str, reply: &Reply) {
@@ -208,6 +227,31 @@ impl Bridge {
         if said.is_empty() { return None }
         self.say(&format!("Transcribed voice from {name}: {said}"));
         Some(said)
+    }
+
+    /// What happens in a video they sent, for the model, and whether it was seen.
+    async fn watched(self: &Arc<Self>, url: &str, chat: &str) -> Option<(String, bool)> {
+        let path = url.strip_prefix("file://")?;
+        let (persona, cfg) = self.cfg().await;
+        let f = For { job: "vision", persona: &persona, account: &self.id, chat, hurry: false, first: None, turn: 0 };
+        watching::watched(&self.engine.ai, &f, &cfg, Path::new(path), &|what| self.say(what)).await
+    }
+
+    /// Its answer as a voice message, where there are some and they asked for one: the file, and how long it is.
+    async fn spoken(self: &Arc<Self>, chat: &str, words: &str, asked: &str, e: &Value) -> Option<(PathBuf, f64)> {
+        if !py::truthy(&e["voice"]) || !speech::wants_a_voice(asked) { return None }
+        let persona = self.cfg().await.0;
+        let f = For { job: "tts", persona: &persona, account: &self.id, chat, hurry: false, first: None, turn: 0 };
+        let all = self.engine.ai.note(&f, &words.replace(['\u{2014}', '\u{2013}'], "")).await?;
+        self.aside(move |b| {
+            let said = all.iter().filter_map(|w| Sound::from_wav(w).ok()).reduce(Sound::then)?;
+            let (secs, wav) = ((said.pcm.len() as f64 / 0.2 / said.rate.max(1) as f64).round_ties_even() / 10.0, videos::Aside::new(&b.paths, "wav").ok()?);
+            fs::write(&wav.0, said.wav()).ok()?;
+            let to = b.paths.config("temp").join(format!("{}_{}_voice_{:010x}.ogg", b.on.target, b.n, getrandom::u64().unwrap_or(0) & 0xff_ffff_ffff));
+            fs::create_dir_all(to.parent()?).ok()?;
+            let args = ["-y", "-i"].map(OsStr::new).into_iter().chain([wav.0.as_os_str()]).chain(["-c:a", "libopus", "-b:a", "64k", "-f", "ogg"].map(OsStr::new)).chain([to.as_os_str()]);
+            videos::run(&videos::tools(&b.paths).ok()?.0, args, 60).filter(|(fine, _)| *fine).map(|_| (to, secs))
+        }).await
     }
 
     /// Writes one to a chat that waits for it: what they said since, or what is kept of that. Err: why not.

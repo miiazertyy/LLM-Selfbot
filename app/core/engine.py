@@ -489,12 +489,12 @@ def effect_rules() -> str:
     )
 
 
-def tapback_rules(emojis) -> str:
+def tapback_rules(emojis, on: str = "iMessage") -> str:
     """iMessage's tapbacks, taught the way Discord's reactions are (reaction_rules): its six and only those, there
     being no others to tap. The bridge taps the one chosen on the message being answered."""
     marks = " ".join(emojis)
     return (
-        "\n\n[TAPBACKS: You are texting on iMessage, where you can tap back on their message with one of: "
+        f"\n\n[TAPBACKS: You are texting on {on}, where you can tap back on their message with one of: "
         f"{marks}. Tapping back is rare. Most replies carry no tag at all: you just answer. Only add one when "
         "you would genuinely have tapped it, before saying the rest.\n"
         "- If you do, put [[REACT:emoji]] on the VERY LAST line of your whole reply, after every message you are "
@@ -653,7 +653,7 @@ async def generate_ai_response(msg: IncomingMessage) -> Optional[str]:
     if msg.platform == "discord":
         enriched += reaction_rules()
     elif _tapbacks:
-        enriched += tapback_rules(_tapbacks)
+        enriched += tapback_rules(_tapbacks, "Telegram" if msg.platform == "telegram" else "iMessage")
     if _effects:
         enriched += effect_rules()
 

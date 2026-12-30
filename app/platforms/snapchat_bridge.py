@@ -341,7 +341,7 @@ _CANCELLED: dict = {}
 
 def _held_back(chat_id: str, name: str, began: float) -> bool:
     """A reply the bot wrote that must not go out after all: the bot was turned off for them, you cancelled it, or you
-    answered them yourself from the panel, while it was being written or paced."""
+    answered them yourself, while it was being written or paced."""
     if _CANCELLED.get(chat_id, 0) >= began:
         log_system(f"Reply to {name} cancelled from the panel, not sent")
         _set_state(chat_id, "skipped", reason="you cancelled the reply")
@@ -350,7 +350,7 @@ def _held_back(chat_id: str, name: str, began: float) -> bool:
         log_system(f"Not sending the reply to {name}: the bot was turned off for them")
         return True
     if _ANSWERED_BY_HAND.get(chat_id, 0) >= began:
-        log_system(f"Not sending the reply to {name}: you answered them yourself from the panel")
+        log_system(f"Not sending the reply to {name}: you answered them yourself")
         _set_state(chat_id, "skipped", reason="you answered them yourself")
         return True
     return False
@@ -406,6 +406,8 @@ def _body_of(m: dict) -> dict:
     if m.get("quote"):
         # What it answers, as the page quotes it: the same field as a Discord reply's.
         body["reply_to"] = {"text": str(m["quote"])[:200]}
+    if isinstance(m.get("author"), dict) and m["author"].get("name"):
+        body["author"] = {"name": str(m["author"]["name"])[:80]}        # who, in a group
     if m.get("reactions"):
         body["reactions"] = _clean_reactions(m["reactions"])
     return body
@@ -668,15 +670,17 @@ async def _telegram_panel(op: str, timeout: float = 60.0, **kw) -> dict:
         if op == "profile":
             return {"ok": True, "profile": await tg.profile(chat)}
         if op == "send":
-            mid = await _telegram_say(chat, str(kw.get("text") or ""), files=kw.get("images") or [],
-                                      reply_to=kw.get("reply_to"))
-            return {"ok": True, "mid": str(mid)}
+            answers = str(kw.get("reply_to") or "")
+            keys = await _telegram_say(chat, str(kw.get("text") or ""), files=kw.get("images") or [],
+                                       reply_to=answers, by_hand=True)
+            return {"ok": True, "sent": keys[-1] if keys else None, **({"replied": True} if answers else {})}
         if op == "react":
             emoji = str(kw.get("emoji") or "")
             if not emoji:
                 return {"ok": False, "reason": "Which reaction?"}
-            await tg.react(chat, kw.get("key") or kw.get("mid"), emoji)
-            return {"ok": True}
+            off = bool(kw.get("remove"))
+            await tg.react(chat, kw.get("key") or kw.get("mid"), "" if off else emoji)
+            return {"ok": True, "reactions": [] if off else [{"name": emoji, "count": 1, "mine": True}]}
         if op == "unsend":
             await tg.delete(chat, kw.get("key") or kw.get("mid"))
             return {"ok": True}
@@ -684,7 +688,11 @@ async def _telegram_panel(op: str, timeout: float = 60.0, **kw) -> dict:
             await tg.edit(chat, kw.get("key") or kw.get("mid"), str(kw.get("text") or ""))
             return {"ok": True}
         if op == "add_friend":
-            return {"ok": True, **await tg.add_contact(str(kw.get("username") or ""), str(kw.get("text") or ""))}
+            found = await tg.add_contact(str(kw.get("username") or ""))
+            CHAT_NAMES[found["chat"]] = found["name"]
+            if kw.get("text"):
+                await _telegram_say(found["chat"], str(kw["text"]), by_hand=True)
+            return {"ok": True, **found}
         if op == "friends":
             # Telegram has no requests waiting anywhere: anyone may write, and anyone may be written to.
             return {"ok": True, "requests": []}
@@ -739,28 +747,42 @@ def _set_runner_state(state: str, detail: str = "") -> None:
         pass
 
 
-async def _telegram_say(chat: str, text: str, files=None, reply_to=None, voice: str = "") -> int:
+async def _telegram_say(chat: str, text: str, files=None, reply_to=None, voice: str = "", by_hand: bool = False) -> list:
     """One answer on its way out: the wait the governor asks for, the dots while it types, then the words. Several
-    lines go as several messages, the way a person sends them."""
+    lines go as several messages, the way a person sends them. Each is kept and shown as it goes; gives back what
+    each is kept under. `by_hand`: you wrote it in the panel, so it goes at once."""
     tg, cfg = _TG["client"], _TG["cfg"]
     if cfg.get("dry_run"):
-        log_system(f"Dry run, not sent to {_name_for(chat)}: {text[:120]}")
-        return 0
-    last = 0
-    for path in (files or [])[:4]:
-        await _telegram_turn()
-        last = await tg.send(chat, "", file=path, caption=text if not last else "")
+        log_system(f"Dry run, not sent to {_name_for(chat) or chat}: {text[:120]}")
+        _clear_state(chat)
+        return []
+    parts = [(text if i == 0 else "", "photo", {"file": path}) for i, path in enumerate((files or [])[:4])]
     if voice:
-        await _telegram_turn()
-        return await tg.send(chat, "", file=voice, voice=True)
-    if files and text and last:
-        return last                                   # the words went as the picture's caption
-    for i, line in enumerate([ln for ln in str(text or "").split("\n") if ln.strip()]):
-        await _telegram_turn()
-        if cfg.get("typing_indicator", True):
-            await tg.typing(chat, min(8.0, max(1.2, len(line) / (3.5 + random.random() * 3.5))))
-        last = await tg.send(chat, line, reply_to=reply_to if i == 0 else None)
-    return last
+        parts.append(("", "voice", {"file": voice, "voice": True}))
+    elif not files:
+        parts = [(ln, "", {"reply_to": reply_to if i == 0 else None})
+                 for i, ln in enumerate([ln for ln in str(text or "").split("\n") if ln.strip()])]
+    keys = []
+    for words, kind, how in parts:
+        while True:
+            if not by_hand:
+                await _telegram_turn()
+            if _TG.get("state") == "needs-you":
+                _set_runner_state("ready")
+            try:
+                if not kind and not by_hand and cfg.get("typing_indicator", True):
+                    await tg.typing(chat, min(8.0, max(1.2, len(words) / (3.5 + random.random() * 3.5))))
+                mid = await (tg.send(chat, "", caption=words, **how) if kind else tg.send(chat, words, **how))
+                break
+            except Flood as e:
+                # A short wait is waited out, and the same one goes again. After a long one nobody expects it anymore.
+                if by_hand or e.seconds > 300:
+                    raise
+                _telegram_flood(e)
+        keys.append(await tg.key(chat, mid))
+        _telegram_live(chat, "", keys[-1], True, words or {"photo": "[image]", "voice": "[voice message]"}[kind], kind)
+    log_system(f"sent to {_name_for(chat) or chat}")
+    return keys
 
 
 async def _telegram_turn() -> None:
@@ -775,25 +797,41 @@ async def _telegram_turn() -> None:
 
 def _telegram_incoming(entry: dict) -> None:
     """A message from Telegram, into the same queue a runner fills."""
-    if entry.get("quiet"):
-        # A group message that did not call it by name: kept for the conversation, never answered.
-        _telegram_keep(entry)
-        return
     queued = _read_json(INCOMING_FILE, [])
     queued = queued if isinstance(queued, list) else []
-    queued.append(entry)
+    queued.append({**entry, "voice": bool(_TG["cfg"].get("voice_notes", True)),
+                   "tapbacks": bool(_TG["cfg"].get("reactions", True)),
+                   "typos": bool(_TG["cfg"].get("fix_typos", True))})
     _write_json(INCOMING_FILE, queued[-300:])
     _wake_incoming.set()
 
 
-def _telegram_keep(entry: dict) -> None:
-    """Kept in the chat log and shown in the Chats tab, without being answered."""
-    chat, name = entry.get("channel_id", ""), entry.get("speaker") or entry.get("user_name", "")
+def _telegram_keep(entry: dict, text: str, kind: str) -> None:
+    """A message as it comes, kept in the chat log and shown in the Chats tab. One in a group that did not call it by
+    name (`quiet`) is only kept for the conversation: it is no chat that waits for an answer."""
+    _telegram_live(entry.get("channel_id", ""), entry.get("user_name", ""), entry.get("mid", ""), False, text, kind,
+                   author=entry.get("speaker", "") if entry.get("group") else "", at=entry.get("ts"),
+                   tell=not entry.get("quiet"))
+
+
+def _telegram_live(chat: str, name: str, key: str, mine: bool, text: str, kind: str = "", *, author: str = "",
+                   at=None, tell: bool = True) -> None:
+    """One message as it is said, by either side."""
     try:
-        chatlog.put(LOG_ACCOUNT, chat, f"t{entry.get('mid')}", False, float(entry.get("ts") or time.time()),
-                    {"text": entry.get("content", ""), **({"author": {"name": name}} if entry.get("group") else {})})
-    except Exception:
-        pass
+        if name:
+            CHAT_NAMES[chat] = name
+        if chatlog.known_ts(LOG_ACCOUNT, chat, [key]):
+            return
+        at = float(at or time.time())
+        last = float((chatlog.conversation(LOG_ACCOUNT, chat, 1) or [{}])[-1].get("ts") or 0)
+        # Telegram only knows the second: in the same one they stay in order.
+        ts = last + 0.001 if last >= at and last - at < 2 else at
+        body = {"text": text[:2000], "kind": kind, **({"author": {"name": author}} if author else {})}
+        chatlog.put(LOG_ACCOUNT, chat, key, mine, ts, body)
+        if tell:
+            _announce(chat, name, [{"mid": key, "mine": mine, "ts": ts, **body}])
+    except Exception as e:
+        log_error("Telegram chat log", str(e))
 
 
 async def _telegram_main() -> None:
@@ -817,14 +855,14 @@ async def _telegram_main() -> None:
     tg = Telegram(api_id, api_hash, session, data_dir=DATA_DIR, log=lambda s: log_system(f"[Telegram] {s}"),
                   governor=Governor(_g_min, _g_max, _stealth.rate(cfg["max_sends_per_hour"]),
                                     cfg["quiet_hours"]),
-                  on_message=_telegram_incoming, on_changed=_telegram_changed, on_reaction=_telegram_reacted,
+                  on_message=_telegram_incoming, on_seen=_telegram_keep, on_changed=_telegram_changed,
+                  on_reaction=_telegram_reacted, on_declined=_telegram_declined,
                   on_typing=lambda chat, on: _emit_chat({"t": "typing", "uid": chat}) if on else None,
                   on_call=_telegram_called, on_state=_set_runner_state,
                   proxy=os.getenv(f"TELEGRAM_PROXY_{ACCOUNT_INDEX}", "").strip())
     if _careful["on"]:
         log_system(f"[Telegram] Careful mode: {round(_careful['reply_scale'] * 100)}% of the usual replies, "
                    f"waits {_careful['wait_scale']:g}\u00d7 longer.")
-    _TG["client"] = tg
     try:
         who = await tg.start()
     except PermissionError as e:
@@ -835,7 +873,7 @@ async def _telegram_main() -> None:
         _set_runner_state("logged-out", f"Telegram would not let it in: {e}")
         log_error(PLATFORM_NAME, f"Could not connect: {e}")
         return
-    _TG["who"] = who
+    _TG["client"], _TG["who"] = tg, who
     tg.answer_groups = bool(cfg.get("groups"))
     tg.answer_channels = bool(cfg.get("channels"))
     tg.keep_media = bool(cfg.get("keep_media", True))
@@ -868,9 +906,8 @@ def _telegram_identity(who: dict) -> None:
         pass
 
 
-def _telegram_changed(kind: str, chat: str, mid: str, text: str) -> None:
+def _telegram_changed(kind: str, chat: str, key: str, text: str) -> None:
     """A message edited, deleted, or sent from Telegram itself: kept, as the other platforms' are."""
-    key = f"t{mid}"
     try:
         if kind == "deleted":
             uid = chatlog.mark_deleted(LOG_ACCOUNT, key)
@@ -881,32 +918,38 @@ def _telegram_changed(kind: str, chat: str, mid: str, text: str) -> None:
             if uid:
                 _emit_chat({"t": "edited", "uid": uid, "mid": key, "text": text, "at": time.time()})
         elif kind == "mine" and chat:
-            chatlog.put(LOG_ACCOUNT, chat, key, True, time.time(), {"text": text})
-            _emit_chat({"t": "sent", "uid": chat, "mid": key, "ts": time.time(), "text": text})
+            _telegram_live(chat, "", key, True, text)
             # You answered them yourself from Telegram: whatever the bot had lined up is dropped.
-            if _drop_outgoing(chat):
-                log_system(f"You answered {_name_for(chat)} on Telegram, so its reply was dropped")
-            _REPLY_STATE.pop(chat, None)
+            dropped = _drop_lined_up(chat)
+            if _drop_outgoing(chat) or dropped:
+                log_system(f"You answered {_name_for(chat) or chat} on Telegram, so its reply was dropped")
     except Exception as e:
         log_error("Telegram chat log", str(e))
 
 
-def _telegram_reacted(chat: str, mid: str, reactions: list) -> None:
+def _telegram_reacted(chat: str, key: str, reactions: list) -> None:
     try:
-        now = chatlog.set_reactions(LOG_ACCOUNT, f"t{mid}", reactions)
-        if now is not None:
-            _emit_chat({"t": "reactions", "uid": chat, "mid": f"t{mid}", "reactions": reactions})
+        reactions = _clean_reactions(reactions)
+        if chatlog.set_reactions(LOG_ACCOUNT, key, reactions) is not None:
+            _emit_chat({"t": "reactions", "uid": chat, "mid": key, "reactions": reactions})
     except Exception:
         pass
 
 
-def _telegram_called(chat: str, name: str, call) -> None:
-    """Someone calling: already declined, and answered in words when that is the setting."""
+def _telegram_called(chat: str, name: str, call):
+    """Someone calling: declined, and answered in words when that is the setting. False: left to ring."""
+    if STATE["paused"] or chat in STATE["paused_users"] or chat in STATE["ignore_users"]:
+        return False
+    CHAT_NAMES[chat] = name
     log_system(f"[Telegram] {name} is calling.")
-    _emit_chat({"t": "call", "uid": chat, "call": {"state": "ringing", "name": name, "at": time.time()}})
-    if not _TG["cfg"].get("call_text", True):
-        return
-    _spawn_panel(_telegram_call_text(chat, name))
+    _on_call(chat, "ringing")
+    return True
+
+
+def _telegram_declined(chat: str, name: str) -> None:
+    _on_call(chat, "")
+    if _TG["cfg"].get("call_text", True):
+        _spawn_panel(_telegram_call_text(chat, name))
 
 
 async def _telegram_call_text(chat: str, name: str) -> None:
@@ -918,9 +961,8 @@ async def _telegram_call_text(chat: str, name: str) -> None:
         return
     if words:
         words = _humanize_reply(words)
-        log_system(f"Declined call from {name} → {words}")
-        await _telegram_say(chat, words)
-        _telegram_changed("mine", chat, str(int(time.time())), words)
+        log_system(f"Declined call from {name} \u2192 {words}")
+        _queue_outgoing(chat, words)
 
 
 async def _telegram_sender() -> None:
@@ -930,69 +972,72 @@ async def _telegram_sender() -> None:
         await asyncio.sleep(1.0)
         try:
             await _telegram_drain(tg)
-        except Flood as e:
-            _telegram_flood(e)
         except Exception as e:
             log_error(PLATFORM_NAME, f"Could not send: {e}")
             await asyncio.sleep(5)
 
 
 async def _telegram_drain(tg) -> None:
-    cfg = _TG["cfg"]
     answers = _read_json(RESPONSES_FILE, {})
     if isinstance(answers, dict):
         for msg_id, answer in list(answers.items()):
-            if not isinstance(answer, dict):
-                continue
             fresh = _read_json(RESPONSES_FILE, {})
-            if msg_id not in fresh:
+            if not isinstance(answer, dict) or msg_id not in fresh:
                 continue
             del fresh[msg_id]
             _write_json(RESPONSES_FILE, fresh)
-            chat = str(answer.get("chat") or "")
-            if cfg.get("read_receipts", True):
-                await tg.read(chat)
-            if answer.get("react"):
-                try:
-                    await tg.react(chat, str(answer.get("react_to") or "").lstrip("t"), answer["react"])
-                except Exception as e:
-                    log_system(f"[Telegram] The reaction did not go: {e}")
-            text = str(answer.get("text") or "")
-            if text:
-                mid = await _telegram_say(chat, text, voice=str(answer.get("voice") or ""))
-                _telegram_sent(chat, mid, text)
-                _handed_over(chat)
-                if answer.get("fixed") and cfg.get("fix_typos", True) and mid:
-                    await asyncio.sleep(random.uniform(2.5, 9.5))
-                    try:
-                        await tg.edit(chat, mid, str(answer["fixed"]))
-                        _telegram_changed("edited", chat, str(mid), str(answer["fixed"]))
-                        log_system(f"[Telegram] Fixed a typo in what it sent {_name_for(chat)}")
-                    except Exception:
-                        pass
+            await _telegram_send_one(tg, answer, True)
     waiting = _read_json(OUTGOING_FILE, [])
     if isinstance(waiting, list) and waiting:
         entry = waiting[0]
         _write_json(OUTGOING_FILE, waiting[1:])
         if isinstance(entry, dict):
-            chat = str(entry.get("chat") or "")
-            mid = await _telegram_say(chat, str(entry.get("text") or entry.get("message") or ""),
-                                      files=[entry["image"]] if entry.get("image") else None,
-                                      voice=str(entry.get("voice") or ""))
-            _telegram_sent(chat, mid, str(entry.get("text") or ""))
-            _handed_over(chat)
+            await _telegram_send_one(tg, entry, False)
 
 
-def _telegram_sent(chat: str, mid, text: str) -> None:
-    """What it just sent, kept and shown, the way a transcript would bring it back."""
-    if not mid:
-        return
+async def _telegram_send_one(tg, one: dict, answer: bool) -> None:
+    """One of them, and what became of it on the chat: gone out, or why it did not."""
+    cfg, chat = _TG["cfg"], str(one.get("chat") or "")
+    dry = bool(cfg.get("dry_run"))
     try:
-        chatlog.put(LOG_ACCOUNT, chat, f"t{mid}", True, time.time(), {"text": text})
-    except Exception:
-        pass
-    _emit_chat({"t": "sent", "uid": chat, "mid": f"t{mid}", "ts": time.time(), "text": text})
-    log_system(f"sent to {_name_for(chat)}")
+        if answer and cfg.get("read_receipts", True) and not dry:
+            await tg.read(chat)
+        react, on = str(one.get("react") or ""), str(one.get("react_to") or "")
+        if react and on and not dry:
+            try:
+                await tg.react(chat, on, react)
+                _telegram_reacted(chat, on, [{"name": react, "count": 1, "mine": True}])
+            except Flood:
+                raise
+            except Exception as e:
+                log_system(f"[Telegram] The reaction did not go: {e}")
+        text = str(one.get("text") or one.get("message") or "")
+        files, voice = [one["image"]] if one.get("image") else [], str(one.get("voice") or "")
+        if not (text or files or voice):
+            _clear_state(chat)
+            return
+        keys = await _telegram_say(chat, text, files=files, voice=voice)
+        fixed = str(one.get("fixed") or "")
+        if not fixed or not keys:
+            return
+        # It saw what it wrote. A line is a message, so only the one with the typo in it is changed.
+        await asyncio.sleep(random.uniform(2.5, 9.5))
+        lines = [[ln for ln in t.split("\n") if ln.strip()] for t in (text, fixed)]
+        for key, was, new in zip(keys, *lines):
+            if was == new:
+                continue
+            try:
+                await tg.edit(chat, key, new)
+            except Exception:
+                continue
+            _telegram_changed("edited", chat, key, new)
+            log_system(f"[Telegram] Fixed a typo in what it sent {_name_for(chat) or chat}")
+    except Flood as e:
+        _telegram_flood(e)
+        _set_state(chat, "failed", reason="Telegram asked it to wait")
+    except Exception as e:
+        _set_state(chat, "failed", reason=str(e))
+        raise
 
 
 async def _telegram_people_loop() -> None:
@@ -1018,6 +1063,8 @@ async def _telegram_people_loop() -> None:
             _telegram_flood(e)
         except Exception as e:
             log_system(f"[Telegram] Could not read its chats: {e}")
+        if _TG.get("state") == "needs-you" and tg.governor.hold_until <= time.time():
+            _set_runner_state("ready")
         if _TG["cfg"].get("night_offline", True):
             want = not _quiet_until()
             if want != night:
@@ -1774,6 +1821,25 @@ async def _write_note(entry: dict) -> None:
     log_system(f"Instagram Note: {text}")
 
 
+def _one_wav(chunks: list) -> bytes:
+    """Several WAVs one after the other, as one. Anything that is no WAV stays as the first one was."""
+    import io
+    import wave
+    if len(chunks) < 2:
+        return chunks[0]
+    try:
+        out = io.BytesIO()
+        with wave.open(out, "wb") as to:
+            for i, chunk in enumerate(chunks):
+                with wave.open(io.BytesIO(chunk), "rb") as wf:
+                    if i == 0:
+                        to.setparams(wf.getparams())
+                    to.writeframes(wf.readframes(wf.getnframes()))
+        return out.getvalue()
+    except Exception:
+        return chunks[0]
+
+
 async def _voice_for(msg, response: str, content: str) -> tuple[str, float]:
     """A voice note of the reply, when they asked for one and the account can send it (instagram.watch.voice_notes,
     and a microphone in this chat; imessage.voice_notes): (its file, its length in seconds), or ("", 0) to send the
@@ -1796,7 +1862,8 @@ async def _voice_for(msg, response: str, content: str) -> tuple[str, float]:
         folder = DATA_DIR / "config" / "temp"
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"{P['key']}_{ACCOUNT_INDEX}_voice_{_uuid.uuid4().hex[:10]}.wav"
-        path.write_bytes(chunks[0])
+        # Something long is spoken in several goes: one voice note all the same.
+        path.write_bytes(_one_wav(chunks))
         # Its length from the WAV header: the runner holds the microphone open that long.
         import wave
         try:
@@ -2393,7 +2460,7 @@ async def _generate_call_decline(chat_id: str, name: str) -> str:
     from app.utils.languages import language_name
     lang_disp = language_name(lang_tag, "English")
     instr += (
-        f"\n\n[INCOMING CALL: {name} is trying to voice/video call you on Snapchat right now, "
+        f"\n\n[INCOMING CALL: {name} is trying to voice/video call you on {PLATFORM_NAME} right now, "
         f"but you can't or don't want to hop on a call. Reply with ONE short, casual chat message "
         f"that brushes it off so you avoid the call, e.g. 'cant talk rn sorry', 'im busy atm cant rn'. "
         f"Reply in {lang_disp}. One short sentence, not rude, no over-explaining.]"
@@ -2645,7 +2712,8 @@ async def process_incoming():
                        # iMessage's tapbacks, which the persona may tap as Discord's react (engine.tapback_rules),
                        # and its message effects for a big moment (engine.effect_rules).
                        **({"tapbacks": list(SNAP_REACTIONS)}
-                          if IMESSAGE and _imessage_cfg().get("tapbacks", True) and entry.get("react_to") else {}),
+                          if (IMESSAGE and _imessage_cfg().get("tapbacks", True) or entry.get("tapbacks"))
+                          and entry.get("react_to") else {}),
                        **({"effects": True} if IMESSAGE and not PHONE and _imessage_cfg().get("effects", True)
                           else {}),
                        **({"context": context} if context else {}),
@@ -2686,7 +2754,7 @@ async def process_incoming():
                 response = _humanize_reply(response)
                 # A typo the touch-ups gave it, fixed a moment after it is sent, as people do on an iPhone (iMessage's
                 # edit, through BlueBubbles' Private API): half the time.
-                if IMESSAGE and not PHONE and _imessage_cfg().get("fix_typos", True):
+                if (IMESSAGE and not PHONE and _imessage_cfg().get("fix_typos", True)) or entry.get("typos"):
                     plain = humanize(clean, 0)
                     if plain != response and random.random() < 0.5:
                         fixed = plain
@@ -3221,6 +3289,7 @@ async def _handle_command(cmd: str, payload: dict, cmd_id: str) -> None:
         log_system(f"Restart requested via Telegram ({PLATFORM_NAME})")
         _write_result(cmd_id, {"ok": True})
         # Spawn the replacement before exiting, os._exit() skips atexit handlers.
+        _MC["switching"] = True         # its runner ending now is no crash (_runner_watch)
         _kill_node_runner()  # close the OLD browser before the new bridge spawns one
         try:
             from app.core.launcher import spawn_role
@@ -3233,6 +3302,7 @@ async def _handle_command(cmd: str, payload: dict, cmd_id: str) -> None:
     elif cmd == "shutdown":
         log_system(f"Shutdown requested via Telegram ({PLATFORM_NAME})")
         _write_result(cmd_id, {"ok": True})
+        _MC["switching"] = True
         _kill_node_runner()  # close the browser too, os._exit() skips the atexit hook
         await asyncio.sleep(1)
         os._exit(0)
@@ -4757,7 +4827,7 @@ def run():
     elif not MINECRAFT:
         # Minecraft's runner starts from its own loop (_minecraft_main), once its brain is listening.
         _spawn_node_runner()
-    log_system(f"Bridge ready, waiting for messages from the {PLATFORM_NAME} runner")
+    log_system("Bridge ready, waiting for messages from " + ("Telegram" if TELEGRAM else f"the {PLATFORM_NAME} runner"))
     separator()
     code = 0
     try:

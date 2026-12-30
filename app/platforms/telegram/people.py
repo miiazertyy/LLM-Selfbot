@@ -33,6 +33,19 @@ def group_id(chat_id) -> str:
     return f"tgg_{int(s)}"
 
 
+def message_key(peer, mid) -> str:
+    """What a message is kept under in the chat log. Supergroups and channels each count their own messages, so
+    their number is part of it: message 12 of one is not message 12 of another."""
+    channel = getattr(peer, "channel_id", None)
+    return f"t{channel}_{mid}" if channel else f"t{mid}"
+
+
+def message_id(key) -> int:
+    """The number Telegram knows it by, 0 for anything else."""
+    m = re.fullmatch(r"t?(?:\d+_)?(\d+)", str(key or "").strip())
+    return int(m.group(1)) if m else 0
+
+
 def telegram_id(uid: str) -> int:
     """The Telegram id behind one of ours, 0 for anything else."""
     m = PERSON.match(str(uid or "")) or GROUP.match(str(uid or ""))

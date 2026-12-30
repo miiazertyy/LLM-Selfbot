@@ -23,6 +23,9 @@ impl Careful {
     /// The same, and never the same twice.
     pub fn pace(&self, ms: i64, dice: &mut Dice) -> i64 { varied(self.longer(ms), dice) }
 
+    /// The same in a line, while it is on.
+    pub fn told(&self) -> Option<String> { self.on.then(|| format!("Careful mode: {}% of the usual replies, waits {}\u{d7} longer.", (self.replies * 100.0).round_ties_even(), short(self.waits))) }
+
     /// How the Health page puts it: what is on, whether that is the careful thing to do, and where to change it.
     pub fn report(&self, cfg: &Value) -> Vec<Value> {
         const WINDOWS: [(&str, &str); 5] = [("snapchat", "Snapchat"), ("tiktok", "TikTok"), ("instagram", "Instagram"), ("x", "X"), ("reddit", "Reddit")];

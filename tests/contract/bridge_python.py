@@ -55,4 +55,12 @@ for name, module in list(sys.modules.items()):
 sys.modules["app.utils.ai"].webhook_log = _hook
 sys.modules["app.utils.mood"].current_mood = "chill"
 bridge.asyncio = Quick()
+if platform == "telegram":
+    from app.platforms.telegram import client  # noqa: E402
+
+    async def types(self, chat, secs, _typing=client.Telegram.typing):
+        await _typing(self, chat, secs * float(os.environ["LLMSELFBOT_WAITS"]))
+    client.Telegram.typing = types
+    if client.random is random:
+        client.random = Luck(rolls)
 bridge.run()
