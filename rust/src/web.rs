@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, ui, usage, workers::Workers};
+use crate::{accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub health: health::Last }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub health: health::Last }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -135,6 +135,14 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             let Ok(i) = i.parse::<i64>() else { return reply::answer(Err(not_a_number("path", "index", i)), false) };
             let on = platform.to_string();
             if post { ask.body(r, move |a, b| slots::change(&a.paths, &w, &on, i, b)).await } else { ask.run(move |a| slots::remove(&a.paths, &w, &on, i)).await }
+        }
+        ["accounts", "telegram", "sign-in", "status"] if get && app.backend.can_tell() => { let t = own.telegram.clone(); ask.run(move |a| t.how(&a.paths)).await }
+        ["accounts", "telegram", "sign-in", "cancel"] if post => ask.done(own.telegram.cancel().await),
+        ["accounts", "telegram", "sign-in", step @ ("start" | "code" | "password")] if post && app.backend.can_tell() => {
+            let (t, app, step) = (own.telegram.clone(), app.clone(), step.to_string());
+            let b = match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) };
+            // Its own task: a page that goes away in between leaves nothing half done.
+            ask.finish(tokio::spawn(async move { match &*step { "start" => t.start(&app.paths, &b).await, "code" => Ok(t.code(&b).await.into()), _ => Ok(t.password(&b).await.into()) } }).await).await
         }
         ["accounts", id, kind @ ("picture" | "banner")] if get && account(id).is_some() => {
             let (app, id, kind) = (app.clone(), id.to_string(), kind.to_string());

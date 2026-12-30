@@ -1,0 +1,716 @@
+[
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "detail": "",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "12345"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Nothing is waiting for a code.",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/password",
+  "send": {
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Nothing is waiting for a password.",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/cancel",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "detail": "",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That is not a phone number. Write it with its country code."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+1 555"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That is not a phone number. Write it with its country code."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100001",
+   "api_id": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That api_id or api_hash does not look right. Both come from my.telegram.org, under API development tools."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100001",
+   "api_hash": "short"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That api_id or api_hash does not look right. Both come from my.telegram.org, under API development tools."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100001",
+   "index": 5
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such account"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100001",
+   "proxy": "nonsense"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That is not a proxy. Write it like http://user:pass@host:port or socks5://host:port."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100001",
+   "api_hash": "00000000000000000000000000000000"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Telegram refused that api_id and api_hash pair.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+1 (555) 010-0009"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Telegram does not know that number.",
+   "index": 0,
+   "phone": "+15550100009"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "0015550100008"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Telegram has banned that number.",
+   "index": 0,
+   "phone": "+15550100008"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100007"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Telegram asked to wait 300 s before trying again.",
+   "index": 0,
+   "phone": "+15550100007"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100006"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That number asked for a code too many times. Try again tomorrow.",
+   "index": 0,
+   "phone": "+15550100006"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That number asked for a code too many times. Try again tomorrow.",
+   "index": 0,
+   "phone": "+15550100006"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+1 555 010 0001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": " - "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "That is not a code.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "1 1 1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "That code is not right.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/password",
+  "send": {
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Nothing is waiting for a password.",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "123-45"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "detail": "Signed in as Zoé Ray.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "detail": "Signed in as Zoé Ray.",
+   "index": 2,
+   "phone": "+15550100001",
+   "slots": [
+    {
+     "id": "telegram_1",
+     "platform": "telegram",
+     "index": 1,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550199999",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_2",
+     "platform": "telegram",
+     "index": 2,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550100001",
+     "proxy": ""
+    }
+   ],
+   "name": "Zoé Ray",
+   "username": "zoe_r"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "detail": "",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100002",
+   "api_id": " 777 ",
+   "api_hash": "ABABABABABABABABABABABABABABABAB",
+   "proxy": "{PROXY}"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 0,
+   "phone": "+15550100002"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "12345"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "password",
+   "detail": "This account has two-step verification. Its password finishes it.",
+   "index": 0,
+   "phone": "+15550100002"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "password",
+   "detail": "This account has two-step verification. Its password finishes it.",
+   "index": 0,
+   "phone": "+15550100002"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/password",
+  "send": {
+   "password": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "password",
+   "detail": "That is not a password.",
+   "index": 0,
+   "phone": "+15550100002"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/password",
+  "send": {
+   "password": "café 42"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "password",
+   "detail": "That password is not right.",
+   "index": 0,
+   "phone": "+15550100002"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/password",
+  "send": {
+   "password": "Café 42 "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "detail": "Signed in as Zoé Ray.",
+   "index": 0,
+   "phone": "+15550100002"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "detail": "Signed in as Zoé Ray.",
+   "index": 3,
+   "phone": "+15550100002",
+   "slots": [
+    {
+     "id": "telegram_1",
+     "platform": "telegram",
+     "index": 1,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550199999",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_2",
+     "platform": "telegram",
+     "index": 2,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550100001",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_3",
+     "platform": "telegram",
+     "index": 3,
+     "session_set": true,
+     "api_id": "777",
+     "api_hash_set": true,
+     "phone": "+15550100002",
+     "proxy": "{PROXY}"
+    }
+   ],
+   "name": "Zoé Ray",
+   "username": "zoe_r"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "index": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 2,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "99999"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That code has expired. Start again.",
+   "index": 2,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "That code has expired. Start again.",
+   "index": 2,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "index": 2,
+   "proxy": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 2,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "12345"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "detail": "Signed in as Zoé Ray.",
+   "index": 2,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "detail": "Signed in as Zoé Ray.",
+   "index": 2,
+   "phone": "+15550100001",
+   "slots": [
+    {
+     "id": "telegram_1",
+     "platform": "telegram",
+     "index": 1,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550199999",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_2",
+     "platform": "telegram",
+     "index": 2,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550100001",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_3",
+     "platform": "telegram",
+     "index": 3,
+     "session_set": true,
+     "api_id": "777",
+     "api_hash_set": true,
+     "phone": "+15550100002",
+     "proxy": "{PROXY}"
+    }
+   ],
+   "name": "Zoé Ray",
+   "username": "zoe_r"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100003"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 0,
+   "phone": "+15550100003"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "12345"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "There is no Telegram account with that number.",
+   "index": 0,
+   "phone": "+15550100003"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/start",
+  "send": {
+   "phone": "+15550100001"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "code",
+   "detail": "Telegram sent a code. It is in your Telegram app, or in a text message.",
+   "index": 0,
+   "phone": "+15550100001"
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/cancel",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "detail": "",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "POST /api/accounts/telegram/sign-in/code",
+  "send": {
+   "code": "12345"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "detail": "Nothing is waiting for a code.",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "GET /api/accounts/telegram/sign-in/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "detail": "",
+   "index": 0,
+   "phone": ""
+  }
+ },
+ {
+  "ask": "GET /api/accounts/slots",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slots": [
+    {
+     "id": "telegram_1",
+     "platform": "telegram",
+     "index": 1,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550199999",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_2",
+     "platform": "telegram",
+     "index": 2,
+     "session_set": true,
+     "api_id": "12345",
+     "api_hash_set": true,
+     "phone": "+15550100001",
+     "proxy": ""
+    },
+    {
+     "id": "telegram_3",
+     "platform": "telegram",
+     "index": 3,
+     "session_set": true,
+     "api_id": "777",
+     "api_hash_set": true,
+     "phone": "+15550100002",
+     "proxy": "{PROXY}"
+    }
+   ],
+   "platforms": [
+    "discord",
+    "snapchat",
+    "tiktok",
+    "instagram",
+    "x",
+    "reddit",
+    "whatsapp",
+    "minecraft",
+    "telegram",
+    "imessage"
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "TELEGRAM_SESSION_1=made-up-session\nTELEGRAM_API_ID_1=12345\nTELEGRAM_API_HASH_1=cccccccccccccccccccccccccccccccc\nTELEGRAM_PHONE_1=+15550199999\nTELEGRAM_SESSION_2={SESSION}\nTELEGRAM_API_ID_2=12345\nTELEGRAM_API_HASH_2=cccccccccccccccccccccccccccccccc\nTELEGRAM_PHONE_2=+15550100001\nTELEGRAM_SESSION_3={SESSION}\nTELEGRAM_API_ID_3=777\nTELEGRAM_API_HASH_3=abababababababababababababababab\nTELEGRAM_PHONE_3=+15550100002\nTELEGRAM_PROXY_3={PROXY}\n"
+  }
+ },
+ {
+  "ask": "Telegram",
+  "through the proxy": 1
+ }
+]

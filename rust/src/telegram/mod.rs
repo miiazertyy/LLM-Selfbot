@@ -1,6 +1,7 @@
 //! A person's own Telegram account, through the protocol Telegram publishes for its apps (app/platforms/telegram/client.py): being
 //! connected, what comes in, and doing things. What to answer, and when, is the bridge's (bridge/telegram.rs) and the engine's.
 mod door;
+pub mod signin;
 pub mod pace;
 pub mod what;
 mod wire;
@@ -91,11 +92,7 @@ fn reaction(emoji: &str) -> String { let plain = emoji.replace('\u{fe0f}', ""); 
 impl Telegram {
     /// Signs in with what is kept of an earlier time.
     pub async fn connect(session: &str, api_id: i32, proxy: Option<Proxy>, pace: Pace) -> Got<(Self, UpdatesReceiver)> {
-        let session = Arc::new(Kept::of(session, proxy).ok_or(Trouble::Out)?);
-        let how = ConnectionParams { device_model: "Desktop".into(), system_version: "Windows".into(), app_version: "1.0".into(), system_lang_code: "en".into(), lang_code: "en".into(), retry_policy: Box::new(NoRetries), transport: Box::new(wire::wire), ..ConnectionParams::default() };
-        let SenderPool { runner, handle, updates } = SenderPool::with_configuration(session.clone(), api_id, how);
-        let client = Client::with_configuration(handle.clone(), ClientConfiguration { auto_cache_peers: false });
-        let mut new = Telegram { client, handle, session, me: Known::default(), pace: Mutex::new(pace), known: Mutex::default(), sending: Default::default(), sent: Mutex::default(), looked: Mutex::default(), runner: tokio::spawn(runner.run()) };
+        let (mut new, updates) = Self::line(Kept::of(session, proxy).ok_or(Trouble::Out)?, api_id, pace);
         let got = new.once(&f::users::GetUsers { id: vec![enums::InputUser::UserSelf] }, "signing in").await?;
         let Some(me) = got.first().and_then(Known::user) else { return Err(Trouble::Out) };
         new.learn(&got, &[]).await;
@@ -104,10 +101,20 @@ impl Telegram {
         Ok((new, updates))
     }
 
+    /// The way to Telegram. It connects when something is first asked.
+    fn line(session: Kept, api_id: i32, pace: Pace) -> (Self, tokio::sync::mpsc::Receiver<grammers_session::updates::UpdatesLike>) {
+        let session = Arc::new(session);
+        let how = ConnectionParams { device_model: "Desktop".into(), system_version: "Windows".into(), app_version: "1.0".into(), system_lang_code: "en".into(), lang_code: "en".into(), retry_policy: Box::new(NoRetries), transport: Box::new(wire::wire), ..ConnectionParams::default() };
+        let SenderPool { runner, handle, updates } = SenderPool::with_configuration(session.clone(), api_id, how);
+        let client = Client::with_configuration(handle.clone(), ClientConfiguration { auto_cache_peers: false });
+        (Telegram { client, handle, session, me: Known::default(), pace: Mutex::new(pace), known: Mutex::default(), sending: Default::default(), sent: Mutex::default(), looked: Mutex::default(), runner: tokio::spawn(runner.run()) }, updates)
+    }
+
     /// Asks Telegram for something, and why it wasn't had. What the proxy says goes before what is seen from here.
     async fn once<R: RemoteCall>(&self, ask: &R, doing: &'static str) -> Got<R::Return> {
-        self.client.invoke(ask).await.map_err(|e| match trouble(e, doing) { Trouble::Lost(why) => Trouble::Lost(self.session.trouble().map_or(why, |w| format!("the proxy: {w}"))), t => t })
+        self.client.invoke(ask).await.map_err(|e| match trouble(e, doing) { Trouble::Lost(why) => Trouble::Lost(self.by_proxy(why)), t => t })
     }
+    fn by_proxy(&self, why: String) -> String { self.session.trouble().map_or(why, |w| format!("the proxy: {w}")) }
 
     /// The same, and again when the connection broke meanwhile: the same thing isn't done twice, Telegram sees that it is one.
     async fn ask<R: RemoteCall>(&self, ask: &R, doing: &'static str) -> Got<R::Return> {

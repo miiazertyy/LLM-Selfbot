@@ -13,6 +13,15 @@ from sent import SENT
 from system import GROUPS as SYSTEM
 from talk import GROUPS as TALK
 
+IN = "/api/accounts/telegram/sign-in"
+# As in telegram_there.py, which needs Telethon and is only loaded for this.
+PLAIN, LOCKED, NOBODYS, PASSWORD = "+15550100001", "+15550100002", "+15550100003", "Café 42 "
+
+
+def step(what, **body):
+    return post(f"{IN}/{what}", body)
+
+
 # What a runner reads on someone's profile.
 KNOWN = {"tt_three": {"bio": "é" * 500, "followers": 12.0, "verified": True, "posts": [
     {"url": "https://example.com/1", "caption": "one", "views": 1200, "cover": "https://example.com/1.jpg"}, {"url": "javascript:x"}, {"url": "https://example.com/3", "cover": "data:x"}, {"url": "https://example.com/4"}]}}
@@ -321,6 +330,19 @@ def config(key, value):
 IN_ALBUM = {n: f"pictures.{i}.id" for i, n in enumerate(("photo", "png", "webp", "side", "gif", "still", "moves", "grey", "black", "white", "clear", "tiny", "cmyk", "video"))}
 
 GROUPS = {
+    # Signing in to a made-up Telegram (telegram_there.py): the code is 12345, and what a number ends with is what comes of it.
+    "telegram_sign_in": {"telegram": True, "has": {"config/.env": "telegram_env"}, "files": ["config/.env"], "cases": [
+        get(f"{IN}/status"), step("code", code="12345"), step("password", password="x"), step("cancel"),
+        *[step("start", **b) for b in ({}, {"phone": "+1 555"}, {"phone": PLAIN, "api_id": "x"}, {"phone": PLAIN, "api_hash": "short"}, {"phone": PLAIN, "index": 5}, {"phone": PLAIN, "proxy": "nonsense"},
+                                       {"phone": PLAIN, "api_hash": "0" * 32}, {"phone": "+1 (555) 010-0009"}, {"phone": "0015550100008"}, {"phone": "+15550100007"}, {"phone": "+15550100006"})], get(f"{IN}/status"),
+        # Straight in, with the first account's pair.
+        step("start", phone="+1 555 010 0001"), get(f"{IN}/status"), step("code", code=" - "), step("code", code="1 1 1"), step("password", password="x"), step("code", code="123-45"), get(f"{IN}/status"), get(f"{IN}/status"),
+        # Two-step verification, all of it through a proxy that is then the account's.
+        step("start", phone=LOCKED, api_id=" 777 ", api_hash="AB" * 16, proxy="{PROXY}"), step("code", code="12345"), get(f"{IN}/status"), step("password", password=""), step("password", password="café 42"), step("password", password=PASSWORD), get(f"{IN}/status"),
+        # The first one again, by its number in the list, with what is stored of it.
+        step("start", index=2), step("code", code="99999"), get(f"{IN}/status"), step("start", index=2, proxy=""), step("code", code="12345"), get(f"{IN}/status"),
+        step("start", phone=NOBODYS), step("code", code="12345"), step("start", phone=PLAIN), step("cancel"), step("code", code="12345"), get(f"{IN}/status"), get("/api/accounts/slots"),
+    ]},
     # Not found, the wrong method, and a body that is not JSON: what every route shares.
     "shared": {"cases": [
         get("/api/nothing-here"), post("/api/nothing-here", {}), get("/api/"),

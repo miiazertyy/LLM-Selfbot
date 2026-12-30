@@ -39,6 +39,7 @@ SEES = gguf({"general.type": "mmproj", "general.architecture": "clip"}, pad=500)
 DRAFT = gguf({"general.architecture": "qwen3", "general.size_label": "27B"}, sizes=((1000, 1000),), pad=100)
 SPLIT = gguf({"general.architecture": "llama", "split.count": 2, "split.no": 0}, pad=50)
 FILES = {
+    "telegram_env": b"TELEGRAM_SESSION_1=made-up-session\nTELEGRAM_API_ID_1=12345\nTELEGRAM_API_HASH_1=" + b"c" * 32 + b"\nTELEGRAM_PHONE_1=+15550199999\n",
     "me": b'{"id": 99, "display_name": "Sam"}',"whole": WHOLE, "lora": LORA, "sees": SEES, "draft": DRAFT, "split": SPLIT, "words": b"not a model at all", "nothing": b"", "blank": b" \n\t\n",
          "all": b"all", "browser": b"browser", "no_chrome": b"{HERE}/nowhere/chrome", "chrome": b"{HERE}/chrome.txt", "ignored": b'{"version": "v9.9.9"}', "torn": b"bot: [1, 2\nmine: {", "seen": b"GIF says so",
          # What programs.py's ffprobe says of each, and what its ffmpeg makes of it.

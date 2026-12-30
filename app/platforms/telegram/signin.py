@@ -36,7 +36,7 @@ def clean_api_id(api_id) -> int:
         n = int(str(api_id).strip())
     except (TypeError, ValueError):
         return 0
-    return n if 0 < n < 10 ** 12 else 0
+    return n if 0 < n < 2 ** 31 else 0
 
 
 def clean_api_hash(api_hash) -> str:
@@ -85,7 +85,7 @@ async def start(api_id, api_hash: str, phone: str, index: int = 0, proxy: str = 
     global _CLIENT
     from telethon import TelegramClient
     from telethon.sessions import StringSession
-    from telethon.errors import (ApiIdInvalidError, FloodWaitError, PhoneNumberBannedError,
+    from telethon.errors import (ApiIdInvalidError, FloodWaitError, PhoneNumberBannedError, PhoneNumberFloodError,
                                  PhoneNumberInvalidError)
 
     api_id, api_hash, phone = clean_api_id(api_id), clean_api_hash(api_hash), clean_phone(phone)
@@ -112,6 +112,9 @@ async def start(api_id, api_hash: str, phone: str, index: int = 0, proxy: str = 
         except PhoneNumberBannedError:
             _set(state="failed", detail="Telegram has banned that number.")
             return status()
+        except PhoneNumberFloodError:
+            _set(state="failed", detail="That number asked for a code too many times. Try again tomorrow.")
+            return status()
         except FloodWaitError as e:
             _set(state="failed", detail=f"Telegram asked to wait {int(getattr(e, 'seconds', 0))} s before trying "
                                         "again.")
@@ -127,7 +130,8 @@ async def start(api_id, api_hash: str, phone: str, index: int = 0, proxy: str = 
 
 async def give_code(code: str) -> dict:
     """The code, typed in the panel. An account with two-step verification then asks for its password."""
-    from telethon.errors import (PhoneCodeExpiredError, PhoneCodeInvalidError, SessionPasswordNeededError)
+    from telethon.errors import (PhoneCodeExpiredError, PhoneCodeInvalidError, PhoneNumberUnoccupiedError,
+                                 SessionPasswordNeededError)
 
     code = re.sub(r"\D", "", str(code or ""))[:12]
     if not code:
@@ -147,6 +151,10 @@ async def give_code(code: str) -> dict:
             await _drop()
             _set(state="failed", detail="That code has expired. Start again.")
             return status()
+        except PhoneNumberUnoccupiedError:
+            await _drop()
+            _set(state="failed", detail="There is no Telegram account with that number.")
+            return status()
         except Exception as e:
             _set(state="code", detail=f"Telegram would not take it: {e}")
             return status()
@@ -155,15 +163,21 @@ async def give_code(code: str) -> dict:
 
 async def give_password(password: str) -> dict:
     """The two-step verification password, for an account that has one."""
-    from telethon.errors import PasswordHashInvalidError
+    from telethon.errors import PasswordHashInvalidError, PhonePasswordFloodError
 
+    password = str(password or "")
+    if not password:
+        return {**status(), "detail": "That is not a password."}
     async with _LOCK:
         if _CLIENT is None or _STATE["state"] != "password":
             return {"state": "failed", "detail": "Nothing is waiting for a password.", "index": 0, "phone": ""}
         try:
-            await _CLIENT.sign_in(password=str(password or ""))
+            await _CLIENT.sign_in(password=password)
         except PasswordHashInvalidError:
             _set(state="password", detail="That password is not right.")
+            return status()
+        except PhonePasswordFloodError:
+            _set(state="password", detail="Too many wrong passwords. Telegram wants you to wait a while.")
             return status()
         except Exception as e:
             _set(state="password", detail=f"Telegram would not take it: {e}")

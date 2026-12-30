@@ -150,15 +150,8 @@ impl Bridge {
 
     /// What it needs in the database, and whom it doesn't answer.
     fn begin(&self) {
+        db::ready(&self.paths, &|line| self.logs.add(&self.id, line, None));
         let (d, t) = (db::open(&self.paths), self.on.table);
-        for sql in [
-            format!("CREATE TABLE IF NOT EXISTS ignored_users{t} (id TEXT PRIMARY KEY)"),
-            format!("CREATE TABLE IF NOT EXISTS user_stats{t} (chat_id TEXT PRIMARY KEY, username TEXT NOT NULL DEFAULT '', message_count INTEGER NOT NULL DEFAULT 0, first_seen REAL NOT NULL)"),
-            format!("CREATE TABLE IF NOT EXISTS message_log{t} (id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id TEXT NOT NULL, username TEXT NOT NULL, ts REAL NOT NULL, account INTEGER)"),
-            format!("CREATE INDEX IF NOT EXISTS idx_message_log{t}_ts ON message_log{t} (chat_id, ts)"),
-            format!("CREATE INDEX IF NOT EXISTS idx_message_log{t}_tsonly ON message_log{t} (ts)"),
-            format!("CREATE INDEX IF NOT EXISTS idx_user_stats{t}_count ON user_stats{t} (message_count DESC)"),
-        ] { d.run(&sql, ()) }
         keep::begin(&self.paths);
         let mut now = lock(&self.now);
         now.ignored = d.rows(&format!("SELECT id FROM ignored_users{t}"), (), |r| db::text(r, 0)).into_iter().collect();

@@ -60,7 +60,7 @@ fn main() -> ExitCode {
             let chats = Arc::new(Page { paths: paths.clone(), chats, workers: workers.clone(), local: local.clone() });
             // Not in the tests, which count what an account is asked.
             if std::env::var_os("LLMSELFBOT_PATIENCE").is_none() { tokio::spawn(chats.clone().warm()); }
-            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, health: Default::default() }
+            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, telegram: Arc::default(), health: Default::default() }
         });
         let workers = own.as_ref().map(|o| o.workers.clone());
         let app = App { paths, backend, port: a.port, began, own };

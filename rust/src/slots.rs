@@ -201,6 +201,27 @@ pub fn add(p: &Paths, platform: &str, body: &Value) -> Answer {
     save(p, &v, json!({ "ok": true, "index": n }))
 }
 
+/// What an account has in .env, by its number. The first one's for 0, when there is one.
+pub fn stored(p: &Paths, platform: &str, i: i64) -> Result<Map<String, Value>, No> {
+    let (k, v) = (Kind::named(platform)?, read(p));
+    let n = if i != 0 { there(&k, &v, i)? } else if k.count(&v) > 0 { 1 } else { return Ok(Map::new()) };
+    Ok(k.fields().map(|(field, _)| (field.to_string(), k.get(&v, field, n).into())).collect())
+}
+
+/// An account that just signed in, and the proxy it did that through: the next one, or the same one again, which is told by `by`.
+pub fn signed_in(p: &Paths, platform: &str, by: &str, all: &[(&str, String)], proxy: &str) -> Result<(usize, Value), No> {
+    let k = Kind::named(platform)?;
+    let _one = env::hold();
+    let mut v = read(p);
+    let (count, who) = (k.count(&v), all.iter().find(|(field, _)| *field == by).map_or("", |(_, x)| x));
+    let n = (1..=count).find(|n| k.get(&v, by, *n) == who).unwrap_or(count + 1);
+    if n > MOST { return no(400, "too many accounts") }
+    for (field, x) in all { v.insert(k.line(field, n), x.clone()); }
+    if !proxy.is_empty() { v.insert(k.line("proxy", n), proxy.into()); }
+    if let Err(e) = env::write(p, &v) { return no(500, e.to_string()) }
+    Ok((n, rows(p, &v)))
+}
+
 fn there(k: &Kind, v: &Env, i: i64) -> Result<usize, No> { usize::try_from(i).ok().filter(|n| (1..=k.count(v)).contains(n)).map_or_else(|| no(404, "no such account"), Ok) }
 
 /// A field that isn't sent, or a secret one sent empty, stays as it is: the page can change a proxy without knowing the token.

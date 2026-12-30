@@ -1,7 +1,7 @@
 //! Backups: the quick one, everything to take along to another computer, putting one back, and how much there is
 //! (app/web/routes/system_routes.py). One that is put back is only unpacked here: it goes in place as the app starts, before
 //! anything has the files open (app/utils/paths.py).
-use crate::{appearance, clock, device::{self, TABLES}, logs::Logs, paths::Paths, py, reply::{Answer, No, Part, answer, file, no}, videos::Aside};
+use crate::{appearance, clock, device::{self, TABLES}, logs::Logs, paths::Paths, py, reply::{Answer, No, Part, answer, file, no}, videos::Aside, start::PENDING};
 use axum::{extract::Request, http::{HeaderValue, header}, response::Response};
 use chrono::{Datelike, Timelike};
 use rusqlite::{Connection, OpenFlags, backup::{Backup, StepResult}};
@@ -11,7 +11,6 @@ use tokio::io::AsyncWriteExt;
 use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
 const MARK: &str = "selfbot-export.json";
-const PENDING: &str = "restore-pending";
 /// Packed as they are: doing it again takes long and saves next to nothing.
 const PACKED: [&str; 21] = ["7z", "avif", "br", "gguf", "gif", "gz", "heic", "jpeg", "jpg", "m4a", "mkv", "mov", "mp3", "mp4", "ogg", "opus", "png", "webm", "webp", "xz", "zip"];
 

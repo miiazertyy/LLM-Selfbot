@@ -73,6 +73,14 @@ requests.get = lambda url, **k: _get(_there(url), **k)
 httpx.get = lambda url, **k: _httpx_get(_there(url), **k)
 if _web:
     import elsewhere  # noqa: E402,F401
+if os.environ.get("LLMSELFBOT_TELEGRAM"):
+    # Telegram is contract.py's too: who signs in there for the first time finds it with the key the two have already.
+    import telethon.sessions  # noqa: E402
+
+    class _New(telethon.sessions.StringSession):
+        def __init__(self, string=None):
+            super().__init__(string or os.environ["LLMSELFBOT_TELEGRAM"])
+    telethon.sessions.StringSession = _New
 from app import cli  # noqa: E402
 
 cli.bootstrap()

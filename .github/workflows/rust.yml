@@ -108,7 +108,7 @@ jobs:
         run: python -m pip install --upgrade pip && pip install -r requirements.txt tzdata==2026.6
 
       - name: The same settings files
-        run: python tests/contract/yaml_check.py rust/target/release/examples/yaml && python tests/contract/exports_check.py rust/target/release/examples/exports && python tests/contract/manner_check.py rust/target/release/examples/manner
+        run: python tests/contract/yaml_check.py rust/target/release/examples/yaml && python tests/contract/exports_check.py rust/target/release/examples/exports && python tests/contract/manner_check.py rust/target/release/examples/manner && python tests/contract/start_check.py rust/target/release/examples/start
 
       - name: The same answers
         run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai && python tests/contract/looks_check.py rust/target/release/examples/ai

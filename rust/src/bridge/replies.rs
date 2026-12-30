@@ -1,6 +1,6 @@
 //! What came in, one after the other, and what is said to it.
 use super::{Bridge, LOOK};
-use crate::{ai::For, clock, config, engine::{Message, Reply, With}, gallery::{ending, lock}, manner::touched_up, pictures, py, sound::Sound, speech, videos, watching};
+use crate::{ai::For, clock, config, engine::{Message, Reply, With}, gallery::{ending, lock}, health::program, manner::touched_up, pictures, py, sound::Sound, speech, videos, watching};
 use serde_json::{Map, Value, json};
 use std::{ffi::OsStr, fs, path::{Path, PathBuf}, sync::Arc, time::{Duration, SystemTime}};
 use tokio::time::timeout;
@@ -244,13 +244,23 @@ impl Bridge {
         let f = For { job: "tts", persona: &persona, account: &self.id, chat, hurry: false, first: None, turn: 0 };
         let all = self.engine.ai.note(&f, &words.replace(['\u{2014}', '\u{2013}'], "")).await?;
         self.aside(move |b| {
+            // On iMessage an MP3, which BlueBubbles makes Apple's own on the Mac.
+            let apple = b.on.id == "imessage";
+            let Some(ffmpeg) = program(&b.paths, "ffmpeg") else {
+                if apple { b.say("No ffmpeg on this computer (System page), so the reply goes as words, not a voice message") }
+                else { b.wrong(&format!("{} voice note", b.on.name), "ffmpeg not found, install it from the System page or add it to PATH") }
+                return None
+            };
+            let (end, how): (_, &[&str]) = if apple { ("mp3", &["-codec:a", "libmp3lame", "-b:a", "64k", "-ac", "1"]) } else { ("ogg", &["-c:a", "libopus", "-b:a", "64k", "-f", "ogg"]) };
             let said = all.iter().filter_map(|w| Sound::from_wav(w).ok()).reduce(Sound::then)?;
             let (secs, wav) = ((said.pcm.len() as f64 / 0.2 / said.rate.max(1) as f64).round_ties_even() / 10.0, videos::Aside::new(&b.paths, "wav").ok()?);
             fs::write(&wav.0, said.wav()).ok()?;
-            let to = b.paths.config("temp").join(format!("{}_{}_voice_{:010x}.ogg", b.on.target, b.n, getrandom::u64().unwrap_or(0) & 0xff_ffff_ffff));
+            let to = b.paths.config("temp").join(format!("{}_{}_voice_{:010x}.{end}", b.on.target, b.n, getrandom::u64().unwrap_or(0) & 0xff_ffff_ffff));
             fs::create_dir_all(to.parent()?).ok()?;
-            let args = ["-y", "-i"].map(OsStr::new).into_iter().chain([wav.0.as_os_str()]).chain(["-c:a", "libopus", "-b:a", "64k", "-f", "ogg"].map(OsStr::new)).chain([to.as_os_str()]);
-            videos::run(&videos::tools(&b.paths).ok()?.0, args, 60).filter(|(fine, _)| *fine).map(|_| (to, secs))
+            let args = ["-y", "-i"].map(OsStr::new).into_iter().chain([wav.0.as_os_str()]).chain(how.iter().map(OsStr::new)).chain([to.as_os_str()]);
+            let made = videos::run(&ffmpeg, args, 60).is_some_and(|(fine, _)| fine);
+            if !made { b.wrong(&format!("{} voice note", b.on.name), "ffmpeg could not make it") }
+            made.then_some((to, secs))
         }).await
     }
 

@@ -17,6 +17,7 @@ import threading
 import time
 import zlib
 
+from telethon import password
 from telethon.crypto import AES
 from telethon.extensions import BinaryReader
 from telethon.tl import functions as f, types as t
@@ -40,7 +41,62 @@ def vector(items) -> bytes:
     return struct.pack("<II", 0x1cb5c415, len(items)) + b"".join(bytes(i) for i in items)
 
 
-class Telegram:
+# Two-step verification, as Telegram does it (https://core.telegram.org/api/srp): its own prime, and a made-up password.
+PRIME = int(
+    "c71caeb9c6b1c9048e6c522f70f13f73980d40238e3e21c14934d037563d930f48198a0aa7c14058229493d22530f4dbfa336f6e0ac925139543aed44cce7c37"
+    "20fd51f69458705ac68cd4fe6b6b13abdc9746512969328454f18faf8c595f642477fe96bb2a941d5bcd1d4ac8cc49880708fa9b378e3c4f3a9060bee67cf9a4"
+    "a4a695811051907e162753b56b0f6b410dba74d8a84b2a14b3144e0ef1284754fd17ed950d5965b4b9dd46582db1178d169c6bc465b0d6ff9ca3928fef5b9ae4"
+    "e418fc15e83ebea0f87fa9ff5eed70050ded2849f47bf959d956850ce929851f0d8115f635b105ee2e4e15d04b2454bf6f4fadf034b10403119cd8e3b92fcc5b", 16)
+PASSWORD = "Café 42 "
+#: Who can sign in, and what for: the code is always 12345.
+PLAIN, LOCKED, NOBODYS = "+15550100001", "+15550100002", "+15550100003"
+
+
+class SignIns:
+    """What a made-up Telegram answers who signs in."""
+    out = False         # a code was asked for, and nobody is in yet
+
+    def _in(self):
+        self.out = False
+        return t.auth.Authorization(user=self.users[ME])
+
+    def _SendCode(self, a):
+        if a.api_hash == "0" * 32:
+            raise Refused(400, "API_ID_INVALID")
+        for ending, code, what in (("9", 400, "PHONE_NUMBER_INVALID"), ("8", 400, "PHONE_NUMBER_BANNED"), ("7", 420, "FLOOD_WAIT_300"), ("6", 400, "PHONE_NUMBER_FLOOD")):
+            if a.phone_number.endswith(ending):
+                raise Refused(code, what)
+        self.signing, self.out = "+" + a.phone_number.lstrip("+"), True      # Telethon leaves the + out
+        return t.auth.SentCode(type=t.auth.SentCodeTypeApp(length=5), phone_code_hash="made-up-hash")
+
+    def _SignIn(self, a):
+        if a.phone_code_hash != "made-up-hash" or "+" + a.phone_number.lstrip("+") != self.signing:
+            raise Refused(400, "PHONE_CODE_HASH_EMPTY")
+        if a.phone_code != "12345":
+            raise Refused(400, "PHONE_CODE_EXPIRED" if a.phone_code == "99999" else "PHONE_CODE_INVALID")
+        if self.signing == LOCKED:
+            raise Refused(401, "SESSION_PASSWORD_NEEDED")
+        return t.auth.AuthorizationSignUpRequired() if self.signing == NOBODYS else self._in()
+
+    def _GetPassword(self, _):
+        self.algo = t.PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow(salt1=b"salt one", salt2=b"salt two", g=3, p=PRIME.to_bytes(256, "big"))
+        self.verifier, self.secret = pow(3, int.from_bytes(password.compute_hash(self.algo, PASSWORD), "big"), PRIME), int.from_bytes(os.urandom(256), "big")
+        k = int.from_bytes(password.sha256(self.algo.p, password.big_num_for_hash(3)), "big")
+        self.b = (k * self.verifier + pow(3, self.secret, PRIME)) % PRIME
+        return t.account.Password(new_algo=self.algo, new_secure_algo=t.SecurePasswordKdfAlgoUnknown(), secure_random=os.urandom(256), has_password=True, current_algo=self.algo, srp_B=self.b.to_bytes(256, "big"), srp_id=77)
+
+    def _CheckPassword(self, a):
+        """Whether who asks knows the password: only then do both come to the same number."""
+        got, b, p = int.from_bytes(a.password.A, "big"), self.b.to_bytes(256, "big"), self.algo.p
+        u = int.from_bytes(password.sha256(a.password.A, b), "big")
+        both = password.sha256(password.big_num_for_hash(pow(got * pow(self.verifier, u, PRIME), self.secret, PRIME)))
+        m = password.sha256(password.xor(password.sha256(p), password.sha256(password.big_num_for_hash(3))), password.sha256(self.algo.salt1), password.sha256(self.algo.salt2), a.password.A, b, both)
+        if a.password.srp_id != 77 or m != a.password.M1:
+            raise Refused(400, "PASSWORD_HASH_INVALID")
+        return self._in()
+
+
+class Telegram(SignIns):
     def __init__(self, now=None, pictures=None):
         self.began, self.now0 = time.time(), now or time.time()
         self.key = hashlib.sha256(b"made up").digest() * 8
@@ -267,6 +323,8 @@ class Telegram:
         return t.updates.ChannelDifferenceEmpty(pts=self.channel_pts[a.channel.channel_id], final=True, timeout=30)
 
     def _GetUsers(self, a):
+        if self.out:        # Telethon asks this first, and takes an answer for being signed in already
+            raise Refused(401, "AUTH_KEY_UNREGISTERED")
         return vector([self.users.get(self._id(u)) or t.UserEmpty(id=self._id(u)) for u in a.id])
 
     def _GetFullUser(self, a):

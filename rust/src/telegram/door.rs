@@ -36,6 +36,19 @@ impl Kept {
         Some(Kept { all: all.into(), proxy: proxy.map(|to| Arc::new(Way { to, trouble: Mutex::default() })), doors: Mutex::default() })
     }
 
+    /// One that has never signed in: Telegram's own addresses, and no key yet. The tests have theirs, with a key.
+    pub fn new(proxy: Option<Proxy>) -> Self {
+        let there = std::env::var("LLMSELFBOT_TELEGRAM").ok().and_then(|s| Kept::of(&s, proxy.clone()));
+        there.unwrap_or_else(|| Kept { all: SessionData::default().into(), proxy: proxy.map(|to| Arc::new(Way { to, trouble: Mutex::default() })), doors: Mutex::default() })
+    }
+
+    /// What there is to keep of a sign-in, the way Telethon writes it down.
+    pub fn text(&self) -> Option<String> {
+        let dc = self.all.home_dc_id().ok()?;
+        let at = self.all.dc_option(dc).ok()??;
+        Some(format!("1{}", BASE64_URL_SAFE.encode([&[u8::try_from(dc).ok()?][..], &at.ipv4.ip().octets(), &at.ipv4.port().to_be_bytes(), &at.auth_key?].concat())))
+    }
+
     /// Why the proxy let nothing through, the last time it didn't.
     pub fn trouble(&self) -> Option<String> { lock(&self.proxy.as_ref()?.trouble).clone() }
 
@@ -138,6 +151,8 @@ mod tests {
         assert_eq!(unpacked(&packed(&six)).unwrap().1, None);
         for bad in ["", "1", "2AAAA", "1not base64!", &packed(&[1])] { assert!(unpacked(bad).is_none(), "{bad}") }
         assert!(Kept::of(&packed(&six), None).is_some());
+        let one = packed(&[149, 154, 167, 51]);
+        assert_eq!(Kept::of(&one, None).unwrap().text(), Some(one));
     }
 
     /// What was said to a proxy that answers like this, and whether it let anything through.

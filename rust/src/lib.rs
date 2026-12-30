@@ -58,6 +58,7 @@ pub mod settings_io;
 pub mod slots;
 pub mod sound;
 pub mod speech;
+pub mod start;
 pub mod stats;
 pub mod summary;
 pub mod system;

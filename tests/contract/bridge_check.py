@@ -172,6 +172,8 @@ TELEGRAM = {
                              says(SAM_T, media=lambda a: a.document(75, b"x", "application/x-tgsticker", t.DocumentAttributeSticker(alt="🦀", stickerset=t.InputStickerSetEmpty()))), out(5),
                              says(SAM_T, "say:where", media=t.MessageMediaGeo(geo=t.GeoPoint(long=1.0, lat=2.0, access_hash=1))), out(6), says(SAM_T, media=lambda a: a.document(76, b"%PDF", "application/pdf", t.DocumentAttributeFilename("a.pdf"))), out(7), ask("chat_history", user_id=S)],
                             bot={"groq_whisper_model": "ears", "groq_image_model": "talk-eyes"}),
+    # Asked for a voice note on a computer with no ffmpeg: words, and why.
+    "tg-no-ffmpeg": on_telegram([says(SAM_T, "send me a voice note say:hi"), out(1)], how={"env": {"PATH": ""}}),
     "tg-groups": on_telegram([says(US_T, "nobody in particular", who=LOU_T), says(US_T, "zoé say:yes?", who=LOU_T), out(1), says(US_T, "and @zoe_r say:you", who=SAM_T), out(2), then(lambda a: a.tg.comes(a.tg.message(US_T, "say:to that", who=LOU_T, reply_to=t.MessageReplyHeader(reply_to_msg_id=a.sent_id()))), "answers it"), out(3),
                               says(SMALL, "zoé say:small", who=SAM_T), out(4), says(NEWS, "zoé, news", ago=100), ask("chat_history", user_id=G), ask("guilds"), ask("reply_check")], telegram={"groups": True}),
     "tg-channels": on_telegram([says(NEWS, "say:news zoé"), out(1), says(NEWS, "nothing"), ask("chat_history", user_id=N)], telegram={"channels": True}),

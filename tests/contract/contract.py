@@ -312,9 +312,15 @@ def files(data: Path, names, web: str = "\0") -> dict:
 
 def tell(group: str, rust: str = "") -> tuple:
     """One group's story, start to end, and which of it the Rust app left to Python."""
+    # Where it really is: a Mac's folder for these is a link, and what is started in there says the other name.
     box = Path(tempfile.mkdtemp(prefix=f"contract-{group}-"))
+    box = box if os.name == "nt" else box.resolve()
     near = "near" in GROUPS[group]
     data, web = box / "data", Internet(GROUPS[group].get("near"), GROUPS[group].get("sites"))
+    tg = way = None
+    if GROUPS[group].get("telegram"):
+        from telegram_there import Telegram, Way
+        tg, way = Telegram(now=float(environment(data)["LLMSELFBOT_NOW"])), Way("socks5")
     try:
         if near:
             (box / "home").mkdir()
@@ -333,9 +339,9 @@ def tell(group: str, rust: str = "") -> tuple:
         if says:
             (data / "play").mkdir()
             (data / "play" / "says.json").write_text(json.dumps(says), encoding="utf-8")
-        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")), GROUPS[group].get("env"))
+        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")), {**GROUPS[group].get("env", {}), **({"LLMSELFBOT_TELEGRAM": tg.session} if tg else {})})
         try:
-            out, kept = [], {"{WEB}": web.at}
+            out, kept = [], {"{WEB}": web.at, **({"{PROXY}": way.url} if way else {})}
             for who in says:
                 ask(on.url, "POST", f"/api/accounts/{who}/start")
 
@@ -363,6 +369,10 @@ def tell(group: str, rust: str = "") -> tuple:
                         kept[f"<{name}>"] = value
                 except OSError as e:
                     raise SystemExit(f"{group}: {c.get('method', 'GET')} {c['path']} got no answer ({e!r})\n{on.said()}") from e
+                # What is made is listed by when, and Windows' clock moves every 16 ms: two made in between have no order.
+                made = time.time()
+                while c.get("settled") and "send" in c and time.time() == made:
+                    time.sleep(0.001)
                 out.append({"ask": f"{c.get('method', 'GET')} {c['path']}", **({"send": f"{len(sent)} bytes" if isinstance(sent, bytes) else list(sent[:2]) if isinstance(sent, tuple) and isinstance(sent[2], bytes) else c["send"]} if "send" in c else {}),
                             **answer(got, data, c, web.at)})
             # Programs that are opened are not waited for by the app, but have to have said so by the end.
@@ -378,9 +388,15 @@ def tell(group: str, rust: str = "") -> tuple:
         out.append({"ask": "files", "files": files(data, GROUPS[group].get("files", ()), web.at)})
         if GROUPS[group].get("web"):
             out.append({"ask": "the internet", "asked": json.loads(json.dumps(web.told()).replace(json.dumps(str(box))[1:-1], "{BOX}"))})
+        if tg:
+            out.append({"ask": "Telegram", "through the proxy": len(way.went)})
+            out = json.loads(json.dumps(out).replace(tg.session, "{SESSION}").replace(way.url, "{PROXY}"))
         return out, left
     finally:
         web.stop()
+        if tg:
+            tg.stop()
+            way.s.close()
         shutil.rmtree(box, ignore_errors=True)
 
 
