@@ -5,6 +5,8 @@ use std::sync::LazyLock;
 
 pub const PICTURE: &str = "Describe this photo like a short caption, in one or two sentences and under 40 words: who or what is in it, what they are doing or wearing, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The image\" or \"This photo\".";
 const FRAMES: &str = "These are frames from one short video, in order: left to right, then top to bottom. Describe the video like a short caption, in one or two sentences and under 40 words: who or what is in it, what happens, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The video\", \"These frames\" or \"The frames\".";
+/// What is on a post, one picture or several.
+pub const PHOTOS: &str = "These are the photos of one post, in order: left to right, then top to bottom. Describe the post like a short caption, in one or two sentences and under 40 words: who or what is in the photos, where, and any visible text. Plain words only, no markdown or lists, and do not begin with \"The photos\" or \"These photos\".";
 /// Room for the caption, and an end for one that would spend everything on thinking.
 pub const ROOM: i64 = 400;
 /// Longer than one has to be, in characters: the page offers to have these written again.

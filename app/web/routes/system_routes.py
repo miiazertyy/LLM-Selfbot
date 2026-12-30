@@ -1003,6 +1003,9 @@ async def update_run(request: Request):
 @router.get("/api/snapchat/status")
 async def snap_status(request: Request):
     import asyncio
+    # Asked first: an install that ends while the rest is looked up is still said to run, and the panel asks again.
+    # The other way round it said "done, and nothing is there".
+    installing = _install_lock.locked()
     # Even cached, the first probe shells out to node for several seconds, and the .is_dir() checks touch disk. None of that belongs on the event loop.
     modules, chrome = await asyncio.to_thread(_snap_probe)
     return {
@@ -1016,7 +1019,7 @@ async def snap_status(request: Request):
         "browser_name": (await asyncio.to_thread(installed_browser))[0],
         # Only true when Snapchat can actually launch. Reporting node_modules alone said "installed" while every run failed on a missing Chrome.
         "deps_installed": bool(modules and chrome),
-        "installing": _install_lock.locked(),
+        "installing": installing,
         "dir": str(SNAP_DIR),
         # What each runner is actually doing. "Running" used to mean only that the process existed, so an account sitting on a verification screen looked identical to one answering messages.
         "runners": await asyncio.to_thread(_snap_runner_states),

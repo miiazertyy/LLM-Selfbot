@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 import { createHash, randomUUID } from "crypto";
 import { createRequire } from "module";
 import { patchConsole } from "./log.js";
-import { leaveWithKeeper } from "./runner_core.js";
+import { leaveWithKeeper, putInPlace, writeJson } from "./runner_core.js";
 
 // .env location: explicit override (set by the Python bridge) > bundled config
 // (source) > repo config (frozen, where the bridge usually set it already).
@@ -212,7 +212,7 @@ async function recordIdentity(bot, { maxAgeHours = 0 } = {}) {
   try {
     const tmp = `${IDENTITY_FILE}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(out, null, 2), "utf-8");
-    fs.renameSync(tmp, IDENTITY_FILE);
+    putInPlace(tmp, IDENTITY_FILE);
   } catch {
     return;
   }
@@ -405,11 +405,6 @@ function readJson(filePath, defaultValue) {
   } catch {
     return defaultValue;
   }
-}
-
-function writeJson(filePath, data) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
 }
 
 function delay(ms) {
@@ -703,7 +698,7 @@ async function rememberContacts(list) {
       fs.mkdirSync(PEOPLE_DIR, { recursive: true });
       const tmp = `${CONTACTS_FILE}.${process.pid}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(known, null, 1), "utf-8");
-      fs.renameSync(tmp, CONTACTS_FILE);
+      putInPlace(tmp, CONTACTS_FILE);
     } catch {
       contactsDirty = true;               // the next pass tries again
     }

@@ -9,6 +9,7 @@ What is left for the runner, what it is told, the answers to commands, what the 
 the models are asked and what is in the log have to be the same.
 """
 import base64
+import contextlib
 import difflib
 import hashlib
 import io
@@ -36,6 +37,7 @@ sys.path.insert(0, str(HERE))
 from contract import environment  # noqa: E402
 from internet import Internet, alike  # noqa: E402
 import mac_there  # noqa: E402
+import mail_there  # noqa: E402
 from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
 from telethon.tl import types as t  # noqa: E402
 
@@ -56,7 +58,8 @@ def picture(colour=(9, 99, 200)):
 # "begin" and "end": the same, with something else in between. "tell": the runner says something. "wait": until there is so much.
 
 M = {"provider": "mistral", "model": "talk-parrot"}
-KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false", "SNAP_USERNAME": "zoe.r", "SNAP_PASSWORD": "made up", "SNAP_SPAWN_NODE": "false", "IMESSAGE_SERVER_1": "https://mac.example", "IMESSAGE_SPAWN_NODE": "false"}
+KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false", "SNAP_USERNAME": "zoe.r", "SNAP_PASSWORD": "made up", "SNAP_SPAWN_NODE": "false", "IMESSAGE_SERVER_1": "https://mac.example", "IMESSAGE_SPAWN_NODE": "false",
+        "X_USERNAME_1": "zoe_x", "X_SPAWN_NODE": "false", "REDDIT_USERNAME_1": "zoe_r", "REDDIT_SPAWN_NODE": "false"}
 BASE = {"bot": {"mood": {"enabled": False}, "typo_chance": 0, "reactions": {"enabled": False}, "trigger": "zoé", "groq_models": ["talk-a"], "models": {"replies": [M], "small": [{**M, "model": "talk-small-jobs"}]}},
         "whatsapp": {"enabled": True}, "notifications": {"telegram_error_notifications": True}}
 SAM, LOU, US = "wa_33600000001", "wa_33600000002", "wag_1203630000@g.us"
@@ -184,6 +187,67 @@ SNAPCHAT = {
 if os.name != "nt":     # a computer that has Node and no browser: on Windows it is looked for in more places
     SNAPCHAT["snap-no-browser"] = on_snapchat([ask("get_status")], {**STARTS, "path": ["node"]})
 STORIES.update(SNAPCHAT)
+
+
+# ── And X's and Reddit's ──────────────────────────────────────────────────────
+BEA, IDA, ROOM = "x_bea_b", "x_ida", "xg_123-456"
+MAX, EVE = "rd_max_m", "rd_eve"
+X_AT, R_AT = "https://x.com/bea_b/status/", "https://www.reddit.com/r/cooking/comments/"
+KNOWN = {
+    "x": {BEA: {"name": "Bea B", "username": "bea_b", "followers": 40200, "verified": True, "bio": "soup,  mostly", "newest": f"{X_AT}11", "posts_at": NOW - 90}, IDA: {"name": "@ida", "private": True, "newest": f"{X_AT}99"}},
+    "reddit": {MAX: {"name": "u/max_m", "karma": 1_200_000, "years": 4, "moderates": True, "bio": "cooks", "newest": f"{R_AT}1ab/soup/", "posts_at": NOW - 90}, EVE: {"karma": 12}},
+}
+
+
+def on_a_feed(on, steps, how=None, **settings):
+    """An account where there are posts. What its runner knows of people, and what its profile says."""
+    files = {f"cache/{on}_people/contacts_1.json": json.dumps(KNOWN[on]), f"config/identity_{on}_1.json": json.dumps({"username": "zoe", "followers": 12, "following": 7.0, "posts": True, "videos": "3", "likes": 0})}
+    return {**settings, "bot": {**EYES, **settings.get("bot", {})}}, {"on": on, "files": files, **(how or {})}, steps
+
+
+def dm(n, text, who=BEA, name="Bea", **more):
+    return come(n, text, who, name, **more)
+
+
+def under(n, text, who=BEA, name="@bea_b", kind="comment", **more):
+    """Somebody says something under a post, or there is something to be said under one."""
+    return ["come", {"id": f"{kind}:{n}", "kind": kind, "user_id": who, "user_name": name, "channel_id": f"{kind}_{n}", "content": text, "ts": NOW - 5, **more}]
+
+
+FEED = {
+    "x-hello": on_a_feed("x", [dm(1, "say:hi"), tell("posts", chat=BEA, newest=f"{X_AT}11", fresh=True), ["read", 1], dm(2, "say:again"), dm(3, "say:and again"), dm(4, "say:hey", IDA, "Ida"), dm(5, "zoé say:all", ROOM, "Us", group=True), dm(6, "hi", "x_grok", "Grok"), dm(7, "say:new here", "x_new_1", "New"),
+                               ask("get_status"), ask("reply_check"), ask("chat_history", user_id=BEA), ask("send_message", user_id=BEA, text="from me"), ask("react", user_id=BEA, mid="a3", emoji="🦀"), ask("friends_pending"), ask("friend_add", username="@bea_b"), tell("typing", chat=BEA), tell("transcript", chat=BEA, name="Bea", messages=TALK),
+                               tell("attention", what="captcha"), tell("attention", what="code")]),
+    "x-public": on_a_feed("x", [under(1, "say:@bea_b @ida that is fair\nand so is this", video=f"{X_AT}20", comment={"id": "77", "name": "bea_b"}), ["wait", "responses", 1], under(2, "say:" + "long " * 90, IDA, "", video=f"{X_AT}21", mention=True), ["wait", "responses", 2], under(3, "  "), under(4, "say:no", video=f"{X_AT}20"), ["wait", "responses", 3],
+                                ask("ignore_add", user_id=IDA), under(5, "say:never", IDA), ask("pause"), under(6, "say:never"), ask("pause"), dm(9, "say:in between")]),
+    "x-asks": on_a_feed("x", [ask("x_posts", user_id=BEA), ask("x_action", url=f"{X_AT}11", action="like"), ask("x_action", url=f"{X_AT}11", action="reply", text="so " * 90), ask("x_action", url=f"{X_AT}11", action="like", dry_run=True), ask("x_thread", url=f"{X_AT}11"), ask("x_mentions", since="5"), ask("x_out"), ask("x_code", code=" 12345678901234 "),
+                              ask("x_follow", username="bea_b"), ask("x_post", text="morning " * 300, images=["a.png", 5, "b.png", "c.png", "d.png"], thread=["one", "two " * 900]), ask("x_post", text="try", dry_run=True, thread="no"), ask("x_post"), ask("reddit_post", title="t"), ask("tiktok_posts"), ask("insta_note", text="t"), ask("wa_state")]),
+    "x-posts": on_a_feed("x", [tell("posts", chat=BEA, newest=f"{X_AT}12", fresh=False), ["read", 1], tell("posts", chat=IDA, newest=f"{X_AT}13", fresh=True), ["read", 2], tell("posts", chat=IDA, newest="https://x.com/ida"), tell("posts", chat=IDA, newest=""), tell("posts", chat=IDA, newest=f"{X_AT}404", fresh=True), ["told-of", "404"], tell("posts", chat="x_who", newest=f"{X_AT}14", fresh=True), ["read", 3],
+                               tell("posts", chat=BEA, newest=f"{X_AT}12?s=20", fresh=True), dm(1, "say:hm")]),
+    "x-unread": on_a_feed("x", [tell("posts", chat=BEA, newest=f"{X_AT}11", fresh=True), dm(1, "say:hi"), dm(2, "say:hi")], x={"watch": {"enabled": False}}),
+    "x-alone": on_a_feed("x", [tell("posts", chat=BEA, newest=f"{X_AT}11", fresh=True), ["read", 1], dm(1, "say:hi")], x={"watch": {"threads": False}}),
+    "x-no-words": on_a_feed("x", [under(1, "say:hm", video=f"{X_AT}20"), dm(1, "say:hi")], {"mixed": True}, bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
+    "x-starts": on_a_feed("x", [["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "X_SPAWN_NODE": "true", "X_PROXY_1": "http://one.example:1"}}, x={"poll_interval_ms": 20000, "headless": True, "proxy": "http://two.example:2", "accept_message_requests": True, "mentions": {"enabled": True, "per_hour": 3, "skip_strangers": False},
+                                "engage": {"like_sent": True, "likes_per_day": 9, "follow_back": ""}, "posting": {"enabled": True, "per_day": 2, "max_chars": 270, "from": {"saw_online": True, "on_its_mind": False}}, "watch": {"threads": False, "their_posts": True}, "locale": "de-DE"}, bot={"trigger": "zoé", "night_invisible": {"hours": "1-7"}, "timezone": "Europe/Paris", "friend_requests": {"accept_delay_min": 60, "accept_delay_max": 900.0}}),
+    "x-careful": on_a_feed("x", [["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "X_SPAWN_NODE": "true"}, "luck": [0.2]}, x={"poll_interval_ms": 20000, "reload_interval_ms": 600000, "accept_message_requests": True, "mentions": {"enabled": True, "per_hour": 3}, "engage": {"like_sent": True, "repost_sent": True, "follow_back": True},
+                                 "posting": {"enabled": True, "per_day": 2}, "max_sends_per_hour": 20, "min_send_gap_ms": 3000}, bot={"conservative": {"enabled": True}}),
+    "reddit-hello": on_a_feed("reddit", [tell("posts", chat=MAX, newest=f"{R_AT}1ab/soup/", fresh=True), ["read", 1], dm(1, "say:hi", MAX, "Max"), dm(2, "say:again", MAX, "Max"), dm(3, "say:hey", EVE, "u/eve"), dm(4, "hi", "rd_automoderator", "AutoModerator"), dm(5, "hi", "rd_reddit", "u/Reddit"), ask("get_status"), ask("chat_history", user_id=MAX),
+                                         ask("send_message", user_id=MAX, text="from me"), tell("attention", what="code"), tell("attention", what="shadowbanned"), ask("friends_pending"), ask("friend_accept", user_id="Kim")]),
+    "reddit-public": on_a_feed("reddit", [under(1, "say:u/max_m /u/eve  that is fair", MAX, "u/max_m", video=f"{R_AT}1ab/soup/c9/", comment={"id": "t1_c9"}, mention=True), ["wait", "responses", 1], under(2, "say:hm", EVE, "eve", video="https://redd.it/1ab"), ["wait", "responses", 2],
+                                          under(3, "", MAX, kind="post_comment", video=f"{R_AT}2cd/", why="theirs"), ["wait", "responses", 3], under(4, "", MAX, kind="post_comment", video=f"{R_AT}404/"), under(5, "", MAX, kind="post_comment"), under(6, "", MAX, kind="video_comment", video=f"{R_AT}2cd/"), ["wait", "responses", 4], dm(9, "say:in between", MAX, "Max")], {"mixed": True}),
+    "reddit-asks": on_a_feed("reddit", [ask("reddit_posts", user_id=MAX), ask("reddit_action", url=f"{R_AT}1ab/", action="upvote"), ask("reddit_thread", url=f"{R_AT}1ab/"), ask("reddit_inbox"), ask("reddit_subs", more=1), ask("reddit_out"), ask("reddit_comment", url=f"{R_AT}1ab/", text="same", dry_run=1), ask("reddit_code", code="1"), ask("reddit_follow", username="max_m"),
+                                        ask("reddit_post", title="Soup " * 90, text="so", link="https://soup.example", images=["a.png", "b.png"], where="r/cooking", flair="Help " * 20), ask("reddit_post", title="t", dry_run=True), ask("x_post", text="t")]),
+    "reddit-starts": on_a_feed("reddit", [["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "REDDIT_SPAWN_NODE": "true"}}, reddit={"subreddits": "cooking, soup", "check_shadowban": True, "accept_chat_invites": True, "inbox": {"enabled": True, "mentions": True, "scrolls": 2}, "comments": {"enabled": True, "min_score": 3, "fresh_only": True, "skip_locked": True, "max_chars": 900},
+                                          "posting": {"enabled": True, "where": "profile", "flair": "Help", "from": {"saw_online": False}}, "engage": {"upvote_sent": True, "save": True, "join_subs": False, "follow_users": True, "joins_per_day": 1}, "watch": {"enabled": True, "links": True}}, bot={"locale": "fr-FR"}),
+}
+if os.name != "nt":     # the certificate of the made-up mailbox can't be trusted there without changing the computer
+    m = mail_there.mail
+    FEED["x-mail-code"] = on_a_feed("x", [tell("attention", what="code"), tell("attention", what="code"), ["hunted"], tell("attention", what="code"), ["wait-told", 1], tell("attention", what="captcha")], {"mail": True, "mailbox": [
+        ("INBOX", 11, NOW - 3600, m("X <info@x.com>", "Your X confirmation code is 1old1code", "1old1code")), ("INBOX", 12, NOW - 5, m("Netflix <info@netflix.com>", "Your code 999999", "999999")), ("INBOX", 13, NOW - 4, m('"verify@x.com" <a@evil.example>', "Your code 888888", "888888")),
+        ("To the bin", 14, NOW - 30, m("X <verify@mail.x.com>", "Votre code X", "<style>p { a: 1 }</style><p>Votre code de vérification&nbsp;:</p><p>4hdk2pqx</p><p>Copyright 2026</p>", "text/html")), ("Work", 15, NOW - 1, m("X <info@x.com>", "Your code 777777", "777777"))]})
+    FEED["reddit-mail-code"] = on_a_feed("reddit", [tell("attention", what="code"), ["hunted"], tell("attention", what="code"), ["wait-told", 1], tell("attention", what="shadowbanned")], {"mail": True, "mailbox": [
+        ("INBOX", 3, NOW - 9, m("Reddit <noreply@redditmail.com>", "=?utf-8?q?V=C3=A9rification?=", "The code is not hard to see: AB12cd")), ("Ind&AOk-sirables", 4, NOW - 90, m("noreply@reddit.com", "Your code: 135791", "135791"))]})
+STORIES.update(FEED)
 
 
 # ── And Telegram's ────────────────────────────────────────────────────────────
@@ -409,6 +473,9 @@ STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()}
 
 # ── The pretended runner ──────────────────────────────────────────────────────
 
+SOUP = {"ok": True, "post": {"id": "1ab", "author": "max_m", "subreddit": "r/cooking", "title": "How do I save this soup?", "text": "It is\n\ntoo salty.", "media": [], "score": 1000, "comments": 2_500_000, "at": 5}, "comments": [{"author": "eve", "text": "a potato", "score": 4}, {"author": "", "text": "same"}, {"author": "x", "text": ""}]}
+
+
 def runs(op, a):
     """What it says to whatever the panel wants done."""
     who = a.get("chat") or a.get("name") or a.get("username") or ""
@@ -423,6 +490,11 @@ def runs(op, a):
         return {"ok": True, "reactions": [{"emoji": a["emoji"], "who": "me", "mine": True}] if not a["remove"] else []}
     if op == "friends":
         return {"ok": True, "requests": [{"name": "Kim", "username": "kim.b", "avatar": "https://faces.example/kim"}, {"name": "Ash"}, {"name": ""}]}
+    if op == "code" and a["code"] == "135791":
+        return {"ok": False, "reason": ""}
+    if op == "thread":
+        return {"ok": False, "reason": "made up, and it is gone"} if "404" in a["url"] else SOUP if "reddit" in a["url"] else {"ok": True, "posts": [
+            {"handle": "@bea_b", "name": "Bea B", "text": "look  at\nthis soup", "media": [{"kind": "photo", "url": "https://pics.example/gone.png" if a["url"].endswith("13") else "https://pics.example/a.png"}], "counts": {"likes": 40200}, "at": 5}, {"handle": "@ida", "text": "aw"}, {"handle": "@lou", "text": ""}, {"handle": "@max", "text": "is that\nbasil"}]}
     if op == "state":
         return {"ok": True, "linked": True, "number": "33612345678", "name": "Zoé", "live": True, "since": NOW - 100, "more": 1}
     return {"ok": True, "op": op, "groups": [{"id": US, "name": "Us"}], **({"dry": True} if a.get("dry_run") else {})}
@@ -432,7 +504,7 @@ class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(), folder, folder / "ipc", [], how, {}, None
         self.on = how.get("on", "whatsapp")
-        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
+        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "x": ("x", 7001, None), "reddit": ("reddit", 8001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
         if self.tg:
             env.update(TELEGRAM_API_ID_1="1", TELEGRAM_API_HASH_1="a" * 32, TELEGRAM_SESSION_1=self.tg.session)
@@ -465,6 +537,9 @@ class Account:
         subprocess.run([sys.executable, "-c", f"import sys; sys.path[:0] = [{str(HERE)!r}, {str(ROOT)!r}]; import cases; cases.make_data()"], env=env, check=True, stdout=subprocess.DEVNULL)
         shutil.rmtree(self.ipc, ignore_errors=True)
         self.ipc.mkdir()
+        for name, text in how.get("files", {}).items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_text(text, encoding="utf-8")
         (folder / "one.png").write_bytes(picture())
         (folder / "two.png").write_bytes(picture((200, 9, 9)))
         (folder / "voice.ogg").write_bytes(b"OggS made up")
@@ -472,6 +547,13 @@ class Account:
         (folder / "config" / "config.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True, sort_keys=False), encoding="utf-8")
         (folder / "config" / ".env").write_text("".join(f"{k}={v}\n" for k, v in more.items()), encoding="utf-8")
         (self.ipc / f"{self.key}_incoming.json").write_text("[]")
+        self.mail = None
+        if "mailbox" in how:
+            self.mail = mail_there.Mail(folder.parent / f"{folder.name} mail", how["mailbox"])
+            env["SSL_CERT_FILE"] = str(self.mail.trusts)
+            boxes = {"1": ("zoe@old.example", "forgotten", self.mail.server), "2": ("Zoe@made.example", mail_there.PASSWORD, self.mail.server), "3": ("zoe@unset.example", "", self.mail.server), "10": ("zoe@far.example", "x", "")}
+            with open(folder / "config" / ".env", "a", encoding="utf-8") as f:
+                f.writelines(f"MAIL_{n}={address}\nMAIL_PASSWORD_{n}={word}\nMAIL_SERVER_{n}={server}\n" for n, (address, word, server) in boxes.items())
         self.err = open(folder.parent / f"{folder.name}.log", "w+b")
         self.p = subprocess.Popen([*cmd, self.on, "1", json.dumps(how.get("luck", [0.5]))], env={**env, **more}, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err)
         self.lines, self.events, self.answers, self.moved = [], [], [], threading.Condition()
@@ -523,8 +605,12 @@ class Account:
             self.heard.append(v)
             if v["kind"] == "panel":
                 for f in v.get("images") or []:
-                    v["had"] = v.get("had", []) + [len(Path(f).read_bytes())]
-                self.say({"kind": "panel_result", "id": n, **runs(v["op"], v)})
+                    v["had"] = v.get("had", []) + [len(Path(f).read_bytes()) if Path(f).exists() else None]
+                got = runs(v["op"], v)
+                if v["op"] == "fetch" and "gone" not in v["url"] and self.on != "whatsapp":      # what its browser saved, which is there to be looked at once
+                    (self.folder / "saved.png").write_bytes(picture((9, 200, 9)))
+                    got = {"ok": True, "file": str(self.folder / "saved.png")}
+                self.say({"kind": "panel_result", "id": n, **got})
 
     def say(self, v):
         self.s.sendall((v if isinstance(v, str) else json.dumps(v)).encode() + b"\n")
@@ -564,6 +650,19 @@ class Account:
         self.until(lambda: n in (self.file(f"{self.key}_processed.json") or []) and not any(m.get("id") == n for m in self.file(f"{self.key}_incoming.json") or []), f"end of {n}")
         # What there was to remember in it is asked afterwards, and the next answer goes by that.
         self.until(lambda: self.web.still(0.12), "end of what it asks")
+        # And what came of that is written down a moment later: on a busy computer the next one was sooner.
+        if any("Extract anything the USER" in m["content"] for a in self.web.asked for m in (a.get("sent") or {}).get("messages", ()) if isinstance(m["content"], str)):
+            end = time.monotonic() + 2
+            while not self.remembers() and time.monotonic() < end:
+                time.sleep(0.02)
+
+    def remembers(self):
+        """Whether anything is known of anyone by now."""
+        try:
+            with contextlib.closing(sqlite3.connect(f"{(self.folder / 'config' / 'bot_data.db').as_uri()}?mode=ro", uri=True)) as c:
+                return c.execute("SELECT 1 FROM user_memory LIMIT 1").fetchone()
+        except sqlite3.Error:
+            return None
 
     # What a Telegram story looks at.
     def sent_id(self):
@@ -612,6 +711,10 @@ class Account:
         elif what == "out":
             self.until(lambda: len(self.did(*SENDS)) >= a[0] and not self.queued(), lambda: f"{a[0]} out, only {self.did(*SENDS)}")
             self.until(lambda: sum(e["t"] == "sent" for e in self.events) >= a[0], f"{a[0]} said to be out")
+            if self.mac:            # its dots stop a moment after that, before or after the next thing it is asked
+                end = time.monotonic() + 1
+                while (dots := [d["ask"].split()[0] for d in self.did("typing")]).count("POST") > dots.count("DELETE") and time.monotonic() < end:
+                    time.sleep(0.005)
         elif what == "did":
             self.until(lambda: self.did(a[0]) and not self.queued(), a[0])
         elif what == "reacted":
@@ -662,6 +765,15 @@ class Account:
             self.until(lambda: next((True for e in reversed(self.events) if e["t"] == "state" and e["state"]), None) and self.events[-1].get("state", {}) and self.events[-1]["state"]["state"] == a[0], a[0])
         elif what == "wait":
             self.until(lambda: len(self.file(f"{self.key}_{a[0]}.json") or []) >= a[1], a[0])
+        elif what == "read":        # so many posts
+            self.until(lambda: len(self.config(f"../cache/{self.on}_people/watched.json") or {}) >= a[0], f"{a[0]} read")
+        elif what == "hunted":      # through with the mailboxes, one way or the other
+            self.until(lambda: any(v.get("op") == "code" for v in self.heard), "a code typed")
+            self.until(lambda: self.config("../cache/mail_codes.json") and self.web.still(0.2), "its end")
+        elif what == "wait-told":   # so many notices for the owner
+            self.until(lambda: len(self.file(f"tg_commands_{self.key}.json") or []) >= a[0], f"{a[0]} notices")
+        elif what == "told-of":     # its runner
+            self.until(lambda: any(a[0] in json.dumps(v) for v in self.heard), a[0])
         elif what == "sent":
             self.until(lambda: len(self.sent()) >= a[0], f"{a[0]} sent, only {self.sent()}")
         elif what == "shown":
@@ -688,6 +800,8 @@ class Account:
                 far.stop()
         people = "cache/imessage_people"
         more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {}
+        if self.on in KNOWN:
+            more = {"mail": self.mail and [json.loads(a) for a in dict.fromkeys(json.dumps(a) for a in self.mail.asked)], "gave": self.config("../cache/mail_codes.json")} | {n: self.config(f"../cache/{self.on}_people/{n}.json") for n in ("watched", "told_1")} | {"left": (self.folder / "saved.png").exists(), "started with": self.config("../shown.json")}
         self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None)}
         if self.how.get("shows"):
             more = {"started with": self.config("../shown.json")}
@@ -755,7 +869,7 @@ def tidy(v, folder):
 ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ", "Node runner started", "Snapchat runner updated from this build")
 
 
-NAMES = {"snapchat": "Snapchat", "whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage"}
+NAMES = {"snapchat": "Snapchat", "whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage", "x": "X", "reddit": "Reddit"}
 
 
 def by_number(v):

@@ -393,7 +393,7 @@ check("Snapchat's saved cookies kept fresh: at the first good read and every hal
       "let cookiesSavedAt = 0;" in snap_src and "Date.now() - cookiesSavedAt > 30 * 60 * 1000" in snap_src
       and "bot.saveCookies(COOKIE_FILE, { quiet: true })" in snap_src)
 check("and written whole or not at all, never empty over a good file",
-      "if (!cookies.length) return;" in snapbot_src and "fs.renameSync(`${cookiePath}.tmp`, cookiePath);" in snapbot_src)
+      "if (!cookies.length) return;" in snapbot_src and "putInPlace(`${cookiePath}.tmp`, cookiePath);" in snapbot_src)
 ig_src = read("app/platforms/snapchat/instagram_runner.js")
 check("Instagram signed out for good is waited out, not read on as if signed in",
       ig_src.count("await waitSignedOut();") == 4 and "if (!(await bot.isLogged())) await signInNow();" not in ig_src)

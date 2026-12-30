@@ -2931,18 +2931,19 @@ async def _error_notification_loop(app):
                     logger.error(f"[TG Error Loop] Failed to send error notification: {e}")
             if sent_ids:
                 # re-read before writing: the bot drains this same file, and our stale copy would resurrect commands it already ran
-                try:
-                    current = json.loads(cmd_file.read_text(encoding="utf-8"))
-                except Exception:
-                    current = []
-                if not isinstance(current, list):
-                    current = []
-                keep = [e for e in current if e.get("id") not in sent_ids]
-                from app.utils.atomic import write_json_atomic
-                try:
-                    write_json_atomic(cmd_file, keep)
-                except Exception as e:
-                    logger.error(f"[TG Error Loop] Could not rewrite {cmd_file.name}: {e}")
+                from app.utils.atomic import held, write_json_atomic
+                with held(cmd_file):
+                    try:
+                        current = json.loads(cmd_file.read_text(encoding="utf-8"))
+                    except Exception:
+                        current = []
+                    if not isinstance(current, list):
+                        current = []
+                    keep = [e for e in current if e.get("id") not in sent_ids]
+                    try:
+                        write_json_atomic(cmd_file, keep)
+                    except Exception as e:
+                        logger.error(f"[TG Error Loop] Could not rewrite {cmd_file.name}: {e}")
 
 
 

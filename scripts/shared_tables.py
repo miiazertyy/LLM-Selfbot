@@ -1,6 +1,6 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/devices.json, families.json, local.json, manner.json, programs.json, providers.json,
+    python scripts/shared_tables.py          write rust/src/devices.json, families.json, local.json, mail.json, manner.json, programs.json, providers.json,
                                              settings.json, speech.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
@@ -34,7 +34,7 @@ def one_a_line(value) -> str:
 def tables() -> dict:
     from app.core import engine
     from app.core import update
-    from app.utils import appchat, apptools, behavior, binaries, compat, credentials, device, groqmodels, languages, localai, localfix, personas, pictures, providers, socials, stealth, whatsleft
+    from app.utils import appchat, apptools, behavior, binaries, compat, credentials, device, groqmodels, languages, localai, localfix, mailcodes, personas, pictures, providers, socials, stealth, whatsleft
     from app.voice import onboard, speech, voices
     from app.web import descriptions as d, settings_io
     from app.web.routes.account_routes import PLATFORMS
@@ -61,6 +61,8 @@ def tables() -> dict:
         "local.json": one_a_line({"servers": localai.KNOWN_SERVERS, "sizes": list(localfix.QUANTS),
                                   "on_board": [{"id": onboard.PREFIX + k, "job": m["job"], "name": m["name"], "folder": m["folder"]}
                                                for k, m in onboard.MODELS.items()]}),
+        "mail.json": one_a_line({"services": [{"domains": domains, "server": server, "note": note} for domains, server, note in mailcodes._KNOWN],
+                                 "goes_to": [list(p) for p in mailcodes._BY_MX]}),
         "manner.json": one_a_line({
             "languages": languages.LANGUAGE_NAMES, "emoji": behavior.DEFAULT_REACTION_EMOJI, "effects": engine.IMESSAGE_EFFECTS,
             # The Rust app never swaps a reply that says what it is for another one: those are a list of their own.

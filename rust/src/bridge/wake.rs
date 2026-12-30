@@ -78,9 +78,9 @@ impl Bridge {
             "unsent" if !text("key").is_empty() => self.aside(move |b| b.deleted(&py::text(&v["key"]))).await,
             "edited" if !text("key").is_empty() => self.aside(move |b| b.edited(&py::text(&v["key"]), &py::text_or_empty(&v["text"]))).await,
             "call" if !chat.is_empty() => { let state = text("state"); self.aside(move |b| b.call(&chat, &state)).await }
-            // A status they put up: the page shows that there is one.
-            "posts" if py::truthy(&v["fresh"]) && !text("newest").is_empty() => self.tell(json!({ "t": "posts", "uid": chat })),
-            "attention" => self.attention(&text("what")).await,
+            // Or a status: the page shows that there is one.
+            "posts" => self.has_posted(&v),
+            "attention" => self.wants_a_person(&text("what")).await,
             _ => {}
         }
     }

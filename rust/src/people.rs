@@ -21,7 +21,7 @@ pub fn written(path: &Path) -> Arc<Value> {
 }
 
 /// Everyone on an account's chat list, by their id.
-fn contacts(p: &Paths, on: &Platform, account: u32) -> Arc<Value> { written(&p.data.join("cache").join(on.people).join(format!("contacts_{account}.json"))) }
+pub fn contacts(p: &Paths, on: &Platform, account: u32) -> Arc<Value> { written(&p.data.join("cache").join(on.people).join(format!("contacts_{account}.json"))) }
 
 /// What a chat is called on its platform.
 pub fn name(p: &Paths, on: &Platform, account: u32, id: &str) -> String { py::text_or_empty(&contacts(p, on, account)[id]["name"]) }
@@ -49,7 +49,7 @@ fn accounts(p: &Paths, on: &Platform) -> Vec<u32> {
 }
 
 /// The username in someone's id, on the platforms that have them. A group's has none.
-fn handle(on: &Platform, id: &str) -> Option<String> {
+pub fn handle(on: &Platform, id: &str) -> Option<String> {
     let after = |start: &str| id.strip_prefix(start).unwrap_or("").to_string();
     // A name with dots keeps them as dashes, where a dash can't be in one.
     Some(match on.id { "tiktok" => after("tt_").replace('-', "."), "instagram" => after("ig_").replace('-', "."), "minecraft" => after("mc_").replace('-', "."), "x" => after("x_"), "reddit" => after("rd_"), "whatsapp" => after("wa_"), _ => return None })

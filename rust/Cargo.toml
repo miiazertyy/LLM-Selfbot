@@ -43,6 +43,7 @@ hyper-util = { version = "0.1", features = ["tokio"] }
 jpeg-decoder = { version = "0.3", default-features = false } # the one that can read a photo small
 jpeg-encoder = { version = "0.6", features = ["simd"] }
 libwebp-sys = { version = "0.14", default-features = false, features = ["std"], optional = true } # to write one: image only writes them whole, five times as big
+mailparse = "0.19"
 memchr = "2.8"
 multer = "3.1"
 regex-lite = "0.1"
@@ -50,6 +51,7 @@ reqwest = { version = "0.13.5", default-features = false, features = ["gzip", "r
 qrcodegen = "1.8"
 rusqlite = { version = "0.44", features = ["backup"] }
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
+rustls-platform-verifier = "0.7" # what reqwest checks certificates with
 saphyr-parser = "0.5"
 sha1 = "0.10"
 serde = { version = "1", default-features = false, features = ["std"] }

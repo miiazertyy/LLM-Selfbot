@@ -43,11 +43,30 @@ export function readJson(filePath, defaultValue) {
   }
 }
 
+const PAUSE = new Int32Array(new SharedArrayBuffer(4));
+
+/** Puts a file that was just written in the place of the old one. Windows says no while something is reading the old
+ *  one, which is over in a moment: without another try the change was lost, and an account that had signed in was
+ *  still "starting" on the page. */
+export function putInPlace(written, filePath) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return fs.renameSync(written, filePath);
+    } catch (e) {
+      if (tries === 20 || !["EPERM", "EACCES", "EBUSY"].includes(e.code)) {
+        fs.rmSync(written, { force: true });
+        throw e;
+      }
+      Atomics.wait(PAUSE, 0, 0, 15);
+    }
+  }
+}
+
 export function writeJson(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const tmp = `${filePath}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2), "utf-8");
-  fs.renameSync(tmp, filePath);
+  putInPlace(tmp, filePath);
 }
 
 export function isoDay(d) {

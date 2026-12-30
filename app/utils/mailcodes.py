@@ -88,7 +88,11 @@ def _ipv4_http(url: str, timeout: float = 8.0, headers: dict | None = None):
     import httpx
     transport = httpx.HTTPTransport(local_address="0.0.0.0", retries=1)
     with httpx.Client(transport=transport, timeout=timeout, follow_redirects=True, headers=headers or {}) as client:
-        return client.get(url)
+        r = client.get(url)
+    # What it says decides who is given the mailbox's password: anybody on the way could change it without HTTPS.
+    if any(a.url.scheme != "https" for a in (*r.history, r)):
+        raise ValueError("it is sent on to an address without HTTPS")
+    return r
 
 
 def _autoconfig(url: str, address: str) -> str:
@@ -199,7 +203,14 @@ def connect(server: str, address: str, password: str):
     except (OSError, imaplib.IMAP4.error):
         raise MailError(f"Could not reach {host}.") from None
     try:
-        box.login(address, password)
+        if password.isascii():
+            box.login(address, password)
+        else:                 # imaplib writes nothing but ASCII: this one is sent whole, after its length
+            box.literal = password.encode("utf-8")
+            typ, said = box._simple_command("LOGIN", box._quote(address))
+            if typ != "OK":
+                raise imaplib.IMAP4.error(said[-1])
+            box.state = "AUTH"
     except imaplib.IMAP4.error as e:
         try:
             box.logout()
@@ -228,7 +239,7 @@ def _folders(box) -> list:
             continue
         name = m.group("name").strip()
         bare = name.strip('"')
-        if "\\Junk" in m.group("flags") or re.search(r"spam|junk|bulk|ind.sirable|no deseado|indesiderat", bare, re.I):
+        if "\\Junk" in m.group("flags") or re.search(r"spam|junk|bulk|ind(?:.|&AOk-)sirable|no deseado|indesiderat", bare, re.I):
             out.append(name if name.startswith('"') else f'"{bare}"')
     return out
 
@@ -259,6 +270,14 @@ def _text_of(msg) -> str:
     words = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", words)
     words = re.sub(r"(?i)<br\s*/?>|</(p|div|tr|td|h\d|li)>", "\n", words)
     return html.unescape(re.sub(r"<[^>]+>", " ", words))
+
+
+def _from_them(platform: str, sender: str) -> bool:
+    """Is that the social itself? The end of the address says it: netflix.com has an x.com in it too, and a name can be
+    anything."""
+    address = sender.rsplit("<", 1)[-1]
+    site = address.rsplit("@", 1)[-1].strip("> \t\r\n\"").lower()
+    return "@" in address and any(site == s or site.endswith("." + s) for s in SENDERS.get(platform, ()))
 
 
 def messages(box, platform: str, since: float, limit: int = 6) -> list:
@@ -293,8 +312,7 @@ def messages(box, platform: str, since: float, limit: int = 6) -> list:
             if at and at < since - SKEW_S:
                 continue
             msg = email.message_from_bytes(raw[:2_000_000])
-            sender = _decoded(msg.get("From", "")).lower()
-            if not any(s in sender for s in SENDERS.get(platform, ())):
+            if not _from_them(platform, _decoded(msg.get("From", ""))):
                 continue
             out.append({"subject": _decoded(msg.get("Subject", "")), "text": _text_of(msg)[:20000], "at": at})
     out.sort(key=lambda m: -m["at"])
@@ -344,12 +362,16 @@ def extract(subject: str, text: str) -> str:
     return found[0][0]
 
 
+#: The messages a model was shown: the mailboxes are looked in every few seconds, and it is asked once about each.
+_shown: set = set()
+
+
 def ask_model(platform: str, subject: str, text: str, run=None) -> str:
     """When the words alone don't say which it is: the model is shown this one message and asked. Whatever it answers
     has to be in the message, or it is not taken. `run` runs the question where the model's clients live (the
     account's own event loop); left out, it gets a loop of its own."""
-    if not _CODE_WORD.search(f"{subject}\n{text}"):
-        return ""             # no code spoken of at all: not worth a question
+    if (subject, text) in _shown or not _CODE_WORD.search(f"{subject}\n{text}"):
+        return ""             # asked already, or no code spoken of at all: not worth a question
     try:
         import asyncio
         from app.utils import ai
@@ -358,6 +380,8 @@ def ask_model(platform: str, subject: str, text: str, run=None) -> str:
             f"This is an email from {_name(platform)}. Reply with only the sign-in or verification code "
             "it gives, exactly as written, or NONE if there is none.", max_tokens=60)
         answer = (run or asyncio.run)(question)
+        if answer:
+            _shown.add((subject, text))
     except Exception:
         return ""
     code = answer.strip().strip(".").split()[0] if answer.strip() else ""

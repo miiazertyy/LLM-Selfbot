@@ -29,6 +29,30 @@ fn settings(id: &str) -> &'static [(&'static str, &'static str)] {
             ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"),
             ("auto_add_friends", "AUTO_ADD_FRIENDS"), ("verify_wait_ms", "VERIFY_WAIT_MS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"), ("pictures.as_chat_picture", "AS_CHAT_PICTURE"),
         ],
+        "x" => &[
+            ("headless", "HEADLESS"), ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("max_recipients", "MAX_RECIPIENTS"),
+            ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"),
+            ("accept_message_requests", "ACCEPT_MESSAGE_REQUESTS"), ("dry_run", "DRY_RUN"), ("proxy", "PROXY"),
+            ("mentions.enabled", "MENTIONS"), ("mentions.replies", "MENTION_REPLIES"), ("mentions.own_posts", "OWN_REPLIES"), ("mentions.own_posts_watched", "OWN_POSTS_WATCHED"),
+            ("mentions.per_hour", "MENTIONS_PER_HOUR"), ("mentions.per_pass", "MENTIONS_PER_PASS"), ("mentions.scrolls", "MENTION_SCROLLS"), ("mentions.skip_strangers", "SKIP_STRANGERS"),
+            ("engage.like_sent", "LIKE_SENT"), ("engage.repost_sent", "REPOST_SENT"), ("engage.like_theirs", "LIKE_THEIRS"), ("engage.repost_theirs", "REPOST_THEIRS"), ("engage.follow_back", "FOLLOW_BACK"),
+            ("engage.likes_per_day", "LIKES_PER_DAY"), ("engage.reposts_per_day", "REPOSTS_PER_DAY"), ("engage.follows_per_day", "FOLLOWS_PER_DAY"), ("engage.replies_per_day", "REPLIES_PER_DAY"),
+            ("posting.enabled", "POSTING"), ("posting.per_day", "POSTS_PER_DAY"), ("posting.min_gap_minutes", "POST_MIN_GAP_MIN"), ("posting.max_chars", "POST_MAX_CHARS"), ("posting.thread_max", "THREAD_MAX"), ("posting.with_image", "POST_WITH_IMAGE"),
+            ("watch.enabled", "WATCH"), ("watch.their_posts", "THEIR_POSTS"), ("watch.threads", "THREADS"),
+            ("posting.from.saw_online", "POST_FROM_WEB"), ("posting.from.on_its_mind", "POST_FROM_MIND"),
+        ],
+        "reddit" => &[
+            ("headless", "HEADLESS"), ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("max_recipients", "MAX_RECIPIENTS"),
+            ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"),
+            ("accept_chat_invites", "ACCEPT_CHAT_INVITES"), ("subreddits", "SUBREDDITS"), ("check_shadowban", "CHECK_SHADOWBAN"), ("dry_run", "DRY_RUN"), ("proxy", "PROXY"),
+            ("inbox.enabled", "INBOX"), ("inbox.replies", "INBOX_REPLIES"), ("inbox.mentions", "INBOX_MENTIONS"), ("inbox.per_hour", "INBOX_PER_HOUR"), ("inbox.per_pass", "INBOX_PER_PASS"), ("inbox.scrolls", "INBOX_SCROLLS"), ("inbox.skip_strangers", "SKIP_STRANGERS"),
+            ("comments.enabled", "COMMENTS"), ("comments.per_day", "COMMENTS_PER_DAY"), ("comments.max_chars", "COMMENT_MAX_CHARS"), ("comments.fresh_only", "COMMENT_FRESH_ONLY"), ("comments.min_score", "COMMENT_MIN_SCORE"), ("comments.skip_locked", "SKIP_LOCKED"),
+            ("posting.enabled", "POSTING"), ("posting.where", "POST_WHERE"), ("posting.per_day", "POSTS_PER_DAY"), ("posting.min_gap_minutes", "POST_MIN_GAP_MIN"), ("posting.max_chars", "POST_MAX_CHARS"), ("posting.with_image", "POST_WITH_IMAGE"), ("posting.flair", "POST_FLAIR"),
+            ("engage.upvote_sent", "UPVOTE_SENT"), ("engage.upvote_theirs", "UPVOTE_THEIRS"), ("engage.save", "SAVE"), ("engage.join_subs", "JOIN_SUBS"), ("engage.follow_users", "FOLLOW_USERS"),
+            ("engage.upvotes_per_day", "UPVOTES_PER_DAY"), ("engage.joins_per_day", "JOINS_PER_DAY"), ("engage.follows_per_day", "FOLLOWS_PER_DAY"), ("engage.replies_per_day", "REPLIES_PER_DAY"),
+            ("watch.enabled", "WATCH"), ("watch.their_posts", "THEIR_POSTS"), ("watch.threads", "THREADS"), ("watch.links", "LINKS"),
+            ("posting.from.saw_online", "POST_FROM_WEB"), ("posting.from.on_its_mind", "POST_FROM_MIND"),
+        ],
         "whatsapp" => &[
             ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("burst_ms", "BURST_MS"), ("accept_unknown", "ACCEPT_UNKNOWN"),
             ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("dry_run", "DRY_RUN"),
@@ -53,12 +77,10 @@ fn from_settings(kind: &Kind, cfg: &Value, set: impl Fn(&str) -> bool) -> IndexM
     let own = |key: &str| get(cfg, &format!("{}.{key}", kind.id)).filter(|v| py::truthy(v));
     let bot = |key: &str| get(cfg, &format!("bot.{key}")).filter(|v| py::truthy(v));
     let written = settings(kind.id).iter().filter_map(|(key, name)| Some((*name, get(cfg, &format!("{}.{key}", kind.id)).filter(|v| !v.is_null() && *v != "")?)));
-    let more = match kind.id {
-        // It accepts a friend request after a while, as Discord does.
-        "snapchat" => [("ACCEPT_DELAY_MIN", "min"), ("ACCEPT_DELAY_MAX", "max")].map(|(name, end)| (name, get(cfg, &format!("bot.friend_requests.accept_delay_{end}")).filter(|v| !v.is_null()))),
-        _ => [("TRIGGER", bot("trigger")), ("NIGHT_HOURS", bot("night_invisible.hours"))],
-    };
-    let besides = [("LOCALE", own("locale").or(bot("locale"))), ("TIMEZONE", own("timezone").or(bot("timezone")))].into_iter().chain(more);
+    // It accepts a request after a while, as Discord does.
+    let accepts = [("ACCEPT_DELAY_MIN", "min"), ("ACCEPT_DELAY_MAX", "max")].into_iter().filter(|_| kind.browser).map(|(name, end)| (name, get(cfg, &format!("bot.friend_requests.accept_delay_{end}")).filter(|v| !v.is_null())));
+    let named = [("TRIGGER", bot("trigger")), ("NIGHT_HOURS", bot("night_invisible.hours"))].into_iter().filter(|_| kind.id != "snapchat");
+    let besides = [("LOCALE", own("locale").or(bot("locale"))), ("TIMEZONE", own("timezone").or(bot("timezone")))].into_iter().chain(accepts).chain(named);
     written.chain(besides.filter_map(|(name, v)| Some((name, v?)))).map(|(name, v)| (format!("{}_{name}", kind.env), v))
         .filter(|(name, _)| !set(name)).map(|(name, v)| {
             let v = match v { Value::Bool(b) => b.to_string(), v if name.contains("_ACCEPT_DELAY_") => py::int(v).map(|n| n.to_string()).unwrap_or_default(), v => py::text(v) };
@@ -144,6 +166,7 @@ impl Bridge {
         if careful.on { self.say("[Stealth] Careful mode is on: this account runs slower, quieter, and does nothing public.") }
         if let Some(proxy) = all.get(&key(&format!("PROXY_{}", self.n))).map(|p| p.trim().to_string()).filter(|p| !p.is_empty()) { all.insert(key("PROXY"), proxy); }
         let data = self.paths.data.to_string_lossy().to_string();
+        if self.feed().is_some() { all.insert(key("DOTENV_PATH"), self.paths.config(".env").to_string_lossy().into()); }
         all.extend([(key("ACCOUNT_INDEX"), self.n.to_string()), (key("DATA_DIR"), data.clone()), ("SNAP_DATA_DIR".into(), data), ("SNAP_DOTENV_PATH".into(), self.paths.config(".env").to_string_lossy().into()), ("LLMSELFBOT_HELD".into(), "1".into())]);
         match self.spawn(&node, &program, &folder, &all) {
             Ok(r) => { self.say(&format!("Node runner started (PID {}, account #{})", r.node.id().unwrap_or_default(), self.n)); Some(r) }

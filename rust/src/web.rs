@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -60,6 +60,8 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
     // Writes that Python has to hear about are its own as long as it can't be told.
     let told = app.backend.can_tell();
     let (get, post) = (m == Method::GET, m == Method::POST);
+    // Another website's page can make a browser ask, and not with this on it.
+    let panel = r.headers().get("x-llmselfbot").is_some_and(|v| v == "1");
     // Packing is for the way to a phone: on this computer it only costs time.
     let ask = Ask { app: app.clone(), small: !from.ip().to_canonical().is_loopback() && takes(r.headers(), "gzip")};
     match parts[..] {
@@ -118,6 +120,14 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
             Ok(n) => { let (base, port) = (asked(&r, "base"), port(&r)); ask.run(move |a| apple::given(&a.paths, n, &base, port)).await }
             Err(_) => reply::answer(Err(not_a_number("path", "index", n)), false),
         },
+        ["mail"] if !panel && (get || post) => reply::answer(no(403, "Only the panel itself can do that."), false),
+        ["mail"] if get => ask.run(|a| mailboxes::list(&a.paths)).await,
+        ["mail"] if post && told => match sent(r).await { Ok(b) => ask.finish(Ok(mailboxes::add(&app.paths, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["mail", n] | ["mail", n, "test"] if told && if parts.len() == 3 { post } else { m == Method::DELETE } => {
+            let Ok(n) = n.parse::<i64>() else { return reply::answer(Err(not_a_number("path", "index", n)), false) };
+            if !panel { return reply::answer(no(403, "Only the panel itself can do that."), false) }
+            if post { ask.finish(Ok(mailboxes::test(&app.paths, n).await)).await } else { ask.run(move |a| mailboxes::remove(&a.paths, n)).await }
+        }
         ["accounts", "imessage", "connection", "test"] if post => match sent(r).await { Ok(b) => ask.done(apple::connection(&app.paths, &b).await), Err(e) => reply::answer(Err(e), false) },
         ["stats", "overview"] if get => ask.run(|a| stats::overview(&a.paths)).await,
         ["stats", "leaderboard"] if get => {

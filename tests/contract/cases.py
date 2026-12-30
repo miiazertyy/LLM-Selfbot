@@ -239,6 +239,37 @@ def asked(text, **more):
 
 PANEL = {"X-LLMSelfbot": "1"}
 
+# As in mail_there.py.
+OPENS = 'made "up" é\\1'
+
+
+def mailbox(address, password="", server=""):
+    return post("/api/mail", {"address": address, "password": password, "server": server}, headers=PANEL)
+
+
+def says(*servers):
+    """A page of settings, as mail apps read them: (kind, name, port, how it is protected) of each server in it."""
+    return "<clientConfig>" + "".join(f'<incomingServer type="{kind}">\n<hostname> {name} </hostname><port>{port}</port><socketType>{how}</socketType></incomingServer>' for kind, name, port, how in servers) + "</clientConfig>"
+
+
+HERE = ("imap", "127.0.0.1", "{MAILPORT}", "SSL")
+AUTO = "mail/config-v1.1.xml?emailaddress="
+#: Where a domain says how its mail is read, or who has it.
+SETTINGS = {
+    "autoconfig.thunderbird.net/v1.1/listed.example": [200, says(("pop3", "pop.example", 995, "SSL"), ("imap", "127.0.0.1", 9, "STARTTLS"), HERE)],
+    f"autoconfig.itself.example/{AUTO}one%2Btwo%40itself.example": [200, says(HERE)],
+    f"wellknown.example/.well-known/autoconfig/{AUTO}me%40wellknown.example": [200, says(HERE)],
+    f"autoconfig.moved.example/{AUTO}me%40moved.example": [302, "", {"location": "https://settings.example/mail.xml"}],
+    "settings.example/mail.xml": [200, says(HERE)],
+    "cloudflare-dns.com/dns-query?name=behind.example&type=MX": [200, {"Status": 0, "Answer": [{"type": 16, "data": "text"}, {"type": 15, "data": "20 mx2.other.example."}, {"type": 15, "data": "10 MX1.eu.Host.example."}]}],
+    "autoconfig.thunderbird.net/v1.1/host.example": [200, says(HERE)],
+    # Asked of the second one when the first can't say. Nobody has its settings, so it is guessed.
+    "cloudflare-dns.com/dns-query?name=googles.example&type=MX": [503, "busy"],
+    "dns.google/resolve?name=googles.example&type=MX": [200, {"Answer": [{"data": "5 mail.protonmail.example."}]}],
+    # Its settings are only to be had without HTTPS: they could be anybody's.
+    f"autoconfig.open.example/{AUTO}me%40open.example": [302, "", {"location": "http://settings.example/mail.xml"}],
+}
+
 
 def dropped(what, name="", **k):
     """An export of someone's own chats."""
@@ -364,6 +395,17 @@ GROUPS = {
         post("/api/env", {"updates": {"SNAP_PASSWORD": "made…word", "MY_OWN": " changed ", "NEW_ONE": 12, "NOPE": None}, "deletes": ["EMPTY", "NOT_THERE"]}),
         post("/api/env", {"updates": {"bad key": "x"}}), post("/api/env", {"updates": [], "deletes": []}), post("/api/env", {}),
         get("/api/env"),
+    ]},
+    # The mailboxes codes are read from. The mail server is a made-up one over TLS (mail_there.py).
+    "mail": {"mail": True, "web": True, "only": "linux", "files": ["config/.env"], "sites": SETTINGS, "cases": [
+        get("/api/mail"), get("/api/mail", headers=PANEL), post("/api/mail", {"address": "a@b.example"}),
+        *(mailbox(*a) for a in (("",), ("not one", "x"), ("a@b", "x"), ("a b@c.example", "x"), ("a@b.example", ""), ("a@b.example", "x", "no server"), ("a@b.example", "x", "b:1"), ("me@proton.me", "x"),
+                                ("Me@Own.example", "wrong", "{MAIL}"), (" Me@Own.example ", OPENS, " {MAIL} "), ("me@own.example", OPENS, "{MAIL}"), ("me@own.example", OPENS, "localhost:{MAILPORT}"),
+                                ("one@listed.example", OPENS), ("one+two@itself.example", OPENS), ("me@wellknown.example", OPENS), ("me@moved.example", OPENS), ("me@behind.example", OPENS),
+                                ("me@googles.example", OPENS), ("me@open.example", OPENS), ("me@guessed.example", OPENS), ("other@Own.example", OPENS, "localhost:{MAILPORT}"))),
+        get("/api/mail", headers=PANEL), post("/api/mail/1/test", {}), post("/api/mail/1/test", {}, headers=PANEL), post("/api/mail/77/test", {}, headers=PANEL), post("/api/mail/x/test", {}, headers=PANEL),
+        delete("/api/mail/2"), delete("/api/mail/2", headers=PANEL), delete("/api/mail/2", headers=PANEL), delete("/api/mail/-1", headers=PANEL), delete("/api/mail/x", headers=PANEL),
+        mailbox("last@own.example", OPENS, "{MAIL}"), get("/api/mail", headers=PANEL), get("/api/env"),
     ]},
     "config": {"files": ["config/config.yaml"], "cases": [
         get("/api/config"), get("/api/config?persona=zoe"), get("/api/config?persona=max"), get("/api/config?persona=nobody"),

@@ -8,6 +8,7 @@ import fsPromise from "fs/promises";
 import { spawnSync } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
+import { putInPlace } from "./runner_core.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2762,7 +2763,7 @@ export default class SnapBot {
       const cookiePath = path.join(DATA_DIR, "config", `${username}-cookies.json`);
       // Whole or not at all: written beside it and moved over, so a kill mid-write leaves the last good one.
       fs.writeFileSync(`${cookiePath}.tmp`, JSON.stringify(cookies, null, 2));
-      fs.renameSync(`${cookiePath}.tmp`, cookiePath);
+      putInPlace(`${cookiePath}.tmp`, cookiePath);
       if (!quiet) console.log(`[SnapBot] Saved ${cookies.length} cookie(s) to ${cookiePath}`);
     } catch (error) {
       console.error("Error in saving cookies", error);

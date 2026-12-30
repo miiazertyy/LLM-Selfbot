@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 
 from app.platforms import registry
+from app.utils.atomic import held
 from app.utils.paths import DATA_DIR
 
 # Target type: Discord account index (int), "snap" / "snapN" for Snapchat, "tiktok" / "tiktokN" for TikTok,
@@ -356,11 +357,12 @@ def send_command(target, cmd: str, payload: dict = None) -> str:
     f = cmd_file(target)
     for attempt in range(5):
         try:
-            existing = _read_json(f, [])
-            if not isinstance(existing, list):
-                existing = []
-            existing.append(entry)
-            _write_json_atomic(f, existing)
+            with held(f):
+                existing = _read_json(f, [])
+                if not isinstance(existing, list):
+                    existing = []
+                existing.append(entry)
+                _write_json_atomic(f, existing)
             if left:
                 left(target)
             return cmd_id
@@ -381,14 +383,15 @@ def _prune(results: dict) -> dict:
 
 def append_result(path: Path, cmd_id: str, data, keep: int = MAX_RESULTS) -> None:
     """A worker posting its answer: add it, keep the newest `keep`, write back. Shared so the two ends of the file cannot disagree about it again. The Discord worker used to do this itself with the Windows default encoding while the panel wrote UTF-8, and every leftover answer holding an emoji or an accent doubled in size on each pass through the pair, to 900 MB. Written in place rather than renamed over: the panel may be reading the file, and on Windows a rename onto an open file fails; a reader catching it half-written gets a parse error and simply looks again."""
-    results = _read_json(path, {})
-    if not isinstance(results, dict):
-        results = {}
-    results[cmd_id] = data
-    if len(results) > keep:
-        # dicts keep insertion order, so the tail is the newest.
-        results = dict(list(results.items())[-keep:])
-    path.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
+    with held(path):
+        results = _read_json(path, {})
+        if not isinstance(results, dict):
+            results = {}
+        results[cmd_id] = data
+        if len(results) > keep:
+            # dicts keep insertion order, so the tail is the newest.
+            results = dict(list(results.items())[-keep:])
+        path.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
 
 
 def _stamp(path: Path):
@@ -401,15 +404,16 @@ def _stamp(path: Path):
 
 def _take_result(f: Path, cmd_id: str):
     """Read the results file; if our answer is there, remove it and return it."""
-    results = _read_json(f, {})
-    if not (isinstance(results, dict) and cmd_id in results):
-        return False, None
-    result = results.pop(cmd_id)
-    try:
-        _write_json_atomic(f, _prune(results))
-    except Exception:
-        pass            # left in the file, pruned later; the caller has its answer
-    return True, result
+    with held(f):
+        results = _read_json(f, {})
+        if not (isinstance(results, dict) and cmd_id in results):
+            return False, None
+        result = results.pop(cmd_id)
+        try:
+            _write_json_atomic(f, _prune(results))
+        except Exception:
+            pass            # left in the file, pruned later; the caller has its answer
+        return True, result
 
 
 async def wait_for_result(target, cmd_id: str, timeout: float = 10.0) -> dict | None:
@@ -427,12 +431,13 @@ async def wait_for_result(target, cmd_id: str, timeout: float = 10.0) -> dict | 
         await asyncio.sleep(0.3)
     # Timed out. Trim here too, so a run of timeouts cannot pile up unread answers faster than the runner's own cap clears them.
     def _trim():
-        results = _read_json(f, {})
-        if isinstance(results, dict) and len(results) > MAX_RESULTS:
-            try:
-                _write_json_atomic(f, _prune(results))
-            except Exception:
-                pass
+        with held(f):
+            results = _read_json(f, {})
+            if isinstance(results, dict) and len(results) > MAX_RESULTS:
+                try:
+                    _write_json_atomic(f, _prune(results))
+                except Exception:
+                    pass
     await asyncio.to_thread(_trim)
     return None
 

@@ -1,0 +1,25 @@
+{
+"services": [
+  {"domains": ["gmail.com", "googlemail.com"], "server": "imap.gmail.com:993", "note": "Gmail takes an app password here, not your usual one: make one at https://myaccount.google.com/apppasswords (2-Step Verification has to be on)."},
+  {"domains": ["outlook.com", "hotmail.com", "live.com", "msn.com", "outlook.fr", "hotmail.fr", "live.fr", "hotmail.co.uk", "live.co.uk", "outlook.de", "hotmail.de", "hotmail.it", "outlook.es", "hotmail.es"], "server": "outlook.office365.com:993", "note": "Microsoft no longer lets mail apps sign in to Outlook and Hotmail with a password, so it may refuse this one."},
+  {"domains": ["yahoo.com", "yahoo.fr", "yahoo.co.uk", "yahoo.de", "yahoo.es", "yahoo.it", "ymail.com", "rocketmail.com"], "server": "imap.mail.yahoo.com:993", "note": "Yahoo takes an app password: make one in Account security, under App passwords."},
+  {"domains": ["icloud.com", "me.com", "mac.com"], "server": "imap.mail.me.com:993", "note": "iCloud takes an app-specific password: make one at https://account.apple.com, under Sign-In and Security."},
+  {"domains": ["aol.com"], "server": "imap.aol.com:993", "note": "AOL takes an app password: make one in Account security."},
+  {"domains": ["gmx.com", "gmx.net", "gmx.de", "gmx.fr", "gmx.at", "gmx.ch"], "server": "imap.gmx.net:993", "note": "GMX only lets mail apps in once IMAP is turned on in its settings."},
+  {"domains": ["web.de"], "server": "imap.web.de:993", "note": "WEB.DE only lets mail apps in once IMAP is turned on in its settings."},
+  {"domains": ["mail.ru", "inbox.ru", "list.ru", "bk.ru"], "server": "imap.mail.ru:993", "note": "Mail.ru takes a password for outside apps, made in its security settings."},
+  {"domains": ["yandex.com", "yandex.ru", "ya.ru"], "server": "imap.yandex.com:993", "note": "Yandex takes an app password."},
+  {"domains": ["zoho.com", "zohomail.com"], "server": "imap.zoho.com:993", "note": "Zoho only lets mail apps in once IMAP is turned on."},
+  {"domains": ["proton.me", "protonmail.com", "pm.me"], "server": "", "note": "Proton Mail can only be read by a mail app through Proton Bridge, so the app can't read it."},
+  {"domains": ["tutanota.com", "tuta.io", "tutamail.com", "tuta.com"], "server": "", "note": "Tuta has no way in for mail apps."}
+],
+"goes_to": [
+  ["google.com", "googlemail.com"],
+  ["outlook.com", "outlook.com"],
+  ["zoho", "zoho.com"],
+  ["yandex", "yandex.com"],
+  ["mail.ru", "mail.ru"],
+  ["icloud.com", "icloud.com"],
+  ["yahoodns", "yahoo.com"]
+]
+}

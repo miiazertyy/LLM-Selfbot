@@ -51,6 +51,7 @@ impl Bridge {
 
     /// One message, from what to make of it to what it is answered.
     async fn about(self: &Arc<Self>, id: &str, e: &Value) {
+        if self.is_public(e) { return }
         let who = py::text_or_empty(&e["user_id"]);
         let name = e["user_name"].as_str().unwrap_or("unknown").to_string();
         let chat = e.get("channel_id").map_or(who.clone(), py::text);
@@ -103,9 +104,10 @@ impl Bridge {
         // What iMessage can do: everything through a Mac, only words through a phone.
         let apple = |what: &str| self.on.id == "imessage" && self.phone.is_none() && config::get(&cfg, &format!("imessage.{what}")).is_none_or(py::truthy);
         let taps = (apple("tapbacks") || py::truthy(&e["tapbacks"])) && py::truthy(&e["react_to"]);
+        let context = if py::truthy(&e["group"]) { String::new() } else { self.known(&chat).await };
         let m = Message {
             on: self.on, who: who.clone(), name: name.clone(), channel: chat.clone(), text: text.clone(), picture, private: !py::truthy(&e["group"]), waited: age,
-            with: With { account: Some(self.n.into()), looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| taps).map(|r| r.to_string()).collect(), effects: apple("effects"), no_web: py::truthy(&e["relay"]), ..With::default() },
+            with: With { account: Some(self.n.into()), context, looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| taps).map(|r| r.to_string()).collect(), effects: apple("effects"), no_web: py::truthy(&e["relay"]), ..With::default() },
         };
         self.quote(&format!("{name} in #{0} DM ({0})", self.on.name), &text);
         let began = clock::now();

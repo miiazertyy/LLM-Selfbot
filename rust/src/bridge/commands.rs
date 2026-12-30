@@ -7,13 +7,8 @@ use tokio::sync::{mpsc, oneshot};
 
 /// Only Discord has these.
 const DISCORD: [&str; 12] = ["toggle_dm", "toggle_gc", "toggle_server", "toggle_active", "voice_join", "voice_leave", "voice_autojoin", "set_status", "set_bio", "set_pfp", "set_banner", "add_friend"];
-/// What the ones with posts can do (theirs come with them).
-const FEEDS: [&str; 37] = [
-    "tiktok_posts", "tiktok_action", "tiktok_visit", "tiktok_leave", "tiktok_foryou", "tiktok_out", "tiktok_post", "tiktok_comment_text",
-    "insta_posts", "insta_stories", "insta_action", "insta_story", "insta_reels", "insta_out", "insta_post", "insta_note", "insta_code", "insta_fetch", "insta_follow", "insta_comment_text",
-    "x_posts", "x_post", "x_action", "x_out", "x_mentions", "x_thread", "x_follow", "x_fetch", "x_code",
-    "reddit_posts", "reddit_post", "reddit_action", "reddit_out", "reddit_inbox", "reddit_thread", "reddit_comment", "reddit_subs",
-];
+/// What the ones with posts can do begins with one of these.
+const FEEDS: [&str; 4] = ["tiktok_", "insta_", "x_", "reddit_"];
 /// Longer than this for one file is refused.
 const FILE: usize = 8 << 20;
 
@@ -109,6 +104,7 @@ impl Bridge {
             "get_status" => {
                 let night = self.aside(|b| b.quiet_until(&b.cfg_now().1).is_some()).await;
                 let mut s = { let (mood, n) = (lock(&self.engine.mood).0.clone(), lock(&self.now)); json!({ "paused": n.paused, "mood": mood, "active_channels": n.names.len(), "ignored_users": n.ignored.len(), "night": night }) };
+                if let Some(s) = s.as_object_mut() { s.extend(self.aside(|b| b.counts()).await) }
                 // How its connection is: the number it is linked as, or the Mac it reads through.
                 let of: &[&str] = match self.on.id { "whatsapp" => &["linked", "number", "name", "live", "since"], "imessage" => &["server", "live", "private_api", "helper", "account", "macos", "bluebubbles"], _ => &[] };
                 if self.connected() && !of.is_empty() {
@@ -172,7 +168,7 @@ impl Bridge {
                 r
             }
             "mc_state" | "mc_tell" | "mc_leave" | "mc_join" | "mc_join_server" => json!({ "ok": false, "unsupported": true, "reason": format!("Not supported on {name}.") }),
-            c if FEEDS.contains(&c) => no("Only a TikTok, Instagram, X or Reddit account does that"),
+            c if FEEDS.iter().any(|f| c.starts_with(f)) => self.out_there(c, with).await,
             "reply_user" => self.reply_asked(who).await,
             "reply_all" => {
                 let all: Vec<String> = { let n = lock(&self.now); n.names.keys().filter(|c| !n.ignored.contains(*c)).cloned().collect() };

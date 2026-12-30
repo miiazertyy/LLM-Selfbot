@@ -10,7 +10,7 @@ waiting on a worker thread at exit, so the panel showed the account running
 while it answered nobody.
 
   * every write has a temporary file of its own, and a write Windows refuses
-    for a moment is tried again;
+    for a moment is tried again, in the Node runners as well;
   * a command loop that hits an error logs it and carries on, and a command is
     never run twice when the file could not be rewritten after it;
   * a bridge whose loops die leaves at once, so it is restarted in seconds.
@@ -228,6 +228,37 @@ bridge_src = src("app/platforms/snapchat_bridge.py")
 check("and run() itself leaves the same way, the browser closed first",
       "_exit_now(code)" in bridge_src and "_kill_node_runner()\n    finally:" in bridge_src and "os._exit(code)" in bridge_src)
 
+print("\n== nothing left in between is lost ==")
+# 2026-12-30: an account read its commands and cleared the file, and one written in between never reached it.
+from app.utils.atomic import held  # noqa: E402
+
+commands = Path(SANDBOX) / "ipc" / "tg_commands_wa9.json"
+writes = f"""
+import sys
+sys.path.insert(0, {REPO!r})
+from app.core import ipc
+for i in range(100):
+    assert ipc.send_command("wa9", "pause", {{"n": sys.argv[1] + str(i)}})
+"""
+writers = [subprocess.Popen([sys.executable, "-c", writes, who], env={**os.environ, "LLMSELFBOT_DATA_DIR": SANDBOX}) for who in "ab"]
+taken, last = [], False
+while True:
+    ended = all(p.poll() is not None for p in writers)
+    if commands.exists():
+        with held(commands):
+            taken += [c["payload"]["n"] for c in json.loads(commands.read_text(encoding="utf-8"))]
+            write_json_atomic(commands, [])
+    if ended:
+        break
+    time.sleep(0.001)
+check("two programs leave commands while a third clears them: each arrives, once",
+      sorted(taken) == sorted(w + str(i) for w in "ab" for i in range(100)) and not any(p.returncode for p in writers), f"{len(taken)} of 200")
+with held(commands):
+    t0 = time.monotonic()
+    with held(commands, wait=0.2):
+        waited = time.monotonic() - t0
+check("held for too long by somebody else: it goes ahead, as before", 0.15 < waited < 5, waited)
+
 print("\n== the Discord worker's command loop ==")
 dr = src("app/platforms/discord_runner.py")
 flush = dr[dr.index("def _flush_commands("):dr.index("async def _tg_ipc_loop():")]
@@ -235,6 +266,14 @@ check("a rewrite that fails is logged, not raised: it used to end the loop", "ex
       and 'log_error("TG IPC", f"could not rewrite the command file: {_e}")' in flush)
 check("and what ran is remembered, so it is not run again",
       "_RAN_COMMANDS[e[\"id\"]] = None" in flush and 'and e.get("id") not in _RAN_COMMANDS]' in dr)
+
+print("\n== the Node runners ==")
+if shutil.which("node"):
+    proc = subprocess.run(["node", os.path.join(REPO, "tests", "runnerfiles_logic.mjs")], capture_output=True, text=True, timeout=60, encoding="utf-8", errors="replace")
+    print(proc.stdout.rstrip())
+    check("runnerfiles_logic.mjs passes", proc.returncode == 0, proc.stderr[-600:])
+else:
+    print("  SKIP  needs Node")
 
 shutil.rmtree(SANDBOX, ignore_errors=True)
 print(f"\n{len(PASS)} passed, {len(FAIL)} failed")

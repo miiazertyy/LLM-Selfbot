@@ -28,11 +28,16 @@ impl Trouble {
 /// The biggest answer that is read.
 const MOST: usize = 32 << 20;
 
-fn client() -> ClientBuilder {
+/// What the secure connections are made with, set once for the whole program.
+pub fn secure() {
     // Marked old for having no post-quantum keys. The one that has them, aws-lc, needs CMake to build and is much bigger.
     #[cfg(feature = "tls")]
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
+fn client() -> ClientBuilder {
+    secure();
     Client::builder().pool_max_idle_per_host(4).pool_idle_timeout(Duration::from_secs(60))
 }
 
@@ -139,15 +144,29 @@ pub async fn hub(url: &str, headers: &[(String, String)], wait: Duration) -> Res
     got
 }
 
+/// A small page of settings, over IPv4 as for the hub, wherever it has moved to. What it says is trusted with a password, so
+/// it is never followed to an address without HTTPS.
+pub async fn settings(url: &str, headers: &[(String, String)], wait: Duration) -> Result<Got, Trouble> {
+    let mut at = url.to_string();
+    for _ in 0..8 {
+        let a = open(&HUB[0], Method::GET, &at, headers, None, wait).await?;
+        match on_to(&a)? { Some(to) => at = to, None => return whole(a, 1 << 20, wait).await }
+    }
+    Err(Trouble::Broke("it is sent on too many times".into()))
+}
+
+/// Where an answer sends on to, if it does.
+fn on_to(a: &Response) -> Result<Option<String>, Trouble> {
+    let to = a.headers().get("location").and_then(|v| a.url().join(v.to_str().ok()?).ok()).filter(|_| a.status().is_redirection());
+    match to { Some(to) if to.scheme() != "https" => Err(Trouble::Broke("it is sent on to an address without HTTPS".into())), to => Ok(to.map(String::from)) }
+}
+
 /// A file to fetch, wherever it has moved to: no key goes along with this. It is read as it comes.
 pub async fn get(url: &str, wait: Duration) -> Result<Response, Trouble> {
     let mut at = url.to_string();
     for _ in 0..8 {
         let a = open(&CLIENT, Method::GET, &at, &[], None, wait).await?;
-        let to = a.headers().get("location").and_then(|v| a.url().join(v.to_str().ok()?).ok()).filter(|_| a.status().is_redirection());
-        let Some(to) = to else { return Ok(a) };
-        if to.scheme() != "https" { return Err(Trouble::Broke("it is sent on to an address without HTTPS".into())) }
-        at = to.into();
+        match on_to(&a)? { Some(to) => at = to, None => return Ok(a) }
     }
     Err(Trouble::Broke("it is sent on too many times".into()))
 }

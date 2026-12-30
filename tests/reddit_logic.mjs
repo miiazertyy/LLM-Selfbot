@@ -45,7 +45,7 @@ const mod = await import(`data:text/javascript;base64,${Buffer.from(pureSource).
 // The runner starts itself when it is loaded, so the functions are cut out of it and given a made-up browser.
 {
   console.log("== what the bridge asks of it, and hands it ==");
-  const runner = fs.readFileSync(path.join(ROOT, "app", "platforms", "snapchat", "reddit_runner.js"), "utf-8");
+  const runner = fs.readFileSync(path.join(ROOT, "app", "platforms", "snapchat", "reddit_runner.js"), "utf-8").replace(/\r\n/g, "\n");
   const cut = (start) => {
     const i = runner.indexOf(start);
     if (i < 0) throw new Error(`the runner has no ${start}`);

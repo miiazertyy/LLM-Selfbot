@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
+from app.utils.atomic import held, write_json_atomic  # noqa: E402
+
 sys.stdout.reconfigure(encoding="utf-8")
 args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 me = args["--role"] + (f"_{args['--account']}" if "--account" in args else "")
@@ -22,15 +24,12 @@ def play() -> list:
 
 
 def reply(to: str, with_what: dict) -> None:
-    new = results.with_suffix(".new")
-    new.write_text(json.dumps({to: with_what}), encoding="utf-8")
-    for last in [False] * 100 + [True]:
+    with held(results):
         try:
-            return os.replace(new, results)
-        except PermissionError:          # Windows, while somebody reads the one that is there
-            if last:
-                raise
-            time.sleep(0.01)
+            there = json.loads(results.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            there = {}
+        write_json_atomic(results, {**there, to: with_what})
 
 
 def say(text: str) -> None:
@@ -85,9 +84,12 @@ except OSError:
     says = None
 while data.is_dir():
     time.sleep(0.05 if says is None else 0.01)
+    if not commands.exists():
+        continue
     try:
-        asked = json.loads(commands.read_text(encoding="utf-8"))
-        commands.unlink()
+        with held(commands):
+            asked = json.loads(commands.read_text(encoding="utf-8"))
+            commands.unlink()
     except (OSError, ValueError):
         continue
     for c in asked:

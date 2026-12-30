@@ -97,21 +97,22 @@ def _queue_notice(title: str, detail: str, kind: str = "") -> None:
         index = os.environ.get("DISCORD_ACCOUNT_INDEX", "1")
         cmd_file = Path(resource_path(f"config/tg_commands_{index}.json"))
 
-        entries = []
-        if cmd_file.exists():
-            try:
-                loaded = json.loads(cmd_file.read_text(encoding="utf-8"))
-                if isinstance(loaded, list):
-                    entries = loaded
-            except Exception:
-                pass
-        entries.append({
-            "id": f"{kind or 'err'}_{time.time()}",
-            "cmd": "send_error_notification",
-            "payload": {"title": title, "detail": str(detail)[:1500], **({"kind": kind} if kind else {})},
-            "ts": time.time(),
-        })
-        from app.utils.atomic import write_json_atomic
-        write_json_atomic(cmd_file, entries)
+        from app.utils.atomic import held, write_json_atomic
+        with held(cmd_file):
+            entries = []
+            if cmd_file.exists():
+                try:
+                    loaded = json.loads(cmd_file.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        entries = loaded
+                except Exception:
+                    pass
+            entries.append({
+                "id": f"{kind or 'err'}_{time.time()}",
+                "cmd": "send_error_notification",
+                "payload": {"title": title, "detail": str(detail)[:1500], **({"kind": kind} if kind else {})},
+                "ts": time.time(),
+            })
+            write_json_atomic(cmd_file, entries)
     except Exception:
         pass

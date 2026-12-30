@@ -20,6 +20,18 @@ async def _there(self, request):
         request.url = real
 
 httpx.AsyncHTTPTransport.handle_async_request = _there
+_ask = httpx.HTTPTransport.handle_request
+
+
+def _goes(self, request):
+    real = request.url
+    request.url = httpx.URL(f"{WEB}/{real.host}{real.raw_path.decode()}") if real.scheme == "https" else real
+    try:
+        return _ask(self, request)
+    finally:
+        request.url = real
+
+httpx.HTTPTransport.handle_request = _goes
 _page = requests.adapters.HTTPAdapter.send
 
 
@@ -45,7 +57,9 @@ def _found(host, port, *a, **k):
     except ValueError:
         if name == "localhost":
             return _look_up(host, port, *a, **k)
-    where = {"nowhere": [], "inside": ["10.0.0.7"], "half": ["93.184.216.34", "192.168.1.1"]}.get(name.split(".")[0], ["93.184.216.34"])
+    where = {"nowhere": [], "inside": ["10.0.0.7"], "half": ["93.184.216.34", "192.168.1.1"],
+             # A mailbox's server that was only guessed: asked for as any other in Rust, and there is none by that name.
+             "imap": []}.get(name.split(".")[0], ["93.184.216.34"])
     if not where:
         raise socket.gaierror(socket.EAI_NONAME, "not known")
     return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (w, port or 0)) for w in where]

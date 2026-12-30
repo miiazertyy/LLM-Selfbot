@@ -25,8 +25,11 @@ struct Set { listen: bool, most: f64 }
 fn set(cfg: &Value) -> Option<Set> {
     let v = get(cfg, "bot.videos").unwrap_or(&Value::Null);
     let on = |k: &str| v[k].is_null() || py::truthy(&v[k]);
-    on("enabled").then(|| Set { listen: on("listen"), most: py::int(&v["max_seconds"]).unwrap_or(180).clamp(10, 600) as f64 })
+    on("enabled").then(|| Set { listen: on("listen"), most: most(cfg) })
 }
+
+/// How many seconds of one are looked at.
+pub fn most(cfg: &Value) -> f64 { py::int(get(cfg, "bot.videos.max_seconds").unwrap_or(&Value::Null)).unwrap_or(180).clamp(10, 600) as f64 }
 
 /// Watches one, and gives back what the model is told of it and whether it was seen. Nothing: videos aren't watched. `f`: who is
 /// asking. `frames`: pictures of it, for when the page it was on would not give the video itself, or it won't play.
@@ -89,8 +92,11 @@ async fn look(ai: &Ai, f: &For<'_>, set: &Set, file: &Path) -> Option<(String, S
 }
 
 /// What the model that sees makes of the frames.
-async fn seen(ai: &Ai, f: &For<'_>, said: &str, sheet: &[u8]) -> String {
-    let ask = with_picture(&captions::video(said), &url("jpeg", sheet));
+async fn seen(ai: &Ai, f: &For<'_>, said: &str, sheet: &[u8]) -> String { in_words(ai, f, &captions::video(said), sheet).await }
+
+/// What it makes of a picture, asked like this.
+pub async fn in_words(ai: &Ai, f: &For<'_>, how: &str, sheet: &[u8]) -> String {
+    let ask = with_picture(how, &url("jpeg", sheet));
     ai.chat(&For { job: "vision", ..*f }, &[ask], Some(captions::ROOM), Map::from_iter([("reasoning_effort".into(), "none".into())])).await.map(|s| captions::clean(&s.text)).unwrap_or_default()
 }
 

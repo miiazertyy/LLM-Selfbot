@@ -68,7 +68,7 @@ check("pictures only from Snapchat's and Bitmoji's own addresses",
 check("fetched again only when their address changes", "before.url === url" in run)
 check("and one that is not the picture any more is removed", "fs.unlinkSync(path.join(DATA_DIR, \"config\", old))" in rec)
 check("kept in config/identity_snap_N.json, written whole or not at all",
-      "`identity_snap_${ACCOUNT_INDEX}.json`" in run and "fs.renameSync(tmp, IDENTITY_FILE)" in rec)
+      "`identity_snap_${ACCOUNT_INDEX}.json`" in run and "putInPlace(tmp, IDENTITY_FILE)" in rec)
 check("read after logging in and logging back in, and after a refresh when six hours old",
       run.count("await recordIdentity(bot);") == 2 and "await recordIdentity(bot, { maxAgeHours: 6 });" in run)
 check("a page that cannot be read leaves the card with what it had", "the panel keeps what it had" in rec)

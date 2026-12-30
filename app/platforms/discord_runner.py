@@ -1703,7 +1703,9 @@ def _flush_commands(cmd_file, remaining, handled):
     while len(_RAN_COMMANDS) > 500:
         _RAN_COMMANDS.pop(next(iter(_RAN_COMMANDS)))
     try:
-        _rewrite_commands(cmd_file, remaining, handled)
+        from app.utils.atomic import held
+        with held(cmd_file):
+            _rewrite_commands(cmd_file, remaining, handled)
     except Exception as _e:
         log_error("TG IPC", f"could not rewrite the command file: {_e}")
 

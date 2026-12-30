@@ -55,6 +55,13 @@ check("a year is not a code", mailcodes.extract("Welcome", "Thanks for joining i
 check("two that look alike: not a guess worth typing", mailcodes.extract("Codes", "Code: 111111 or code: 222222") == "")
 check("a code spoken of before it", mailcodes.extract("", "Enter 5821 to confirm.") == "5821")
 
+print("\n== who sent it ==")
+# 2026-12-30: "x.com" is in netflix.com and fedex.com too, and anybody can put it in their name.
+theirs = ("X <info@x.com>", "info@X.com", '"a <b" <verify@mail.x.com>', "X\r\n <verify@twitter.com>")
+not_theirs = ("Netflix <info@netflix.com>", "x.com <a@b.c>", "verify@x.com <a@evil.example>", "verify@x.com.evil.example", "x.com", "")
+check("X itself, however it is written", all(mailcodes._from_them("x", s) for s in theirs), str([s for s in theirs if not mailcodes._from_them("x", s)]))
+check("and nobody who only has it in their address or name", not any(mailcodes._from_them("x", s) for s in not_theirs), str([s for s in not_theirs if mailcodes._from_them("x", s)]))
+
 print("\n== the model, only for that one message, and only what is in it ==")
 asked = []
 

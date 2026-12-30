@@ -1,7 +1,7 @@
 //! How a running account is asked something: a file of commands it reads, and one of answers (app/core/ipc.py).
 use crate::{clock, paths::{Paths, write_whole}, py};
 use serde_json::{Map, Value, json};
-use std::{collections::{HashMap, VecDeque}, fs, hash::{BuildHasher, RandomState}, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex, MutexGuard}, time::{Duration, Instant, SystemTime}};
+use std::{collections::{HashMap, VecDeque}, fs::{self, File, TryLockError}, hash::{BuildHasher, RandomState}, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex, MutexGuard}, time::{Duration, Instant, SystemTime}};
 use tokio::{sync::{Notify, mpsc, oneshot}, task::spawn_blocking, time::{sleep, timeout}};
 
 /// A file of these is a few KB. One past this is damaged, and is begun again.
@@ -22,9 +22,18 @@ fn read(path: &Path) -> Value {
     fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
-fn hold() -> MutexGuard<'static, ()> {
+/// Around reading one and writing it back: whoever else does that waits, here and in Python's programs (held() in
+/// app/utils/atomic.py), or what they wrote in between is lost. After two seconds it goes on without: never stuck.
+struct Held { _file: Option<File>, _one: MutexGuard<'static, ()> }
+fn hold(p: &Paths, path: &Path) -> Held {
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
-    ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner())
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (dir, name) = (p.data.join("ipc"), path.file_name().unwrap_or_default().to_string_lossy());
+    let _ = fs::create_dir_all(&dir);
+    let _file = File::options().read(true).write(true).create(true).truncate(false).open(dir.join(format!("{name}.lock"))).ok();
+    let until = Instant::now() + Duration::from_secs(2);
+    while let Some(f) = &_file && matches!(f.try_lock(), Err(TryLockError::WouldBlock)) && Instant::now() < until { std::thread::sleep(Duration::from_millis(5)) }
+    Held { _file, _one }
 }
 
 /// What an account in this same process is asked. Nobody waits for the answer to some of it.
@@ -69,7 +78,7 @@ fn told(p: &Paths, target: &str, cmd: &str, with: &Value, answer: Option<oneshot
 pub fn left_for(p: &Paths, target: &str, had: &mut VecDeque<String>) -> Vec<(String, String, Value)> {
     let path = file(p, "commands", target);
     if !path.exists() { return Vec::new() }
-    let _one = hold();
+    let _one = hold(p, &path);
     let Value::Array(all) = read(&path) else { return Vec::new() };
     let (keep, mine): (Vec<_>, Vec<_>) = all.into_iter().filter(Value::is_object).partition(|c| c["cmd"] == "send_error_notification");
     if mine.is_empty() { return Vec::new() }
@@ -88,7 +97,7 @@ pub fn left_for(p: &Paths, target: &str, had: &mut VecDeque<String>) -> Vec<(Str
 /// The answer to one of those.
 pub fn answer(p: &Paths, target: &str, id: &str, with: Value) {
     let path = file(p, "results", target);
-    let _one = hold();
+    let _one = hold(p, &path);
     let mut all = match read(&path) { Value::Object(o) => o, _ => Map::new() };
     all.insert(id.into(), with);
     let _ = write_whole(&path, Value::from(all).to_string());
@@ -104,15 +113,15 @@ pub fn send(p: &Paths, target: &str, cmd: &str, with: Value) -> Option<String> {
 pub fn leave(p: &Paths, target: &str, cmd: &str, with: Value) -> Option<String> {
     let id = format!("{:016x}{:016x}", RandomState::new().hash_one(cmd), RandomState::new().hash_one(target));
     let path = file(p, "commands", target);
-    let _one = hold();
+    let _one = hold(p, &path);
     let mut all = match read(&path) { Value::Array(a) => a, _ => Vec::new() };
     all.push(json!({ "id": id, "cmd": cmd, "payload": with, "ts": clock::now() }));
     write_whole(&path, Value::from(all).to_string()).ok().map(|_| id)
 }
 
 /// Its answer, taken out of the file.
-fn take(path: &Path, id: &str) -> Option<Value> {
-    let _one = hold();
+fn take(p: &Paths, path: &Path, id: &str) -> Option<Value> {
+    let _one = hold(p, path);
     let Value::Object(mut all) = read(path) else { return None };
     let got = all.shift_remove(id)?;
     let skip = all.len().saturating_sub(ANSWERS);
@@ -135,8 +144,8 @@ pub async fn ask(p: &Paths, target: &str, cmd: &str, with: Value, wait: Duration
         let now = fs::metadata(&path).ok().and_then(|m| Some((m.modified().ok()?, m.len())));
         if now.is_some() && now != seen {
             seen = now;
-            let (path, id) = (path.clone(), id.clone());
-            if let Ok(Some(v)) = spawn_blocking(move || take(&path, &id)).await { return Some(v) }
+            let (p, path, id) = (p.clone(), path.clone(), id.clone());
+            if let Ok(Some(v)) = spawn_blocking(move || take(&p, &path, &id)).await { return Some(v) }
         }
         sleep(Duration::from_millis(100)).await;
     }
@@ -157,7 +166,7 @@ mod tests {
         let old: Map<_, _> = (0..60).map(|i| (format!("old{i}"), json!(i))).chain([(id.clone(), json!("yes"))]).collect();
         let path = file(&p, "results", "2");
         fs::write(&path, Value::from(old).to_string()).unwrap();
-        assert_eq!((take(&path, "no"), take(&path, &id), take(&path, &id)), (None, Some(json!("yes")), None));
+        assert_eq!((take(&p, &path, "no"), take(&p, &path, &id), take(&p, &path, &id)), (None, Some(json!("yes")), None));
         let left = read(&path);
         assert_eq!((left.as_object().unwrap().len(), &left["old20"], left.get("old19")), (ANSWERS, &json!(20), None));
         fs::remove_dir_all(&p.data).unwrap();
@@ -178,7 +187,7 @@ mod tests {
         assert_eq!(left_for(&p, "wa", &mut had), [(id.clone(), "wipe".to_string(), json!({}))]);
         assert!(left_for(&p, "wa", &mut had).is_empty() && read(&file(&p, "commands", "wa")).as_array().unwrap().len() == 1);
         answer(&p, "wa", &id, json!("done"));
-        assert_eq!(take(&file(&p, "results", "wa"), &id), Some(json!("done")));
+        assert_eq!(take(&p, &file(&p, "results", "wa"), &id), Some(json!("done")));
         drop(listening);
         assert!(!told(&p, "wa", "pause", &json!({}), None));
         fs::remove_dir_all(&p.data).unwrap();

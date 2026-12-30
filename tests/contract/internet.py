@@ -89,7 +89,7 @@ class Server(ThreadingHTTPServer):
 
 class Internet:
     def __init__(self, near: dict | None = None, sites: dict | None = None):
-        #: What other answers a story gets than everyone else: {address: [status, what]}, or [] for none at all.
+        #: What other answers a story gets than everyone else: {address: [status, what, and what is said of it]}, or [] for none at all.
         self.sites = sites or {}
         self.asked, self._lock = [], threading.Lock()
         #: How many it is answering, and when it last had.
@@ -131,7 +131,7 @@ class Internet:
                 while len(web.asked) < web.hold and time.monotonic() < until:
                     time.sleep(0.002)
                 other = web.sites.get(f"{host}/{path}")
-                got = ((*other, {}) if other else None) if other is not None else web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
+                got = (tuple(other) if len(other) > 2 else (*other, {}) if other else None) if other is not None else web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
                     # Hung up on, with no answer at all.
@@ -401,7 +401,7 @@ Your hobbies and interests: football, rap. Call me on +33 6 12 34 56 78 or sam@e
 - nah fr 😭
 - ok bet
 """
-SAYS = (("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
+SAYS = (("sign-in or verification code it gives", "AB12cd."), ("memory extractor", '```json\n{"Home Town": "Paris", "fav-game": "é", "x": "y", "": "no", "likes": ["tea", 2], "age": 22, "ok": true, "gone": null}\n```'),
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
         ("web pages for a friend", " It is about tea,\n and pots. "), ("like a short caption", "<think>a house</think>**The photo shows** a *red* house, `é`\n\n## Details\n- by the sea\n2. it says \"Open\"\n"),

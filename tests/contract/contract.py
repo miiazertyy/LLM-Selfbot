@@ -316,7 +316,12 @@ def tell(group: str, rust: str = "") -> tuple:
     box = Path(tempfile.mkdtemp(prefix=f"contract-{group}-"))
     box = box if os.name == "nt" else box.resolve()
     near = "near" in GROUPS[group]
-    data, web = box / "data", Internet(GROUPS[group].get("near"), GROUPS[group].get("sites"))
+    data, sites, mail = box / "data", GROUPS[group].get("sites"), None
+    if GROUPS[group].get("mail"):
+        from mail_there import Mail
+        mail = Mail(box / "mail", [])
+        sites = json.loads(json.dumps(sites).replace("{MAILPORT}", mail.server.split(":")[1]))
+    web = Internet(GROUPS[group].get("near"), sites)
     tg = way = None
     if GROUPS[group].get("telegram"):
         from telegram_there import Telegram, Way
@@ -339,9 +344,9 @@ def tell(group: str, rust: str = "") -> tuple:
         if says:
             (data / "play").mkdir()
             (data / "play" / "says.json").write_text(json.dumps(says), encoding="utf-8")
-        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")), {**GROUPS[group].get("env", {}), **({"LLMSELFBOT_TELEGRAM": tg.session} if tg else {})})
+        on = Running(data, rust, web.at, near, bool(GROUPS[group].get("begin")), {**GROUPS[group].get("env", {}), **({"LLMSELFBOT_TELEGRAM": tg.session} if tg else {}), **({"SSL_CERT_FILE": str(mail.trusts)} if mail else {})})
         try:
-            out, kept = [], {"{WEB}": web.at, **({"{PROXY}": way.url} if way else {})}
+            out, kept = [], {"{WEB}": web.at, **({"{PROXY}": way.url} if way else {}), **({"{MAIL}": mail.server, "{MAILPORT}": mail.server.split(":")[1]} if mail else {})}
             for who in says:
                 ask(on.url, "POST", f"/api/accounts/{who}/start")
 
@@ -391,9 +396,14 @@ def tell(group: str, rust: str = "") -> tuple:
         if tg:
             out.append({"ask": "Telegram", "through the proxy": len(way.went)})
             out = json.loads(json.dumps(out).replace(tg.session, "{SESSION}").replace(way.url, "{PROXY}"))
+        if mail:
+            out.append({"ask": "the mail server", "asked": mail.asked})
+            out = json.loads(json.dumps(out).replace(mail.server, "{MAIL}").replace("localhost:" + mail.server.split(":")[1], "localhost:{MAILPORT}"))
         return out, left
     finally:
         web.stop()
+        if mail:
+            mail.door.close()
         if tg:
             tg.stop()
             way.s.close()

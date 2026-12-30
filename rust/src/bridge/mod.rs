@@ -2,6 +2,7 @@
 //! platform open, and the engine, which knows what to say. The runner leaves what came in in a file and says so over a socket,
 //! and what goes out goes the same way. A task in this program, where it was a program of its own for every account.
 mod commands;
+mod feeds;
 mod imessage;
 mod nudges;
 mod phone;
@@ -32,9 +33,15 @@ pub struct Kind {
     browser: bool,
 }
 
+/// What X's and Reddit's pickers open with.
+const PICKER: &[&str] = &["❤️", "😂", "😮", "😢", "🔥", "👍", "👎"];
+
 /// The platforms whose accounts run in here.
-const KINDS: [Kind; 4] = [
+const KINDS: [Kind; 6] = [
     Kind { id: "snapchat", env: "SNAP", runner: "snapchat_runner.js", system: &["my ai", "team snapchat"], reactions: &["❤️", "😂", "🔥", "👍", "👎", "😰", "🤯", "❓"], any: false, photo: "📸 sent a snap", browser: true },
+    Kind { id: "x", env: "X", runner: "x_runner.js", system: &["x", "twitter", "x support", "grok"], reactions: PICKER, any: true, photo: "🖼️ sent a photo", browser: true },
+    // Its two bots write to everybody.
+    Kind { id: "reddit", env: "REDDIT", runner: "reddit_runner.js", system: &["reddit", "reddit support", "redditcareresources", "automoderator", "u/reddit"], reactions: PICKER, any: true, photo: "🖼️ sent a photo", browser: true },
     Kind { id: "whatsapp", env: "WHATSAPP", runner: "whatsapp_runner.js", system: &["whatsapp", "0", "status"], reactions: &["👍", "❤️", "😂", "😮", "😢", "🙏"], any: true, photo: "📷 sent a photo", browser: false },
     // Its six tapbacks, and no other.
     Kind { id: "imessage", env: "IMESSAGE", runner: "", system: &[], reactions: &["❤️", "👍", "👎", "😂", "‼️", "❓"], any: false, photo: "📷 sent a photo", browser: false },
@@ -60,7 +67,7 @@ pub type Tell = Box<dyn Fn(Value) + Send + Sync>;
 
 #[derive(Default)]
 struct Now {
-    paused: bool, quiet: HashSet<String>, ignored: HashSet<String>,
+    paused: bool, hunting: bool, quiet: HashSet<String>, ignored: HashSet<String>,
     /// Everyone who wrote since it started, by what they are called.
     names: IndexMap<String, String>,
     /// How the reply to each chat is coming along.
@@ -176,7 +183,7 @@ impl Bridge {
     }
 
     // ── What everything here uses ───────────────────────────────────────────────────────────────────────────────────────
-    fn say(&self, text: &str) { self.logs.add(&self.id, &format!("⚙ {text}"), None) }
+    fn say(&self, text: &str) { for (i, line) in text.lines().enumerate() { self.logs.add(&self.id, &if i == 0 { format!("⚙ {line}") } else { line.to_string() }, None) } }
     fn wrong(&self, what: &str, why: &str) { self.logs.add(&self.id, &format!("✗ {what}: {why}"), Some("error")) }
     /// Somebody's words under a heading, a line of the log for each of theirs.
     fn quote(&self, heading: &str, words: &str) {

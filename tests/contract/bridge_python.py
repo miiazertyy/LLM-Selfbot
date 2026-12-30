@@ -20,7 +20,7 @@ _now, _began = time.time, float(os.environ.get("LLMSELFBOT_SINCE") or time.time(
 time.time = lambda: float(os.environ["LLMSELFBOT_NOW"]) + _now() - _began
 from app.platforms import snapchat_bridge as bridge  # noqa: E402
 
-for late in ("ai", "helpers", "stealth", "memory", "mood", "pictures", "personas", "imagedesc", "db", "web.lookup", "web.agent", "web.links"):
+for late in ("ai", "helpers", "stealth", "memory", "mood", "pictures", "personas", "imagedesc", "db", "web.lookup", "web.agent", "web.links", "xwatch", "xsocial", "redditwatch", "redditsocial"):
     try:
         importlib.import_module(f"app.utils.{late}")
     except ModuleNotFoundError:
@@ -55,6 +55,10 @@ for name, module in list(sys.modules.items()):
 sys.modules["app.utils.ai"].webhook_log = _hook
 sys.modules["app.utils.mood"].current_mood = "chill"
 bridge.asyncio = Quick()
+from app.utils import mailcodes  # noqa: E402
+
+mailcodes.EVERY_S *= float(os.environ["LLMSELFBOT_WAITS"])
+mailcodes.wait_for_code.__defaults__ = (mailcodes.WAIT_S * float(os.environ["LLMSELFBOT_WAITS"]), None)
 if platform == "telegram":
     from app.platforms.telegram import client  # noqa: E402
 

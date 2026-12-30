@@ -18,7 +18,7 @@ import { fileURLToPath } from "url";
 
 import RedditBot, { SEL, chatIdFor, userOf, cleanUser, CHAT_ID, CHAT_HOME, postUrl, readPostsInPage }
   from "./redditbot.js";
-import { createCore, createBudget, keyed, readJson, writeJson, delay } from "./runner_core.js";
+import { createCore, createBudget, keyed, putInPlace, readJson, writeJson, delay } from "./runner_core.js";
 import { SiteWatch, applySiteFixes } from "./sitewatch.js";
 import { patchConsole } from "./log.js";
 
@@ -177,7 +177,7 @@ async function savePicture(chatId, url) {
   if (fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 7 * 86400000) return;
   const saved = await bot.captureMedia(url).catch(() => "");
   if (saved) {
-    try { fs.renameSync(saved, file); } catch { /* the old one will do */ }
+    try { putInPlace(saved, file); } catch { /* the old one will do */ }
   }
 }
 
@@ -206,7 +206,7 @@ async function recordIdentity() {
         for (const e of ["png", "jpg", "webp"]) {
           if (e !== ext) fs.rmSync(path.join(cfg, `identity_reddit_${ACCOUNT}.${e}`), { force: true });
         }
-        fs.renameSync(saved, path.join(cfg, `identity_reddit_${ACCOUNT}.${ext}`));
+        putInPlace(saved, path.join(cfg, `identity_reddit_${ACCOUNT}.${ext}`));
         out.picture = `identity_reddit_${ACCOUNT}.${ext}`;
         out.picture_url = info.avatar;
       } catch { /* the old one will do */ }

@@ -2487,22 +2487,26 @@ async def _generate_call_decline(chat_id: str, name: str) -> str:
         return None
 
 
+def _leave_for_owner(entry: dict) -> None:
+    """In its own command file, where the Telegram controller looks for these."""
+    from app.utils.atomic import held
+    with held(CMD_FILE):
+        entries = _read_json(CMD_FILE, [])
+        _write_json(CMD_FILE, [*(entries if isinstance(entries, list) else []), entry])
+
+
 def _notify_telegram_error(title: str, detail: str):
     """Forward an error to the Telegram controller if notifications are enabled."""
     try:
         cfg = load_config()
         if not cfg.get("notifications", {}).get("telegram_error_notifications", False):
             return
-        entries = _read_json(CMD_FILE, [])
-        if not isinstance(entries, list):
-            entries = []
-        entries.append({
+        _leave_for_owner({
             "id": f"err_{time.time()}",
             "cmd": "send_error_notification",
             "payload": {"title": f"[{PLATFORM_NAME}] {title}", "detail": str(detail)[:1500]},
             "ts": time.time(),
         })
-        _write_json(CMD_FILE, entries)
     except Exception:
         pass
 
@@ -2829,11 +2833,13 @@ async def process_incoming():
 
 # ── Telegram command IPC loop ────────────────────────────────────────────────
 def _write_result(cmd_id: str, data: dict):
-    results = _read_json(RESULT_FILE, {})
-    if not isinstance(results, dict):
-        results = {}
-    results[cmd_id] = data
-    _write_json(RESULT_FILE, results)
+    from app.utils.atomic import held
+    with held(RESULT_FILE):
+        results = _read_json(RESULT_FILE, {})
+        if not isinstance(results, dict):
+            results = {}
+        results[cmd_id] = data
+        _write_json(RESULT_FILE, results)
 
 
 # Commands that only make sense on Discord, acknowledged with a clear message.
@@ -3583,11 +3589,13 @@ async def _tg_command_pass():
     _remember_ran(to_run)
     try:
         # Read again just before writing: the panel may have added a command since, and a stale copy would drop it.
-        current = _read_json(CMD_FILE, [])
-        if not isinstance(current, list):
-            current = []
-        _write_json(CMD_FILE, [e for e in current if isinstance(e, dict) and (
-            e.get("cmd") == "send_error_notification" or (e.get("id") and e.get("id") not in _RAN_COMMANDS))])
+        from app.utils.atomic import held
+        with held(CMD_FILE):
+            current = _read_json(CMD_FILE, [])
+            if not isinstance(current, list):
+                current = []
+            _write_json(CMD_FILE, [e for e in current if isinstance(e, dict) and (
+                e.get("cmd") == "send_error_notification" or (e.get("id") and e.get("id") not in _RAN_COMMANDS))])
     except Exception as e:
         # Remembered above, so none of them runs twice; the file is tidied on a later pass.
         log_error("Snap TG IPC", f"could not rewrite the command file: {e}")
@@ -4735,12 +4743,9 @@ async def _mc_picture(name: str) -> None:
 def _notify_owner(title: str, detail: str) -> None:
     """A word to the owner on Telegram, when its alerts are on: something it did, not something that went wrong."""
     try:
-        entries = _read_json(CMD_FILE, [])
-        entries = entries if isinstance(entries, list) else []
-        entries.append({"id": f"info_{time.time()}", "cmd": "send_error_notification",
-                        "payload": {"title": f"[{PLATFORM_NAME}] {title}", "detail": str(detail)[:1500], "kind": "info"},
-                        "ts": time.time()})
-        _write_json(CMD_FILE, entries)
+        _leave_for_owner({"id": f"info_{time.time()}", "cmd": "send_error_notification",
+                          "payload": {"title": f"[{PLATFORM_NAME}] {title}", "detail": str(detail)[:1500], "kind": "info"},
+                          "ts": time.time()})
     except Exception:
         pass
 
