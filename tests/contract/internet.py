@@ -20,7 +20,7 @@ from nearby import Nearby
 
 # The headers that say who is asking. The rest is up to whatever writes the request.
 NEAR = re.compile(r"(127\.0\.0\.1|localhost):\d+|huggingface\.co|hf\.co|cdn-avatars\.huggingface\.co|storage\.example")
-WHO = ("authorization", "x-api-key", "anthropic-version", "xi-api-key", "content-type", "x-mine", "x-other", "x-goog-api-key", "cartesia-version", "model")
+WHO = ("authorization", "x-api-key", "anthropic-version", "xi-api-key", "content-type", "x-mine", "x-other", "x-goog-api-key", "cartesia-version", "model", "referer", "cookie")
 
 
 def models(*names, **more):

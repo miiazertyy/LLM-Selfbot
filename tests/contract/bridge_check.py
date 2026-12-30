@@ -36,6 +36,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 from contract import environment  # noqa: E402
 from internet import Internet, alike  # noqa: E402
+import clips  # noqa: E402
 import mac_there  # noqa: E402
 import mail_there  # noqa: E402
 from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
@@ -182,6 +183,11 @@ SNAPCHAT = {
                                bot={"locale": "fr-FR", "timezone": "Europe/Paris", "friend_requests": {"accept_delay_min": 60, "accept_delay_max": 900.0}}),
     "snap-careful": on_snapchat([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER}, "luck": [0.2]},
                                 snapchat={"poll_interval_ms": 9000, "auto_add_friends": True, "min_send_gap_ms": 1500, "max_send_gap_ms": 4000, "max_sends_per_hour": 30, "verify_wait_ms": 1000}, bot={"conservative": {"enabled": True}}),
+    # Links to videos and posts, which are watched before they are answered.
+    "tt-links": on_snapchat([snap(1, f"say:cat {clips.A_CAT}?a=1"), snap(2, f"say:again {clips.A_CAT_SHORT}"), snap(3, f"say:trip {clips.A_TRIP}, and {clips.A_TRIP}"), snap(4, f"say:lost {clips.A_LOST} !"), snap(5, f"say:none https://{clips.TIKTOK}/@zoe.b"), snap(6, f"say:gone https://{clips.SHORT}/ZMno/"), snap(7, f"say:still lost {clips.A_LOST}")], {"clips": True}, bot=EYES),
+    "ig-links": on_snapchat([snap(1, f"say:post {clips.POST}"), snap(2, f"say:reel {clips.REEL}?igsh=1"), snap(3, f"say:looks {clips.LOOKS}"), snap(4, f"say:hidden {clips.HIDDEN}"), snap(5, f"say:story {clips.STORY}"), snap(6, f"say:again {clips.POST} {clips.STORY}")], {"clips": True}, bot=EYES),
+    "spot-links": on_snapchat([snap(1, f"say:cat {clips.SPOT}?a=1"), snap(2, f"say:silent {clips.SILENT}."), snap(3, f"say:both {clips.SPOT} {clips.POST} https://soup.web.example/"), snap(4, "say:gone https://t.snapchat.com/none")], {"clips": True}, bot=EYES),
+    "links-unwatched": on_snapchat([snap(1, f"say:cat {clips.A_LOST}"), snap(2, f"say:post {clips.POST}"), snap(3, f"say:spot {clips.SPOT}"), snap(4, f"say:drawn {clips.A_LOST}", image_url="file://{here}/one.png")], {"clips": True}, bot={**EYES, "videos": {"enabled": False}}, tiktok={"watch": {"enabled": False}}, instagram={"watch": {"enabled": False}}),
     "wa-starts": ({"whatsapp": {"poll_interval_ms": 4000, "status": {"post": True, "watch": False}, "calls": {"text": "busy"}, "groups": {"enabled": True}}, "bot": {"locale": "fr-FR", "night_invisible": {"hours": "1-7"}}}, STARTS, [["shown"]]),
 }
 if os.name != "nt":     # a computer that has Node and no browser: on Windows it is looked for in more places
@@ -502,7 +508,7 @@ def runs(op, a):
 
 class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
-        self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(), folder, folder / "ipc", [], how, {}, None
+        self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(sites=clips.there(picture(), picture((200, 9, 9))) if how.get("clips") else None), folder, folder / "ipc", [], how, {}, None
         self.on = how.get("on", "whatsapp")
         self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "x": ("x", 7001, None), "reddit": ("reddit", 8001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
@@ -803,6 +809,8 @@ class Account:
         if self.on in KNOWN:
             more = {"mail": self.mail and [json.loads(a) for a in dict.fromkeys(json.dumps(a) for a in self.mail.asked)], "gave": self.config("../cache/mail_codes.json")} | {n: self.config(f"../cache/{self.on}_people/{n}.json") for n in ("watched", "told_1")} | {"left": (self.folder / "saved.png").exists(), "started with": self.config("../shown.json")}
         self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None)}
+        if self.how.get("clips"):
+            more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
         if self.how.get("shows"):
             more = {"started with": self.config("../shown.json")}
         return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
@@ -859,6 +867,7 @@ def tidy(v, folder):
         v = re.sub(r"(?<=imsg_1_)(photo|voice|video)_[0-9a-f]+", r"\1_ID", v)
         v = re.sub(r"\btg_[0-9a-f]{12}\b|(?<=_voice_)[0-9a-f]{10}", "ID", v).replace("ID.oga", "ID.ogg")
         v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg|r)?[0-9a-f]{32}\b|\br[0-9a-f]{16}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
+        v = re.sub(r"(?<=^Watched )(.*?) \(\d+s\)(?=: )", r"\1", v)
         v = re.sub(r"(?<=feed dropped )\(.*\)(?=;)", "N", v)
         return re.sub(r"\(\d+s old\)|PID \d+|127\.0\.0\.1:\d+|\bin \d+s\b|_1[78]\d{8}(\.\d+)?", "N", v)
     return v

@@ -216,7 +216,7 @@ fn board(all: &[RgbImage]) -> RgbImage {
 }
 
 /// The first seconds of its sound, small enough to be written down.
-fn sound(p: &Paths, path: &Path, secs: u32) -> Option<Vec<u8>> {
+pub fn sound(p: &Paths, path: &Path, secs: u32) -> Option<Vec<u8>> {
     let secs = secs.to_string();
     let args = ["-hide_banner", "-nostdin", "-i"].map(OsStr::new).into_iter().chain([path.as_os_str()]).chain(["-vn", "-t", &secs, "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "48k", "-f", "mp3", "pipe:1"].map(OsStr::new));
     run(&tools(p).ok()?.0, args, 120).filter(|(fine, out)| *fine && out.len() > 2000).map(|(_, out)| out)

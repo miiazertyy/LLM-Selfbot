@@ -65,6 +65,9 @@ impl Listening {
     }
 }
 
+/// It runs in here.
+pub fn listens(p: &Paths, target: &str) -> bool { here().contains_key(&file(p, "commands", target)) }
+
 /// Somebody left this one a command.
 pub fn look(target: &str) { here().values().filter(|(t, ..)| t == target).for_each(|(_, _, look)| look.notify_one()) }
 

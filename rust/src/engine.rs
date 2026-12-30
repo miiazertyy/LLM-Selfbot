@@ -1,6 +1,6 @@
 //! A message in, what to say to it out (app/core/engine.py): how the persona is, what it knows of whoever wrote and what was said
 //! before. Every platform hands over its messages the same way, and sends what comes back its own way.
-use crate::{accounts::Platform, ai::{Ai, Fail, For}, config::get, db::{self, Db}, dice::Dice, gallery, hours, manner::{self, Mood, folded}, memory, minecraft, online::{self, Online, journal, lookup::Whom}, paths::Paths, personas::{self, DEFAULT}, pictures::SEEN, py};
+use crate::{clips::Eyes, accounts::{self, Platform}, ai::{Ai, Fail, For}, config::get, db::{self, Db}, dice::Dice, gallery, hours, manner::{self, Mood, folded}, memory, minecraft, online::{self, Online, journal, lookup::Whom}, paths::Paths, personas::{self, DEFAULT}, pictures::SEEN, py};
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
 use std::{collections::HashMap, path::PathBuf, sync::{Arc, LazyLock, Mutex}};
@@ -44,6 +44,8 @@ pub struct With {
     pub no_pictures: bool, pub no_memory: bool, pub no_stats: bool,
     /// The reply is no use later: a LIVE.
     pub hurry: bool,
+    /// The picture is only the cover of a video they sent a link of: watched, that says nothing more.
+    pub cover: bool,
     /// Nothing is looked up for it, and no link read: it can't wait for that.
     pub no_web: bool,
     /// Told what is being looked up as that begins, and "" once it is over.
@@ -207,7 +209,16 @@ impl Engine {
         how += &format!("\n\n[CURRENT TIME: It is currently {} in France (Paris time). Use this if someone asks what time or date it is, or if it's relevant.]", hours::in_paris());
         how += &self.late(bot, m.waited, &speaks);
         let web = (!m.with.no_web).then(|| online::set(cfg));
-        let text = match &web { Some(s) if s.links && !m.with.hurry && m.text.contains("http") => self.online.read_links(&f, &m.text).await, _ => m.text.clone() };
+        let (mut text, mut picture) = (m.text.clone(), m.picture.clone());
+        if text.contains("http") {
+            // What they sent a link of is watched first, and any other link read.
+            let say = |what: &str| self.say(what);
+            let first = accounts::account(&self.account).filter(|(on, _)| on.id == "instagram").map_or(0, |(_, n)| n);
+            let shown = Eyes { ai: &self.ai, f: &f, cfg, say: &say, first }.read(&text).await;
+            for note in shown.notes { text += &format!("\n{note}") }
+            if picture.is_none() { picture = shown.cover } else if shown.watched && m.with.cover { picture = None }
+            if web.as_ref().is_some_and(|s| s.links) && !m.with.hurry { text = self.online.read_links(&f, &text).await }
+        }
 
         talk.push(turn("user", &text));
         talk.drain(..talk.len().saturating_sub(MOST));
@@ -215,7 +226,7 @@ impl Engine {
         lock(&self.talks).at(&key, Vec::new).clone_from(&talk);
         let mut failed = |e| { self.say(&format!("[Engine] AI error for {}: {e}", m.name)); if let Fail::WontLoad(said) = e { *why = Some(said) } };
         // It is looked at once, however often the reply is asked for: what is on it stays in the conversation.
-        let seen = match &m.picture { Some(url) => self.ai.see(&f, &text, url).await.map_err(&mut failed).ok()?, None => None };
+        let seen = match &picture { Some(url) => self.ai.see(&f, &text, url).await.map_err(&mut failed).ok()?, None => None };
         if let Some(seen) = &seen { talk.pop(); talk.push(turn("user", seen)); self.now(&key, |t| if t.last().is_some_and(|l| l["role"] == "user") { t.pop(); t.push(turn("user", seen)) }) }
 
         if let Some(s) = &web { how += &journal::told(&self.paths, &k.persona, s) }

@@ -197,6 +197,46 @@ impl Cookies {
 }
 fn at(host: &str, under: &str) -> bool { host == under || host.strip_suffix(under).is_some_and(|h| h.ends_with('.')) }
 
+/// Something fetched the way a browser does, and what is on it after that. The cookies it is given go back with the next question:
+/// TikTok hands out a video only to who opened its page.
+#[derive(Default)]
+pub struct Visit(Cookies);
+impl Visit {
+    /// What is there, and where that was in the end. Nothing: it would not come, or there is more of it than `most`. Every step it is
+    /// sent on to is checked before it is followed.
+    pub async fn get(&mut self, url: &str, more: &[(&str, &str)], most: usize, wait: Duration) -> Option<(String, Vec<u8>)> {
+        let mut at = guard::check(url).await.ok()?;
+        for _ in 0..10 {
+            let host = at.host_str().unwrap_or("").to_string();
+            let mut with = headers(BROWSER, &self.0.of(&host));
+            for (k, v) in more { with.retain(|(h, _)| h != k); with.push((k.to_string(), v.to_string())) }
+            let mut r = match http::page(at.as_str(), &with, true, wait).await { Err(Trouble::Unreachable(_) | Trouble::Broke(_)) => http::page(at.as_str(), &with, false, wait).await, r => r }.ok()?;
+            self.0.take(&host, r.headers());
+            let head = |k: &str| r.headers().get(k).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+            let to = head("location");
+            match r.status().as_u16() {
+                301 | 302 | 303 | 307 | 308 if !to.is_empty() => { at = guard::check(at.join(&to).ok()?.as_str()).await.ok()?; continue }
+                200 | 206 => {}
+                _ => return None
+            }
+            if head("content-length").parse().is_ok_and(|n: usize| n > most) { return None }
+            let mut body = Vec::new();
+            while let Some(p) = http::piece(&mut r, wait).await.ok()? {
+                if body.len() + p.as_ref().len() > most { return None }
+                body.extend_from_slice(p.as_ref());
+            }
+            return Some((at.into(), body))
+        }
+        None
+    }
+
+    /// The first of these that comes whole.
+    pub async fn first(&mut self, all: &[String], more: &[(&str, &str)], most: usize) -> Option<Vec<u8>> {
+        for url in all { if let Some((_, body)) = self.get(url, more, most, Duration::from_secs(20)).await && !body.is_empty() { return Some(body) } }
+        None
+    }
+}
+
 /// One go at it. Every step it is sent on to is checked before it is followed.
 async fn once(url: &Url, agent: &str, four: bool) -> Page {
     let (mut url, mut cookies) = (url.clone(), Cookies::default());

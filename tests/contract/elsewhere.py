@@ -3,6 +3,7 @@ import ipaddress
 import os
 import socket
 
+import aiohttp
 import anyio
 import httpx
 import requests.adapters
@@ -45,6 +46,14 @@ def _read(self, request, **more):
         request.url = real
 
 requests.adapters.HTTPAdapter.send = _read
+_picture = aiohttp.ClientSession.get
+
+
+def _looks(self, url, **more):
+    """The pictures it is sent a link of. Its own answer to a page is the same as the others get."""
+    return _picture(self, f"{WEB}/{url[8:]}" if str(url).startswith("https://") else url, **more)
+
+aiohttp.ClientSession.get = _looks
 _look_up = socket.getaddrinfo
 
 

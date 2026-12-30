@@ -15,6 +15,7 @@ pub mod careful;
 pub mod cards;
 pub mod cast;
 pub mod chats;
+pub mod clips;
 pub mod clock;
 pub mod config;
 pub mod convert;

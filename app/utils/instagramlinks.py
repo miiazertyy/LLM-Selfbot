@@ -112,8 +112,9 @@ def _children(media: dict) -> list[dict]:
 
 
 def _int(value) -> int:
+    """A count off the page: 0 when there is none, or for the -1 it says of likes that are hidden."""
     try:
-        return int(value)
+        return max(0, int(value))
     except (TypeError, ValueError):
         return 0
 

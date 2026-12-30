@@ -196,12 +196,14 @@ async def _watch(url: str, key: str, cfg: dict, account: int) -> dict | None:
         "photos": len(info.get("photos") or []), "signed_in": False, "seen": "", "said": "",
     }
     board, sound = b"", None
+    moved = False                       # a video was looked at, a story's too: said as one
     # The embed page's own video, when it gives one: nothing has to be signed in for that.
     if info.get("video") and videos.available():
         blob = await videowatch.download(info["video"], MAX_VIDEO_BYTES,
                                          {"referer": "https://www.instagram.com/"})
         if blob:
             board, sound, dur = await asyncio.to_thread(videowatch.look_video, blob, cfg, ".mp4")
+            moved = bool(board)
             if dur and not w["duration"]:
                 w["duration"] = int(dur)
     elif not info.get("is_video") and (info.get("photos") or info.get("thumbnail")):
@@ -228,6 +230,7 @@ async def _watch(url: str, key: str, cfg: dict, account: int) -> dict | None:
                     blob = await asyncio.to_thread(_read_file, path, MAX_VIDEO_BYTES)
                     if blob:
                         board, sound, dur = await asyncio.to_thread(videowatch.look_video, blob, cfg, suffix)
+                        moved = bool(board)
                         if dur and not w["duration"]:
                             w["duration"] = int(dur)
             finally:
@@ -242,7 +245,7 @@ async def _watch(url: str, key: str, cfg: dict, account: int) -> dict | None:
             w["said"] = ""
     if board:
         try:
-            w["seen"] = await videowatch.caption(board, w["said"], "video" if w["kind"] == "reel" else "photo")
+            w["seen"] = await videowatch.caption(board, w["said"], "video" if moved or w["kind"] == "reel" else "photo")
         except Exception:
             w["seen"] = ""
     # Nothing at all: not even the page would say what it is.

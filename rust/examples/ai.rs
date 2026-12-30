@@ -19,7 +19,7 @@ async fn message(e: &Arc<Engine>, a: &Value) -> Value {
     let hears = looked.clone();
     let with = With {
         persona: x["instructions"].as_str().map(String::from), context: t("context"), language: t("language"), tapbacks: providers::strings(&x["tapbacks"]), effects: on("effects"), acts: on("can_act"),
-        no_pictures: on("no_pictures"), no_memory: on("no_memory"), no_stats: on("no_stats"), hurry: on("hurry"), no_web: x["no_web"] != false, looking: Some(Arc::new(move |t: &str| hears.lock().unwrap().push(t.to_string()))), account: x["account"].as_i64(),
+        no_pictures: on("no_pictures"), no_memory: on("no_memory"), no_stats: on("no_stats"), hurry: on("hurry"), cover: on("cover"), no_web: x["no_web"] != false, looking: Some(Arc::new(move |t: &str| hears.lock().unwrap().push(t.to_string()))), account: x["account"].as_i64(),
     };
     let m = Message { on: accounts::platform(&s("on")).unwrap(), who: who.clone(), name: s("name"), channel: channel.clone(), text: s("text"), picture: a["picture"].as_str().map(String::from), private: a["private"] != false, waited: a["waited"].as_f64().unwrap_or(0.0), with };
     let out = e.answer(&m).await;
