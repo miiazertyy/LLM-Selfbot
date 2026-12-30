@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from contract import environment, programs  # noqa: E402
-from internet import Internet, tune, wav  # noqa: E402
+from internet import HONEST, Internet, alike, tune, wav  # noqa: E402
 
 show = "--show" in sys.argv
 WINDOWS = sys.platform == "win32"
@@ -298,8 +298,6 @@ STORIES = {
 
 
 TABLES = ("", "_snap", "_tiktok", "_x", "_imessage", "_minecraft")
-# The one thing only the Rust app tells a model: asked seriously, it says that it is an AI.
-HONEST = "\n\n[HONESTY: If someone seriously asks whether you are an AI or a bot, say yes. This comes before everything else here.]"
 
 
 class Half:
@@ -331,20 +329,14 @@ class Half:
             raise SystemExit(f"{self.folder.name} ended: {self.log.read().decode(errors='replace')[-3000:]}")
         asked = []
         for a in self.web.told() if together else self.web.asked[:]:
-            # Rust tells Anthropic who is asking in its own way as well, as both do to try a model.
-            if "x-api-key" in a["who"]:
-                a["who"] = {k: v for k, v in a["who"].items() if k in ("authorization", "content-type")}
-            # Which of Groq's keys is next: Python goes round them, Rust leaves the one that ran out for last.
-            if a["who"].get("authorization") == "Bearer groq-two":
-                a["who"]["authorization"] = "Bearer groq-one"
-            # What time it is goes on, and on Windows only one of the two goes by the made-up zone.
-            a = json.loads(re.sub(r"\w+day \d\d \w+ 20\d\d, \d\d:\d\d" if WINDOWS else r"(?<=20\d\d, \d\d):\d\d", "*", json.dumps(a).replace(json.dumps(HONEST)[1:-1], "")))
+            a = alike(a)
             # A picture of the page while nobody watches is taken by one of them only.
             if a["ask"].endswith("chrome.example/shot") and self.free:
                 continue
             if together or not asked or asked[-1] != a:
                 asked.append(a)
-        return json.loads(line), asked
+        # How long it looked around is up to the computer.
+        return json.loads(re.sub(r"browsed for \d+s", "browsed for a while", line.decode() if isinstance(line, bytes) else line)), asked
 
     def counted(self):
         c = sqlite3.connect(self.folder / "config" / "bot_data.db")

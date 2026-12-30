@@ -74,8 +74,8 @@ def environment(data: Path, web: str = "", near: bool = False, device: str = "li
             "LLMSELFBOT_NOW": "1800000000", "TZ": "EST5", **({"LLMSELFBOT_AHEAD": "-18000"} if sys.platform == "win32" else {}), "LLMSELFBOT_WAITS": "0.01",
             # How long an account is waited for that says nothing.
             "LLMSELFBOT_PATIENCE": "2", **({"LLMSELFBOT_WEB_AT": f"http://{web}"} if web else {}),
-            # Never a real account.
-            "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")]),
+            # Never a real account, nor one that runs in the Rust app itself (bridge_check.py has those).
+            "LLMSELFBOT_OURS": "", "LLMSELFBOT_ARGV": json.dumps([sys.executable, str(HERE / "worker.py")]),
             **({"LLMSELFBOT_MACHINE": MACHINE, "PATH": str(data.parent / "programs"), "HOME": str(data.parent / "home"),
                 "USERPROFILE": str(data.parent / "home")} if near else {})}
 

@@ -92,6 +92,17 @@ pub fn leaderboard(p: &Paths, filter: &str) -> Answer {
     Ok(json!({ "rows": rows.into_iter().map(|(name, n, seen)| json!({ "username": name, "message_count": n, "first_seen_fmt": named(seen) })).collect::<Vec<_>>(), "filter_label": label }).into())
 }
 
+/// The same of one platform that isn't Discord, for whoever asks an account of it.
+pub fn leaders(p: &Paths, on: &Platform, filter: &str, most: i64) -> Value {
+    let (d, t, now) = (db::open(p), on.table, clock::now());
+    let row = |r: &rusqlite::Row| Ok((db::text(r, 0)?, r.get::<_, i64>(1)?, r.get::<_, Option<f64>>(2)?.unwrap_or(now)));
+    let (rows, label) = match window(filter) {
+        None => (d.rows(&format!("SELECT username, message_count, first_seen FROM user_stats{t} ORDER BY message_count DESC LIMIT ?"), [most], row), "all time".to_string()),
+        Some((secs, label)) => (d.rows(&format!("SELECT ml.username, COUNT(*) AS n, COALESCE(us.first_seen, MIN(ml.ts)) FROM message_log{t} ml LEFT JOIN user_stats{t} us ON us.chat_id = ml.chat_id WHERE ml.ts >= ? GROUP BY ml.chat_id ORDER BY n DESC LIMIT ?"), (now - secs, most), row), label),
+    };
+    json!({ "rows": rows.into_iter().map(|(name, n, seen)| json!({ "username": name, "message_count": n, "first_seen_fmt": clock::local(seen as i64).format("%d %b %Y").to_string() })).collect::<Vec<_>>(), "filter_label": label })
+}
+
 fn window(filter: &str) -> Option<(f64, String)> {
     let f = filter.trim().to_lowercase();
     let unit = f.chars().next_back()?;

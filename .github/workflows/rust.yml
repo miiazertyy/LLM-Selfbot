@@ -113,6 +113,9 @@ jobs:
       - name: The same answers
         run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai && python tests/contract/looks_check.py rust/target/release/examples/ai
 
+      - name: The same accounts
+        run: python tests/contract/bridge_check.py rust/target/release/examples/bridge
+
       # The programs that are fetched when they are needed, once from where they really are.
       - name: ffmpeg and Opus
         if: runner.os == 'Windows'

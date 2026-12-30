@@ -19,7 +19,21 @@ pub const TOO_BIG: &str = "it is too big";
 /// Said along with a conversation whose picture was written into it.
 pub const SEEN: &str = " Images sent to you appear as '[Image of ...]', treat that description as an image you can actually see.";
 
+/// One as models take it: `kind` is jpeg, png, gif or webp.
+pub fn url(kind: &str, data: &[u8]) -> String { format!("data:image/{kind};base64,{}", BASE64_STANDARD.encode(data)) }
 pub fn unbase64(text: &str) -> Option<Vec<u8>> { BASE64_STANDARD.decode(text.trim()).ok() }
+
+/// Any bigger is made smaller before a model gets it: it does that itself, after all of it went up.
+const TO_LOOK_AT: usize = 2 << 20;
+
+/// One as a model is shown it. One that moves is turned away as "invalid image data": its first frame, then.
+pub fn to_look_at(name: &str, data: &[u8]) -> Result<String, String> {
+    match &crate::gallery::ending(name)[..] {
+        "jpg" | "jpeg" if data.len() <= TO_LOOK_AT => Ok(url("jpeg", data)),
+        "png" if data.len() <= TO_LOOK_AT => Ok(url("png", data)),
+        _ => still(data).map(|s| url("jpeg", &s)),
+    }
+}
 
 /// The first frame of any picture as a JPEG, smaller and plainer until it fits.
 pub fn still(data: &[u8]) -> Result<Vec<u8>, String> {

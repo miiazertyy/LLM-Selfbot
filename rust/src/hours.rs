@@ -59,6 +59,16 @@ fn hours(v: &Value) -> Option<(i64, i64)> {
     Some((of(from)?, of(to)?))
 }
 
+/// When quiet hours like "23-7" end, by this computer's clock. None: these are none.
+pub fn quiet_until(set: &str, at: i64) -> Option<i64> {
+    let hour = |s: &str| Some(s.trim()).filter(|s| (1..=2).contains(&s.len()) && s.bytes().all(|c| c.is_ascii_digit())).and_then(|s| s.parse::<u32>().ok()).map(|h| h % 24);
+    let (from, to) = set.split_once('-')?;
+    let (from, to, now) = (hour(from)?, hour(to)?, clock::local(at).naive_local());
+    if !if from <= to { (from..to).contains(&now.hour()) } else { now.hour() >= from || now.hour() < to } { return None }
+    let end = now.date().and_hms_opt(to, 0, 0)?;
+    clock::from_local(if end <= now { end + chrono::Duration::days(1) } else { end })
+}
+
 /// Whether it is asleep (bot.night_invisible), and for how many seconds that goes on. None: it never is.
 pub fn night(set: &Value, at: i64) -> Option<(bool, i64)> {
     if !py::truthy(&set["enabled"]) { return None }

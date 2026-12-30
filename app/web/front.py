@@ -107,6 +107,7 @@ class Front:
 
     def open(self) -> bool:
         global SECRET, _half
+        from app.core import ipc
         from app.utils import apihealth
         from app.utils.paths import APP_DIR
         secret = secrets.token_urlsafe(32)
@@ -128,6 +129,7 @@ class Front:
             proc.kill()
             return False
         SECRET, self.proc, _half, apihealth.tell = secret, proc, self, tell
+        ipc.left = lambda target: tell({"left": str(target)})
         try:
             bus.hand_over(self)
         except (OSError, ValueError):       # gone again already

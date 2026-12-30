@@ -8,6 +8,7 @@ pub mod appearance;
 pub mod apptools;
 pub mod ask;
 pub mod calls;
+pub mod bridge;
 pub mod captions;
 pub mod careful;
 pub mod cards;

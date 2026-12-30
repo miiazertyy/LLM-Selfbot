@@ -1,11 +1,11 @@
 //! The pipe between this program and the Python app that started it: a line of JSON for each thing said (app/web/front.py).
 //!
 //! It says  {"log": [source, text, level]}, {"earlier": [lines]}, {"event": [kind, what]}, {"id": 1, "do": "start", "child": "discord_1"}
-//!          {"refused": a provider's no, as app/utils/apihealth.py keeps it}
+//!          {"refused": a provider's no, as app/utils/apihealth.py keeps it}, {"left": the account it left a command for in its file}
 //! We say   {"id": 1, "got": ...}, {"chat": [child, what]}, {"down": [children]},
 //!          {"paused": [child, whether it is]},
 //!          {"local": {"start": ..., "seen": {address: server}}}
-use crate::{health, local::Here, logs::Logs, workers::Workers};
+use crate::{health, ipc, local::Here, logs::Logs, workers::Workers};
 use serde_json::{Value, json};
 use std::{io::{BufRead, Write, stdin, stdout}, sync::Arc};
 use tokio::{runtime::Handle, sync::Notify, task::spawn_blocking};
@@ -26,6 +26,7 @@ pub fn listen(logs: Arc<Logs>, workers: Arc<Workers>, local: Arc<Here>, over: Ar
             if let Some([source, text, level]) = v["log"].as_array().map(Vec::as_slice) { logs.add(source.as_str().unwrap_or_default(), text.as_str().unwrap_or_default(), level.as_str()) }
             else if let Some([kind, what]) = v["event"].as_array().map(Vec::as_slice) { logs.event(kind.as_str().unwrap_or_default(), what) }
             else if v["refused"].is_object() { health::heard(&v["refused"]) }
+            else if let Some(target) = v["left"].as_str() { ipc::look(target) }
             else if v["earlier"].is_array() { logs.earlier(&v["earlier"]) }
             else if v["do"].is_string() {
                 let (logs, workers, local) = (logs.clone(), workers.clone(), local.clone());

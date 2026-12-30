@@ -139,7 +139,7 @@ pub fn installed_browser() -> Option<(&'static str, PathBuf)> {
         .or_else(|| named(&PROGRAMS["on_path"]).find_map(|(n, f)| Some((n, which(f)?))))
 }
 
-fn source() -> PathBuf { current_dir().unwrap_or_default().join("app").join("platforms").join("snapchat") }
+pub fn source() -> PathBuf { current_dir().unwrap_or_default().join("app").join("platforms").join("snapchat") }
 /// Where Node's packages for them are: with the data, or in a source checkout.
 pub fn packages(p: &Paths) -> Option<PathBuf> { [p.data.join("snapchat"), source()].into_iter().find(|d| d.join("node_modules").is_dir()) }
 

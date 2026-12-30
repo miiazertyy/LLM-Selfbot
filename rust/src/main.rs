@@ -55,6 +55,7 @@ fn main() -> ExitCode {
             let adding = Arc::new(Adding::new(paths.clone(), logs.clone(), ai.clone()));
             let from_chats = Arc::new(FromChats::new(paths.clone(), ai.clone()));
             let online = Arc::new(Online::new(ai.clone()));
+            let _ = workers.online.set(online.clone());
             tokio::spawn(online.clone().free_time(workers.clone()));
             let chats = Arc::new(Page { paths: paths.clone(), chats, workers: workers.clone(), local: local.clone() });
             // Not in the tests, which count what an account is asked.

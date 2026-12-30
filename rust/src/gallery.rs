@@ -295,7 +295,7 @@ pub fn forget(p: &Paths, id: &str) {
 }
 
 /// Takes them away, with their small copies, and closes the gaps: the files are always IMG_1 to IMG_n.
-fn remove(p: &Paths, who: &str, gone: &[String]) -> io::Result<Vec<String>> {
+pub fn remove(p: &Paths, who: &str, gone: &[String]) -> io::Result<Vec<String>> {
     let _one = lock(&ONE);
     let folder = personas::pictures(p, who);
     let mut deleted: Vec<String> = Vec::new();

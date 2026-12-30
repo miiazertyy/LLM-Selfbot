@@ -276,6 +276,23 @@ class Internet:
         return 404, {"error": "no such page"}, {}
 
 
+# The one thing only the Rust app tells a model: asked seriously, it says that it is an AI.
+HONEST = "\n\n[HONESTY: If someone seriously asks whether you are an AI or a bot, say yes. This comes before everything else here.]"
+
+
+def alike(a: dict) -> dict:
+    """One thing asked for, without what is not the same in both halves and needn't be."""
+    # Rust tells Anthropic who is asking in its own way as well, as both do to try a model.
+    if "x-api-key" in a["who"]:
+        a["who"] = {k: v for k, v in a["who"].items() if k in ("authorization", "content-type")}
+    # Which of Groq's keys is next: Python goes round them, Rust leaves the one that ran out for last.
+    if a["who"].get("authorization") == "Bearer groq-two":
+        a["who"]["authorization"] = "Bearer groq-one"
+    # What time it is goes on, and on Windows only one of the two goes by the made-up zone.
+    when = r"\w+day \d\d \w+ 20\d\d, \d\d:\d\d" if sys.platform == "win32" else r"(?<=20\d\d, \d\d):\d\d"
+    return json.loads(re.sub(when, "*", json.dumps(a).replace(json.dumps(HONEST)[1:-1], "")))
+
+
 def wav(pcm: bytes, rate: int, channels: int = 1, *, ends: bool = True) -> bytes:
     """`ends=False`: its head was sent before anybody knew how long it would be."""
     size = len(pcm) if ends else 0xFFFFFFFF

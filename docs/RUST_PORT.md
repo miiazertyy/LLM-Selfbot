@@ -187,6 +187,30 @@ too. If the Rust half is, it is started again and the accounts with it, but for 
 `tests/test_workers.py` tells one story to both, with pretend accounts that crash, won't stop and get their login
 refused, and expects the same answers.
 
+### Accounts inside the Rust half
+
+A WhatsApp account is no program of its own any more there, but a task (`rust/src/bridge/`): what comes in, who gets an
+answer and when, the commands of the panel and of the control bot, nudges, moods and what the pages hear. The part that
+speaks to WhatsApp is still the Node runner, started by it and talked to the same way as before, until the library below
+takes over. Linux, one account, a pretended runner, the model's own time left out:
+
+| | Python | Rust |
+| --- | --- | --- |
+| Memory, nothing going on | 35 MB | 7 MB, the whole program |
+| Memory after 20 messages | 74 MB | 12 MB |
+| Each further account in the app, nothing going on | another 35 MB | under 1 MB |
+| Processor, nothing going on | 0.03% of one core | 0.00% |
+| Processor for one message, with what is remembered of it | 22 ms | 9 ms |
+
+`tests/contract/bridge_check.py` plays 30 stories to both: messages, voice notes and pictures, groups, pausing, ignoring,
+every command, replies that are stopped half way, models that fail, and one with the real runner and its stand-in for
+WhatsApp. What is sent, kept in the database, asked of the models, shown on the pages and written in the log has to be the
+same. `LLMSELFBOT_OURS` says which platforms run in there (`whatsapp` for now), and empty is none.
+
+What differs on purpose: a model that won't load says why on the page, an account that is asked to start again is started
+by the app and not by itself, and the lines that only draw a frame in the log are gone. Nothing sends the command
+`update` any more, so that isn't there either.
+
 ## How it is built
 
 - **One program, async tasks.** `tokio` with two worker threads. An account is a task, not a process: a crash in one is
@@ -339,7 +363,7 @@ See the choices above. 11,027 lines today.
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | telegram | `grammers-client` | `platforms/telegram/__init__.py`, `platforms/telegram/client.py`, `platforms/telegram/people.py`, `platforms/telegram/signin.py` | not started |
-| whatsapp | `whatsapp-rust` | `platforms/whatsapp/__init__.py`, `platforms/whatsapp/link.py`, `platforms/snapchat/whatsapp_link.js`, `platforms/snapchat/whatsapp_runner.js`, `platforms/snapchat/whatsappbot.js`, `web/routes/whatsapp_routes.py` | not started |
+| whatsapp | the bridge (below) with the Node runner for now, then `whatsapp-rust` | `platforms/whatsapp/__init__.py`, `platforms/whatsapp/link.py`, `platforms/snapchat/whatsapp_link.js`, `platforms/snapchat/whatsapp_runner.js`, `platforms/snapchat/whatsappbot.js`, `web/routes/whatsapp_routes.py` | its accounts: same answers. The connection itself and its pages: not started |
 
 ### 6. The Chrome window ones
 
@@ -347,7 +371,7 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| bridge | tasks and channels instead of files and a socket | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | not started |
+| bridge | a task for each account: `src/bridge/`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for WhatsApp. Posts, comments, stories, video frames and calls, which the others need: not started |
 | chrome | `chromiumoxide` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | not started |
 | snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | not started |
 | instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | not started |

@@ -1,16 +1,14 @@
 //! The accounts' processes (app/web/supervisor.py): started, asked to log out before they are ended, and started again when
 //! they crash, later each time. Nothing here looks around every second: a task waits for each one to end.
-use crate::{accounts::{self, real}, chats::Chats, clock, config, env, ipc, link, logs::Logs, paths::{Paths, write_whole}, personas, py};
+use crate::{accounts::{self, real}, bridge::{self, Bridge}, chats::Chats, clock, config, env, ipc, link, logs::Logs, online::Online, paths::{Paths, write_whole}, personas, py};
 use indexmap::IndexMap;
 use serde_json::{Value, json};
-use std::{collections::{BTreeSet, HashSet}, fs, io::{self, Read}, path::PathBuf, process::{ExitStatus, Stdio}, sync::{Arc, Mutex, MutexGuard}, time::Duration};
-use tokio::{process::{Child as Process, Command}, sync::{mpsc, watch}, task::{JoinSet, spawn_blocking}, time::{sleep, timeout}};
+use std::{collections::{BTreeSet, HashSet}, fs, io::{self, Read}, path::PathBuf, process::{ExitStatus, Stdio}, sync::{Arc, Mutex, MutexGuard, OnceLock}, time::Duration};
+use tokio::{process::{Child as Process, Command}, sync::{mpsc, oneshot, watch}, task::{JoinHandle, JoinSet, spawn_blocking}, time::{sleep, timeout}};
 
 /// More than these is a mistake: it gives up instead of starting them forever.
 const RESTARTS: u32 = 10;
 const CHILDREN: usize = 32;
-/// It ended because its login was refused: started again it would only log in again and again, which gets accounts locked.
-const SIGN_IN: i32 = 4;
 /// A line longer than this is cut: something that never ends one must not fill the memory.
 const LINE: usize = 16 << 20;
 
@@ -27,6 +25,20 @@ pub struct Planned { pub id: String, role: &'static str, account: Option<u32>, l
 #[derive(Clone, Copy, PartialEq)]
 enum State { Stopped, Starting, Running, Crashing }
 enum End { Ask, Now }
+
+/// An account: a process of its own, or a task in this one (bridge/), which costs a hundredth of the memory.
+enum Runs { Process(Process), Here(JoinHandle<i32>, Option<oneshot::Sender<()>>) }
+
+impl Runs {
+    async fn over(&mut self) -> i32 { match self { Runs::Process(p) => p.wait().await.map_or(-1, code), Runs::Here(run, _) => run.await.unwrap_or(-1) } }
+    fn end(&mut self, how: End) {
+        match (self, how) {
+            (Runs::Process(p), how) => end(p, how),
+            (Runs::Here(_, stop), End::Ask) => if let Some(stop) = stop.take() { let _ = stop.send(()); },
+            (Runs::Here(run, _), End::Now) => run.abort(),
+        }
+    }
+}
 
 struct Child {
     role: &'static str, account: Option<u32>, label: String,
@@ -49,13 +61,16 @@ struct All {
     off: HashSet<String>,
 }
 
-pub struct Workers { paths: Paths, logs: Arc<Logs>, chats: Arc<Chats>, how: How, pace: Pace, all: Mutex<All> }
+pub struct Workers { paths: Paths, logs: Arc<Logs>, chats: Arc<Chats>, how: How, pace: Pace, all: Mutex<All>,
+    /// What the accounts in here answer with. It is made after this.
+    pub online: OnceLock<Arc<Online>>,
+}
 
 impl Workers {
     pub fn new(paths: Paths, logs: Arc<Logs>, chats: Arc<Chats>, how: How) -> Self {
         let set: Vec<f64> = std::env::var("LLMSELFBOT_PACE").unwrap_or_default().split(',').filter_map(|n| n.parse().ok()).collect();
         let pace = match set[..] { [first, most, stable, log_out, end] => Pace { first, most, stable, log_out, end }, _ => Pace { first: 5.0, most: 300.0, stable: 60.0, log_out: 6.0, end: 5.0 } };
-        Workers { paths, logs, chats, how, pace, all: Mutex::default() }
+        Workers { paths, logs, chats, how, pace, all: Mutex::default(), online: OnceLock::new() }
     }
 
     fn all(&self) -> MutexGuard<'_, All> { self.all.lock().unwrap_or_else(|e| e.into_inner()) }
@@ -115,20 +130,29 @@ impl Workers {
             return self.say(&format!("Refusing to start {}: {alive} workers already running (limit {CHILDREN})", c.label), Some("error"));
         }
         let (turn, first) = (c.turn, self.pace.stable);
-        match self.process(id, c.role, c.account) {
-            Ok(p) => {
+        match self.one(id, c.role, c.account) {
+            Ok(one) => {
+                let pid = if let Runs::Process(p) = &one { p.id() } else { None };
                 let (end, ends) = mpsc::unbounded_channel();
                 let (over, ended) = watch::channel(false);
-                (c.state, c.started, c.pid, c.alive) = (State::Starting, clock::now(), p.id(), Some((end, ended)));
-                self.say(&format!("{} started (pid {})", c.label, p.id().unwrap_or_default()), None);
+                (c.state, c.started, c.pid, c.alive) = (State::Starting, clock::now(), pid, Some((end, ended)));
+                self.say(&format!("{} started{}", c.label, pid.map(|n| format!(" (pid {n})")).unwrap_or_default()), None);
                 let (me, id) = (self.clone(), id.to_string());
-                tokio::spawn(async move { let code = me.wait(&id, turn, first, p, ends).await; me.ended(&id, turn, code); let _ = over.send(true); me.tell_down(); });
+                tokio::spawn(async move { let code = me.wait(&id, turn, first, one, ends).await; me.ended(&id, turn, code); let _ = over.send(true); me.tell_down(); });
             }
             Err(e) => {
                 self.say(&format!("{} failed to start: {e}", c.label), Some("error"));
                 self.crashed(id, c, None);
             }
         }
+    }
+
+    fn one(self: &Arc<Self>, id: &str, role: &str, account: Option<u32>) -> io::Result<Runs> {
+        let Some(((kind, n), online)) = bridge::ours(role).zip(account).zip(self.online.get()) else { return self.process(id, role, account).map(Runs::Process) };
+        let (chats, child, (stop, stopped)) = (self.chats.clone(), id.to_string(), oneshot::channel::<()>());
+        let bridge = Bridge::new(kind, n, online.clone(), self.logs.clone(), Box::new(move |v| chats.heard(&child, v)));
+        // Never told to stop is not the same as told to.
+        Ok(Runs::Here(tokio::spawn(bridge.run(async { if stopped.await.is_err() { std::future::pending().await } })), Some(stop)))
     }
 
     fn process(self: &Arc<Self>, id: &str, role: &str, account: Option<u32>) -> io::Result<Process> {
@@ -180,14 +204,14 @@ impl Workers {
     }
 
     /// Until it ends, by itself or because it is told to.
-    async fn wait(&self, id: &str, turn: u64, stable: f64, mut p: Process, mut ends: mpsc::UnboundedReceiver<End>) -> i32 {
+    async fn wait(&self, id: &str, turn: u64, stable: f64, mut one: Runs, mut ends: mpsc::UnboundedReceiver<End>) -> i32 {
         let settled = sleep(Duration::from_secs_f64(stable));
         tokio::pin!(settled);
         let mut new = true;
         loop {
             tokio::select! {
-                got = p.wait() => return got.map_or(-1, code),
-                Some(how) = ends.recv() => end(&mut p, how),
+                code = one.over() => return code,
+                Some(how) = ends.recv() => one.end(how),
                 _ = &mut settled, if new => {
                     new = false;
                     if let Some(c) = self.all().children.get_mut(id).filter(|c| c.turn == turn && c.state == State::Starting) { (c.state, c.wait, c.restarts) = (State::Running, self.pace.first, 0) }
@@ -204,7 +228,9 @@ impl Workers {
         // Its number may be another program's by the next time the app opens.
         let _ = fs::remove_file(self.pid_file(c.role, c.account));
         if c.stop || !running { c.state = State::Stopped; return }
-        if code == SIGN_IN {
+        // It was asked to start again (/restart), and did what it had to first.
+        if code == bridge::AGAIN { return self.launch(&mut all, id) }
+        if code == bridge::SIGN_IN {
             (c.stop, c.state) = (true, State::Stopped);
             self.mark(id, true);
             self.say(&format!("{} needs you to sign it in again. It was left stopped: trying again by itself would only log in again and again.", c.label), Some("error"));
@@ -401,7 +427,7 @@ impl All {
 impl State { fn word(self) -> &'static str { match self { State::Stopped => "stopped", State::Starting => "starting", State::Running => "running", State::Crashing => "crashing" } } }
 
 /// As Python says it: one ended by a signal is that signal, below nothing.
-fn code(s: ExitStatus) -> i32 {
+pub fn code(s: ExitStatus) -> i32 {
     #[cfg(unix)]
     if let Some(n) = std::os::unix::process::ExitStatusExt::signal(&s) { return -n }
     s.code().unwrap_or(-1)

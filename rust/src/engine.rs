@@ -1,13 +1,13 @@
 //! A message in, what to say to it out (app/core/engine.py): how the persona is, what it knows of whoever wrote and what was said
 //! before. Every platform hands over its messages the same way, and sends what comes back its own way.
-use crate::{accounts::Platform, ai::{Ai, For}, config::get, db::{self, Db}, dice::Dice, gallery, hours, manner::{self, Mood, folded}, memory, minecraft, online::{self, Online, journal, lookup::Whom}, paths::Paths, personas::{self, DEFAULT}, pictures::SEEN, py};
+use crate::{accounts::Platform, ai::{Ai, Fail, For}, config::get, db::{self, Db}, dice::Dice, gallery, hours, manner::{self, Mood, folded}, memory, minecraft, online::{self, Online, journal, lookup::Whom}, paths::Paths, personas::{self, DEFAULT}, pictures::SEEN, py};
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
 use std::{collections::HashMap, path::PathBuf, sync::{Arc, LazyLock, Mutex}};
 use tokio::task::{JoinSet, spawn_blocking};
 
 /// The most of a conversation that goes along with a message, and from where on its beginning is put into a few words.
-const MOST: usize = 30;
+pub const MOST: usize = 30;
 const LONG: usize = 20;
 /// The conversations kept in mind: the ones longest without a word go first.
 const TALKS: usize = 1000;
@@ -98,6 +98,13 @@ pub fn says_what_it_is(text: &str) -> bool {
     WORDS.says_what.iter().any(|w| said.contains(w)) || ["suis pas un humain", "suis pas une vraie personne"].iter().any(|w| said.contains(w))
 }
 
+/// What is known of somebody, as the persona is told it.
+pub fn remembered(facts: &Map<String, Value>) -> String {
+    let all: Vec<String> = facts.iter().filter(|(k, _)| !k.starts_with("__")).map(|(k, v)| format!("- {k}: {}", py::text(v))).collect();
+    if all.is_empty() { return String::new() }
+    format!("\nWhat you remember about this person (use it naturally when relevant, never list it out loud and never mention that you 'remember' or 'stored' anything):\n{}", all.join("\n"))
+}
+
 /// It says no the way a model does, not the way the persona would (bot.refusal).
 pub fn refuses(cfg: &Value, text: &str) -> bool {
     let set = get(cfg, "bot.refusal").unwrap_or(&Value::Null);
@@ -134,7 +141,8 @@ impl Engine {
         Engine { paths: online.ai.paths.clone(), ai: online.ai.clone(), online, account: account.into(), talks: Mutex::default(), speaks: Mutex::default(), sent: Mutex::default(), mood: Mutex::default(), dice: Mutex::default(), after: Mutex::default() }
     }
     /// For a test: this is what comes up.
-    pub fn lucky(self, rolls: Vec<f64>) -> Self { *lock(&self.dice) = Dice::told(rolls); self }
+    pub fn lucky(self, rolls: Vec<f64>) -> Self { self.luck(rolls); self }
+    pub fn luck(&self, rolls: Vec<f64>) { *lock(&self.dice) = Dice::told(rolls) }
     fn say(&self, text: &str) { self.ai.logs().add(&self.account, text, None) }
     fn one<T: Clone>(&self, of: &[T]) -> Option<T> { lock(&self.dice).one(of).cloned() }
 
@@ -166,7 +174,16 @@ impl Engine {
     }
 
     /// What to say to it, or nothing.
-    pub async fn answer(self: &Arc<Self>, m: &Message) -> Option<Reply> {
+    pub async fn answer(self: &Arc<Self>, m: &Message) -> Option<Reply> { self.reply(m).await.ok().flatten() }
+
+    /// The same, with why there is none when that is for the owner to put right: a model on this computer that won't load.
+    pub async fn reply(self: &Arc<Self>, m: &Message) -> Result<Option<Reply>, String> {
+        let mut why = None;
+        let got = self.think(m, &mut why).await;
+        match why { Some(why) if got.is_none() => Err(why), _ => Ok(got) }
+    }
+
+    async fn think(self: &Arc<Self>, m: &Message, why: &mut Option<String>) -> Option<Reply> {
         let (me, who, said, own, pictures) = (self.clone(), m.who.clone(), m.text.clone(), m.with.persona.is_some(), !m.with.no_pictures);
         let k = spawn_blocking(move || me.known(&who, &said, own, pictures)).await.ok()??;
         let (cfg, bot) = (&*k.cfg, &k.cfg["bot"]);
@@ -196,9 +213,9 @@ impl Engine {
         talk.drain(..talk.len().saturating_sub(MOST));
         if talk.len() > LONG { talk = self.ai.shorten(&f, talk, &how).await }
         lock(&self.talks).at(&key, Vec::new).clone_from(&talk);
-        let failed = |e| self.say(&format!("[Engine] AI error for {}: {e}", m.name));
+        let mut failed = |e| { self.say(&format!("[Engine] AI error for {}: {e}", m.name)); if let Fail::WontLoad(said) = e { *why = Some(said) } };
         // It is looked at once, however often the reply is asked for: what is on it stays in the conversation.
-        let seen = match &m.picture { Some(url) => self.ai.see(&f, &text, url).await.map_err(failed).ok()?, None => None };
+        let seen = match &m.picture { Some(url) => self.ai.see(&f, &text, url).await.map_err(&mut failed).ok()?, None => None };
         if let Some(seen) = &seen { talk.pop(); talk.push(turn("user", seen)); self.now(&key, |t| if t.last().is_some_and(|l| l["role"] == "user") { t.pop(); t.push(turn("user", seen)) }) }
 
         if let Some(s) = &web { how += &journal::told(&self.paths, &k.persona, s) }
@@ -261,8 +278,7 @@ impl Engine {
         let (bot, with) = (&k.cfg["bot"], &m.with);
         let mut s = with.persona.clone().unwrap_or(k.text.clone());
         if get(bot, "mood.enabled").is_none_or(py::truthy) { s += &format!("\n\n[Right now: {}]", lock(&self.mood).told(&k.cfg)) }
-        let facts: Vec<String> = k.facts.iter().filter(|(k, _)| !k.starts_with("__")).map(|(k, v)| format!("- {k}: {}", py::text(v))).collect();
-        if !facts.is_empty() { s += &format!("\nWhat you remember about this person (use it naturally when relevant, never list it out loud and never mention that you 'remember' or 'stored' anything):\n{}", facts.join("\n")) }
+        s += &remembered(&k.facts);
         if let Some(tone) = k.facts.get(memory::TONE).filter(|t| py::truthy(t)) { s += &format!("\n\n[PERSONA OVERRIDE FOR THIS USER: {} Maintain this persona for the entirety of this conversation.]", py::text(tone)) }
         s += if m.private { PRIVATE } else { PUBLIC };
         s += &format!("\n\n[PLATFORM: You are chatting on {}.]", m.on.name);
@@ -331,6 +347,14 @@ impl Engine {
     pub fn heard(&self, who: &str, channel: &str, text: &str) {
         if !text.is_empty() { self.now(&format!("{who}-{channel}"), |t| { t.push(turn("user", text)); t.drain(..t.len().saturating_sub(MOST)); }) }
     }
+    /// What was said before this one began to listen, put in front of what has been since.
+    pub fn seed(&self, who: &str, channel: &str, before: Vec<Value>) { self.now(&format!("{who}-{channel}"), |t| { t.splice(0..0, before); }) }
+    /// It said this, though not as an answer from here.
+    pub fn said(&self, who: &str, channel: &str, text: &str) { self.now(&format!("{who}-{channel}"), |t| { t.push(turn("assistant", text)); t.drain(..t.len().saturating_sub(MOST)); }) }
+    /// Every conversation is forgotten, not what is known of anyone.
+    pub fn wipe(&self) { lock(&self.talks).all.clear() }
+    /// The language somebody writes in, once that is known.
+    pub fn speaks(&self, who: &str) -> Option<String> { lock(&self.speaks).get(who).map(|s| s.0.clone()) }
     /// They said something last.
     pub fn waits(&self, who: &str, channel: &str) -> bool { lock(&self.talks).get(&format!("{who}-{channel}")).and_then(|t| t.last()).is_some_and(|m| m["role"] == "user") }
     /// Everything they said since its last word, taken out of the conversation to be answered as one.

@@ -20,6 +20,7 @@ import json
 import re
 import zipfile
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 # Bigger than any file of messages in an export: what is past this in a zip is media, or not an export.
@@ -352,6 +353,14 @@ _WA_SKIP = re.compile(r"^‎?(<media omitted>|<attached: .*>|(image|video|audio|
                       r"<this message was edited>)$", re.I)
 
 
+@lru_cache(maxsize=4096)
+def _midnight(year: int, month: int, day: int):
+    """When a day began by this computer's clock, or None when the clocks change on it. Windows reads its rules again
+    each time it is asked for one, which made a long chat take minutes."""
+    began = datetime(year, month, day).timestamp()
+    return began if datetime(year, month, day, 23, 59).timestamp() - began == 86340 else None
+
+
 def whatsapp(text: str, chat: str) -> dict:
     """A WhatsApp chat export, with every sender's messages: which of them is the owner, a chat cannot say."""
     text = text.replace(" ", " ").replace(" ", " ")
@@ -384,7 +393,9 @@ def whatsapp(text: str, chat: str) -> dict:
             pm = m["ap"].lower().startswith("p")
             hh = (hh % 12) + (12 if pm else 0)
         try:
-            ts = datetime(year, month, day, hh, mm).timestamp()
+            when = datetime(year, month, day, hh, mm)
+            began = _midnight(year, month, day)
+            ts = when.timestamp() if began is None else began + hh * 3600 + mm * 60
         except ValueError:
             continue
         senders.setdefault(who.strip(), []).append({"ts": ts, "text": said, "chat": chat})

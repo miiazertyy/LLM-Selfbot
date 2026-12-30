@@ -164,6 +164,13 @@ impl Chat<'_> {
         self.shown(all)
     }
 
+    /// The last ones before a moment, the oldest of them first.
+    pub fn before(&self, ts: f64, n: i64) -> Vec<Value> {
+        let mut all = self.some(&db::open(self.p), "AND ts < ? ORDER BY ts DESC LIMIT ?", params![self.account, self.with, ts, n]);
+        all.reverse();
+        self.shown(all)
+    }
+
     /// How many there are, and when the oldest was sent: that far back a search of them goes.
     pub fn span(&self) -> (Value, Value) {
         db::open(self.p).rows("SELECT COUNT(*), MIN(ts) FROM chat_log WHERE account = ? AND uid = ?", (self.account, self.with), |r| Ok((db::value(r, 0)?, db::value(r, 1)?))).pop().unwrap_or((0.into(), Value::Null))

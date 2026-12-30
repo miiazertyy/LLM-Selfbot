@@ -345,6 +345,10 @@ def _write_json_atomic(path: Path, data):
     write_json_atomic(path, data)
 
 
+#: Told of each command once it is in its file, so an account that runs in the Rust half needn't look for it all the time (app/web/front.py).
+left = None
+
+
 def send_command(target, cmd: str, payload: dict = None) -> str:
     """Append a command to the target's IPC file (atomic write, merge-safe)."""
     cmd_id = str(uuid.uuid4())
@@ -357,6 +361,8 @@ def send_command(target, cmd: str, payload: dict = None) -> str:
                 existing = []
             existing.append(entry)
             _write_json_atomic(f, existing)
+            if left:
+                left(target)
             return cmd_id
         except Exception:
             time.sleep(0.05 * (attempt + 1))

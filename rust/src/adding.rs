@@ -1,8 +1,7 @@
 //! Adding pictures (app/web/routes/media_routes.py): one of any kind, a video, or a zip full of them. A model then looks at each
 //! and says what it shows, right away for one, and one after another behind the page's back for many.
-use crate::{ai::{Ai, For}, appearance, captions, convert::convert, db::{self, open}, gallery::{self, ONE, WORK, away, ending, find, is_video, lock}, health, logs::Logs, looks, paths::{Paths, write_whole}, personas, pictures::{still, with_picture}, py, reply::{Answer, No, no}, videos::{self, Aside}};
+use crate::{ai::{Ai, For}, appearance, captions, convert::convert, db::{self, open}, gallery::{self, ONE, WORK, away, ending, find, is_video, lock}, health, logs::Logs, looks, paths::{Paths, write_whole}, personas, pictures::{to_look_at, url, with_picture}, py, reply::{Answer, No, no}, videos::{self, Aside}};
 use axum::extract::Request;
-use base64::{Engine, prelude::BASE64_STANDARD};
 use serde_json::{Map, Value, json};
 use std::{collections::{HashSet, VecDeque}, fs, io::{self, BufReader, Read}, path::Path, sync::{Arc, Mutex, MutexGuard}, time::Duration};
 use tokio::{io::AsyncWriteExt, sync::Semaphore, task::{JoinSet, spawn_blocking}, time::sleep};
@@ -15,8 +14,6 @@ const FILES: usize = 500;
 const IN_ALL: u64 = 1 << 30;
 /// How many keys describe pictures at once: each has a limit of its own.
 const AT_ONCE: usize = 4;
-/// Any bigger is made smaller before a model gets it: it does that itself, after all of it went up.
-const TO_LOOK_AT: usize = 2 << 20;
 
 /// What was sent: a picture in the memory, and anything that can be big on the disk.
 pub struct Sent { name: String, file: File }
@@ -265,9 +262,7 @@ impl Adding {
                 if !asked { return Ok(Some((false, String::new(), None))) }
                 if is_video(&name) { let (sheet, sound) = videos::shown(&p, &path)?; return Ok(Some((true, url("jpeg", &sheet), sound))) }
                 let data = fs::read(&path).map_err(|e| py::os_error(&e))?;
-                let kind = match &ending(&name)[..] { "jpg" | "jpeg" => "jpeg", "png" => "png", _ => "" };
-                // One that moves is turned away as "invalid image data".
-                Ok::<_, String>(Some((false, if kind.is_empty() || data.len() > TO_LOOK_AT { url("jpeg", &still(&data)?) } else { url(kind, &data) }, None)))
+                Ok::<_, String>(Some((false, to_look_at(&name, &data)?, None)))
             }).await.map_err(|e| e.to_string())??
         };
         let Some((film, url, sound)) = shown else { return Ok(None) };
@@ -384,8 +379,6 @@ impl Adding {
         Ok(json!({ "ok": true, "queued": many, "running": true }).into())
     }
 }
-
-fn url(kind: &str, data: &[u8]) -> String { format!("data:image/{kind};base64,{}", BASE64_STANDARD.encode(data)) }
 
 /// Gives a new one the first number that is free, and writes it there: its name and its id.
 fn place(p: &Paths, who: &str, ending: &str, put: impl FnOnce(&Path) -> io::Result<()>) -> Result<One, String> {

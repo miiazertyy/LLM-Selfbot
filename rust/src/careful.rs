@@ -18,8 +18,10 @@ impl Careful {
     }
     /// So many an hour, as many as that is now.
     pub fn rate(&self, n: i64) -> i64 { if self.on { ((n as f64 * self.replies) as i64).max(1) } else { n } }
-    /// A wait in milliseconds, longer now, and never the same twice.
-    pub fn pace(&self, ms: i64, dice: &mut Dice) -> i64 { varied(if self.on { ((ms as f64 * self.waits) as i64).max(1000) } else { ms }, dice) }
+    /// A wait in milliseconds, longer now.
+    pub fn longer(&self, ms: i64) -> i64 { if self.on { ((ms as f64 * self.waits) as i64).max(1000) } else { ms } }
+    /// The same, and never the same twice.
+    pub fn pace(&self, ms: i64, dice: &mut Dice) -> i64 { varied(self.longer(ms), dice) }
 
     /// How the Health page puts it: what is on, whether that is the careful thing to do, and where to change it.
     pub fn report(&self, cfg: &Value) -> Vec<Value> {

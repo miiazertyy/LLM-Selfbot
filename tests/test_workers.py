@@ -3,6 +3,7 @@
 With no Rust half built, only the first; with RUST_REQUIRED=1 that is a failure."""
 import json
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -58,14 +59,14 @@ def kill(pid):
 
 
 class App:
-    def __init__(self, rust: str):
+    def __init__(self, rust: str, accounts: str = "", more: dict | None = None):
         self.data = Path(tempfile.mkdtemp(prefix="workers-")) / "data"
         (self.data / "play").mkdir(parents=True)
         (self.data / "config").mkdir()
         (self.data / "ipc").mkdir()
         (self.data / "config" / ".env").write_text(
             "DISCORD_TOKEN_1=made.up.token-one\nDISCORD_TOKEN_2=made.up.token-two\nSNAP_USERNAME_1=made_up_snap\nSNAP_PASSWORD_1=made-up-pass\n"
-            "TIKTOK_USERNAME_1=made.up.tok\nTELEGRAM_BOT_TOKEN=12345:made-up-bot-token\nTELEGRAM_OWNER_ID=4242\n", encoding="utf-8")
+            "TIKTOK_USERNAME_1=made.up.tok\nTELEGRAM_BOT_TOKEN=12345:made-up-bot-token\nTELEGRAM_OWNER_ID=4242\n" + accounts, encoding="utf-8")
         (self.data / "needs_sign_in.json").write_text('["snapchat_1"]', encoding="utf-8")
         # Left behind by a run that was killed: one of the app's, and a program that has the number of one that is gone.
         wait = "import time; time.sleep(120)"
@@ -80,6 +81,7 @@ class App:
         env["LLMSELFBOT_PACE"] = "0.1,0.4,1.5,3,2"
         # An account is waited for as long as it takes, and only asked what somebody asks.
         env["LLMSELFBOT_PATIENCE"] = "60"
+        env.update({k: v.replace("{data}", self.data.as_posix()) for k, v in (more or {}).items()})
         if rust:
             env["LLMSELFBOT_RUST"] = rust
         self.out = open(self.data.parent / "out.log", "wb")
@@ -353,6 +355,64 @@ def story(rust: str):
         a.end()
 
 
+# What the runner does at its start, when it is told to end: an account that was unlinked, one that crashes.
+ENDS = """import fs from "fs"; fs.appendFileSync("{data}/play/nodes.txt", process.pid + "\\n");
+let how = ""; try { how = fs.readFileSync("{data}/play/runner.txt", "utf8").trim() } catch {}
+if (how) setTimeout(() => process.exit(Number(how)), 300);"""
+
+
+def in_here(rust: str):
+    """An account that runs in the Rust half itself, with the real runner and its stand-in for WhatsApp."""
+    if not shutil.which("node"):
+        print("  SKIP  needs Node")
+        return
+    a = App(rust, "WHATSAPP_NUMBER_1=447711111111\n", {"LLMSELFBOT_OURS": "whatsapp", "WHATSAPP_FAKE": "1", "WHATSAPP_POLL_INTERVAL_MS": "300", "WHATSAPP_FAKE_SENT": "{data}/play/sent.jsonl", "WHATSAPP_QUIET_HOURS": "0-0",
+                                                             "NODE_OPTIONS": "--import=file:///{data}/play/ends.mjs".replace("file:////", "file:///")})
+    try:
+        (a.data / "play" / "ends.mjs").write_text(ENDS.replace("{data}", a.data.as_posix()), encoding="utf-8")
+        (a.data / "snapchat" / "node_modules").mkdir(parents=True)
+        nodes = lambda: [int(n) for n in (a.data / "play" / "nodes.txt").read_text().split()] if (a.data / "play" / "nodes.txt").exists() else []  # noqa: E731
+        who = "whatsapp_1"
+        up = until(lambda: a.child("telegram").get("state") in ("starting", "running") and a.ask("GET", "/api/_nothing")[0] == 404, 40)
+        a.ask("POST", "/api/config/field", {"key": "whatsapp.enabled", "value": True})
+        check("one that is switched on starts in here", up and until(lambda: a.child(who).get("state") == "running" and a.said("Ready as +447711111111", who)), (a.child(who), a.lines(who)))
+        c = a.child(who)
+        check("it has no process of its own, and its runner has", c["pid"] is None and c["uptime"] >= 1 and len(nodes()) == 1 and alive(nodes()[0]) and a.said("WhatsApp #1 started"), (c, nodes()))
+        began = time.monotonic()
+        got = a.act(who, "pause")
+        check("it answers at once", got.get("paused") is True and time.monotonic() - began < 1, (got, time.monotonic() - began))
+        got = a.ask("GET", f"/api/whatsapp/state?target={who}")[1]
+        check("and so does its runner, over a page that is Python's", got.get("live") is True and got.get("number") == "447711111111" and time.monotonic() - began < 2, (got, time.monotonic() - began))
+        a.act(who, "pause")
+
+        print("  -- stopping and starting")
+        check("asked to stop, it logs out, and its runner is gone", a.act(who, "stop") == {"ok": True, "clean": True} and until(lambda: not alive(nodes()[0])) and a.said("WhatsApp #1 stopped (logged out cleanly)"), a.lines("supervisor")[-3:])
+        time.sleep(0.6)
+        check("it stays stopped", a.child(who)["state"] == "stopped" and len(nodes()) == 1)
+        check("started again", a.act(who, "start") == {"ok": True, "state": "starting"} and until(lambda: len(nodes()) == 2 and a.child(who)["state"] == "running"), a.child(who))
+        a.act(who, "restart")
+        check("and stopped and started", until(lambda: len(nodes()) == 3 and a.child(who)["state"] == "running") and not alive(nodes()[1]) and a.child(who)["restarts"] == 0, (a.child(who), nodes()))
+
+        print("  -- its runner ending")
+        kill(nodes()[2])
+        check("killed from outside, both start again by themselves", until(lambda: len(nodes()) == 4 and a.child(who)["state"] == "running") and len(a.said("WhatsApp #1 exited (code 3), restart #1/10")) == 1, [e["text"] for e in a.said("WhatsApp")])
+        (a.data / "play" / "runner.txt").write_text("4")
+        a.act(who, "restart")
+        check("unlinked by the phone, it is not tried again", until(lambda: a.child(who)["state"] == "stopped" and a.said("WhatsApp #1 needs you to sign it in again.")) and who in json.loads((a.data / "needs_sign_in.json").read_text()), a.child(who))
+        time.sleep(0.6)
+        check("really not", len(nodes()) == 5 and not alive(nodes()[4]), nodes())
+        (a.data / "play" / "runner.txt").write_text("")
+        a.act(who, "start")
+        check("until a person starts it", until(lambda: a.child(who)["state"] == "running" and len(nodes()) == 6) and who not in json.loads((a.data / "needs_sign_in.json").read_text()), a.child(who))
+
+        print("  -- the end")
+        a.proc.kill()
+        a.proc.wait()
+        check("the app killed, its runner goes too", until(lambda: not alive(nodes()[5]), 15))
+    finally:
+        a.end()
+
+
 def quit_with(rust: str):
     """Quit the way the tray does it, with the Rust half there."""
     a = App(rust)
@@ -375,15 +435,19 @@ def quit_with(rust: str):
 
 exe = os.environ.get("LLMSELFBOT_RUST", "")
 exe = str(ROOT / "rust" / "target" / "release" / ("llmselfbot.exe" if WINDOWS else "llmselfbot")) if exe in ("", "1") else exe
-which = sys.argv[1:] or ["python", "rust"]
+which = sys.argv[1:] or ["python", "rust", "here"]
 if "python" in which:
     print("== looked after by Python ==")
     story("")
-if "rust" in which:
+if "rust" in which or "here" in which:
     if Path(exe).is_file():
-        print("== looked after by the Rust half ==")
-        story(exe)
-        quit_with(exe)
+        if "rust" in which:
+            print("== looked after by the Rust half ==")
+            story(exe)
+            quit_with(exe)
+        if "here" in which:
+            print("== an account that runs in the Rust half ==")
+            in_here(exe)
     elif os.environ.get("RUST_REQUIRED") == "1":
         check(f"the Rust half is at {exe}", False)
     else:
