@@ -1,10 +1,13 @@
 //! Asking other computers for something, over HTTPS. The certificates and the proxy are the ones this computer has set.
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use reqwest::{Client, ClientBuilder, dns::{Addrs, Name, Resolve, Resolving}, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
-pub use reqwest::{Method, Response};
+pub use reqwest::{Method, Response, Upgraded};
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
+use sha1::{Digest, Sha1};
 use std::{collections::HashMap, error::Error, fmt, io, net::{IpAddr, SocketAddr}, sync::{LazyLock, Mutex, atomic::{AtomicBool, Ordering::Relaxed}}, time::{Duration, Instant}};
 use tokio::time::timeout;
+use tokio_tungstenite::{WebSocketStream, tungstenite::protocol::{Role, WebSocketConfig}};
 
 pub struct Got { pub status: u16, pub headers: HeaderMap, pub body: Vec<u8> }
 
@@ -111,6 +114,22 @@ pub async fn ask_as(how: Method, url: &str, headers: &[(String, String)], body: 
 /// The same, its answer still to be read: a piece at a time, for one that goes on for as long as a download does.
 pub async fn begin(url: &str, body: Body, wait: Duration) -> Result<Response, Trouble> { open(&CLIENT, Method::POST, url, &[], Some(body), wait).await }
 
+/// The same for something that is asked for.
+pub async fn start(url: &str, headers: &[(String, String)], wait: Duration) -> Result<Response, Trouble> { open(&CLIENT, Method::GET, url, headers, None, wait).await }
+
+/// A WebSocket, the certificates and the proxy as for anything else.
+pub async fn socket(url: &str, headers: &[(String, String)], wait: Duration) -> Result<WebSocketStream<Upgraded>, Trouble> {
+    let key = STANDARD.encode(std::array::from_fn::<u8, 16, _>(|_| getrandom::u32().unwrap_or(1) as u8));
+    let mut all = headers.to_vec();
+    all.extend([("connection", "Upgrade"), ("upgrade", "websocket"), ("sec-websocket-version", "13"), ("sec-websocket-key", &*key)].map(|(k, v)| (k.into(), v.into())));
+    let a = open(&CLIENT, Method::GET, url, &all, None, wait).await?;
+    if a.status().as_u16() != 101 { return Err(Trouble::Broke(format!("it answered {}", a.status().as_u16()))) }
+    let yes = STANDARD.encode(Sha1::digest(format!("{key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
+    if a.headers().get("sec-websocket-accept").and_then(|v| v.to_str().ok()) != Some(&yes) { return Err(Trouble::Broke("it is no WebSocket".into())) }
+    let over = timeout(wait, a.upgrade()).await.map_err(|_| Trouble::Slow)?.map_err(trouble)?;
+    Ok(WebSocketStream::from_raw_socket(over, Role::Client, Some(WebSocketConfig::default().read_buffer_size(16 << 10).max_message_size(Some(MOST)))).await)
+}
+
 /// Something of Hugging Face's, or of where it keeps its files. Where it sends on to is not followed.
 pub async fn hub(url: &str, headers: &[(String, String)], wait: Duration) -> Result<Response, Trouble> {
     let way = OTHER_WAY.load(Relaxed);
@@ -154,7 +173,7 @@ async fn open(with: &Client, how: Method, url: &str, headers: &[(String, String)
     h.entry("user-agent").or_insert(HeaderValue::from_str(&user_agent()).map_err(|e| broke(&e))?);
     // One near by gets a new connection each time. Many of them send an answer in two parts, and on a connection that stays
     // open the second waits 40 ms and more for word that the first arrived. A new one costs a tenth of a millisecond.
-    if url.starts_with("http://") { h.insert("connection", HeaderValue::from_static("close")); }
+    if url.starts_with("http://") { h.entry("connection").or_insert(HeaderValue::from_static("close")); }
     let mut r = with.request(how, place(url)).headers(h);
     match body {
         Some(Body::Json(b)) => r = r.header("content-type", "application/json").body(b),
@@ -167,7 +186,9 @@ async fn open(with: &Client, how: Method, url: &str, headers: &[(String, String)
 
 fn trouble(e: reqwest::Error) -> Trouble {
     if e.is_timeout() { return Trouble::Slow }
-    // The one it all came from says it plainest: "Connection refused", not "error sending request".
+    // The one it all came from says it plainest: "Connection refused", not "error sending request". Never the address: a
+    // key or a password can be in it.
+    let e = e.without_url();
     let mut why: &(dyn Error + 'static) = &e;
     while let Some(w) = why.source() { why = w }
     let said = why.downcast_ref::<io::Error>().map_or_else(|| why.to_string(), crate::py::os_error);

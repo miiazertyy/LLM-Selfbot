@@ -28,6 +28,7 @@ brotli = { version = "9.1", default-features = false, features = ["std"] }
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 encoding_rs = "0.8" # the pages that are not UTF-8
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
 getrandom = "0.3"
 grammers-client = { version = "0.12", default-features = false, features = ["fs"] } # Telegram
 grammers-mtproto = { version = "0.12", default-features = false }
@@ -55,7 +56,7 @@ serde = { version = "1", default-features = false, features = ["std"] }
 sherpa-onnx = { version = "=1.13.8", optional = true } # the last version that can speak: 2.x dropped the text-to-sounds part
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "sync", "time"] }
-
+tokio-tungstenite = { version = "0.29", default-features = false } # what axum's WebSockets are made of
 tokio-util = { version = "0.7", features = ["io"] }
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 

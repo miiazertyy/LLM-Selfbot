@@ -77,7 +77,7 @@ pub fn remember(p: &Paths, on: &Platform, account: u32, id: &str, name: &str) {
 }
 
 /// The number or email an iMessage id was made from: other characters are in it by their code. A long one can't be read back.
-fn address(id: &str) -> String {
+pub fn address(id: &str) -> String {
     static LONG: LazyLock<Regex> = LazyLock::new(|| Regex::new("^h[0-9a-f]{24}$").unwrap());
     static NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(p?)([0-9]{3,20})$").unwrap());
     static CODE: LazyLock<Regex> = LazyLock::new(|| Regex::new("_([0-9a-f]{1,6})_").unwrap());

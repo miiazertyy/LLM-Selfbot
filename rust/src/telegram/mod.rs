@@ -2,15 +2,13 @@
 //! connected, what comes in, and doing things. What to answer, and when, is the bridge's (bridge/telegram.rs) and the engine's.
 mod door;
 pub mod signin;
-pub mod pace;
 pub mod what;
 mod wire;
 pub mod who;
 
-use crate::{address::Proxy, clock, dice::Dice, gallery::lock, pictures, py};
+use crate::{pace::Pace, address::Proxy, clock, dice::Dice, gallery::lock, pictures, py};
 use door::Kept;
 use grammers_client::{Client, InvocationError, SenderPool, client::ClientConfiguration, sender::{ConnectionParams, NoRetries, SenderPoolFatHandle, UpdatesConfiguration, UpdatesReceiver}, tl::{self, RemoteCall, enums::{self, InputPeer, Peer, Update}, functions as f, types as t}};
-use pace::Pace;
 use serde_json::{Value, json};
 use std::{collections::{HashMap, HashSet, VecDeque}, path::{Path, PathBuf}, sync::{Arc, Mutex}, time::Duration};
 use tokio::{fs::File, io::AsyncWriteExt, time::sleep};

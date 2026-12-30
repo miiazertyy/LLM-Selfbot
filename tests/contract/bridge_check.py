@@ -25,6 +25,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 
@@ -33,6 +34,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 from contract import environment  # noqa: E402
 from internet import Internet, alike  # noqa: E402
+import mac_there  # noqa: E402
 from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
 from telethon.tl import types as t  # noqa: E402
 
@@ -157,6 +159,8 @@ def out(n):
 
 
 PNG, WAV = picture(), b"RIFF made up"
+#: What sends a message, on Telegram and on a Mac.
+SENDS = ("SendMessageRequest", "SendMediaRequest", "message/text", "message/attachment", "chat/new")
 NOTE = t.DocumentAttributeAudio(duration=3, voice=True)
 S, L, G, G2, N = "tg_5001", "tg_5002", "tgg_1200", "tgg_300", "tgg_1300"
 FAST = {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "burst_ms": 0}
@@ -187,7 +191,7 @@ TELEGRAM = {
                              ask("send_message", user_id="tg_404", text="?"), ask("friends_pending"), ask("friend_accept", user_id="Kim"), ask("friend_add", username="@sammy", text="yo"), ask("friend_add", username="+33 6 00 00 00 09", text="hey"), ask("friend_add", username="nobody_x"), ask("friend_add", username="12"),
                              ask("chat_history", user_id=S), ask("chat_history", user_id=L), ask("persona_get", user_id=S), ask("summarize_user", user_id=S)]),
     "tg-by-hand": on_telegram([["later", says(SAM_T, "say:hi")], ["until", "cooldown"], says(SAM_T, "me, from my phone", mine=True), ["done"], says(LOU_T, "say:yes"), out(1), ask("chat_history", user_id=S), ask("reply_check")], how={"slow": 0.2}),
-    "tg-quiet": on_telegram([ask("pauseuser", user_id=S), says(SAM_T, "say:no"), ask("ignore_toggle", user_id=L), says(LOU_T, "say:no"), ["done"], ask("reply_check"), then(lambda a: a.tg.updates(calls(SAM_T)), "calls"), then(lambda a: a.tg.updates(t.UpdateUserTyping(user_id=LOU_T, action=t.SendMessageTypingAction())), "types"), ["there-is", "typing"], ask("unpauseuser", user_id=S), ask("reply_user", user_id=S), out(1)]),
+    "tg-quiet": on_telegram([ask("pauseuser", user_id=S), says(SAM_T, "say:no"), ["until", "skipped"], ask("ignore_toggle", user_id=L), says(LOU_T, "say:no"), ["done"], ask("reply_check"), then(lambda a: a.tg.updates(calls(SAM_T)), "calls"), then(lambda a: a.tg.updates(t.UpdateUserTyping(user_id=LOU_T, action=t.SendMessageTypingAction())), "types"), ["there-is", "typing"], ask("unpauseuser", user_id=S), ask("reply_user", user_id=S), out(1)]),
     "tg-calls": on_telegram([then(lambda a: a.tg.updates(calls(SAM_T), peers=(t.PeerUser(SAM_T),)), "calls"), out(1), ask("chat_history", user_id=S)]),
     "tg-no-words": on_telegram([then(lambda a: a.tg.updates(calls(SAM_T), peers=(t.PeerUser(SAM_T),)), "calls"), says(SAM_T, "say:hi"), out(1)], telegram={"call_text": False, "typing_indicator": False, "read_receipts": False, "keep_media": False}),
     "tg-reacts": on_telegram([says(SAM_T, "say:lol\n[[REACT:👍]]"), out(1), says(LOU_T, "say:[[REACT_ONLY:❤️]]"), ["reacted", 1], says(LOU_T, "say:ok"), out(2), ask("chat_history", user_id=S)]),
@@ -198,7 +202,7 @@ TELEGRAM = {
     "tg-dry": on_telegram([says(SAM_T, "say:hi"), ["settled"], ask("send_message", user_id=S, text="me")], telegram={"dry_run": True}),
     "tg-night": on_telegram([ask("get_status"), ask("send_message", user_id=S, text="you may"), says(SAM_T, "say:in the morning"), ["until", "cooldown"]], telegram={"quiet_hours": "0-23"}),
     "tg-signed-out": on_telegram([["is", "logged-out"], ask("chat_history", user_id=S), ask("send_message", user_id=S, text="me")], how={"before": lambda tg: setattr(tg, "known", False), "state": "logged-out"}),
-    "tg-no-login": on_telegram([["is", "needs-you"], ask("chat_history", user_id=S), ask("guilds")], how={"env": {"TELEGRAM_SESSION_1": ""}, "state": "needs-you"}),
+    "tg-no-login": on_telegram([["is", "needs-you"], ask("chat_history", user_id=S), ask("guilds")], how={"env": {"TELEGRAM_SESSION_1": ""}, "state": "needs-you", "mixed": True}),
 }
 REACTED = t.MessageReactions(results=[t.ReactionCount(reaction=t.ReactionEmoji("🔥"), count=2, chosen_order=0), t.ReactionCount(reaction=t.ReactionEmoji("❤"), count=1)])
 
@@ -210,40 +214,95 @@ def calls(who):
 STORIES.update(TELEGRAM)
 
 
-# ── iMessage: through a Mac, whose runner is made up here, and through an iPhone, which has none ─────────────────────────────────
-TOM, KIM = "im_p447700900111", "im_kim_40_made_2e_up"
+# ── iMessage: through a made-up Mac, which Python's real runner and the Rust app both talk to, and through an iPhone ─────────────
+TOM, KIM, US_I = "im_p447700900111", "im_kim_40_made_2e_up", "img_123456789"
+
+
+def on_imessage(steps, how=None, **settings):
+    return {**settings, "imessage": {"enabled": True, **settings.get("imessage", {})}}, {"on": "imessage", **(how or {})}, steps
 
 
 def on_a_mac(steps, how=None, **settings):
-    return {**settings, "imessage": {"enabled": True, **settings.get("imessage", {})}}, {"on": "imessage", **(how or {})}, steps
+    return on_imessage(steps, {"mac": True, **(how or {})}, **{**settings, "imessage": {**FAST, **settings.get("imessage", {})}})
 
 
 def on_an_iphone(steps, how=None, **settings):
     how = {"phone": True, **(how or {})}
-    return on_a_mac(steps, {**how, "env": {"IMESSAGE_SERVER_1": "phone", "IMESSAGE_RELAY_1": "made-up-secret-0123456789", **how.get("env", {})}}, **{**settings, "imessage": {"burst_ms": 0, **settings.get("imessage", {})}})
+    return on_imessage(steps, {**how, "env": {"IMESSAGE_SERVER_1": "phone", "IMESSAGE_RELAY_1": "made-up-secret-0123456789", **how.get("env", {})}}, **{**settings, "imessage": {"burst_ms": 0, **settings.get("imessage", {})}})
 
 
-def texts(n, text, who=TOM, name="Tom", **more):
-    return come(n, text, who, name, **{"react_to": f"m{n}", **more})
+def texts(chat, text="", **more):
+    """Somebody writes on iMessage. Who, in a group: `who`."""
+    def there(a):
+        a.last = a.mac.message(chat, text, **{k: v(a) if callable(v) else v for k, v in more.items()})
+        a.mac.comes(a.last)
+    there.__name__ = f"texts {text!r}"
+    return ["there", there]
+
+
+def on_the_mac(name, *what):
+    """The Mac says that something happened: what of it, given the account."""
+    return then(lambda a: a.mac.says(name, *(w(a) if callable(w) else w for w in what)), name)
+
+
+def tap(kind, of=None, **more):
+    """A tapback on the last thing it sent, or on `of`."""
+    return lambda a: a.mac.comes(a.mac.message(mac_there.TO_TOM, **{"text": "Loved a message", "associatedMessageGuid": f"p:0/{of or a.mac_sent()}", "associatedMessageType": kind, **more}))
+
+
+def changed(a, **more):
+    a.last.update(more)
+    a.mac.says("updated-message", a.mac.shown(a.last))
 
 
 def passes(who, text):
     return ask("relay", **{"from": who, "text": text})
 
 
+TO_TOM, TO_KIM, TO_US, HEIC = mac_there.TO_TOM, mac_there.TO_KIM, mac_there.US, ("IMG_1.HEIC", "image/jpeg", PNG)
 APPLE = {
-    "im-hello": on_a_mac([texts(1, "say:hi there"), texts(2, "say:lol\n[[REACT:👍]]"), texts(3, "say:[[REACT_ONLY:❤️]]", KIM, "Kim"), texts(4, "say:[[REACT:🔥]] nice"), texts(5, "say:no tap [[REACT:👍]]", react_to=""), ask("get_status"), ask("reply_check"),
-                          ask("chat_history", user_id=TOM), ask("send_message", user_id=TOM, text="from me", reply_to="a1"), ask("get_leaderboard"), ask("mood_get")], bot={"reactions": {"enabled": True, "chance": 1}}),
-    "im-effects": on_a_mac([texts(1, "say:happy birthday [[EFFECT:confetti]]"), texts(2, "say:wow [[EFFECT:lasers]] [[REACT:❤️]]"), texts(3, "say:hm [[EFFECT:nothing]]")], how={"luck": [0.0]}, bot={"reactions": {"enabled": True, "chance": 1}}),
-    "im-off": on_a_mac([texts(1, "say:the weather is nice today [[EFFECT:confetti]] [[REACT:👍]]")], how={"luck": [0.3]}, bot={"typo_chance": 1}, imessage={"tapbacks": False, "effects": False, "fix_typos": False}),
-    "im-typos": on_a_mac([texts(1, "say:the weather is nice today"), texts(2, "say:and tomorrow it rains", KIM, "Kim")], how={"luck": [0.3]}, bot={"typo_chance": 1}),
-    "im-people": on_a_mac([ask("friend_add"), ask("friend_add", username=" @+447700900222 ", text="hello you"), ask("friend_add", username="no"), ask("friends_pending"), ask("react", user_id=TOM, mid="a1", emoji="🔥"), ask("react", user_id=TOM, mid="a1", emoji=""),
-                           ask("chat_history", user_id=TOM), ask("react", user_id=TOM, mid="a1", emoji="👍"), passes("Tom", "hi"), ask("guilds"), ask("wa_state"), ask("set_bio"), ask("reply_user", user_id=TOM)]),
-    "im-changes": on_a_mac([tell("transcript", chat=TOM, name="Tom", messages=[{"key": "m1", "text": "hi", "at": (NOW - 50) * 1000}, {"key": "m2", "text": "you", "at": (NOW - 40) * 1000}]), tell("transcript", chat=TOM, name="Tom", messages=[{"key": "m3", "text": "there?", "at": (NOW - 30) * 1000}]),
-                            tell("unsent", key="m1"), tell("edited", key="m2", text="you two"), tell("typing", chat=TOM), tell("call", chat=TOM, state="ringing"), tell("call", chat=TOM, state=""), ["there-is", "edited"], ask("chat_history", user_id=KIM)]),
-    "im-voice": on_a_mac([texts(1, "send me a voice note say:hi", voice=True), texts(2, "send me a voice note say:hi")]),
-    "im-no-ffmpeg": on_a_mac([texts(1, "send me a voice note say:hi", voice=True)], how={"env": {"PATH": ""}}),
-    "im-pictures": on_a_mac([texts(1, "look say:nice", image_url="file://{here}/one.png"), texts(2, "", KIM, "Kim", audio_url="file://{here}/voice.ogg")], bot={"groq_whisper_model": "ears", "groq_image_model": "talk-eyes"}),
+    "im-hello": on_a_mac([texts(TO_TOM, "say:hi there"), out(1), texts(TO_TOM, "say:lol\n[[REACT:👍]]"), out(2), texts(TO_KIM, "say:[[REACT_ONLY:❤️]]"), ["tapped", 2], texts(TO_TOM, "say:[[REACT:🔥]] nice"), out(3), texts(TO_KIM, "say:one\ntwo\n\nthree"), out(6), ask("get_status"), ask("reply_check"),
+                          ask("chat_history", user_id=TOM), ask("chat_history", user_id=KIM), ask("get_leaderboard"), ask("mood_get"), ask("guilds"), ask("wa_state"), ask("set_bio")], bot={"reactions": {"enabled": True, "chance": 1}}),
+    "im-effects": on_a_mac([texts(TO_TOM, "say:happy birthday [[EFFECT:confetti]]"), out(1), texts(TO_TOM, "say:wow [[EFFECT:lasers]] [[REACT:❤️]]"), out(2), texts(TO_TOM, "say:hm [[EFFECT:nothing]]"), out(3)], how={"luck": [0.09]}, bot={"reactions": {"enabled": True, "chance": 1}}),
+    "im-off": on_a_mac([texts(TO_TOM, "say:the weather is nice today [[EFFECT:confetti]] [[REACT:👍]]"), out(1)], how={"luck": [0.3]}, bot={"typo_chance": 1}, imessage={"tapbacks": False, "effects": False, "fix_typos": False, "read_receipts": False, "typing_indicator": False}),
+    "im-typos": on_a_mac([texts(TO_TOM, "say:the weather is nice today"), ["did", "edit"], ["there-is", "edited"], texts(TO_KIM, "say:and tomorrow it rains"), out(2), ask("chat_history", user_id=TOM)], how={"luck": [0.3]}, bot={"typo_chance": 1}),
+    # With what they had said before, and nothing of it answered.
+    "im-before": on_a_mac([out(1), texts(TO_TOM, "say:now"), out(2), ask("chat_history", user_id=TOM)], how={"before": lambda m: [m.message(TO_TOM, f"earlier {i}", ago=900 - i, mine=i % 2 == 1) for i in range(4)] and m.message(TO_TOM, "say:while it was off", ago=60) and m.message(TO_KIM, "Loved “x”", ago=50, associatedMessageGuid="M-9", associatedMessageType="love")}),
+    "im-people": on_a_mac([ask("friend_add"), ask("friend_add", username=" +44 (7700) 900222 ", text="hello you"), ask("friend_add", username="no"), ask("friend_add", username=mac_there.STRANGER, text="by sms\nthis is"), ask("friend_add", username="New@Made.up"), ask("friends_pending"), ask("friend_accept", user_id="Kim"),
+                           ask("send_message", user_id="im_new_40_made_2e_up", text="first\nsecond"), ask("chat_history", user_id="im_new_40_made_2e_up"), ask("chat_history", user_id=KIM), ask("chat_history", user_id="wa_1"), ask("send_message", user_id="im_nobody", text="?"), passes("Tom", "hi"), ask("reply_user", user_id=TOM)]),
+    "im-panel": on_a_mac([texts(TO_TOM, "say:hi", guid="AA-1"), out(1), ask("chat_history", user_id=TOM), ask("send_message", user_id=TOM, text=" from me \n and this "), ask("send_message", user_id=TOM, text="as an answer", reply_to="bAA-1"), ask("send_message", user_id=TOM, text="with", files=[{"name": "d.png", "data": B64}]),
+                          ask("send_message", user_id=TOM, text="", files=[{"name": "d.png", "data": B64}]), ask("react", user_id=TOM, mid="bAA-1", emoji="👍"), ask("react", user_id=TOM, mid="bAA-1", emoji="👍", remove=True), ask("react", user_id=TOM, mid="bAA-1", emoji="🤣"), ask("react", user_id=TOM, mid="bAA-1", emoji="🔥"),
+                          ask("react", user_id=TOM, mid="bAA-1", emoji=""), ask("react", user_id=TOM, mid="AA-1", emoji="👍"), ask("chat_history", user_id=TOM, limit=5), ask("summarize_user", user_id=TOM)]),
+    "im-changes": on_a_mac([texts(TO_TOM, "say:hi"), out(1), then(tap("love"), "taps"), then(tap("-love"), "takes it back"), then(tap("2006", text="Reacted 🦀 to “hi”"), "taps a crab"), then(tap("laugh"), "laughs"), then(tap("like", of="NOT-KNOWN"), "taps something old"),
+                            then(lambda a: changed(a, text="say:hi you", dateEdited=1), "edits"), ["there-is", "edited"], texts(TO_TOM, "say:gone"), out(2), then(lambda a: changed(a, text="", dateRetracted=1), "unsends"), ["there-is", "deleted"],
+                            on_the_mac("typing-indicator", {"display": True, "guid": TO_TOM}), on_the_mac("typing-indicator", {"display": False, "guid": TO_TOM}), ["there-is", "typing"], on_the_mac("message-send-error", lambda a: {**a.mac.shown(a.last), "error": 22}), on_the_mac("hello-world", {}), ask("chat_history", user_id=TOM)]),
+    "im-calls": on_a_mac([texts(TO_TOM, "say:hi"), out(1), on_the_mac("incoming-facetime", '{"caller": "+447700900111", "uuid": "1"}'), out(2), on_the_mac("ft-call-status-changed", {"address": mac_there.TOM, "status": "disconnected"}), on_the_mac("ft-call-status-changed", {"handle": {"address": mac_there.KIM}, "status": "incoming"}),
+                          on_the_mac("ft-call-status-changed", {"address": mac_there.TOM, "is_outgoing": True}), texts(TO_KIM, "say:last"), out(3), ask("chat_history", user_id=TOM)], how={"excused": True}),
+    "im-no-words": on_a_mac([texts(TO_TOM, "say:hi"), out(1), on_the_mac("incoming-facetime", {"caller": mac_there.TOM}), texts(mac_there.TO_STRANGER, "say:sms"), texts(TO_US, "zoé say:group", who=mac_there.TOM), texts(TO_KIM, "say:last"), out(2)], imessage={"facetime_text": False, "answer_sms": False, "groups": False}),
+    "im-groups": on_a_mac([texts(TO_US, "nobody in particular", who=mac_there.TOM), ["heard", 1], texts(TO_US, "zoé say:yes?", who=mac_there.TOM), out(1), texts(TO_US, "say:to that", who=mac_there.KIM, threadOriginatorGuid=lambda a: a.mac_sent()), out(2), texts(TO_US, "Zoéline is somebody else", who=mac_there.LOU),
+                           then(lambda a: a.mac.groups[TO_US].update(displayName="The four"), "is named"), on_the_mac("group-name-change", lambda a: a.mac.shown(a.mac.message(TO_US, who=mac_there.TOM, itemType=2, groupTitle="The four"))), on_the_mac("participant-added", lambda a: a.mac.shown(a.mac.message(TO_US, who=mac_there.TOM, itemType=1, groupActionType=0, otherHandle="+15550123"))),
+                           on_the_mac("participant-removed", lambda a: a.mac.shown(a.mac.message(TO_US, who=mac_there.KIM, itemType=1, groupActionType=1, otherHandle="+15550123"))), on_the_mac("participant-left", lambda a: a.mac.shown(a.mac.message(TO_US, who="+15550123", itemType=3, groupActionType=0))),
+                           on_the_mac("new-message", lambda a: a.mac.shown(a.mac.message(TO_US, mine=True, itemType=3, groupActionType=1))), texts(TO_US, "say:named, zoé", who=mac_there.LOU), out(3), ask("chat_history", user_id=US_I), ask("reply_check")]),
+    "im-voice": on_a_mac([texts(TO_TOM, "send me a voice note say:hi"), out(1)]),
+    "im-voice-off": on_a_mac([texts(TO_TOM, "send me a voice note say:hi"), out(1)], imessage={"voice_notes": False}),
+    "im-pictures": on_a_mac([texts(TO_TOM, "look say:nice", media=[HEIC]), out(1), texts(TO_KIM, "\ufffc", media=[("Audio Message.caf", "audio/mpeg", b"ID3 made up")], isAudioMessage=True), out(2), texts(TO_TOM, "\ufffc", media=[("a.pdf", "application/pdf", b"%PDF")]), out(3), texts(TO_TOM, "", media=[("x.png", "image/png", PNG), ("s.png", "image/png", PNG)]), out(4),
+                             texts(TO_KIM, "", balloonBundleId="com.gamerdelights.gamepigeon.ext"), out(5), texts(TO_KIM, "say:big", subject="Hey", expressiveSendStyleId="com.apple.MobileSMS.expressivesend.impact"), out(6), ask("chat_history", user_id=TOM), ask("chat_history", user_id=KIM)], bot={"groq_whisper_model": "ears", "groq_image_model": "talk-eyes"}),
+    # Nothing of it can be fetched: told what it was, all the same.
+    "im-gone": on_a_mac([then(lambda a: a.mac.refuse.update({"attachment/": [500, "it is gone", 9]}), "loses it"), texts(TO_TOM, "say:look", media=[HEIC]), out(1), texts(TO_TOM, "", media=[HEIC]), out(2)]),
+    # By Apple's own means only: no dots, no tapbacks, no threads, no effects.
+    "im-script": on_a_mac([texts(TO_TOM, "say:lol [[REACT:👍]] [[EFFECT:lasers]]", guid="AA-1"), out(1), ask("get_status"), ask("react", user_id=TOM, mid="bAA-1", emoji="👍"), ask("send_message", user_id=TOM, text="me", reply_to="bAA-1"), ask("friend_add", username=mac_there.STRANGER, text="yo")], how={"before": lambda m: m.info.update(private_api=False), "luck": [0.09]}, bot={"reactions": {"enabled": True, "chance": 1}}),
+    "im-no-helper": on_a_mac([texts(TO_TOM, "say:hi"), out(1), ask("get_status")], how={"before": lambda m: m.info.update(helper_connected=False, detected_imessage="", os_version="")}),
+    "im-by-script": on_a_mac([texts(TO_TOM, "say:hi"), out(1), ask("send_message", user_id=TOM, text="me")], imessage={"send_method": "apple-script"}),
+    "im-threads": on_a_mac([texts(TO_TOM, "say:hi"), out(1), texts(TO_TOM, "say:one\ntwo"), out(3)], imessage={"thread_replies": "always"}),
+    "im-by-hand": on_a_mac([["later", texts(TO_TOM, "say:hi")], ["until", "cooldown"], texts(TO_TOM, "me, from my phone", mine=True), ["done"], texts(TO_KIM, "say:yes"), out(1), ask("chat_history", user_id=TOM), ask("reply_check")], how={"slow": 0.2}),
+    "im-quiet": on_a_mac([ask("pauseuser", user_id=TOM), texts(TO_TOM, "say:no"), ["until", "skipped"], ask("ignore_toggle", user_id=KIM), texts(TO_KIM, "say:no"), ["wait", "processed", 2], ask("reply_check"), ask("unpauseuser", user_id=TOM), ask("reply_user", user_id=TOM), out(1)]),
+    "im-dry": on_a_mac([texts(TO_TOM, "say:one\ntwo [[EFFECT:lasers]]"), ["dried"], ask("send_message", user_id=TOM, text="me"), ask("friend_add", username=mac_there.STRANGER, text="yo")], how={"luck": [0.09], "dry": True}, bot={"reactions": {"enabled": True, "chance": 1}}, imessage={"dry_run": True}),
+    # Its connection breaks: made again at once, and what came meanwhile isn't lost.
+    "im-breaks-off": on_a_mac([texts(TO_TOM, "say:hi"), out(1), then(lambda a: a.mac.message(TO_KIM, "say:in between") and a.mac.hangs_up(), "breaks off"), out(2), texts(TO_TOM, "say:still here"), out(3)]),
+    "im-wrong-password": on_a_mac([["because", "refused its password"], ask("guilds"), then(lambda a: setattr(a.mac, "password", mac_there.PASSWORD), "it is right"), ["is", "ready"], ["hears"], texts(TO_TOM, "say:hi"), out(1)], how={"before": lambda m: setattr(m, "password", "another"), "state": "needs-you"}),
+    "im-starts-late": on_a_mac([["because", "tries again in 10 s"], then(lambda a: a.mac.refuse.clear(), "is up"), ["is", "ready"], ["hears"], texts(TO_TOM, "say:hi"), out(1)], how={"before": lambda m: m.refuse.update({"ping": [502, "Bad Gateway", 99]}), "state": "logged-out"}),
+    # It was on before: what it had dealt with is left alone, and what came since isn't.
+    "im-again": on_a_mac([out(1), texts(TO_KIM, "say:now"), out(2), ask("chat_history", user_id=TOM)], how={"before": lambda m: (m.message(TO_TOM, "say:done with", ago=40), m.message(TO_TOM, "say:not yet", ago=30), m.message(TO_TOM, "say:long ago", ago=900), m.knew(["M-1"], 40, {TOM: {"name": "Tommy", "guid": TO_TOM, "seen": 1}}))}),
     "im-phone": on_an_iphone([passes("+44 7700 900111", "say:hi you"), passes("  Kim   Made-Up ", "say:one\n\ntwo "), passes("+44 7700 900111", "say:again"), passes("", "x"), passes("Kim", "  "), ask("get_status"), ask("chat_history", user_id=TOM), ask("get_leaderboard"),
                               ask("send_message", user_id=TOM, text="me"), ask("friend_add", username="+447700900222"), ask("friends_pending"), ask("react", user_id=TOM, mid="a1", emoji="👍"), ask("reply_user", user_id=TOM), ask("reply_check")]),
     "im-phone-quiet": on_an_iphone([ask("ignore_toggle", user_id=TOM), passes("+447700900111", "say:no"), ask("pauseuser", user_id=KIM), passes("kim@made.up", "say:no"), ask("pause"), passes("Lou", "say:no"), ask("pause"), ask("reply_all")]),
@@ -264,6 +323,10 @@ def sent(a):
     return [d["message"] for d in a["did"] if d["_"] == "SendMessageRequest"]
 
 
+def on_mac(a):
+    return [d["with"]["message"] for d in a["did"] if d["_"] == "message/text"]
+
+
 # What only the Rust app does (Python's side stays as it is until this one takes over), and what has to come of it.
 ALONE = {
     "tg-in-a-row": (on_telegram([says(SAM_T, "hey"), says(LOU_T, "say:to lou"), says(SAM_T, "you there?"), says(SAM_T, "say:all of it"), out(2)], telegram={"burst_ms": 700}),
@@ -278,6 +341,16 @@ ALONE = {
     "tg-http-proxy": (on_telegram([says(SAM_T, "say:hi"), out(1)], how={"way": "http"}), lambda a: sent(a) == ["hi"] and went_through(a)),
     # Without a way through it never goes by itself.
     "tg-bad-proxy": (on_telegram([["is", "needs-you"]], how={"env": {"TELEGRAM_PROXY_1": "nonsense://"}, "state": "needs-you"}), lambda a: a["tg"].came == 0),
+    "im-in-a-row": (on_a_mac([texts(TO_TOM, "hey"), texts(TO_KIM, "say:to kim"), texts(TO_TOM, "you there?"), texts(TO_TOM, "say:all of it"), out(2)], imessage={"burst_ms": 700}),
+                    lambda a: sorted(on_mac(a)) == ["all of it", "to kim"] and r"hey\nyou there?\nsay:all of it" in json.dumps(a["asked"])),
+    # A bubble that wouldn't go is tried again, and the ones that went aren't sent twice.
+    "im-one-refused": (on_a_mac([texts(TO_TOM, "say:one\ntwo\nthree"), ["tried", 4]], how={"before": lambda m: m.refuse.update({"message/text": [500, "Messages is busy", 1, "two"]})}),
+                       lambda a: on_mac(a) == ["one", "two", "two", "three"] and [m[4]["text"] for m in a["chats"] if m[2]] == ["one", "two", "three"]),
+    "im-refused": (on_a_mac([then(lambda a: a.mac.refuse.update({"message/text": [500, "Messages is busy", 99]}), "is busy"), texts(TO_TOM, "say:hi"), ["until", "failed"], ask("send_message", user_id=TOM, text="me"), then(lambda a: a.mac.refuse.clear(), "is well"), ask("send_message", user_id=TOM, text="me")]),
+                   lambda a: on_mac(a) == ["hi", "hi", "hi", "me", "me"] and [x["ok"] for cmd, x in a["answers"] if cmd == "send_message"] == [False, True] and any("Not sent to Tom Made: Messages is busy." in line for line in a["log"])),
+    # Python's starts again and again, its runner having ended.
+    "im-no-server": (on_a_mac([["is", "needs-you"], ask("chat_history", user_id=TOM), ask("guilds")], how={"env": {"IMESSAGE_SERVER_1": "ftp://no"}, "state": "needs-you"}), lambda a: a["code"] == 0 and not a["did"] and "No BlueBubbles server" in a["state"]["detail"]),
+    "im-no-password": (on_a_mac([["is", "needs-you"], ask("guilds")], how={"env": {"IMESSAGE_PASSWORD_1": ""}, "state": "needs-you"}), lambda a: a["code"] == 0 and not a["did"] and "password is not saved" in a["state"]["detail"]),
     "tg-no-proxy": (on_telegram([["is", "starting"], ["because", "could not be reached"]], how={"env": {"TELEGRAM_PROXY_1": "socks5://127.0.0.1:9"}, "state": "starting"}), lambda a: a["tg"].came == 0),
 }
 STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
@@ -306,7 +379,7 @@ def runs(op, a):
 
 class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
-        self.web, self.folder, self.ipc, self.heard, self.how, self.knew = Internet(), folder, folder / "ipc", [], how, {}
+        self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(), folder, folder / "ipc", [], how, {}, None
         self.on = how.get("on", "whatsapp")
         self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
@@ -319,8 +392,14 @@ class Account:
             self.way = Way(how["way"]) if "way" in how else None
             if self.way:
                 env["TELEGRAM_PROXY_1"] = self.way.url
-        if how.get("real"):     # Node has the real time
-            env["LLMSELFBOT_NOW"] = env["LLMSELFBOT_SINCE"] = str(int(time.time()))
+        if how.get("mac"):
+            self.mac = mac_there.Mac(how["at"], PNG)
+            env["NODE_OPTIONS"] = f"--import={(HERE / 'quick.mjs').as_uri()}"
+            self.mac.people = folder / "cache" / "imessage_people"
+            how.get("before", lambda _: None)(self.mac)
+        if how.get("real") or self.mac:     # Node has the real time
+            env["LLMSELFBOT_NOW"] = env["LLMSELFBOT_SINCE"] = str(how["at"])
+        if how.get("real"):
             people = folder / "cache" / "whatsapp_people"
             people.mkdir(parents=True)
             (folder / "snapchat" / "node_modules").mkdir(parents=True)      # the stand-in needs none of them
@@ -330,7 +409,7 @@ class Account:
         self.ipc.mkdir()
         (folder / "one.png").write_bytes(picture())
         (folder / "voice.ogg").write_bytes(b"OggS made up")
-        more = {k: v.replace("{here}", folder.as_posix()) for k, v in {**KEYS, **how.get("env", {})}.items()}
+        more = {k: v.replace("{here}", folder.as_posix()) for k, v in {**KEYS, **({"IMESSAGE_SPAWN_NODE": "true", **self.mac.env} if self.mac else {}), **how.get("env", {})}.items()}
         (folder / "config" / "config.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True, sort_keys=False), encoding="utf-8")
         (folder / "config" / ".env").write_text("".join(f"{k}={v}\n" for k, v in more.items()), encoding="utf-8")
         (self.ipc / f"{self.key}_incoming.json").write_text("[]")
@@ -349,12 +428,21 @@ class Account:
         if how.get("phone"):
             self.until(lambda: (self.file("imsg_state.json") or {}).get("state") == "ready", "its state")
             return
+        if self.mac:
+            self.step("is", how.get("state", "ready"))
+            if "state" not in how:
+                self.step("hears")
+            return
         port = self.ipc / f"{self.key}_port"
         self.until(lambda: port.exists() and port.read_text().strip(), "its port")
         if how.get("real"):
             return
         self.s = socket.create_connection(("127.0.0.1", int(port.read_text())))
         threading.Thread(target=self._runner, daemon=True).start()
+        self.say({"kind": "typing", "chat": "anybody"})     # it is let in a moment after it is there
+        self.until(lambda: any(e.get("uid") == "anybody" for e in self.events), "a word from it")
+        with self.moved:
+            self.events = [e for e in self.events if e.get("uid") != "anybody"]
 
     def _read(self):
         for line in self.p.stdout:
@@ -390,7 +478,7 @@ class Account:
                 self.p.stdin.close()        # the Rust one says its log at the end
                 time.sleep(1)
                 self.err.seek(0)
-                raise RuntimeError(f"no {what}: {left}\n" + "\n".join(line for line in self.lines[-40:] if "WORK {" not in line and "MODEL {" not in line) + self.err.read().decode(errors="replace")[-3000:])
+                raise RuntimeError(f"no {what() if callable(what) else what}: {left}\n" + "\n".join(line for line in self.lines[-40:] if "WORK {" not in line and "MODEL {" not in line) + self.err.read().decode(errors="replace")[-3000:])
             time.sleep(0.01)
         return got
 
@@ -427,11 +515,14 @@ class Account:
         self.tg.kept[(SAM_T, m.id)] = one = t.Message(id=m.id, peer_id=m.peer_id, date=m.date, message=text, out=m.out, edit_date=NOW + 60, **more)
         return one
 
+    def mac_sent(self):
+        return next(guid for guid, m in reversed(self.mac.kept.items()) if m["isFromMe"])
+
     def did(self, *what):
-        return [d for d in self.tg.did() if d["_"] in what]
+        return [d for d in (self.tg or self.mac).did() if d["_"] in what]
 
     def queued(self):
-        return any(self.file(f"tg_{f}.json") for f in ("incoming", "responses", "outgoing"))
+        return any(self.file(f"{self.key}_{f}.json") for f in ("incoming", "responses", "outgoing"))
 
     def leave(self, cmd, with_):
         self.n = getattr(self, "n", 0) + 1
@@ -460,21 +551,32 @@ class Account:
         elif what == "later":
             a[0][1](self)
         elif what == "out":
-            self.until(lambda: len(self.did("SendMessageRequest", "SendMediaRequest")) >= a[0] and not self.queued(), f"{a[0]} out, only {self.did('SendMessageRequest', 'SendMediaRequest')}")
+            self.until(lambda: len(self.did(*SENDS)) >= a[0] and not self.queued(), lambda: f"{a[0]} out, only {self.did(*SENDS)}")
             self.until(lambda: sum(e["t"] == "sent" for e in self.events) >= a[0], f"{a[0]} said to be out")
         elif what == "did":
             self.until(lambda: self.did(a[0]) and not self.queued(), a[0])
         elif what == "reacted":
             self.until(lambda: sum(e["t"] == "reactions" for e in self.events) >= a[0], f"{a[0]} reactions")
+        elif what == "heard":       # so many messages, each by itself
+            self.until(lambda: len(self.kept()["chats"]) >= a[0], f"{a[0]} heard")
+            time.sleep(0.15)
+        elif what == "hears":       # it is told of everything from now on, and has looked at what there was before that
+            self.until(lambda: self.mac.feeds and self.mac.looked > 1, "its feed")
+        elif what == "tried":
+            self.until(lambda: len(self.did(*SENDS)) >= a[0] and not self.queued(), f"{a[0]} tried")
+        elif what == "tapped":
+            self.until(lambda: len(self.did("react")) >= a[0], f"{a[0]} tapbacks")
+        elif what == "dried":       # it would have been sent: Python's page isn't told
+            self.until(lambda: any("sent to" in line for line in self.lines) or next((not e["state"] for e in reversed(self.events) if e["t"] == "state"), False), "end of it")
         elif what == "there-is":
             self.until(lambda: any(e["t"] == a[0] for e in self.events), a[0])
         elif what == "is":
-            self.until(lambda: (self.file("tg_state.json") or {}).get("state") == a[0], f"state {a[0]}")
+            self.until(lambda: (self.file(f"{self.key}_state.json") or {}).get("state") == a[0], f"state {a[0]}")
         elif what == "because":
-            self.until(lambda: a[0] in (self.file("tg_state.json") or {}).get("detail", ""), a[0])
+            self.until(lambda: a[0] in (self.file(f"{self.key}_state.json") or {}).get("detail", ""), a[0])
         elif what == "settled":     # nothing is on its way any more
             self.until(lambda: next((not e["state"] for e in reversed(self.events) if e["t"] == "state"), False) and not self.queued(), "end of it")
-        elif what == "done" and self.tg:
+        elif what == "done" and (self.tg or self.mac):
             self.until(lambda: not self.queued(), "end")
         elif what == "done":
             self.done(a[0])
@@ -515,10 +617,12 @@ class Account:
         code = self.p.wait(20)
         self.reads.join(5)
         self.web.stop()
-        if self.tg:
-            self.tg.stop()
-        more = {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {}
-        self.there = {"tg": self.tg, "way": getattr(self, "way", None)}
+        for far in (self.tg, self.mac):
+            if far:
+                far.stop()
+        people = "cache/imessage_people"
+        more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {}
+        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None)}
         return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
                 **{n: self.file(f"{self.key}_{n}.json") for n in ("incoming", "responses", "outgoing", "processed", "unanswered")}, "notes": self.file(f"tg_commands_{self.key}.json") or [],
                 "asked": sorted((alike(a) for a in self.web.told()), key=lambda a: json.dumps(a, sort_keys=True))}
@@ -531,9 +635,11 @@ class Account:
 
     def log(self):
         rust = [json.loads(line[5:])["text"] for line in self.lines if line.startswith("\x1eLOG ")]
-        all_ = [re.sub(r"^\d\d:\d\d:\d\d ", "", re.sub(r"\x1b\[[0-9;]*m", "", line)) for line in rust or self.lines]
+        # Node writes right into it, in between two words of Python's too.
+        lines = [part for line in rust or self.lines for part in (re.split(r"(?<=.)(?=\d\d:\d\d:\d\d \[iMessage\])", line) if self.mac else [line])]
+        all_ = [re.sub(r"^(\d\d:\d\d:\d\d ?)+", "", re.sub(r"\x1b\[[0-9;]*m", "", line)) for line in lines]
         # From where it starts: Python has a banner.
-        return [line.strip("⚙✗ ") for line in all_[next((i for i, line in enumerate(all_) if "Initialising" in line), 0):] if line.strip("─▸ \n")]
+        return [line.strip("⚙✗⚠ ") for line in all_[next((i for i, line in enumerate(all_) if "Initialising" in line), 0):] if line.strip("─▸ \n")]
 
     def kept(self):
         c = sqlite3.connect(self.folder / "config" / "bot_data.db")
@@ -567,15 +673,17 @@ def tidy(v, folder):
         v = v.replace("[WinError 2] The system cannot find the file specified", "[Errno 2] No such file or directory")
         v = v.replace(str(folder), "HERE").replace(folder.as_posix(), "HERE")
         v = re.sub(r"\?v=\d+", "", v)
+        v = re.sub(r"(?<=imsg_1_)(photo|voice|video)_[0-9a-f]+", r"\1_ID", v)
         v = re.sub(r"\btg_[0-9a-f]{12}\b|(?<=_voice_)[0-9a-f]{10}", "ID", v).replace("ID.oga", "ID.ogg")
         v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg|r)?[0-9a-f]{32}\b|\br[0-9a-f]{16}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
+        v = re.sub(r"(?<=feed dropped )\(.*\)(?=;)", "N", v)
         return re.sub(r"\(\d+s old\)|PID \d+|127\.0\.0\.1:\d+|\bin \d+s\b|_1[78]\d{8}(\.\d+)?", "N", v)
     return v
 
 
 # What only one of them says, and needn't.
 # What a provider's error is called, and that another one is asked, is ai_check.py's to look at.
-ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ")
+ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ", "Node runner started", "Snapchat runner updated from this build")
 
 
 NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage"}
@@ -602,13 +710,23 @@ def facts_sorted(v):
 
 
 def alike_all(got: dict, folder: Path, how: dict):
+    if how.get("real") or how.get("mac"):       # a minute can be over in between the two
+        got["asked"] = json.loads(re.sub(r"It is currently [^\"]{5,60}? in France", "It is NOW in France", json.dumps(got["asked"])))
     got = tidy(got, folder)
     if how.get("on") == "telegram":
         got["answers"], got["chats"] = by_number(got["answers"]), sorted(got["chats"], key=lambda m: m[:2])
     # What is known of somebody is in the order it was last heard in, and two models can be listening at once.
     got["asked"] = sorted((facts_sorted(a) for a in got["asked"]), key=lambda a: json.dumps(a, sort_keys=True))
-    if how.get("real") or how.get("at_once"):       # what the runner says, or somebody else, comes in between
+    if any(how.get(k) for k in ("real", "mac", "at_once", "mixed")):     # what the runner says, or somebody else, comes in between
         got["log"].sort()
+    # The Rust app has no runner, nor files to talk to it through that begin empty.
+    got["log"] = [line.replace("the iMessage runner", "iMessage") for line in got["log"]]
+    if how.get("mac"):
+        got.update({n: got[n] or None for n in ("incoming", "responses", "outgoing", "unanswered", "processed")})
+    if how.get("dry"):          # Python's page says for ever that it is being sent
+        got["events"] = [e for e in got["events"] if e["t"] != "state" or e["state"]]
+    if how.get("excused"):      # to a call Python answers as to a message, which the Rust app does by itself
+        got["log"], got["processed"] = list(dict.fromkeys(got["log"])), None
     if how.get("at_once"):
         got["events"].sort(key=json.dumps)
         got["processed"].sort()
@@ -630,6 +748,7 @@ def alike_all(got: dict, folder: Path, how: dict):
 
 def play(name):
     (settings, how, steps), right = STORIES[name][:3], next(iter(STORIES[name][3:]), None)
+    how = {**how, "at": int(time.time())}
     whole = json.loads(json.dumps(BASE))
     for k, v in settings.items():
         whole[k] = {**whole.get(k, {}), **v} if isinstance(v, dict) and k in whole else v
@@ -643,7 +762,11 @@ def play(name):
                         a.step(*s)
                     except RuntimeError as e:
                         raise RuntimeError(f"{who}, step {i + 1} {json.dumps(s, ensure_ascii=False, default=lambda f: getattr(f, "__name__", "?"))[:200]}: {e}") from None
-                return alike_all(a.end(), folder, how) if not right else {**alike_all(a.end(), folder, how), **a.there}
+                got = a.end()
+                if how.get("mac") and any(p in json.dumps([got["log"], got["answers"], got["events"]], ensure_ascii=False, default=str) for p in (mac_there.PASSWORD, quote(mac_there.PASSWORD, ""))):
+                    raise RuntimeError(f"{who}: the Mac's password is shown")
+                got = alike_all(got, folder, how)
+                return got if not right else {**got, **a.there}
             finally:
                 a.p.kill()
         if right:
@@ -668,7 +791,12 @@ def play(name):
         if a != b:
             failed = True
             text = [json.dumps(x, ensure_ascii=False, indent=1, sort_keys=True).splitlines() for x in (a, b)]
-            out += [f"  {part}:"] + [f"    {line[:400]}" for line in list(difflib.unified_diff(*text, "Python", "Rust", lineterm="", n=2))[2:60]]
+            lines = list(difflib.unified_diff(*text, "Python", "Rust", lineterm="", n=2))[2:60]
+            for i, line in enumerate(lines[1:], 1):        # a long one from where it differs
+                if len(line) > 400 and line[0] == "+" and lines[i - 1][:1] == "-":
+                    at = max(len(os.path.commonprefix([line[1:], lines[i - 1][1:]])) - 80, 0)
+                    lines[i - 1:i + 1] = [f"-…{lines[i - 1][1 + at:]}", f"+…{line[1 + at:]}"]
+            out += [f"  {part}:"] + [f"    {line[:400]}" for line in lines]
     return name, out, seen, failed
 
 

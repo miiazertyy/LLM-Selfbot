@@ -527,11 +527,16 @@ impl Said {
 }
 
 /// A recording, as a form with a file in it.
-pub(crate) fn form(field: &str, model: &str, name: &str, kind: &str, sound: &[u8]) -> Body {
+pub(crate) fn form(field: &str, model: &str, name: &str, kind: &str, sound: &[u8]) -> Body { edged(&[(field, model)], "file", name, kind, sound) }
+
+/// A form with a file in it, which is the last of it.
+pub(crate) fn edged(with: &[(&str, &str)], field: &str, name: &str, kind: &str, file: &[u8]) -> Body {
     let edge = format!("llmselfbot-{:016x}", getrandom::u64().unwrap_or(7));
     let name: String = name.chars().filter(|c| !matches!(c, '"' | '\r' | '\n' | '\\')).collect();
-    let mut b = format!("--{edge}\r\nContent-Disposition: form-data; name=\"{field}\"\r\n\r\n{model}\r\n--{edge}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\nContent-Type: {kind}\r\n\r\n").into_bytes();
-    b.extend_from_slice(sound);
+    let mut b: Vec<u8> = with.iter().map(|(k, v)| format!("--{edge}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n")).collect::<String>().into_bytes();
+    b.reserve(file.len() + 400);
+    b.extend_from_slice(format!("--{edge}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{name}\"\r\nContent-Type: {kind}\r\n\r\n").as_bytes());
+    b.extend_from_slice(file);
     b.extend_from_slice(format!("\r\n--{edge}--\r\n").as_bytes());
     Body::Form(edge, b)
 }

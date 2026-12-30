@@ -83,12 +83,19 @@ fn in_place(data: &Path) -> (PathBuf, Vec<String>) {
 }
 
 impl Bridge {
+    /// What is in .env, and with it the settings.
+    pub(super) fn environment(&self, cfg: &Value, careful: &Careful) -> IndexMap<String, String> {
+        let mut all = env::read(&self.paths);
+        let own = from_settings(self.kind, cfg, |k| all.contains_key(k) || std::env::var_os(k).is_some());
+        all.extend(own);
+        toned_down(&mut all, careful, &mut lock(&self.dice));
+        all
+    }
+
     pub(super) async fn start_runner(self: Arc<Self>) -> Option<Runner> { self.aside(|b| b.started()).await }
 
     fn started(&self) -> Option<Runner> {
         let (name, kind) = (self.on.name, self.kind);
-        // What is in .env is in the environment of everything the app starts.
-        let mut all = env::read(&self.paths);
         let key = |k: &str| format!("{}_{k}", kind.env);
         if self.var(&key("SPAWN_NODE")).is_some_and(|v| v.eq_ignore_ascii_case("false")) {
             self.say(&format!("Node runner auto-start disabled ({}=false), start it yourself.", key("SPAWN_NODE")));
@@ -99,17 +106,15 @@ impl Bridge {
         if !new.is_empty() { self.say(&format!("Snapchat runner updated from this build: {}", new.join(", "))) }
         let program = folder.join(kind.runner);
         if !program.exists() { self.wrong(name, &format!("Runner not found: {}", program.display())); return None }
-        // iMessage's runner is made of what Node has.
-        if self.on.id != "imessage" && !folder.join("node_modules").is_dir() {
+        if !folder.join("node_modules").is_dir() {
             self.wrong(name, &format!("Node deps not installed - use the {name} page in the web UI, or: cd platforms/snapchat && npm install"));
             return None
         }
 
         let cfg = self.cfg_now().1;
         let careful = Careful::of(&cfg);
-        let own = from_settings(kind, &cfg, |k| all.contains_key(k) || std::env::var_os(k).is_some());
-        all.extend(own);
-        toned_down(&mut all, &careful, &mut lock(&self.dice));
+        // What is in .env is in the environment of everything the app starts.
+        let mut all = self.environment(&cfg, &careful);
         if careful.on { self.say("[Stealth] Careful mode is on: this account runs slower, quieter, and does nothing public.") }
         if let Some(proxy) = all.get(&key(&format!("PROXY_{}", self.n))).map(|p| p.trim().to_string()).filter(|p| !p.is_empty()) { all.insert(key("PROXY"), proxy); }
         let data = self.paths.data.to_string_lossy().to_string();

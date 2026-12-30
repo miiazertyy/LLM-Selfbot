@@ -214,25 +214,38 @@ signs in with what the Python app kept, so nobody has to sign in again. One acco
 
 It makes the program 2.7 MB bigger.
 
-`tests/contract/bridge_check.py` plays 63 stories to both, 30 of WhatsApp, 19 of Telegram and 14 of iMessage: messages, voice notes and pictures,
+`tests/contract/bridge_check.py` plays 82 stories to both, 30 of WhatsApp, 19 of Telegram and 33 of iMessage: messages, voice notes and pictures,
 groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
 and one with the real runner and its stand-in for WhatsApp. For Telegram both talk to the same made-up one
-(`telegram_there.py`), which speaks its real protocol. What is sent, kept in the database, asked of the models, shown on the
+(`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
+real Node runner. What is sent, kept in the database, asked of the models, shown on the
 pages and written in the log has to be the same. `LLMSELFBOT_OURS` says which platforms run in there (`whatsapp`, `telegram` and
 `imessage` for now), and empty is none.
 
-Another 8 are about what only the Rust one does on Telegram: several messages in a row get one answer, a connection that breaks
+Another 13 are about what only the Rust one does. On Telegram several messages in a row get one answer, a connection that breaks
 is made again without losing what came meanwhile, and with a proxy everything goes through it. If the proxy is wrong or gone, it
-does not connect at all, rather than showing Telegram the computer's own address.
+does not connect at all, rather than showing Telegram the computer's own address. On iMessage a line the Mac refused is tried
+again without sending the ones before it twice, and an account without a server or a password waits for one, where the runner
+ended and was started again and again.
 
 Signing in from the Accounts page (`rust/src/telegram/signin.rs`) is there too: the code, the password of two-step verification
 (which is only ever proven, never sent or kept), and the proxy it goes through. The contract group `telegram_sign_in` does it with
 the made-up Telegram, which checks the password the way the real one does. Not tried: an account that lives in another of
 Telegram's data centres than the first one asked, which a made-up one can't have.
 
-iMessage's accounts are in there both ways: through BlueBubbles on a Mac, and through an iPhone, whose Shortcuts automation asks
-for each answer (`src/bridge/phone.rs`; its address, its QR code and the Mac's test are `src/apple.rs`). Not tried: a real iPhone
-or a real Mac, only made-up ones.
+iMessage's accounts are in there both ways: through BlueBubbles on a Mac (`src/imessage/`, `src/bridge/imessage.rs`), and through
+an iPhone, whose Shortcuts automation asks for each answer (`src/bridge/phone.rs`; its address, its QR code and the Mac's test are
+`src/apple.rs`). Neither needs Node any more. Not tried: a real iPhone or a real Mac, only made-up ones. One account through a
+made-up Mac on the same computer:
+
+| | Python, and the Node runner | Rust |
+| --- | --- | --- |
+| Memory, nothing going on | 103 MB (44 and 60) | 10 MB, the whole program |
+| Memory after 20 messages | 148 MB | 15 MB |
+| Processor, nothing going on | 0.13% of one core | 0.00% |
+| Processor for one message, with what is remembered of it | 35 ms | 17 ms |
+
+It makes the program 0.6 MB bigger.
 
 What differs on purpose: a model that won't load says why on the page, an account that is asked to start again is started
 by the app and not by itself, and the lines that only draw a frame in the log are gone. Nothing sends the command
@@ -412,7 +425,7 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| imessage | HTTP and a WebSocket to BlueBubbles, and the iPhone relay | `platforms/snapchat/imessage_runner.js`, `platforms/snapchat/bluebubbles.js`, `utils/bluebubbles.py`, `web/routes/relay_routes.py` | its accounts, the iPhone and the pages: same answers. The connection to the Mac: still the Node runner |
+| imessage | HTTP and a WebSocket to BlueBubbles, and the iPhone relay | `platforms/snapchat/imessage_runner.js`, `platforms/snapchat/bluebubbles.js`, `utils/bluebubbles.py`, `web/routes/relay_routes.py` | same answers, through a Mac and through an iPhone |
 | minecraft | see the choices | `platforms/minecraft/__init__.py`, `platforms/minecraft/agent_hooks.mjs`, `platforms/minecraft/brain.py`, `platforms/minecraft/install.py`, `platforms/minecraft/link.py`, `platforms/minecraft/minecraft_runner.mjs`, `platforms/minecraft/ms_signin.mjs`, `platforms/minecraft/ms_signin.py`, `platforms/minecraft/ms_skin.mjs`, `platforms/minecraft/persona.py`, `platforms/minecraft/playgoal.py`, `platforms/minecraft/profile.py`, `platforms/minecraft/proxy_connect.mjs`, `platforms/minecraft/skin_change.py`, `platforms/minecraft/skins.py`, `platforms/minecraft/viaproxy.py`, `platforms/minecraft/worker.py`, `web/routes/minecraft_routes.py` | not started |
 
 ### 8. The rest of the app

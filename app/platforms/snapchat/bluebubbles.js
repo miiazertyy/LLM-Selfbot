@@ -64,7 +64,7 @@ export class BBError extends Error {
 function unreachableWhy(e) {
   const code = String(e?.cause?.code || e?.code || "");
   if (e?.name === "TimeoutError" || /TIMEOUT/i.test(code)) return "it did not answer in time";
-  if (code === "ECONNREFUSED") return "nothing is listening there (is BlueBubbles Server running?)";
+  if (code === "ECONNREFUSED") return "nothing is listening there (is BlueBubbles Server running on the Mac?)";
   if (code === "ENOTFOUND" || code === "EAI_AGAIN") return "that address does not exist";
   if (/CERT|SSL|TLS/i.test(code + String(e?.cause?.message || ""))) return "its HTTPS certificate was refused";
   if (code === "ECONNRESET" || code === "UND_ERR_SOCKET") return "the connection was cut";

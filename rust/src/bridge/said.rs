@@ -33,7 +33,8 @@ impl Bridge {
         let all: Vec<(String, &Value)> = messages.as_array().into_iter().flatten().filter(|m| py::truthy(&m["key"])).map(|m| (py::text(&m["key"]), m)).collect();
         if chat.is_empty() || all.is_empty() { return Vec::new() }
         if !name.is_empty() { lock(&self.now).names.entry(chat.into()).or_insert_with(|| name.into()); }
-        let log = self.chat(chat);
+        // Two can hear of the same one at once: what it sent, and that it did.
+        let (log, _one) = (self.chat(chat), lock(&self.keeps));
         let known = log.known(all.iter().map(|(k, _)| &**k));
         let (tracked, now) = (log.count() > 0, clock::now());
         let today = clock::local(now as i64).format("%Y-%m-%d").to_string();
@@ -75,7 +76,7 @@ impl Bridge {
 
     /// One message as it is said, by either side. `tell`: the page too, where a chat somebody only reads isn't one that waits.
     pub(super) fn live(&self, chat: &str, name: &str, m: &Value, tell: bool) {
-        let (mid, log) = (py::text_or_empty(&m["key"]), self.chat(chat));
+        let (mid, log, one_at_once) = (py::text_or_empty(&m["key"]), self.chat(chat), lock(&self.keeps));
         if !name.is_empty() { lock(&self.now).names.insert(chat.into(), name.into()); }
         if mid.is_empty() || log.known([&*mid].into_iter()).contains_key(&mid) { return }
         // The platform knows the second. In the same one they stay in order.
@@ -84,6 +85,7 @@ impl Bridge {
         let mut one = Map::from_iter([("mid".into(), mid.clone().into()), ("mine".into(), mine.into()), ("ts".into(), ts.into())]);
         one.extend(b.clone());
         log.keep(&[New { mid, mine, ts, body: b }]);
+        drop(one_at_once);
         if tell { self.announce(chat, name, vec![one.into()]) }
     }
 

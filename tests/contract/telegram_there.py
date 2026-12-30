@@ -129,7 +129,7 @@ class Telegram(SignIns):
     # ── What there is ─────────────────────────────────────────────────────────
 
     def time(self):
-        return self.now0 + time.time() - self.began
+        return self.now0 + (time.time() - self.began)      # never a hair before it
 
     def date(self, ago=0):
         return int(self.time() - ago)

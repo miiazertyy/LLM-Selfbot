@@ -1,7 +1,7 @@
 //! Telegram's side of the bridge (the _telegram parts of app/platforms/snapchat_bridge.py). The account is open in this program, so
 //! it has no runner: what comes in goes into the file a runner would write, and what goes out is taken from the ones it would read.
 use super::{Bridge, reactions};
-use crate::{accounts::real, address::{self, Proxy}, careful::Careful, chats::keep, clock, config::get, gallery::lock, ipc, paths::write_whole, py, telegram::{Came, OUT, Telegram, Trouble, pace::Pace, what, who}};
+use crate::{accounts::real, address::{self, Proxy}, careful::Careful, chats::keep, clock, config::get, gallery::lock, ipc, pace::Pace, paths::write_whole, py, telegram::{Came, OUT, Telegram, Trouble, what, who}};
 use serde_json::{Map, Value, json};
 use std::{collections::HashSet, fs, path::{Path, PathBuf}, sync::Arc, time::Duration};
 use tokio::{sync::mpsc, time::{Instant, sleep, sleep_until, timeout}};
@@ -108,7 +108,7 @@ impl Bridge {
     }
 
     /// How it is, for the account's card.
-    async fn at(self: &Arc<Self>, state: &str, detail: &str) {
+    pub(super) async fn at(self: &Arc<Self>, state: &str, detail: &str) {
         let who = { let mut line = lock(&self.line); line.state = state.into(); line.there.as_ref().map(|t| t.tg.who()) };
         let mut all = json!({ "state": state, "detail": detail, "at": clock::now(), "account": self.n });
         if let Some(Value::Object(who)) = who { all.as_object_mut().expect("one").extend(who) }
@@ -184,7 +184,7 @@ impl Bridge {
     }
 
     /// Something to answer.
-    async fn takes(self: &Arc<Self>, one: Value) {
+    pub(super) async fn takes(self: &Arc<Self>, one: Value) {
         self.aside(move |b| b.change("incoming", json!([]), |all| { let all = all.as_array_mut()?; all.push(one); let old = all.len().saturating_sub(300); all.drain(..old); Some(()) })).await;
         self.came.notify_one();
     }
@@ -264,7 +264,7 @@ impl Bridge {
     }
 
     /// Says in words why the call wasn't taken.
-    async fn excuse(self: &Arc<Self>, chat: &str, name: &str) {
+    pub(super) async fn excuse(self: &Arc<Self>, chat: &str, name: &str) {
         let words = { let _turn = self.turn(chat).await; self.engine.excuse(chat, name, self.on.name).await };
         let Some(words) = words else { return };
         let words = self.touched_up(&words, &self.cfg().await.1);

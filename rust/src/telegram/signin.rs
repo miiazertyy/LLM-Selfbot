@@ -1,8 +1,8 @@
 //! Signing an account in from the Accounts page (app/platforms/telegram/signin.py): Telegram sends the account a code, the person
 //! types it, and one with two-step verification asks for its password too. What comes out IS the sign-in from then on: it goes into
 //! .env and never back to the page. One at a time. The connection stays between the steps: the code belongs to it.
-use super::{Kept, Telegram, Trouble, pace::Pace, trouble};
-use crate::{address, clock, gallery::lock, paths::Paths, py, reply::{Answer, Done, No, no}, slots};
+use super::{Kept, Telegram, Trouble, trouble};
+use crate::{pace::Pace, address, clock, gallery::lock, paths::Paths, py, reply::{Answer, Done, No, no}, slots};
 use grammers_client::{InvocationError, SignInError, client::PasswordToken, tl::{RemoteCall, enums, functions as f, types as t}};
 use serde_json::{Value, json};
 use std::{sync::{Arc, Mutex}, time::Duration};

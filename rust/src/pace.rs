@@ -1,5 +1,4 @@
-//! How often it may send: a random gap between two, so many an hour, and not at night. A new account is what Telegram limits, so
-//! these begin gentler than anywhere else.
+//! How often an account may send: a random gap between two, so many an hour, and not at night (runner_core.js has the same).
 use crate::{dice::Dice, hours};
 use std::collections::VecDeque;
 
@@ -12,7 +11,7 @@ pub struct Pace {
 
 impl Pace {
     pub fn new(least: f64, most: f64, hourly: usize, quiet: String) -> Self { Pace { least, most, hourly, quiet, ..Pace::default() } }
-    /// How long Telegram still wants it to wait.
+    /// How long the platform still wants it to wait.
     pub fn held(&self, now: f64) -> f64 { (self.held - now).max(0.0) }
     /// How long until the next one may go, in seconds.
     pub fn wait(&mut self, now: f64) -> f64 {
@@ -31,7 +30,7 @@ impl Pace {
         // Now and then somebody puts their phone away for a few minutes.
         if dice.roll() < 0.08 { self.gap += dice.between(120.0, 300.0) }
     }
-    /// Telegram asked it to wait.
+    /// The platform asked it to wait.
     pub fn hold(&mut self, until: f64) { self.held = self.held.max(until) }
 }
 

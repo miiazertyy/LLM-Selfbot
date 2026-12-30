@@ -275,7 +275,7 @@ function entryOf(r) {
   return {
     key: keyOf(r.guid), mine: !!r.mine, text, kind, day: isoDay(new Date(at)), at,
     links: linksIn(r.text), reactions: reactionsFor(r.guid),
-    ...(r.group && !r.mine && r.address ? { author: personName(r.address) } : {}),
+    ...(r.group && !r.mine && r.address ? { author: { name: personName(r.address) } } : {}),
     ...(r.replyTo && quoteOf(r.replyTo) ? { quote: quoteOf(r.replyTo).slice(0, 200) } : {}),
   };
 }
@@ -290,6 +290,8 @@ async function readChat(chatGuid, limit = 30) {
   const list = await bb.chatMessages(chatGuid, { limit });
   const rs = (Array.isArray(list) ? list : []).map(readMessage).reverse();
   for (const r of rs) {
+    // Asked for by its chat, a message does not say which one it is in.
+    if (!r.chatGuid) Object.assign(r, { chatGuid, group: guidParts(chatGuid).group });
     if (r.tapback) noteTapback(r);
     else if (r.guid) recent.set(r.guid, r);
   }

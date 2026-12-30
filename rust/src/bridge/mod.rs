@@ -2,6 +2,7 @@
 //! platform open, and the engine, which knows what to say. The runner leaves what came in in a file and says so over a socket,
 //! and what goes out goes the same way. A task in this program, where it was a program of its own for every account.
 mod commands;
+mod imessage;
 mod nudges;
 mod phone;
 mod replies;
@@ -13,13 +14,13 @@ mod wake;
 use crate::{accounts::{self, Platform}, chats::{keep, log}, clock, config, db, dice::Dice, engine::Engine, gallery::lock, hours, ipc, logs::Logs, online::Online, paths::{Paths, write_whole}, people, personas, py};
 use indexmap::IndexMap;
 use serde_json::{Map, Value, json};
-use std::{collections::{HashMap, HashSet, VecDeque}, fs, future::Future, path::PathBuf, sync::{Arc, Mutex}, time::Duration};
+use std::{collections::{HashMap, HashSet, VecDeque}, fs, future::Future, path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::Duration};
 use tokio::{sync::{Notify, Semaphore, mpsc, oneshot}, task::{JoinSet, spawn_blocking}, time::{sleep, timeout}};
 
 /// What a platform's runner is, and what the platform has.
 pub struct Kind {
     pub id: &'static str,
-    /// What its settings begin with in the environment, and its program: none when this one has the platform open itself.
+    /// What its settings begin with in the environment, and its program. None: this one has the platform open itself.
     env: &'static str, runner: &'static str,
     /// The platform's own chats, which are never answered.
     system: &'static [&'static str],
@@ -33,7 +34,7 @@ pub struct Kind {
 const KINDS: [Kind; 3] = [
     Kind { id: "whatsapp", env: "WHATSAPP", runner: "whatsapp_runner.js", system: &["whatsapp", "0", "status"], reactions: &["👍", "❤️", "😂", "😮", "😢", "🙏"], any: true, photo: "📷 sent a photo" },
     // Its six tapbacks, and no other.
-    Kind { id: "imessage", env: "IMESSAGE", runner: "imessage_runner.js", system: &[], reactions: &["❤️", "👍", "👎", "😂", "‼️", "❓"], any: false, photo: "📷 sent a photo" },
+    Kind { id: "imessage", env: "IMESSAGE", runner: "", system: &[], reactions: &["❤️", "👍", "👎", "😂", "‼️", "❓"], any: false, photo: "📷 sent a photo" },
     Kind { id: "telegram", env: "TELEGRAM", runner: "", system: &["telegram"], reactions: &["👍", "👎", "❤️", "🔥", "🥰", "😁", "🤔", "😢"], any: true, photo: "📷 sent a photo" },
 ];
 
@@ -73,8 +74,10 @@ struct Now {
 pub struct Bridge {
     on: &'static Platform, kind: &'static Kind, n: u32, id: String, log: i64,
     paths: Paths, logs: Arc<Logs>, engine: Arc<Engine>, tell: Tell,
-    /// An iPhone instead of a runner.
-    phone: Option<phone::Phone>,
+    /// iMessage's iPhone, or its Mac once that is known.
+    phone: Option<phone::Phone>, mac: OnceLock<Arc<imessage::There>>,
+    /// Held while something said goes into the chat log.
+    keeps: Mutex<()>,
     /// The waits in a test are shorter.
     pace: f64,
     now: Mutex<Now>, dice: Mutex<Dice>,
@@ -94,7 +97,7 @@ impl Bridge {
         let pace = std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0);
         let phone = (on.id == "imessage" && crate::env::read(&online.ai.paths).get(&format!("IMESSAGE_SERVER_{n}")).cloned().or_else(|| std::env::var(format!("IMESSAGE_SERVER_{n}")).ok()).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))).then(phone::Phone::default);
         Arc::new(Bridge {
-            phone, on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
+            phone, mac: OnceLock::new(), keeps: Mutex::default(), on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
             now: Mutex::default(), dice: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
             files: Mutex::default(), jobs: Mutex::default(), leave, left: Mutex::new(Some(left)),
         })
@@ -115,12 +118,14 @@ impl Bridge {
         parts.spawn(self.clone().commands(asked));
         parts.spawn(self.clone().commands_left(here));
         let mut runner = None;
-        if self.kind.runner.is_empty() {
-            self.say("[Telegram] Signing in to its Telegram account.");
-            parts.spawn(self.clone().telegram());
-        } else if self.phone.is_some() {
+        if self.phone.is_some() {
             self.say(&format!("[iMessage] Account #{} reads through your iPhone: its Shortcuts automation sends each message here, and takes the answer back.", self.n));
             parts.spawn(self.clone().stays_here());
+        } else if self.on.id == "telegram" {
+            self.say("[Telegram] Signing in to its Telegram account.");
+            parts.spawn(self.clone().telegram());
+        } else if self.on.id == "imessage" {
+            parts.spawn(self.clone().imessage());
         } else {
             parts.spawn(self.clone().wake());
             runner = self.clone().start_runner().await;

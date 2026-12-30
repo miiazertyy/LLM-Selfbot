@@ -1,6 +1,6 @@
 //! iMessage's two ways in (app/web/routes/relay_routes.py, app/utils/bluebubbles.py): the address an iPhone's Shortcuts sends
 //! its messages to, and whether a Mac's BlueBubbles Server answers.
-use crate::{address, clock, config::{self, get}, env, gallery::lock, http::{self, Trouble}, ipc, paths::Paths, py, reply::Answer, system};
+use crate::{address, clock, config::{self, get}, env, gallery::lock, http, imessage::{headers, why}, ipc, paths::Paths, py, reply::Answer, system};
 use axum::{http::{HeaderMap, StatusCode, header::CONTENT_TYPE}, response::{Html, IntoResponse, Response}};
 use serde_json::{Map, Value, json};
 use std::{sync::{LazyLock, Mutex}, time::Duration};
@@ -114,16 +114,6 @@ pub fn given(p: &Paths, n: i64, base: &str, port: Option<u16>) -> Answer {
 
 // ── Through a Mac ──
 
-fn why(t: Trouble) -> String {
-    let said = t.why();
-    let has = |all: &[&str]| all.iter().any(|w| said.to_lowercase().contains(w));
-    if matches!(t, Trouble::Slow) { "it did not answer in time".into() }
-    else if has(&["certificate", "ssl", "tls"]) { "its HTTPS certificate was refused".into() }
-    else if has(&["name or service not known", "failed to lookup", "no such host", "nodename", "dns"]) { "that address does not exist".into() }
-    else if has(&["refused", "10061"]) { "nothing is listening there (is BlueBubbles Server running on the Mac?)".into() }
-    else { said }
-}
-
 /// Whether BlueBubbles answers there with that password, and what it says of the Mac. Its password goes in the address, which
 /// is how BlueBubbles takes it, and is never given back.
 pub async fn connection(p: &Paths, body: &Value) -> Value {
@@ -134,7 +124,7 @@ pub async fn connection(p: &Paths, body: &Value) -> Value {
     let Some(base) = address::bluebubbles(&py::text_or_empty(&body["server"])) else { return no("That is not a BlueBubbles address. It looks like https://xyz.trycloudflare.com or 192.168.1.20:1234.".into()) };
     if password.is_empty() { return no("Its password, as set in BlueBubbles Server on the Mac, is needed too.".into()) }
     let ask = async |what: &str| {
-        let got = http::ask(&format!("{base}/api/v1/{what}?password={}", py::quote(&password, "")), &[("ngrok-skip-browser-warning".into(), "1".into())], None, Duration::from_secs(15)).await;
+        let got = http::ask(&format!("{base}/api/v1/{what}?password={}", py::quote(&password, "")), &headers(), None, Duration::from_secs(15)).await;
         got.map(|g| (g.status, serde_json::from_slice::<Value>(&g.body).ok()))
     };
     let nothing = |t| no(format!("Nothing answered at {base}: {}.", why(t)));
