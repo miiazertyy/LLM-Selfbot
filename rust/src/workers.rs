@@ -27,7 +27,7 @@ enum State { Stopped, Starting, Running, Crashing }
 enum End { Ask, Now }
 
 /// An account: a process of its own, or a task in this one (bridge/), which costs a hundredth of the memory.
-enum Runs { Process(Process), Here(JoinHandle<i32>, Option<oneshot::Sender<()>>) }
+enum Runs { Process(Box<Process>), Here(JoinHandle<i32>, Option<oneshot::Sender<()>>) }
 
 impl Runs {
     async fn over(&mut self) -> i32 { match self { Runs::Process(p) => p.wait().await.map_or(-1, code), Runs::Here(run, _) => run.await.unwrap_or(-1) } }
@@ -148,7 +148,7 @@ impl Workers {
     }
 
     fn one(self: &Arc<Self>, id: &str, role: &str, account: Option<u32>) -> io::Result<Runs> {
-        let Some(((kind, n), online)) = bridge::ours(role).zip(account).zip(self.online.get()) else { return self.process(id, role, account).map(Runs::Process) };
+        let Some(((kind, n), online)) = bridge::ours(role).zip(account).zip(self.online.get()) else { return self.process(id, role, account).map(|p| Runs::Process(Box::new(p))) };
         let (chats, child, (stop, stopped)) = (self.chats.clone(), id.to_string(), oneshot::channel::<()>());
         let bridge = Bridge::new(kind, n, online.clone(), self.logs.clone(), Box::new(move |v| chats.heard(&child, v)));
         // Never told to stop is not the same as told to.

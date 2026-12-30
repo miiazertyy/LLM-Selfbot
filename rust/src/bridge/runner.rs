@@ -16,7 +16,7 @@ impl Runner {
         if timeout(Duration::from_secs(5), self.node.wait()).await.is_ok() { return }
         // With the browser it opened.
         #[cfg(windows)]
-        if let Some(pid) = self.node.id() { let _ = machine::quiet("taskkill").args(["/F", "/T", "/PID", &pid.to_string()]).output(); }
+        if let Some(pid) = self.node.id() { let _ = machine::quiet("taskkill").args(["/F", "/T", "/PID", &pid.to_string()]).output().await; }
         let _ = self.node.kill().await;
     }
 }

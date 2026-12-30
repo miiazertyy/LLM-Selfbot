@@ -172,8 +172,8 @@ the pictures, the chats, the System page, and the Ask box with its tools. What i
 | Memory | 66 to 82 MB | 5 to 14 MB |
 | Looking after five accounts, nothing going on | 0.17% of one core, 33 wake-ups a second | 0.00%, next to none |
 
-It is one file of 20.6 MB, of which 2.7 are for talking to providers over HTTPS and 5.4 for reading phone photos, zips and rarer pictures. That part starts with the first question it
-is needed for, and takes 4.5 MB of memory from then on. With this computer's voice in it (`--features voice`) it is about 44 MB:
+It is one file of 25 MB, of which 2.7 are for talking to providers over HTTPS and 5.4 for reading phone photos, zips and rarer pictures. That part starts with the first question it
+is needed for, and takes 4.5 MB of memory from then on. With this computer's voice in it (`--features voice`) it is about 55 MB:
 that costs 1 ms more to start and no memory of its own until it speaks or hears, in a program apart that takes about 270 MB
 and is gone five minutes after the last word. Two threads each: four took twice the processor and were no quicker.
 

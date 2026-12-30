@@ -62,6 +62,9 @@ async function main() {
     }
     if (!ready) return { error: "the page with the sounds did not load in 30 s" };
     const expr = `(async () => {
+      // The same dice every time: one try in some hundreds is louder than the rest, and that isn't what is asked here.
+      let dice = 7;
+      Math.random = () => (dice = (dice * 48271) % 2147483647) / 2147483647;
       const names = ["tap", "up", "tick", "on", "off", "select", "open", "menu", "ok", "info", "err", "send", "receive", "delete", "undo",
                      "wind", "slide", "rise", "done", "key", "land", "pluck", "zip", "seat", "medal", "settle", "glint", "grow", "dawn", "whoosh",
                      "lift", "slot", "drop", "grab", "release", "hover"];
