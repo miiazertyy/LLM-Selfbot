@@ -11,6 +11,7 @@ the models are asked and what is in the log have to be the same.
 import base64
 import difflib
 import io
+import itertools
 import json
 import os
 import re
@@ -186,7 +187,7 @@ TELEGRAM = {
                              ask("send_message", user_id="tg_404", text="?"), ask("friends_pending"), ask("friend_accept", user_id="Kim"), ask("friend_add", username="@sammy", text="yo"), ask("friend_add", username="+33 6 00 00 00 09", text="hey"), ask("friend_add", username="nobody_x"), ask("friend_add", username="12"),
                              ask("chat_history", user_id=S), ask("chat_history", user_id=L), ask("persona_get", user_id=S), ask("summarize_user", user_id=S)]),
     "tg-by-hand": on_telegram([["later", says(SAM_T, "say:hi")], ["until", "cooldown"], says(SAM_T, "me, from my phone", mine=True), ["done"], says(LOU_T, "say:yes"), out(1), ask("chat_history", user_id=S), ask("reply_check")], how={"slow": 0.2}),
-    "tg-quiet": on_telegram([ask("pauseuser", user_id=S), says(SAM_T, "say:no"), ask("ignore_toggle", user_id=L), says(LOU_T, "say:no"), ["done"], ask("reply_check"), then(lambda a: a.tg.updates(calls(SAM_T)), "calls"), ask("unpauseuser", user_id=S), ask("reply_user", user_id=S), out(1)]),
+    "tg-quiet": on_telegram([ask("pauseuser", user_id=S), says(SAM_T, "say:no"), ask("ignore_toggle", user_id=L), says(LOU_T, "say:no"), ["done"], ask("reply_check"), then(lambda a: a.tg.updates(calls(SAM_T)), "calls"), then(lambda a: a.tg.updates(t.UpdateUserTyping(user_id=LOU_T, action=t.SendMessageTypingAction())), "types"), ["there-is", "typing"], ask("unpauseuser", user_id=S), ask("reply_user", user_id=S), out(1)]),
     "tg-calls": on_telegram([then(lambda a: a.tg.updates(calls(SAM_T), peers=(t.PeerUser(SAM_T),)), "calls"), out(1), ask("chat_history", user_id=S)]),
     "tg-no-words": on_telegram([then(lambda a: a.tg.updates(calls(SAM_T), peers=(t.PeerUser(SAM_T),)), "calls"), says(SAM_T, "say:hi"), out(1)], telegram={"call_text": False, "typing_indicator": False, "read_receipts": False, "keep_media": False}),
     "tg-reacts": on_telegram([says(SAM_T, "say:lol\n[[REACT:👍]]"), out(1), says(LOU_T, "say:[[REACT_ONLY:❤️]]"), ["reacted", 1], says(LOU_T, "say:ok"), out(2), ask("chat_history", user_id=S)]),
@@ -194,7 +195,7 @@ TELEGRAM = {
     "tg-flood": on_telegram([then(lambda a: a.tg.refuse.update(SendMessageRequest=(420, "FLOOD_WAIT_2")), "asks to wait"), says(SAM_T, "say:hi"), ["is", "needs-you"], then(lambda a: a.tg.refuse.clear(), "lets it"), out(1), ["is", "ready"],
                              then(lambda a: a.tg.refuse.update(SendMessageRequest=(420, "FLOOD_WAIT_4000")), "asks for long"), says(LOU_T, "say:lost"), ["until", "failed"], ask("send_message", user_id=S, text="me")]),
     "tg-refused": on_telegram([then(lambda a: a.tg.refuse.update(SendMessageRequest=(400, "USER_IS_BLOCKED")), "blocks it"), says(SAM_T, "say:hi"), ["until", "failed"], then(lambda a: a.tg.refuse.update(SendMessageRequest=(400, "PEER_FLOOD")), "limits it"), says(LOU_T, "say:hi"), ["is", "needs-you"], ["until", "failed"]]),
-    "tg-dry": on_telegram([says(SAM_T, "say:hi"), ["logged", "Dry run"], ask("send_message", user_id=S, text="me")], telegram={"dry_run": True}),
+    "tg-dry": on_telegram([says(SAM_T, "say:hi"), ["settled"], ask("send_message", user_id=S, text="me")], telegram={"dry_run": True}),
     "tg-night": on_telegram([ask("get_status"), ask("send_message", user_id=S, text="you may"), says(SAM_T, "say:in the morning"), ["until", "cooldown"]], telegram={"quiet_hours": "0-23"}),
     "tg-signed-out": on_telegram([["is", "logged-out"], ask("chat_history", user_id=S), ask("send_message", user_id=S, text="me")], how={"before": lambda tg: setattr(tg, "known", False), "state": "logged-out"}),
     "tg-no-login": on_telegram([["is", "needs-you"], ask("chat_history", user_id=S), ask("guilds")], how={"env": {"TELEGRAM_SESSION_1": ""}, "state": "needs-you"}),
@@ -305,10 +306,10 @@ def runs(op, a):
 
 class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
-        self.web, self.folder, self.ipc, self.heard, self.how = Internet(), folder, folder / "ipc", [], how
+        self.web, self.folder, self.ipc, self.heard, self.how, self.knew = Internet(), folder, folder / "ipc", [], how, {}
         self.on = how.get("on", "whatsapp")
         self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
-        env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01))}
+        env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
         if self.tg:
             env.update(TELEGRAM_API_ID_1="1", TELEGRAM_API_HASH_1="a" * 32, TELEGRAM_SESSION_1=self.tg.session)
             for i, who in enumerate((SAM_T, LOU_T, US_T)):      # it knows them already
@@ -319,7 +320,7 @@ class Account:
             if self.way:
                 env["TELEGRAM_PROXY_1"] = self.way.url
         if how.get("real"):     # Node has the real time
-            env["LLMSELFBOT_NOW"] = str(int(time.time()))
+            env["LLMSELFBOT_NOW"] = env["LLMSELFBOT_SINCE"] = str(int(time.time()))
             people = folder / "cache" / "whatsapp_people"
             people.mkdir(parents=True)
             (folder / "snapchat" / "node_modules").mkdir(parents=True)      # the stand-in needs none of them
@@ -342,6 +343,8 @@ class Account:
             self.step("is", how.get("state", "ready"))
             if "state" not in how:
                 self.until(lambda: len(self.config("../cache/telegram_people/contacts_1.json") or {}) > 2, "the ones it knows")
+            # It looks again now and then, and how many of a story's people it finds depends on how long that took.
+            self.knew = {"contacts": self.config("../cache/telegram_people/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob("cache/telegram_people/*.jpg"))}
             return
         if how.get("phone"):
             self.until(lambda: (self.file("imsg_state.json") or {}).get("state") == "ready", "its state")
@@ -412,6 +415,8 @@ class Account:
 
     def done(self, n):
         self.until(lambda: n in (self.file(f"{self.key}_processed.json") or []) and not any(m.get("id") == n for m in self.file(f"{self.key}_incoming.json") or []), f"end of {n}")
+        # What there was to remember in it is asked afterwards, and the next answer goes by that.
+        self.until(lambda: self.web.still(0.12), "end of what it asks")
 
     # What a Telegram story looks at.
     def sent_id(self):
@@ -467,8 +472,8 @@ class Account:
             self.until(lambda: (self.file("tg_state.json") or {}).get("state") == a[0], f"state {a[0]}")
         elif what == "because":
             self.until(lambda: a[0] in (self.file("tg_state.json") or {}).get("detail", ""), a[0])
-        elif what == "logged":      # the Rust one says its log at the end
-            time.sleep(1)
+        elif what == "settled":     # nothing is on its way any more
+            self.until(lambda: next((not e["state"] for e in reversed(self.events) if e["t"] == "state"), False) and not self.queued(), "end of it")
         elif what == "done" and self.tg:
             self.until(lambda: not self.queued(), "end")
         elif what == "done":
@@ -512,8 +517,7 @@ class Account:
         self.web.stop()
         if self.tg:
             self.tg.stop()
-        more = {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), "contacts": self.config("../cache/telegram_people/contacts_1.json"),
-                "faces": sorted(p.name for p in self.folder.glob("cache/telegram_people/*.jpg"))} if self.tg else {}
+        more = {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {}
         self.there = {"tg": self.tg, "way": getattr(self, "way", None)}
         return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
                 **{n: self.file(f"{self.key}_{n}.json") for n in ("incoming", "responses", "outgoing", "processed", "unanswered")}, "notes": self.file(f"tg_commands_{self.key}.json") or [],
@@ -577,8 +581,32 @@ ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Gr
 NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage"}
 
 
+def by_number(v):
+    """A chat's messages by their number. Telegram says when only to the second, and two can be in one."""
+    if isinstance(v, dict):
+        return {k: by_number(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return sorted(v, key=lambda m: m["mid"]) if v and all(isinstance(m, dict) and "mid" in m for m in v) else [by_number(x) for x in v]
+    return v
+
+
+def facts_sorted(v):
+    if isinstance(v, dict):
+        return {k: facts_sorted(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [facts_sorted(x) for x in v]
+    if isinstance(v, str) and "\n- " in v:
+        rows = [(is_fact, list(r)) for is_fact, r in itertools.groupby(v.split("\n"), lambda line: re.match(r"- \w+: ", line) is not None)]
+        return "\n".join(line for is_fact, r in rows for line in (sorted(r) if is_fact else r))
+    return v
+
+
 def alike_all(got: dict, folder: Path, how: dict):
     got = tidy(got, folder)
+    if how.get("on") == "telegram":
+        got["answers"], got["chats"] = by_number(got["answers"]), sorted(got["chats"], key=lambda m: m[:2])
+    # What is known of somebody is in the order it was last heard in, and two models can be listening at once.
+    got["asked"] = sorted((facts_sorted(a) for a in got["asked"]), key=lambda a: json.dumps(a, sort_keys=True))
     if how.get("real") or how.get("at_once"):       # what the runner says, or somebody else, comes in between
         got["log"].sort()
     if how.get("at_once"):

@@ -92,6 +92,8 @@ class Internet:
         #: What other answers a story gets than everyone else: {address: [status, what]}, or [] for none at all.
         self.sites = sites or {}
         self.asked, self._lock = [], threading.Lock()
+        #: How many it is answering, and when it last had.
+        self.busy, self.last = 0, 0.0
         #: How many questions have to be in before any is answered, for ones that are asked at the same time.
         self.hold = 0
         web = self
@@ -105,6 +107,15 @@ class Internet:
                 pass
 
             def answer(self):
+                with web._lock:
+                    web.busy += 1
+                try:
+                    self.answers()
+                finally:
+                    with web._lock:
+                        web.busy, web.last = web.busy - 1, time.monotonic()
+
+            def answers(self):
                 body = self.rfile.read(int(self.headers.get("content-length") or 0))
                 host, _, path = self.path.lstrip("/").partition("/")
                 if web.near and host in ("_up", "_opened", "_create", "_ran"):
@@ -192,6 +203,10 @@ class Internet:
                 pass
         self._server.shutdown()
         self._server.server_close()
+
+    def still(self, secs: float) -> bool:
+        """Nobody has asked it anything for so long."""
+        return not self.busy and time.monotonic() - self.last > secs
 
     def told(self) -> list:
         """What it was asked, in an order that is always the same: some are asked side by side."""

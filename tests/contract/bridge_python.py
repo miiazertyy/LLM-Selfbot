@@ -16,7 +16,7 @@ import elsewhere  # noqa: E402,F401
 from luck import Luck  # noqa: E402
 
 # The made-up time goes on from where it is, as in the Rust half.
-_now, _began = time.time, time.time()
+_now, _began = time.time, float(os.environ.get("LLMSELFBOT_SINCE") or time.time())
 time.time = lambda: float(os.environ["LLMSELFBOT_NOW"]) + _now() - _began
 from app.platforms import snapchat_bridge as bridge  # noqa: E402
 

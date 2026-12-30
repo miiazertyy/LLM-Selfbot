@@ -2,12 +2,15 @@
 use chrono::{DateTime, FixedOffset, Local, NaiveDateTime, Offset, TimeZone, Utc};
 use std::{cell::RefCell, collections::HashMap, sync::LazyLock, time::{Duration, Instant, SystemTime, UNIX_EPOCH}};
 
+fn real() -> f64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or(Duration::ZERO).as_secs_f64() }
+
 pub fn now() -> f64 {
-    static SET: LazyLock<Option<(f64, Instant)>> = LazyLock::new(|| Some((std::env::var("LLMSELFBOT_NOW").ok()?.parse().ok()?, Instant::now())));
-    match *SET {
-        Some((t, since)) => t + since.elapsed().as_secs_f64(),
-        None => SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or(Duration::ZERO).as_secs_f64(),
-    }
+    // That it is now, or that it was then: whoever else is in the test goes by the same clock.
+    static SET: LazyLock<Option<(f64, Instant)>> = LazyLock::new(|| {
+        let of = |k: &str| std::env::var(k).ok()?.parse::<f64>().ok();
+        Some((of("LLMSELFBOT_NOW")? + of("LLMSELFBOT_SINCE").map_or(0.0, |s| real() - s), Instant::now()))
+    });
+    match *SET { Some((t, since)) => t + since.elapsed().as_secs_f64(), None => real() }
 }
 
 pub fn secs() -> u64 { now() as u64 }
