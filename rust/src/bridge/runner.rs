@@ -33,6 +33,12 @@ fn settings(id: &str) -> &'static [(&'static str, &'static str)] {
             ("calls.decline", "DECLINE_CALLS"), ("calls.say_why", "CALL_SAY_WHY"), ("calls.text", "CALL_TEXT"),
             ("media.voice_notes", "VOICE_NOTES"), ("media.pictures", "PICTURES"), ("watch.enabled", "WATCH"), ("watch.their_status", "THEIR_STATUS"),
         ],
+        "imessage" => &[
+            ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("burst_ms", "BURST_MS"),
+            ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("dry_run", "DRY_RUN"),
+            ("read_receipts", "READ_RECEIPTS"), ("typing_indicator", "TYPING"), ("tapbacks", "TAPBACKS"), ("effects", "EFFECTS"), ("fix_typos", "FIX_TYPOS"), ("voice_notes", "VOICE_NOTES"),
+            ("groups", "GROUPS"), ("answer_sms", "ANSWER_SMS"), ("facetime_text", "CALL_TEXT"), ("send_method", "SEND_METHOD"), ("thread_replies", "THREAD_REPLIES"),
+        ],
         _ => &[],
     }
 }
@@ -93,7 +99,8 @@ impl Bridge {
         if !new.is_empty() { self.say(&format!("Snapchat runner updated from this build: {}", new.join(", "))) }
         let program = folder.join(kind.runner);
         if !program.exists() { self.wrong(name, &format!("Runner not found: {}", program.display())); return None }
-        if !folder.join("node_modules").is_dir() {
+        // iMessage's runner is made of what Node has.
+        if self.on.id != "imessage" && !folder.join("node_modules").is_dir() {
             self.wrong(name, &format!("Node deps not installed - use the {name} page in the web UI, or: cd platforms/snapchat && npm install"));
             return None
         }

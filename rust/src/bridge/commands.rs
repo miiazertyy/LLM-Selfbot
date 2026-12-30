@@ -94,7 +94,7 @@ impl Bridge {
             "get_leaderboard" => stats::leaders(&self.paths, self.on, with["filter"].as_str().unwrap_or(""), 20),
             "reply_check" => self.waiting_list(),
             "guilds" if self.on.id != "telegram" => json!({ "ok": true, "guilds": [], "unsupported": true }),
-            "relay" => no("This iMessage account reads through a Mac, not a phone"),
+            "relay" if self.phone.is_none() => no("This iMessage account reads through a Mac, not a phone"),
             "cancel_reply" => self.cancel(&who),
             c if c.starts_with("image_") && c != "image_analyse" => return self.picture(c, with),
             _ => return None,
@@ -109,14 +109,18 @@ impl Bridge {
             "get_status" => {
                 let night = self.aside(|b| b.quiet_until(&b.cfg_now().1).is_some()).await;
                 let mut s = { let (mood, n) = (lock(&self.engine.mood).0.clone(), lock(&self.now)); json!({ "paused": n.paused, "mood": mood, "active_channels": n.names.len(), "ignored_users": n.ignored.len(), "night": night }) };
-                if self.connected() && self.on.id == "whatsapp" {
+                // How its connection is: the number it is linked as, or the Mac it reads through.
+                let of: &[&str] = match self.on.id { "whatsapp" => &["linked", "number", "name", "live", "since"], "imessage" => &["server", "live", "private_api", "helper", "account", "macos", "bluebubbles"], _ => &[] };
+                if self.connected() && !of.is_empty() {
                     let r = self.panel("state", json!({}), 4.0).await;
-                    if r["ok"] == true { s["whatsapp"] = ["linked", "number", "name", "live", "since"].map(|k| (k.to_string(), r[k].clone())).into_iter().collect::<Map<_, _>>().into() }
+                    if r["ok"] == true { s[self.on.id] = of.iter().map(|k| (k.to_string(), r[*k].clone())).collect::<Map<_, _>>().into() }
                 }
                 s
             }
+            "relay" => match &self.phone { Some(phone) => self.passed_on(phone, with).await, None => no("") },
             "chat_history" => self.history(&who, py::int(&with["limit"]).filter(|n| *n != 0).unwrap_or(25).clamp(5, 200)).await,
             "guilds" => self.panel("guilds", json!({ "limit": with["limit"] }), 50.0).await,
+            "send_message" if self.phone.is_some() => no(super::phone::ONLY_ANSWERS),
             "send_message" => self.send_for(&who, with).await,
             "react" => self.react(&who, with).await,
             "friends_pending" => {
@@ -144,10 +148,13 @@ impl Bridge {
             "friend_add" => {
                 let new = text("username");
                 let new = new.trim().trim_start_matches('@');
-                if new.is_empty() { return no("Whose username?") }
+                let apple = self.on.id == "imessage";
+                if new.is_empty() { return no(if apple { "Whose number or email?" } else { "Whose username?" }) }
                 let r = self.panel("add_friend", json!({ "username": new, "text": text("text") }), 80.0).await;
-                if r["ok"] == true { self.say(&format!("Added {new} as a friend, from the panel")) }
-                json!({ "ok": r["ok"] == true, "reason": py::text_or_empty(&r["reason"]) })
+                if r["ok"] == true { self.say(&if apple { format!("Started a conversation with {new}, from the panel") } else { format!("Added {new} as a friend, from the panel") }) }
+                let mut out = json!({ "ok": r["ok"] == true, "reason": py::text_or_empty(&r["reason"]) });
+                for k in ["chat", "service", "started"].iter().filter(|_| apple) { if let Some(v) = r.get(k) { out[k] = v.clone() } }
+                out
             }
             "wa_state" | "wa_groups" | "wa_group" | "wa_status" | "wa_post_status" | "wa_presence" | "wa_fetch" => {
                 if self.on.id != "whatsapp" { return json!({ "ok": false, "unsupported": true, "reason": format!("Not supported on {name}.") }) }
@@ -272,6 +279,8 @@ impl Bridge {
     // ── Through the runner ──────────────────────────────────────────────────────────────────────────────────────────────
     async fn history(self: &Arc<Self>, chat: &str, most: i64) -> Value {
         let with = chat.to_string();
+        // Nothing to read back from a phone: all it passed on, and every answer, was kept as it went.
+        if self.phone.is_some() { return self.aside(move |b| json!({ "ok": true, "messages": b.chat(&with).last(most) })).await }
         let name = self.aside(move |b| b.name(&with)).await;
         let mut r = self.panel("history", json!({ "chat": chat, "name": name }), 50.0).await;
         let with = chat.to_string();

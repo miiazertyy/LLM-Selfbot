@@ -5,6 +5,7 @@ pub mod adding;
 pub mod address;
 pub mod ai;
 pub mod appearance;
+pub mod apple;
 pub mod apptools;
 pub mod ask;
 pub mod calls;

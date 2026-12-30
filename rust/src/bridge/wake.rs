@@ -55,6 +55,7 @@ impl Bridge {
     pub(super) async fn panel(self: &Arc<Self>, op: &str, with: Value, secs: f64) -> Value {
         if self.kind.runner.is_empty() { return self.on_telegram(op, with).await }
         let no = |why: String| json!({ "ok": false, "reason": why });
+        if self.phone.is_some() { return no("Through your iPhone it can only answer: sending from here needs a Mac".into()) }
         if !self.connected() { return no(format!("{} is not ready yet; try again in a moment", self.on.name)) }
         let (id, (to, answer)) = (format!("{:016x}{:016x}", getrandom::u64().unwrap_or(0), getrandom::u64().unwrap_or(0)), oneshot::channel());
         lock(&self.asked).insert(id.clone(), to);

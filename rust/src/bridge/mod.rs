@@ -3,6 +3,7 @@
 //! and what goes out goes the same way. A task in this program, where it was a program of its own for every account.
 mod commands;
 mod nudges;
+mod phone;
 mod replies;
 mod runner;
 mod said;
@@ -29,8 +30,10 @@ pub struct Kind {
 }
 
 /// The platforms whose accounts run in here.
-const KINDS: [Kind; 2] = [
+const KINDS: [Kind; 3] = [
     Kind { id: "whatsapp", env: "WHATSAPP", runner: "whatsapp_runner.js", system: &["whatsapp", "0", "status"], reactions: &["👍", "❤️", "😂", "😮", "😢", "🙏"], any: true, photo: "📷 sent a photo" },
+    // Its six tapbacks, and no other.
+    Kind { id: "imessage", env: "IMESSAGE", runner: "imessage_runner.js", system: &[], reactions: &["❤️", "👍", "👎", "😂", "‼️", "❓"], any: false, photo: "📷 sent a photo" },
     Kind { id: "telegram", env: "TELEGRAM", runner: "", system: &["telegram"], reactions: &["👍", "👎", "❤️", "🔥", "🥰", "😁", "🤔", "😢"], any: true, photo: "📷 sent a photo" },
 ];
 
@@ -70,6 +73,8 @@ struct Now {
 pub struct Bridge {
     on: &'static Platform, kind: &'static Kind, n: u32, id: String, log: i64,
     paths: Paths, logs: Arc<Logs>, engine: Arc<Engine>, tell: Tell,
+    /// An iPhone instead of a runner.
+    phone: Option<phone::Phone>,
     /// The waits in a test are shorter.
     pace: f64,
     now: Mutex<Now>, dice: Mutex<Dice>,
@@ -87,8 +92,9 @@ impl Bridge {
         let on = accounts::platform(kind.id).expect("a platform");
         let (id, (leave, left)) = (format!("{}_{n}", on.id), mpsc::unbounded_channel());
         let pace = std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0);
+        let phone = (on.id == "imessage" && crate::env::read(&online.ai.paths).get(&format!("IMESSAGE_SERVER_{n}")).cloned().or_else(|| std::env::var(format!("IMESSAGE_SERVER_{n}")).ok()).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))).then(phone::Phone::default);
         Arc::new(Bridge {
-            on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
+            phone, on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
             now: Mutex::default(), dice: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
             files: Mutex::default(), jobs: Mutex::default(), leave, left: Mutex::new(Some(left)),
         })
@@ -112,6 +118,9 @@ impl Bridge {
         if self.kind.runner.is_empty() {
             self.say("[Telegram] Signing in to its Telegram account.");
             parts.spawn(self.clone().telegram());
+        } else if self.phone.is_some() {
+            self.say(&format!("[iMessage] Account #{} reads through your iPhone: its Shortcuts automation sends each message here, and takes the answer back.", self.n));
+            parts.spawn(self.clone().stays_here());
         } else {
             parts.spawn(self.clone().wake());
             runner = self.clone().start_runner().await;
@@ -125,7 +134,7 @@ impl Bridge {
         }
         parts.spawn(self.clone().replies());
         parts.spawn(self.clone().clean_up());
-        parts.spawn(self.clone().nudges());
+        if self.phone.is_none() { parts.spawn(self.clone().nudges()); }
         tokio::pin!(stop);
         let code = tokio::select! {
             code = async { match &mut runner { Some(r) => r.ended().await, None => std::future::pending().await } } => {

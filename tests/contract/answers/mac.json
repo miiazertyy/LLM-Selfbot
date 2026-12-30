@@ -1,0 +1,369 @@
+[
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "mac.example",
+   "password": "",
+   "index": 2
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "server": "https://mac.example",
+   "account": "me@made.up",
+   "macos": "15.1",
+   "bluebubbles": "1.9.9",
+   "private_api": true,
+   "helper": false
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "https://mac.example/api/v1/ping",
+   "index": "2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "server": "https://mac.example",
+   "account": "me@made.up",
+   "macos": "15.1",
+   "bluebubbles": "1.9.9",
+   "private_api": true,
+   "helper": false
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "mac.example",
+   "index": 1
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Its password, as set in BlueBubbles Server on the Mac, is needed too."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "mac.example",
+   "index": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Its password, as set in BlueBubbles Server on the Mac, is needed too."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "mac.example",
+   "index": 9
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Its password, as set in BlueBubbles Server on the Mac, is needed too."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "mac.example"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Its password, as set in BlueBubbles Server on the Mac, is needed too."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That is not a BlueBubbles address. It looks like https://xyz.trycloudflare.com or 192.168.1.20:1234."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That is not a BlueBubbles address. It looks like https://xyz.trycloudflare.com or 192.168.1.20:1234."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "ftp://a",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That is not a BlueBubbles address. It looks like https://xyz.trycloudflare.com or 192.168.1.20:1234."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "a b",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That is not a BlueBubbles address. It looks like https://xyz.trycloudflare.com or 192.168.1.20:1234."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "cloud.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "server": "https://cloud.example",
+   "account": "cloud@made.up",
+   "macos": "14",
+   "bluebubbles": "",
+   "private_api": false,
+   "helper": false
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "nobody.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "server": "https://nobody.example",
+   "account": "",
+   "macos": "",
+   "bluebubbles": "",
+   "private_api": false,
+   "helper": false,
+   "warning": "The Mac does not seem to be signed in to iMessage."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "old.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "server": "https://old.example",
+   "account": "",
+   "macos": "",
+   "bluebubbles": "",
+   "private_api": false,
+   "helper": false,
+   "warning": "The Mac does not seem to be signed in to iMessage."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "locked.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "BlueBubbles answered, and refused that password."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "broken.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Something answered there, but not BlueBubbles (HTTP 500)."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "page.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Something answered there, but not BlueBubbles."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "other.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Something answered there, but not BlueBubbles."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "list.example",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Something answered there, but not BlueBubbles."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "https://under.example/bb/",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "server": "https://under.example/bb",
+   "account": "",
+   "macos": "",
+   "bluebubbles": "",
+   "private_api": false,
+   "helper": false,
+   "warning": "The Mac does not seem to be signed in to iMessage."
+  }
+ },
+ {
+  "ask": "POST /api/accounts/imessage/connection/test",
+  "send": {
+   "server": "http://127.0.0.1:1",
+   "password": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Nothing answered at http://127.0.0.1:1: nothing is listening there (is BlueBubbles Server running on the Mac?)."
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET broken.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET cloud.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET cloud.example/api/v1/server/info?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET list.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET locked.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET mac.example/api/v1/ping?password=p%26ssw%C3%B6rd",
+    "who": {}
+   },
+   {
+    "ask": "GET mac.example/api/v1/ping?password=p%26ssw%C3%B6rd",
+    "who": {}
+   },
+   {
+    "ask": "GET mac.example/api/v1/server/info?password=p%26ssw%C3%B6rd",
+    "who": {}
+   },
+   {
+    "ask": "GET mac.example/api/v1/server/info?password=p%26ssw%C3%B6rd",
+    "who": {}
+   },
+   {
+    "ask": "GET nobody.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET nobody.example/api/v1/server/info?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET old.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET old.example/api/v1/server/info?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET other.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET page.example/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET under.example/bb/api/v1/ping?password=x",
+    "who": {}
+   },
+   {
+    "ask": "GET under.example/bb/api/v1/server/info?password=x",
+    "who": {}
+   }
+  ]
+ }
+]

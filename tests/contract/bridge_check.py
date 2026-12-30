@@ -52,7 +52,7 @@ def picture(colour=(9, 99, 200)):
 # "begin" and "end": the same, with something else in between. "tell": the runner says something. "wait": until there is so much.
 
 M = {"provider": "mistral", "model": "talk-parrot"}
-KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false"}
+KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false", "IMESSAGE_SERVER_1": "https://mac.example", "IMESSAGE_SPAWN_NODE": "false"}
 BASE = {"bot": {"mood": {"enabled": False}, "typo_chance": 0, "reactions": {"enabled": False}, "trigger": "zoé", "groq_models": ["talk-a"], "models": {"replies": [M], "small": [{**M, "model": "talk-small-jobs"}]}},
         "whatsapp": {"enabled": True}, "notifications": {"telegram_error_notifications": True}}
 SAM, LOU, US = "wa_33600000001", "wa_33600000002", "wag_1203630000@g.us"
@@ -209,6 +209,50 @@ def calls(who):
 STORIES.update(TELEGRAM)
 
 
+# ── iMessage: through a Mac, whose runner is made up here, and through an iPhone, which has none ─────────────────────────────────
+TOM, KIM = "im_p447700900111", "im_kim_40_made_2e_up"
+
+
+def on_a_mac(steps, how=None, **settings):
+    return {**settings, "imessage": {"enabled": True, **settings.get("imessage", {})}}, {"on": "imessage", **(how or {})}, steps
+
+
+def on_an_iphone(steps, how=None, **settings):
+    how = {"phone": True, **(how or {})}
+    return on_a_mac(steps, {**how, "env": {"IMESSAGE_SERVER_1": "phone", "IMESSAGE_RELAY_1": "made-up-secret-0123456789", **how.get("env", {})}}, **{**settings, "imessage": {"burst_ms": 0, **settings.get("imessage", {})}})
+
+
+def texts(n, text, who=TOM, name="Tom", **more):
+    return come(n, text, who, name, **{"react_to": f"m{n}", **more})
+
+
+def passes(who, text):
+    return ask("relay", **{"from": who, "text": text})
+
+
+APPLE = {
+    "im-hello": on_a_mac([texts(1, "say:hi there"), texts(2, "say:lol\n[[REACT:👍]]"), texts(3, "say:[[REACT_ONLY:❤️]]", KIM, "Kim"), texts(4, "say:[[REACT:🔥]] nice"), texts(5, "say:no tap [[REACT:👍]]", react_to=""), ask("get_status"), ask("reply_check"),
+                          ask("chat_history", user_id=TOM), ask("send_message", user_id=TOM, text="from me", reply_to="a1"), ask("get_leaderboard"), ask("mood_get")], bot={"reactions": {"enabled": True, "chance": 1}}),
+    "im-effects": on_a_mac([texts(1, "say:happy birthday [[EFFECT:confetti]]"), texts(2, "say:wow [[EFFECT:lasers]] [[REACT:❤️]]"), texts(3, "say:hm [[EFFECT:nothing]]")], how={"luck": [0.0]}, bot={"reactions": {"enabled": True, "chance": 1}}),
+    "im-off": on_a_mac([texts(1, "say:the weather is nice today [[EFFECT:confetti]] [[REACT:👍]]")], how={"luck": [0.3]}, bot={"typo_chance": 1}, imessage={"tapbacks": False, "effects": False, "fix_typos": False}),
+    "im-typos": on_a_mac([texts(1, "say:the weather is nice today"), texts(2, "say:and tomorrow it rains", KIM, "Kim")], how={"luck": [0.3]}, bot={"typo_chance": 1}),
+    "im-people": on_a_mac([ask("friend_add"), ask("friend_add", username=" @+447700900222 ", text="hello you"), ask("friend_add", username="no"), ask("friends_pending"), ask("react", user_id=TOM, mid="a1", emoji="🔥"), ask("react", user_id=TOM, mid="a1", emoji=""),
+                           ask("chat_history", user_id=TOM), ask("react", user_id=TOM, mid="a1", emoji="👍"), passes("Tom", "hi"), ask("guilds"), ask("wa_state"), ask("set_bio"), ask("reply_user", user_id=TOM)]),
+    "im-changes": on_a_mac([tell("transcript", chat=TOM, name="Tom", messages=[{"key": "m1", "text": "hi", "at": (NOW - 50) * 1000}, {"key": "m2", "text": "you", "at": (NOW - 40) * 1000}]), tell("transcript", chat=TOM, name="Tom", messages=[{"key": "m3", "text": "there?", "at": (NOW - 30) * 1000}]),
+                            tell("unsent", key="m1"), tell("edited", key="m2", text="you two"), tell("typing", chat=TOM), tell("call", chat=TOM, state="ringing"), tell("call", chat=TOM, state=""), ["there-is", "edited"], ask("chat_history", user_id=KIM)]),
+    "im-voice": on_a_mac([texts(1, "send me a voice note say:hi", voice=True), texts(2, "send me a voice note say:hi")]),
+    "im-no-ffmpeg": on_a_mac([texts(1, "send me a voice note say:hi", voice=True)], how={"env": {"PATH": ""}}),
+    "im-pictures": on_a_mac([texts(1, "look say:nice", image_url="file://{here}/one.png"), texts(2, "", KIM, "Kim", audio_url="file://{here}/voice.ogg")], bot={"groq_whisper_model": "ears", "groq_image_model": "talk-eyes"}),
+    "im-phone": on_an_iphone([passes("+44 7700 900111", "say:hi you"), passes("  Kim   Made-Up ", "say:one\n\ntwo "), passes("+44 7700 900111", "say:again"), passes("", "x"), passes("Kim", "  "), ask("get_status"), ask("chat_history", user_id=TOM), ask("get_leaderboard"),
+                              ask("send_message", user_id=TOM, text="me"), ask("friend_add", username="+447700900222"), ask("friends_pending"), ask("react", user_id=TOM, mid="a1", emoji="👍"), ask("reply_user", user_id=TOM), ask("reply_check")]),
+    "im-phone-quiet": on_an_iphone([ask("ignore_toggle", user_id=TOM), passes("+447700900111", "say:no"), ask("pauseuser", user_id=KIM), passes("kim@made.up", "say:no"), ask("pause"), passes("Lou", "say:no"), ask("pause"), ask("reply_all")]),
+    "im-phone-in-a-row": on_an_iphone([["begin", "relay", {"from": "Tom", "text": "hey"}], ["begin", "relay", {"from": "Lou", "text": "say:to lou"}], ["begin", "relay", {"from": "Tom", "text": "say:all of it"}], ["end"]], how={"at_once": True}, imessage={"burst_ms": 1500}),
+    "im-phone-breaks": on_an_iphone([passes("Tom", "say:hi")], bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
+    "im-phone-typos": on_an_iphone([passes("Tom", "say:the weather is nice today")], how={"luck": [0.3]}, bot={"typo_chance": 1}),
+}
+STORIES.update(APPLE)
+
+
 def went_through(a):
     """Everything it said to Telegram went through the proxy, and the proxy was told to go nowhere else."""
     where = f"127.0.0.1:{a['tg'].port}"
@@ -263,7 +307,7 @@ class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how = Internet(), folder, folder / "ipc", [], how
         self.on = how.get("on", "whatsapp")
-        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
+        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01))}
         if self.tg:
             env.update(TELEGRAM_API_ID_1="1", TELEGRAM_API_HASH_1="a" * 32, TELEGRAM_SESSION_1=self.tg.session)
@@ -299,10 +343,14 @@ class Account:
             if "state" not in how:
                 self.until(lambda: len(self.config("../cache/telegram_people/contacts_1.json") or {}) > 2, "the ones it knows")
             return
-        self.until(lambda: (self.ipc / "wa_port").exists() and (self.ipc / "wa_port").read_text().strip(), "its port")
+        if how.get("phone"):
+            self.until(lambda: (self.file("imsg_state.json") or {}).get("state") == "ready", "its state")
+            return
+        port = self.ipc / f"{self.key}_port"
+        self.until(lambda: port.exists() and port.read_text().strip(), "its port")
         if how.get("real"):
             return
-        self.s = socket.create_connection(("127.0.0.1", int((self.ipc / "wa_port").read_text())))
+        self.s = socket.create_connection(("127.0.0.1", int(port.read_text())))
         threading.Thread(target=self._runner, daemon=True).start()
 
     def _read(self):
@@ -363,7 +411,7 @@ class Account:
                 time.sleep(0.01)
 
     def done(self, n):
-        self.until(lambda: n in (self.file("wa_processed.json") or []) and not any(m.get("id") == n for m in self.file("wa_incoming.json") or []), f"end of {n}")
+        self.until(lambda: n in (self.file(f"{self.key}_processed.json") or []) and not any(m.get("id") == n for m in self.file(f"{self.key}_incoming.json") or []), f"end of {n}")
 
     # What a Telegram story looks at.
     def sent_id(self):
@@ -397,7 +445,7 @@ class Account:
     def step(self, what, *a):
         if what in ("come", "come?"):
             e = json.loads(json.dumps(a[0]).replace("{here}", self.folder.as_posix()))
-            self.write("wa_incoming.json", [*(self.file("wa_incoming.json") or []), e])
+            self.write(f"{self.key}_incoming.json", [*(self.file(f"{self.key}_incoming.json") or []), e])
             self.say({"kind": "incoming"})
             if what == "come":
                 self.done(e["id"])
@@ -427,6 +475,14 @@ class Account:
             self.done(a[0])
         elif what == "ask":
             self.answers.append([a[0], self.answer(self.leave(*a))])
+        elif what == "begin":
+            self.begun = [*getattr(self, "begun", []), (a[0], self.leave(*a))]
+            # It empties the file it took this from: the next one written at that moment would be gone.
+            self.until(lambda: self.file(f"tg_commands_{self.key}.json") == [], "it to take that")
+        elif what == "end":
+            for cmd, n in self.begun:
+                self.answers.append([cmd, self.answer(n)])
+            self.begun = []
         elif what == "tell":
             self.say(a[0])
         elif what == "raw":
@@ -434,7 +490,7 @@ class Account:
         elif what == "until":
             self.until(lambda: next((True for e in reversed(self.events) if e["t"] == "state" and e["state"]), None) and self.events[-1].get("state", {}) and self.events[-1]["state"]["state"] == a[0], a[0])
         elif what == "wait":
-            self.until(lambda: len(self.file(f"wa_{a[0]}.json") or []) >= a[1], a[0])
+            self.until(lambda: len(self.file(f"{self.key}_{a[0]}.json") or []) >= a[1], a[0])
         elif what == "sent":
             self.until(lambda: len(self.sent()) >= a[0], f"{a[0]} sent, only {self.sent()}")
         elif what == "gone":
@@ -508,7 +564,7 @@ def tidy(v, folder):
         v = v.replace(str(folder), "HERE").replace(folder.as_posix(), "HERE")
         v = re.sub(r"\?v=\d+", "", v)
         v = re.sub(r"\btg_[0-9a-f]{12}\b|(?<=_voice_)[0-9a-f]{10}", "ID", v).replace("ID.oga", "ID.ogg")
-        v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg)?[0-9a-f]{32}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
+        v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg|r)?[0-9a-f]{32}\b|\br[0-9a-f]{16}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
         return re.sub(r"\(\d+s old\)|PID \d+|127\.0\.0\.1:\d+|\bin \d+s\b|_1[78]\d{8}(\.\d+)?", "N", v)
     return v
 
@@ -518,13 +574,16 @@ def tidy(v, folder):
 ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ")
 
 
-NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram"}
+NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage"}
 
 
 def alike_all(got: dict, folder: Path, how: dict):
     got = tidy(got, folder)
-    if how.get("real"):         # what the runner says comes in between
+    if how.get("real") or how.get("at_once"):       # what the runner says, or somebody else, comes in between
         got["log"].sort()
+    if how.get("at_once"):
+        got["events"].sort(key=json.dumps)
+        got["processed"].sort()
     # Asked to start again, Python does so itself, and the Rust app's keeper does it for this one.
     got["files"].sort()
     for one in (got.get("contacts") or {}).values():

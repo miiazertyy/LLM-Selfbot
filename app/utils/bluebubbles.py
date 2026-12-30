@@ -64,7 +64,8 @@ def _why(e: Exception) -> str:
         return "its HTTPS certificate was refused"
     if "Name or service not known" in text or "getaddrinfo" in text or "nodename" in text:
         return "that address does not exist"
-    if "refused" in text.lower() or "10061" in text:
+    # "All connection attempts failed" is all that httpx says of one that was refused.
+    if "refused" in text.lower() or "10061" in text or "connection attempts failed" in text.lower():
         return "nothing is listening there (is BlueBubbles Server running on the Mac?)"
     return str(e) or type(e).__name__
 

@@ -7,6 +7,7 @@ import re
 import time
 from urllib.parse import quote
 
+from apple import GROUPS as APPLE
 from chats import CHATS
 from nearby import FILES
 from sent import SENT
@@ -909,5 +910,5 @@ GROUPS = {
     "given": {"web": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "files": ["models/*"], "cases": [
         post("/api/local/import?name=My%20Model_v2.gguf", FILES["whole"]), post("/api/local/import?name=refuse%20me.gguf", FILES["whole"]), post("/api/local/import?name=x.gguf", b""), local(),
     ]},
-    **TALK, **SYSTEM,
+    **TALK, **SYSTEM, **APPLE,
 }

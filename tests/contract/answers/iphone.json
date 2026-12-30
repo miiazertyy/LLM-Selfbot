@@ -1,0 +1,446 @@
+[
+ {
+  "ask": "GET /api/imessage/relay/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "heard": {},
+   "bind": "127.0.0.1",
+   "open": false,
+   "addresses": "*"
+  }
+ },
+ {
+  "ask": "GET /relay/imessage/made-up-secret-0123456789abcdef",
+  "status": 200,
+  "type": "text/html",
+  "text": "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Your iPhone reaches this PC</title>\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0b14;color:#e9e6f2;\nfont-family:-apple-system,system-ui,sans-serif}main{max-width:340px;padding:28px;text-align:center}\ni{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;font-style:normal;font-size:32px;\nbackground:#34c75922;color:#34c759;box-shadow:inset 0 0 0 1px #34c75966}h1{font-size:20px;margin:18px 0 8px}\np{margin:0;color:#a8a3b8;font-size:15px;line-height:1.45}</style></head>\n<body><main><i>&#10003;</i><h1>Your iPhone reaches this PC</h1><p>Put this same address in the shortcut's Get Contents of URL. Then every message you get is answered from the PC.</p></main></body></html>"
+ },
+ {
+  "ask": "GET /relay/imessage/another-made-up-secret-01234567",
+  "status": 200,
+  "type": "text/html",
+  "text": "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>It reaches the PC, but the account is off</title>\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0b14;color:#e9e6f2;\nfont-family:-apple-system,system-ui,sans-serif}main{max-width:340px;padding:28px;text-align:center}\ni{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;font-style:normal;font-size:32px;\nbackground:#ff9f0a22;color:#ff9f0a;box-shadow:inset 0 0 0 1px #ff9f0a66}h1{font-size:20px;margin:18px 0 8px}\np{margin:0;color:#a8a3b8;font-size:15px;line-height:1.45}</style></head>\n<body><main><i>!</i><h1>It reaches the PC, but the account is off</h1><p>Start iMessage account #3 in the app, then this works.</p></main></body></html>"
+ },
+ {
+  "ask": "GET /relay/imessage/a-secret-a-mac-has-no-use-for-00",
+  "status": 404,
+  "type": "text/html",
+  "text": "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Not this address</title>\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0b14;color:#e9e6f2;\nfont-family:-apple-system,system-ui,sans-serif}main{max-width:340px;padding:28px;text-align:center}\ni{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;font-style:normal;font-size:32px;\nbackground:#ff9f0a22;color:#ff9f0a;box-shadow:inset 0 0 0 1px #ff9f0a66}h1{font-size:20px;margin:18px 0 8px}\np{margin:0;color:#a8a3b8;font-size:15px;line-height:1.45}</style></head>\n<body><main><i>!</i><h1>Not this address</h1><p>This link is not one of your iMessage accounts' any more. Copy it again from the app, Settings, iMessage, Setup.</p></main></body></html>"
+ },
+ {
+  "ask": "GET /relay/imessage/short",
+  "status": 404,
+  "type": "text/html",
+  "text": "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Not this address</title>\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0b14;color:#e9e6f2;\nfont-family:-apple-system,system-ui,sans-serif}main{max-width:340px;padding:28px;text-align:center}\ni{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;font-style:normal;font-size:32px;\nbackground:#ff9f0a22;color:#ff9f0a;box-shadow:inset 0 0 0 1px #ff9f0a66}h1{font-size:20px;margin:18px 0 8px}\np{margin:0;color:#a8a3b8;font-size:15px;line-height:1.45}</style></head>\n<body><main><i>!</i><h1>Not this address</h1><p>This link is not one of your iMessage accounts' any more. Copy it again from the app, Settings, iMessage, Setup.</p></main></body></html>"
+ },
+ {
+  "ask": "GET /relay/imessage/made-up-secret-0123456789abcde0",
+  "status": 404,
+  "type": "text/html",
+  "text": "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Not this address</title>\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0b14;color:#e9e6f2;\nfont-family:-apple-system,system-ui,sans-serif}main{max-width:340px;padding:28px;text-align:center}\ni{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;font-style:normal;font-size:32px;\nbackground:#ff9f0a22;color:#ff9f0a;box-shadow:inset 0 0 0 1px #ff9f0a66}h1{font-size:20px;margin:18px 0 8px}\np{margin:0;color:#a8a3b8;font-size:15px;line-height:1.45}</style></head>\n<body><main><i>!</i><h1>Not this address</h1><p>This link is not one of your iMessage accounts' any more. Copy it again from the app, Settings, iMessage, Setup.</p></main></body></html>"
+ },
+ {
+  "ask": "GET /relay/imessage/beyond-a-gap-0123456789abcdef",
+  "status": 404,
+  "type": "text/html",
+  "text": "<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Not this address</title>\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0b14;color:#e9e6f2;\nfont-family:-apple-system,system-ui,sans-serif}main{max-width:340px;padding:28px;text-align:center}\ni{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;font-style:normal;font-size:32px;\nbackground:#ff9f0a22;color:#ff9f0a;box-shadow:inset 0 0 0 1px #ff9f0a66}h1{font-size:20px;margin:18px 0 8px}\np{margin:0;color:#a8a3b8;font-size:15px;line-height:1.45}</style></head>\n<body><main><i>!</i><h1>Not this address</h1><p>This link is not one of your iMessage accounts' any more. Copy it again from the app, Settings, iMessage, Setup.</p></main></body></html>"
+ },
+ {
+  "ask": "GET /api/imessage/relay/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "heard": {
+    "1": {
+     "at": "*",
+     "test": true
+    },
+    "3": {
+     "at": "*",
+     "test": true
+    }
+   },
+   "bind": "127.0.0.1",
+   "open": false,
+   "addresses": "*"
+  }
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "from": "Tom",
+   "text": "hey"
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": "hi é"
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "Sender": " Kim ",
+   "MESSAGE": "yo\nyou",
+   "from": ""
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "who": 5,
+   "content": 7.5
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+   "body": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "from=Tom&text=a+b%26c&text=second&who=",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "name=Tom&message=%C3%A9",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef?from=Tom&text=in%20the%20address",
+  "send": "",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef?from=Tom&text=not%20this",
+  "send": {
+   "text": "from the body"
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "{\"from\": \"Tom\", \"text\": \"no kind\"}",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "from=Tom&text=not+a+form",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "from": "Tom"
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "from": "Tom",
+   "text": "  "
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {
+   "text": "x"
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": {},
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "[1]",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "{broken",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/made-up-secret-0123456789abcdef",
+  "send": "",
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/another-made-up-secret-01234567",
+  "send": {
+   "from": "Tom",
+   "text": "off"
+  },
+  "status": 200,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/a-secret-a-mac-has-no-use-for-00",
+  "send": {
+   "from": "Tom",
+   "text": "x"
+  },
+  "status": 404,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "POST /relay/imessage/short",
+  "send": {
+   "from": "Tom",
+   "text": "x"
+  },
+  "status": 404,
+  "type": "text/plain",
+  "text": ""
+ },
+ {
+  "ask": "GET /api/imessage/relay/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "heard": {
+    "1": {
+     "at": "*",
+     "test": false
+    },
+    "3": {
+     "at": "*",
+     "test": false
+    }
+   },
+   "bind": "127.0.0.1",
+   "open": false,
+   "addresses": "*"
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "*",
+   "qr": "*",
+   "open": false,
+   "bind": "127.0.0.1",
+   "addresses": "*",
+   "heard": {
+    "at": "*",
+    "test": false
+   }
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/1?base=http%3A%2F%2F192.0.2.7%3A8787%2F",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "http://192.0.2.7:8787/relay/imessage/made-up-secret-0123456789abcdef",
+   "qr": "*",
+   "open": false,
+   "bind": "127.0.0.1",
+   "addresses": "*",
+   "heard": {
+    "at": "*",
+    "test": false
+   }
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/3?base=http%3A%2F%2F127.0.0.1%3A5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "*",
+   "qr": "*",
+   "open": false,
+   "bind": "127.0.0.1",
+   "addresses": "*",
+   "heard": {
+    "at": "*",
+    "test": false
+   }
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/3?base=nonsense",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "*",
+   "qr": "*",
+   "open": false,
+   "bind": "127.0.0.1",
+   "addresses": "*",
+   "heard": {
+    "at": "*",
+    "test": false
+   }
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That iMessage account does not go through an iPhone"
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/4",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That iMessage account does not go through an iPhone"
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "*",
+   "qr": "*",
+   "open": false,
+   "bind": "127.0.0.1",
+   "addresses": "*",
+   "heard": null
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/0",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That iMessage account does not go through an iPhone"
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/x",
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "path",
+      "index"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "x"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/-1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That iMessage account does not go through an iPhone"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "services.webui.bind",
+   "value": "0.0.0.0"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": "0.0.0.0",
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "GET /api/imessage/relay/status",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "heard": {
+    "1": {
+     "at": "*",
+     "test": false
+    },
+    "3": {
+     "at": "*",
+     "test": false
+    }
+   },
+   "bind": "0.0.0.0",
+   "open": true,
+   "addresses": "*"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "play/asked.jsonl": [
+    "[\"imessage_1\", \"relay\", {\"from\": \"Tom\", \"text\": \"hey\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \" Kim \", \"text\": \"yo\\nyou\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"5\", \"text\": \"7.5\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\", \"text\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"Tom\", \"text\": \"a b&c\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"Tom\", \"text\": \"é\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"Tom\", \"text\": \"in the address\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"Tom\", \"text\": \"from the body\"}]",
+    "[\"imessage_1\", \"relay\", {\"from\": \"Tom\", \"text\": \"no kind\"}]"
+   ]
+  }
+ }
+]

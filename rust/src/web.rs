@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -43,6 +43,15 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         r = Request::from_parts(head, body.into());
     }
     let (m, path) = (r.method().clone(), r.uri().path().to_string());
+    // Its own secret is what lets one in: the panel may be open to the network.
+    if let Some(token) = path.strip_prefix("/relay/imessage/").filter(|t| !t.is_empty() && !t.contains('/')) {
+        if m == Method::GET { let (app, t) = (app.clone(), token.to_string()); return spawn_blocking(move || apple::tried(&app.paths, &t)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()) }
+        if m == Method::POST {
+            let (head, body) = r.into_parts();
+            let Ok(body) = to_bytes(body, BODY).await else { return StatusCode::PAYLOAD_TOO_LARGE.into_response() };
+            return apple::passed_on(&app.paths, token, head.uri.query().unwrap_or(""), &head.headers, &body).await
+        }
+    }
     let Some(api) = path.strip_prefix("/api/") else {
         if m == Method::GET || m == Method::HEAD { return ui::serve(&path, r.headers()) }
         return proxy::pass(&app.backend, from.ip(), r).await;
@@ -104,6 +113,12 @@ async fn route(State(app): State<Arc<App>>, ConnectInfo(from): ConnectInfo<Socke
         ["models", "left"] if get => match flag(&r, "refresh") { Ok(again) => ask.finish(Ok(left::left(&app.paths, again).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["people", "settings"] if get => ask.run(|a| people::settings(&a.paths)).await,
         ["people", "cache"] if m == Method::DELETE => ask.run(|a| people::forget(&a.paths)).await,
+        ["imessage", "relay", "status"] if get => { let port = port(&r); ask.run(move |a| apple::status(&a.paths, port)).await }
+        ["imessage", "relay", n] if get => match n.parse::<i64>() {
+            Ok(n) => { let (base, port) = (asked(&r, "base"), port(&r)); ask.run(move |a| apple::given(&a.paths, n, &base, port)).await }
+            Err(_) => reply::answer(Err(not_a_number("path", "index", n)), false),
+        },
+        ["accounts", "imessage", "connection", "test"] if post => match sent(r).await { Ok(b) => ask.done(apple::connection(&app.paths, &b).await), Err(e) => reply::answer(Err(e), false) },
         ["stats", "overview"] if get => ask.run(|a| stats::overview(&a.paths)).await,
         ["stats", "leaderboard"] if get => {
             let (who, f) = (asked(&r, "target"), asked(&r, "filter"));
@@ -435,6 +450,9 @@ async fn sent_up_to(r: Request, most: usize) -> Result<Value, No> {
     let Ok(raw) = to_bytes(r.into_body(), most).await else { return no(413, "That is too big.") };
     match serde_json::from_slice::<Value>(&raw) { Ok(b) if b.is_object() => Ok(b), Ok(_) => no(400, "That has to be an object."), Err(_) => no(400, "That is not valid JSON.") }
 }
+
+/// The one it was asked at.
+fn port(r: &Request) -> Option<u16> { r.headers().get("host")?.to_str().ok()?.rsplit_once(':')?.1.parse().ok() }
 
 /// A whole number after the ? of an address.
 fn number(r: &Request, name: &str, none: i64) -> Result<i64, No> {

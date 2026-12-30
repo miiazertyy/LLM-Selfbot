@@ -14,7 +14,7 @@ impl Bridge {
         let mut seen = None;
         loop {
             // The runner says when it left something. The file is looked at as well, less often while the runner is there.
-            let _ = timeout(Duration::from_secs_f64(if self.connected() { LOOK * 5.0 } else { LOOK }), self.came.notified()).await;
+            let _ = timeout(Duration::from_secs_f64(if self.connected() || self.phone.is_some() { LOOK * 5.0 } else { LOOK }), self.came.notified()).await;
             let now = self.changed("incoming");
             if now == seen { continue }
             seen = now;
@@ -23,6 +23,7 @@ impl Bridge {
             for one in new {
                 let id = py::text_or_empty(&one["id"]);
                 self.about(&id, &one).await;
+                self.phone_can_go(&id);
                 self.aside(move |b| b.done(id)).await;
             }
             self.aside(|b| b.change("incoming", json!([]), |all| { *all = b.unanswered(all.take()).into(); Some(()) })).await;
@@ -91,9 +92,12 @@ impl Bridge {
         self.seed(&chat, at).await;
         let (me, to) = (Arc::downgrade(self), chat.clone());
         let looking = move |what: &str| if let Some(b) = me.upgrade() { b.state(&to, if what.is_empty() { "writing" } else { "looking" }, None, what) };
+        // What iMessage can do: everything through a Mac, only words through a phone.
+        let apple = |what: &str| self.on.id == "imessage" && self.phone.is_none() && config::get(&cfg, &format!("imessage.{what}")).is_none_or(py::truthy);
+        let taps = (apple("tapbacks") || py::truthy(&e["tapbacks"])) && py::truthy(&e["react_to"]);
         let m = Message {
             on: self.on, who: who.clone(), name: name.clone(), channel: chat.clone(), text: text.clone(), picture, private: !py::truthy(&e["group"]), waited: age,
-            with: With { account: Some(self.n.into()), looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| py::truthy(&e["tapbacks"])).map(|r| r.to_string()).collect(), ..With::default() },
+            with: With { account: Some(self.n.into()), looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| taps).map(|r| r.to_string()).collect(), effects: apple("effects"), no_web: py::truthy(&e["relay"]), ..With::default() },
         };
         self.quote(&format!("{name} in #{0} DM ({0})", self.on.name), &text);
         let began = clock::now();
@@ -117,12 +121,14 @@ impl Bridge {
         } else {
             let words = self.touched_up(&reply.text, &cfg);
             // It sees the typo in half of them, and puts it right.
-            let plain = if py::truthy(&e["typos"]) { touched_up(&reply.text, 0.0, &mut lock(&self.dice)) } else { words.clone() };
+            let plain = if apple("fix_typos") || py::truthy(&e["typos"]) { touched_up(&reply.text, 0.0, &mut lock(&self.dice)) } else { words.clone() };
             let fixed = if plain != words && self.roll() < 0.5 { plain } else { String::new() };
             self.quote(&format!("Responding to {name}"), &words);
             // As long as somebody takes to get to it.
             let mut think = self.between(3.0, 10.0);
             if self.roll() < 0.12 { think += self.between(20.0, 90.0) }
+            // Its request waits.
+            if self.phone.is_some() { think = think.min(self.between(1.5, 4.5)) }
             self.state(&chat, "cooldown", Some(clock::now() + think * self.pace), "");
             self.rest(think).await;
             if self.held_back(&chat, &name, began) { return }
@@ -168,6 +174,7 @@ impl Bridge {
 
     /// Left for the runner to send.
     async fn answer(self: &Arc<Self>, id: &str, chat: &str, name: &str, [words, fixed]: [&str; 2], reply: &Reply, e: &Value) {
+        if let Some(phone) = &self.phone { return self.for_the_phone(phone, id, words) }
         let mut one = Map::from_iter([("text".into(), words.into()), ("chat".into(), chat.into()), ("name".into(), name.into())]);
         if let Some(r) = &reply.react { one.insert("react".into(), r.clone().into()); one.insert("react_to".into(), py::text_or_empty(&e["react_to"]).into()); }
         if let Some(how) = &reply.effect { one.insert("effect".into(), how.clone().into()); }
@@ -183,6 +190,7 @@ impl Bridge {
     }
 
     async fn leave(self: &Arc<Self>, chat: &str, words: &str, with: Value) {
+        if self.phone.is_some() { return self.say(&format!("[iMessage] Not sent to {}: through the iPhone it only answers", Some(self.name_now(chat)).filter(|n| !n.is_empty()).unwrap_or(chat.into()))) }
         let mut one = json!({ "id": format!("{:016x}{:016x}", getrandom::u64().unwrap_or(0), getrandom::u64().unwrap_or(0)), "chat": chat, "name": Some(self.name_now(chat)).filter(|n| !n.is_empty()).unwrap_or(chat.into()), "message": words, "ts": clock::now() });
         if let (Some(one), Value::Object(with)) = (one.as_object_mut(), with) { one.extend(with) }
         self.aside(move |b| b.change("outgoing", json!([]), |all| { all.as_array_mut()?.push(one); Some(()) })).await;
@@ -266,6 +274,7 @@ impl Bridge {
 
     /// Writes one to a chat that waits for it: what they said since, or what is kept of that. Err: why not.
     pub(super) async fn reply_to(self: &Arc<Self>, chat: &str) -> Result<(), String> {
+        if self.phone.is_some() { return Err(super::phone::ONLY_ANSWERS.into()) }
         let with = chat.to_string();
         let (name, cfg) = self.aside(move |b| (Some(b.name(&with)).filter(|n| !n.is_empty()).unwrap_or(with), b.cfg_now().1)).await;
         let got = {

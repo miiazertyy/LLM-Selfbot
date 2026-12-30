@@ -55,7 +55,7 @@ if do[:1] == ["crash"]:
     sys.stdout.write("and no end to the last line")
     sys.stdout.flush()
     os._exit(int(do[1]))
-target = "" if me == "telegram" else {"discord": "", "snapchat": "snap", "tiktok": "tiktok", "telegram": "tg"}[args["--role"]]
+target = "" if me == "telegram" else {"discord": "", "snapchat": "snap", "tiktok": "tiktok", "imessage": "imsg", "telegram": "tg"}[args["--role"]]
 n = args.get("--account", "1")
 
 

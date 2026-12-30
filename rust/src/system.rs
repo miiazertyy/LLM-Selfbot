@@ -3,7 +3,7 @@
 use crate::{accounts::{PLATFORMS, real}, careful::Careful, config::{self, get}, device::{Device, TABLES, TOLD, told}, env, health, http, local::{self, machine::which}, logs::Logs, online, paths::{Paths, write_whole}, personas, programs, providers::{Known, jobs}, py, reply::{Answer, no}, web::{App, Own}};
 use qrcodegen::{QrCode, QrCodeEcc};
 use serde_json::{Value, json};
-use std::{collections::BTreeSet, fs, io, net::UdpSocket, path::PathBuf, time::Duration};
+use std::{collections::BTreeSet, fs, io, net::{IpAddr, Ipv4Addr, UdpSocket}, path::PathBuf, time::Duration};
 use tokio::{net::TcpStream, task::spawn_blocking, time::timeout};
 
 pub fn info(p: &Paths) -> Answer { Ok(json!({ "version": *crate::VERSION, "python": told("python"), "os": told("os"), "frozen": TOLD["frozen"], "data_dir": p.data.to_string_lossy(), "boot": told("boot") }).into()) }
@@ -11,10 +11,11 @@ pub fn info(p: &Paths) -> Answer { Ok(json!({ "version": *crate::VERSION, "pytho
 // ── Reaching it from another device ──
 
 /// This computer's address on its own network: the one the system would leave by. Nothing is sent.
-fn address() -> Option<String> { let s = UdpSocket::bind("0.0.0.0:0").ok()?; s.connect("8.8.8.8:80").ok()?; Some(s.local_addr().ok()?.ip().to_string()) }
+fn address() -> Option<String> { leaves_by("8.8.8.8:80").map(|ip| ip.to_string()) }
+pub fn leaves_by(to: &str) -> Option<Ipv4Addr> { let s = UdpSocket::bind("0.0.0.0:0").ok()?; s.connect(to).ok()?; match s.local_addr().ok()?.ip() { IpAddr::V4(ip) => Some(ip), IpAddr::V6(_) => None } }
 
 /// An address for a phone's camera, dark on nothing: the page puts it on white, since many can't read one that is light on dark.
-fn code(text: &str) -> String {
+pub fn code(text: &str) -> String {
     let Ok(q) = QrCode::encode_text(text, QrCodeEcc::Medium) else { return String::new() };
     let (n, mut path) = (q.size(), String::new());
     for y in 0..n {

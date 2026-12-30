@@ -1,9 +1,10 @@
 //! Who someone is: on the platforms whose runner writes down its chat list (app/utils/snappeople.py), and the card behind
 //! a name (app/web/routes/people_routes.py). All of it is on this computer already; only a Discord account that runs is
 //! asked, once, about someone nothing is known of.
-use crate::{accounts::{Platform, of_person}, clock, config, db::{self, Db}, ipc, memory, paths::Paths, personas, py, reply::{Answer, no}};
+use crate::{accounts::{Platform, of_person}, clock, config, db::{self, Db}, ipc, memory, paths::{Paths, write_whole}, personas, py, reply::{Answer, no}};
 use regex_lite::{Captures, Regex};
 use serde_json::{Map, Value, json};
+use sha1::{Digest, Sha1};
 use std::{collections::HashMap, fs, path::{Path, PathBuf}, sync::{Arc, LazyLock, Mutex}, time::{Duration, SystemTime, UNIX_EPOCH}};
 use tokio::task::spawn_blocking;
 
@@ -52,6 +53,27 @@ fn handle(on: &Platform, id: &str) -> Option<String> {
     let after = |start: &str| id.strip_prefix(start).unwrap_or("").to_string();
     // A name with dots keeps them as dashes, where a dash can't be in one.
     Some(match on.id { "tiktok" => after("tt_").replace('-', "."), "instagram" => after("ig_").replace('-', "."), "minecraft" => after("mc_").replace('-', "."), "x" => after("x_"), "reddit" => after("rd_"), "whatsapp" => after("wa_"), _ => return None })
+}
+
+/// Someone's id on iMessage, from their number, email, or what they are called on the phone. A long one is a checksum.
+pub fn on_imessage(who: &str) -> String {
+    let who = who.trim().to_lowercase();
+    if who.is_empty() { return who }
+    let number: String = who.chars().filter(|c| !c.is_whitespace() && !"().-".contains(*c)).collect();
+    let digits = number.strip_prefix('+').unwrap_or(&number);
+    if (3..=20).contains(&digits.len()) && digits.bytes().all(|b| b.is_ascii_digit()) { return format!("im_{}{digits}", if number.len() > digits.len() { "p" } else { "" }) }
+    let id = who.chars().fold("im_".to_string(), |id, c| if c.is_ascii_lowercase() || c.is_ascii_digit() { id + &c.to_string() } else { id + &format!("_{:x}_", c as u32) });
+    if id.len() <= 80 { id } else { "im_h".to_string() + &Sha1::digest(&who).iter().take(12).map(|b| format!("{b:02x}")).collect::<String>() }
+}
+
+/// Keeps who somebody is where a runner would.
+pub fn remember(p: &Paths, on: &Platform, account: u32, id: &str, name: &str) {
+    let f = p.data.join("cache").join(on.people).join(format!("contacts_{account}.json"));
+    let mut all = fs::read(&f).ok().and_then(|b| serde_json::from_slice(&b).ok()).filter(Value::is_object).unwrap_or_else(|| json!({}));
+    let mut one = all[id].as_object().cloned().unwrap_or_default();
+    one.extend([("name".to_string(), name.into()), ("seen".into(), clock::now().into())]);
+    all[id] = one.into();
+    let _ = fs::create_dir_all(p.data.join("cache").join(on.people)).and_then(|()| write_whole(&f, all.to_string()));
 }
 
 /// The number or email an iMessage id was made from: other characters are in it by their code. A long one can't be read back.
@@ -187,6 +209,14 @@ pub async fn card(p: &Paths, id: String, persona: String, running: Vec<String>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn an_id_on_imessage() {
+        let long = "x".repeat(90);
+        for (who, id) in [("+33 6 12 34 56 78", "im_p33612345678"), ("(555) 010-0001", "im_5550100001"), ("Theo@icloud.com", "im_theo_40_icloud_2e_com"), ("Theo Martin", "im_theo_20_martin"), ("Zoë ❤️", "im_zo_eb__20__2764__fe0f_"), (&long, "im_h5ab116c451787d23c3917d8a"), ("12", "im_12"), (" ", "")] {
+            assert_eq!(on_imessage(who), id, "{who}");
+            if id.len() > 6 && who != long { assert_eq!(on_imessage(&address(id)), id) }
+        }
+    }
     #[test]
     fn whose_an_id_is() {
         for (id, on) in [("42", "discord"), ("", "snapchat"), ("4-2", "snapchat"), ("tt_a", "tiktok"), ("igg_1", "instagram"), ("x_g_tom", "x"), ("xg_1", "x"), ("rd_g_tom", "reddit"), ("wag_1", "whatsapp"), ("mcs_a", "minecraft"), ("img_1", "imessage"), ("tgg_1", "telegram"), ("ttt_1", "snapchat")] { assert_eq!(of_person(id).id, on, "{id}") }
