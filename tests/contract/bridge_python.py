@@ -20,7 +20,7 @@ _now, _began = time.time, float(os.environ.get("LLMSELFBOT_SINCE") or time.time(
 time.time = lambda: float(os.environ["LLMSELFBOT_NOW"]) + _now() - _began
 from app.platforms import snapchat_bridge as bridge  # noqa: E402
 
-for late in ("ai", "helpers", "memory", "mood", "pictures", "personas", "imagedesc", "db", "web.lookup", "web.agent", "web.links"):
+for late in ("ai", "helpers", "stealth", "memory", "mood", "pictures", "personas", "imagedesc", "db", "web.lookup", "web.agent", "web.links"):
     try:
         importlib.import_module(f"app.utils.{late}")
     except ModuleNotFoundError:

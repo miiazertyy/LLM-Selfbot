@@ -691,9 +691,10 @@ async function startChat(address, text = "") {
   if (chat?.guid) {
     known[chatId].guid = chat.guid;
     saveContacts();
-    for (const m of chat.messages || []) {
-      if (m?.guid) { sentByUs.set(m.guid, true); markHandled(m.guid, m.dateCreated); }
-    }
+    const gone = (chat.messages || []).filter((m) => m?.guid);
+    for (const m of gone) { sentByUs.set(m.guid, true); markHandled(m.guid, m.dateCreated); }
+    // Its feed can say so after this, or before: whichever is first writes it down.
+    if (gone.length) share(chatId, known[chatId].name, gone.map((m) => entryOf(readMessage(m))));
   }
   return { ok: true, chat: chatId, service, started: true };
 }

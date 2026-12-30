@@ -168,6 +168,13 @@ export function keyed(chatId, raw, { monthFirst = true, prefix = "t" } = {}) {
   });
 }
 
+/** Started by the Rust half, which holds its input open for as long as it lives: with it gone, so is this. */
+export function leaveWithKeeper() {
+  if (!process.env.LLMSELFBOT_HELD) return;
+  process.stdin.on("end", () => process.exit(0)).on("error", () => process.exit(0));
+  process.stdin.resume();
+}
+
 /**
  * One runner's link to its bridge. `prefix` names its files ("tiktok"), `env` its settings ("TIKTOK"), `tag` its
  * log lines ("[TikTok]").
@@ -176,11 +183,7 @@ export function keyed(chatId, raw, { monthFirst = true, prefix = "t" } = {}) {
  * platform existed has no section for it, so without these it would fall back to another platform's pace.
  */
 export function createCore({ prefix, env, account, dataDir, tag, defaults = {} }) {
-  // Started by the Rust half, which holds its input open for as long as it lives: with it gone, so is this.
-  if (process.env.LLMSELFBOT_HELD) {
-    process.stdin.on("end", () => process.exit(0)).on("error", () => process.exit(0));
-    process.stdin.resume();
-  }
+  leaveWithKeeper();
   const SFX = account === 1 ? "" : `_${account}`;
   const IPC_DIR = path.join(dataDir, "ipc");
   fs.mkdirSync(IPC_DIR, { recursive: true });

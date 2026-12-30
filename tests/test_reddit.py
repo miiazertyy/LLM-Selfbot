@@ -232,6 +232,11 @@ check("nowhere outside that list is allowed, and its own profile always is",
       and redditsocial.allowed("u_someone", {"reddit": {"subreddits": ""}}))
 check("a public answer is tidied: no u/ in front, which Reddit puts there itself",
       redditsocial.clean_reply("u/someone  that is fair") == "that is fair")
+check("a name that begins with a u or an r keeps it",
+      "u/ursula" in redditsocial.profile_block({"karma": 5}, "u/ursula")
+      and "r/running" in redditsocial.mention_context(sub="r/running")
+      and redditsocial.subreddits({"reddit": {"subreddits": "r/running, recipes"}}) == ["running", "recipes"]
+      and "r/running" in redditwatch.summary({"author": "u/ursula", "subreddit": "running", "title": "shoes", "score": 1}))
 check("and a comment of its own loses the sign-off and the hashtags that give a bot away",
       redditsocial.clean_comment("Try salting it first. Hope this helps! #cooking") == "Try salting it first.")
 check("but keeps the sentence it was written with",

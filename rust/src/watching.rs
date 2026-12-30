@@ -29,10 +29,11 @@ fn set(cfg: &Value) -> Option<Set> {
 }
 
 /// Watches one, and gives back what the model is told of it and whether it was seen. Nothing: videos aren't watched. `f`: who is
-/// asking.
-pub async fn watched(ai: &Ai, f: &For<'_>, cfg: &Value, file: &Path, say: &(dyn Fn(&str) + Sync)) -> Option<(String, bool)> {
+/// asking. `frames`: pictures of it, for when the page it was on would not give the video itself, or it won't play.
+pub async fn watched(ai: &Ai, f: &For<'_>, cfg: &Value, file: Option<&Path>, frames: Vec<PathBuf>, say: &(dyn Fn(&str) + Sync)) -> Option<(String, bool)> {
     let set = set(cfg)?;
-    let seen = watch(ai, f, &set, file, say).await;
+    let mut seen = match file { Some(file) => watch(ai, f, &set, file, say).await, None => None };
+    if seen.is_none() && !frames.is_empty() { seen = watch_frames(ai, f, frames, say).await }
     Some((note(seen.as_ref()), seen.is_some()))
 }
 
@@ -43,18 +44,36 @@ async fn watch(ai: &Ai, f: &For<'_>, set: &Set, file: &Path, say: &(dyn Fn(&str)
         let mut file = fs::File::open(path).ok().filter(|f| f.metadata().is_ok_and(|m| m.is_file() && (1..=MOST).contains(&m.len())))?;
         let mut sum = Sha1::new();
         io::copy(&mut file, &mut sum).ok()?;
-        Some(sum.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>())
+        Some(named(sum))
     }).await.ok()??;
+    once(ai, key, say, async { let (seen, said, long) = look(ai, f, set, file).await?; Some(json!({ "seen": seen, "said": said, "duration": py::rounded(long, 1) })) }).await
+}
+
+/// Only seen, there being nothing to hear.
+async fn watch_frames(ai: &Ai, f: &For<'_>, frames: Vec<PathBuf>, say: &(dyn Fn(&str) + Sync)) -> Option<Value> {
+    let (key, n, sheet) = spawn_blocking(move || {
+        let all: Vec<Vec<u8>> = frames.iter().filter_map(|f| fs::read(f).ok()).filter(|f| !f.is_empty()).take(6).collect();
+        let mut sum = Sha1::new();
+        for f in &all { sum.update(f) }
+        Some((named(sum), all.len(), videos::frames(&all)?))
+    }).await.ok()??;
+    once(ai, key, say, async { Some(json!({ "seen": seen(ai, f, "", &sheet).await, "said": "", "duration": 0, "frames": n })) }).await
+}
+
+fn named(sum: Sha1) -> String { sum.finalize().iter().map(|b| format!("{b:02x}")).collect() }
+
+/// What was made of one before, or what `work` makes of it now.
+async fn once(ai: &Ai, key: String, say: &(dyn Fn(&str) + Sync), work: impl Future<Output = Option<Value>>) -> Option<Value> {
     let door = { let mut all = lock(&ONE); all.retain(|_, d| Arc::strong_count(d) > 1); all.entry(key.clone()).or_default().clone() };
     let _one = door.lock().await;
     let at = ai.paths.data.join("cache").join("videos_watched").join(format!("{key}.json"));
     if let Some(had) = kept(&at) { return Some(had) }
     let _turn = GATE.acquire().await.ok()?;
     let began = Instant::now();
-    let (seen, said, long) = timeout(LONG, look(ai, f, set, file)).await.ok()??;
-    if seen.is_empty() && said.is_empty() { return None }
-    let new = json!({ "seen": seen, "said": said, "duration": py::rounded(long, 1), "watched": clock::now() as i64 });
-    say(&format!("Watched a video ({}s): {}", began.elapsed().as_secs_f64().round_ties_even(), py::cut(if seen.is_empty() { &said } else { &seen }, 90)));
+    let mut new = timeout(LONG, work).await.ok()??;
+    let what = ["seen", "said"].map(|k| py::text_or_empty(&new[k])).into_iter().find(|t| !t.is_empty())?;
+    new["watched"] = (clock::now() as i64).into();
+    say(&format!("Watched a video ({}s): {}", began.elapsed().as_secs_f64().round_ties_even(), py::cut(&what, 90)));
     let keep = new.clone();
     let _ = spawn_blocking(move || keep_it(&at, &keep)).await;
     Some(new)
@@ -66,9 +85,13 @@ async fn look(ai: &Ai, f: &For<'_>, set: &Set, file: &Path) -> Option<(String, S
     let (sheet, sound, long) = spawn_blocking(move || videos::shown(&p, &path, most, listen)).await.ok()?.ok()?;
     let said = match sound { Some(s) => videos::heard(&ai.hear(&For { job: "stt", ..*f }, s, "sound.mp3").await.unwrap_or_default()), None => String::new() };
     let said = if said.chars().count() < 90 && NOT_SAID.is_match(&said) { String::new() } else { said };
-    let ask = with_picture(&captions::video(&said), &url("jpeg", &sheet));
-    let seen = ai.chat(&For { job: "vision", ..*f }, &[ask], Some(captions::ROOM), Map::from_iter([("reasoning_effort".into(), "none".into())])).await.map(|s| captions::clean(&s.text)).unwrap_or_default();
-    Some((seen, said, long))
+    Some((seen(ai, f, &said, &sheet).await, said, long))
+}
+
+/// What the model that sees makes of the frames.
+async fn seen(ai: &Ai, f: &For<'_>, said: &str, sheet: &[u8]) -> String {
+    let ask = with_picture(&captions::video(said), &url("jpeg", sheet));
+    ai.chat(&For { job: "vision", ..*f }, &[ask], Some(captions::ROOM), Map::from_iter([("reasoning_effort".into(), "none".into())])).await.map(|s| captions::clean(&s.text)).unwrap_or_default()
 }
 
 fn kept(at: &Path) -> Option<Value> {
@@ -87,10 +110,12 @@ fn keep_it(at: &PathBuf, what: &Value) {
 fn note(w: Option<&Value>) -> String {
     let Some(w) = w else { return "[The video they sent you would not play for you, so you have not seen it.]".into() };
     let (seen, said, long) = (py::text_or_empty(&w["seen"]), py::text_or_empty(&w["said"]), py::float(&w["duration"]).unwrap_or(0.0) as i64);
-    let long = match long { ..=0 => String::new(), 1..90 => format!(" ({long} seconds long)"), n => format!(" ({} minutes long)", (n as f64 / 60.0).round_ties_even()) };
+    let long = match long { ..=0 => None, 1..90 => Some(format!("{long} seconds long")), n => Some(format!("{} minutes long", (n as f64 / 60.0).round_ties_even())) };
+    let how: Vec<String> = long.into_iter().chain(py::truthy(&w["frames"]).then(|| "no sound".into())).collect();
+    let how = if how.is_empty() { String::new() } else { format!(" ({})", how.join(", ")) };
     let seen = if seen.is_empty() { seen } else { format!(" What happens in it: {}.", seen.trim_end_matches('.')) };
     let said = if said.is_empty() { said } else { format!(" What is said in it: \"{said}\".") };
-    format!("[You watched the video they sent you{long}.{seen}{said} React to it like someone who just watched it; do not describe it back to them.]")
+    format!("[You watched the video they sent you{how}.{seen}{said} React to it like someone who just watched it; do not describe it back to them.]")
 }
 
 #[cfg(test)]
@@ -102,6 +127,7 @@ mod tests {
         assert_eq!(note(Some(&json!({ "seen": "A cat falls..", "said": "oh no", "duration": 12.7 }))),
             "[You watched the video they sent you (12 seconds long). What happens in it: A cat falls. What is said in it: \"oh no\". React to it like someone who just watched it; do not describe it back to them.]");
         assert!(note(Some(&json!({ "seen": "x", "duration": 150 }))).starts_with("[You watched the video they sent you (2 minutes long). What happens in it: x. React"));
+        assert!(note(Some(&json!({ "seen": "x", "said": "", "duration": 0, "frames": 2 }))).starts_with("[You watched the video they sent you (no sound). What happens in it: x. React"));
         assert!(note(Some(&json!({ "said": "x", "duration": 0 }))).starts_with("[You watched the video they sent you. What is said"));
         assert!(set(&json!({ "bot": { "videos": { "enabled": false } } })).is_none());
         let s = set(&json!({ "bot": { "videos": { "listen": false, "max_seconds": 5 } } })).unwrap();

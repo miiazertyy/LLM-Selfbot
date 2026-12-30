@@ -243,6 +243,7 @@ export function bareId(thing) {
 /** The words Reddit puts on things, each in the wordings it has used. */
 const SAY = {
   accept: /^(accept|join chat|accept invite)$/i,
+  ignore: /^(ignore|decline|ignore invite)$/i,
   cookies: /^(accept all|accept|agree|got it|i agree)$/i,
   notNow: /^(not now|maybe later|skip|no thanks|dismiss|close)$/i,
   reply: /^(reply|add a comment|comment)$/i,
@@ -1000,11 +1001,13 @@ export default class RedditBot {
     return await this.readInSteps(this.page, readRoomsInPage, [SEL], (r) => r.room, { steps: 1, max: 20 });
   }
 
-  async acceptInvite(room) {
+  /** Take a chat invitation, or turn it down. */
+  async answerInvite(room, accept = true) {
     await this.goto(`${CHAT_HOME}room/${room}`, this.page);
-    const got = await this.page.evaluate(clickSaidInPage, SAY.accept.source, SAY.accept.flags, null).catch(() => "");
+    const say = accept ? SAY.accept : SAY.ignore;
+    const got = await this.page.evaluate(clickSaidInPage, say.source, say.flags, null).catch(() => "");
     await delay(800);
-    return got ? { ok: true } : { ok: false, reason: "nothing to accept" };
+    return got ? { ok: true } : { ok: false, reason: accept ? "nothing to accept" : "Reddit offered no way to turn it down" };
   }
 
   // ── Its inbox: what people said to it in public ──────────────────────────

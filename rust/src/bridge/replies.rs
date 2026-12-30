@@ -59,11 +59,19 @@ impl Bridge {
         if !who.is_empty() { lock(&self.now).names.insert(who.clone(), name.clone()); }
         if self.kind.system.contains(&&*name.trim().to_lowercase()) { return }
 
+        // The runner has turned the call down already.
+        if py::truthy(&e["call"]) {
+            let not = { let n = lock(&self.now); n.paused || n.ignored.contains(&who) || n.quiet.contains(&who) };
+            if !not && let Some(words) = self.excuse_for(&chat, &name).await { self.answer(id, &chat, &name, [&words, ""], &Reply::default(), e).await }
+            return
+        }
+
         let mut picture = match e["image_url"].as_str() { Some(url) if url.starts_with("file://") => self.shown(url).await, url => url.filter(|u| !u.is_empty()).map(String::from) };
         if let Some(said) = match e["audio_url"].as_str() { Some(url) => self.heard(url, &chat, &name).await, None => None } { text = format!("{text} [voice message: {said}]").trim().into() }
-        if let Some((note, seen)) = match e["video_url"].as_str() { Some(url) => self.watched(url, &chat).await, None => None } {
+        // The video itself, or what could be taken of it from the page. One that would not play has its still to go by.
+        if let Some((note, seen)) = self.watched(e, &chat).await && (seen || picture.is_none()) {
             text = format!("{text}\n{note}").trim().into();
-            if seen { picture = None }
+            picture = None;
         }
         if text.is_empty() && picture.is_none() { return }
 
@@ -238,11 +246,21 @@ impl Bridge {
     }
 
     /// What happens in a video they sent, for the model, and whether it was seen.
-    async fn watched(self: &Arc<Self>, url: &str, chat: &str) -> Option<(String, bool)> {
-        let path = url.strip_prefix("file://")?;
+    async fn watched(self: &Arc<Self>, e: &Value, chat: &str) -> Option<(String, bool)> {
+        let there = |v: &Value| v.as_str().and_then(|url| url.strip_prefix("file://")).map(PathBuf::from);
+        let (file, frames) = (there(&e["video_url"]), e["frames"].as_array().into_iter().flatten().filter_map(there).collect::<Vec<_>>());
+        if file.is_none() && frames.is_empty() { return None }
         let (persona, cfg) = self.cfg().await;
         let f = For { job: "vision", persona: &persona, account: &self.id, chat, hurry: false, first: None, turn: 0 };
-        watching::watched(&self.engine.ai, &f, &cfg, Path::new(path), &|what| self.say(what)).await
+        watching::watched(&self.engine.ai, &f, &cfg, file.as_deref(), frames, &|what| self.say(what)).await
+    }
+
+    /// Why a call isn't taken, in its words.
+    pub(super) async fn excuse_for(self: &Arc<Self>, chat: &str, name: &str) -> Option<String> {
+        let words = { let _turn = self.turn(chat).await; self.engine.excuse(chat, name, self.on.name).await }?;
+        let words = self.touched_up(&words, &self.cfg().await.1);
+        self.say(&format!("Declined call from {name} → {words}"));
+        Some(words)
     }
 
     /// Its answer as a voice message, where there are some and they asked for one: the file, and how long it is.

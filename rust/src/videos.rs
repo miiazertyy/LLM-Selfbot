@@ -1,7 +1,7 @@
 //! The videos among the pictures (app/utils/videos.py): any kind in, one that every chat plays out, and small enough to be
 //! sent. ffmpeg and ffprobe do the work.
 use crate::{config, gallery::ending, health::program, paths::{Paths, write_whole}, pictures};
-use image::{Rgb, RgbImage, imageops};
+use image::{DynamicImage, Rgb, RgbImage, imageops};
 use serde_json::Value;
 use std::{ffi::OsStr, fs, io::{self, BufRead, BufReader, Read}, path::{Path, PathBuf}, process::{Command, Stdio}, sync::{Once, mpsc}, thread, time::Duration};
 
@@ -181,6 +181,17 @@ pub fn shown(p: &Paths, path: &Path, most: f64, listen: bool) -> Result<Shown, S
     if frames.is_empty() { return Err("No picture could be taken from that video.".into()) }
     let sheet = pictures::jpeg(&board(&frames), 85)?;
     Ok((sheet, if listen && i.sound { sound(p, path, most.min(90.0) as u32) } else { None }, i.duration))
+}
+
+/// Frames of a video that was only seen on a page, as a model gets them: the first six, each made small.
+pub fn frames(all: &[Vec<u8>]) -> Option<Vec<u8>> {
+    let all: Vec<RgbImage> = all.iter().take(6).filter_map(|f| pictures::open(f, pictures::WHOLE).ok()).map(|p| {
+        let p = DynamicImage::from(p.into_rgb8());
+        let (w, h) = (p.width(), p.height());
+        if w > 480 { pictures::shrink(&p, 480, (f64::from(h * 480) / f64::from(w)).round_ties_even().max(1.0) as u32) } else { p }.into_rgb8()
+    }).collect();
+    if all.is_empty() { return None }
+    pictures::jpeg(&board(&all), 85).ok()
 }
 
 /// Pictures on one, from left to right and then down, each with its number in its corner: "first" and "last" mean something

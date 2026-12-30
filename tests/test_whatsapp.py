@@ -19,6 +19,7 @@ import copy
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -343,6 +344,11 @@ else:
         (people / "contacts_1.json").write_text(json.dumps({f"wa_{THEO}": {"name": "Theo", "seen": 1}}),
                                                 encoding="utf-8")
         sent_log = Path(tmp_dir) / "sent.jsonl"
+        # The bridge's end of the line between them, for what the panel asks.
+        line = socket.create_server(("127.0.0.1", 0))
+        line.settimeout(60)
+        ipc_dir.mkdir(exist_ok=True)
+        (ipc_dir / "wa_port").write_text(str(line.getsockname()[1]), encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if not k.startswith("WHATSAPP_")}
         env.update({
             "WHATSAPP_DATA_DIR": tmp_dir, "SNAP_DATA_DIR": tmp_dir, "WHATSAPP_ACCOUNT_INDEX": "1",
@@ -443,6 +449,37 @@ else:
             line for line in sent_log.read_text(encoding="utf-8").splitlines() if line.strip()) + "]")
             if x["did"] == "send"]
         check("an hour's worth set to one answer means one answer", len(sends) == 1, json.dumps(sends))
+
+        # What the Chats page asks, written as the bridge writes it: everything beside the op, not under it.
+        there = line.accept()[0]
+        there.settimeout(30)
+        said = there.makefile("r", encoding="utf-8")
+
+        def ask(op, **more):
+            there.sendall((json.dumps({"kind": "panel", "id": op, "op": op, **more}) + "\n").encode())
+            for one in said:
+                one = json.loads(one)
+                if one.get("kind") == "panel_result" and one.get("id") == op:
+                    return one
+            return {}
+
+        chat = f"wa_{THEO}"
+        found = ask("history", chat=chat, name="Theo").get("messages") or []
+        check("a chat opened in the panel holds both sides of it, the bot's own answers too",
+              [m["text"] for m in found if m.get("mine")][-1:] == ["sorry, just got in"]
+              and any("are you around?" in m["text"] and not m.get("mine") for m in found), json.dumps(found))
+        theirs = next((m["key"] for m in found if not m.get("mine")), "")
+        liked = ask("react", chat=chat, name="Theo", key=theirs, emoji="🔥")
+        did_it = json.loads(sent_log.read_text(encoding="utf-8").splitlines()[-1])
+        check("a reaction from the panel goes on the message it was put on, and shows there",
+              liked.get("ok") and did_it["content"].get("react", {}).get("text") == "🔥"
+              and did_it["content"]["react"]["key"]["remoteJid"] == f"{THEO}@s.whatsapp.net"
+              and any(r["name"] == "🔥" and r["mine"] for r in liked.get("reactions") or []), json.dumps([liked, did_it]))
+        typed = ask("send", chat=chat, name="Theo", text="typed by hand", reply_to=theirs)
+        did_it = json.loads(sent_log.read_text(encoding="utf-8").splitlines()[-1])
+        check("and what is typed there is sent, and is in the chat afterwards",
+              typed.get("ok") and did_it["content"].get("text") == "typed by hand"
+              and typed.get("messages", [{}])[-1].get("text") == "typed by hand", json.dumps([typed, did_it]))
         check("and the one it held back is still waiting, not lost", len(left) == 1, json.dumps(left))
         state = json.loads((ipc_dir / "wa_state.json").read_text(encoding="utf-8"))
         check("the card says it is connected", state.get("state") == "ready", str(state))

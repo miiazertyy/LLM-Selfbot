@@ -265,11 +265,7 @@ impl Bridge {
 
     /// Says in words why the call wasn't taken.
     pub(super) async fn excuse(self: &Arc<Self>, chat: &str, name: &str) {
-        let words = { let _turn = self.turn(chat).await; self.engine.excuse(chat, name, self.on.name).await };
-        let Some(words) = words else { return };
-        let words = self.touched_up(&words, &self.cfg().await.1);
-        self.say(&format!("Declined call from {name} → {words}"));
-        self.send_on_its_own(chat, &words, None).await;
+        if let Some(words) = self.excuse_for(chat, name).await { self.send_on_its_own(chat, &words, None).await }
     }
 
     // ── What goes out ───────────────────────────────────────────────────────────────────────────────────────────────────

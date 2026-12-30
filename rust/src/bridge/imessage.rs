@@ -678,7 +678,7 @@ impl Bridge {
             self.aside(move |b| { let mut k = lock(&t.kept); let mut one = k.chats.get(&chat).and_then(Value::as_object).cloned().unwrap_or_default(); one.extend(new.into_iter().map(|(k, v)| (k.to_string(), v))); k.chats.insert(chat, one.into()); b.saves_chats(&k) })
         };
         let name = lock(&t.kept).called(&to);
-        put(vec![("address", to.clone().into()), ("name", name.into()), ("seen", clock::now().into()), ("service", service.into())]).await;
+        put(vec![("address", to.clone().into()), ("name", name.clone().into()), ("seen", clock::now().into()), ("service", service.into())]).await;
         let mut out = json!({ "ok": true, "chat": chat, "service": service, "started": false });
         if words.is_empty() { return Ok(out) }
         if t.set.dry { out["dry"] = true.into(); return Ok(out) }
@@ -687,8 +687,8 @@ impl Bridge {
         let new = t.mac.begin(&to, words, t.by(false), &temp, service).await?;
         if let Some(guid) = new["guid"].as_str().filter(|g| !g.is_empty()) {
             put(vec![("guid", guid.into())]).await;
-            let mut k = lock(&t.kept);
-            for m in new["messages"].as_array().into_iter().flatten().map(Message::read).filter(|m| !m.guid.is_empty()) { note(&mut k.own, m.guid.clone(), 500); k.is_done(&m.guid, m.at) }
+            // Its feed can say so after this, or before: whichever is first writes it down.
+            for m in new["messages"].as_array().into_iter().flatten() { let m = lock(&t.kept).went(m); self.shows(t, To { guid, chat: &chat, name: &name }, &m).await }
         }
         out["started"] = true.into();
         Ok(out)

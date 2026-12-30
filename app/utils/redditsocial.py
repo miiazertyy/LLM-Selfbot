@@ -104,7 +104,7 @@ def dm_context(account: int, chat_id: str, username: str) -> str:
 
 def mention_context(why: str = "", sub: str = "") -> str:
     """How to answer a reply or a u/ mention: it is public, it is permanent, and the room is reading."""
-    where = f" in r/{str(sub).lstrip('r/')}" if sub else ""
+    where = f" in r/{str(sub).removeprefix('r/')}" if sub else ""
     return (f"You are answering in public on Reddit{where}, under a post. Anyone can read it, and it stays there. "
             "Keep it to a line or two, in your own voice, and answer the person rather than the room. No hashtags, "
             "no sign-off, nothing that reads like a brand or like an assistant."
@@ -114,7 +114,7 @@ def mention_context(why: str = "", sub: str = "") -> str:
 def comment_context(title: str = "", sub: str = "", why: str = "") -> str:
     """How to comment under somebody's post nobody asked it to. The bar is higher than a reply's: a comment that
     adds nothing is what gets an account noticed, and on Reddit noticed means hidden."""
-    where = f"r/{str(sub).lstrip('r/')}" if sub else "a subreddit"
+    where = f"r/{str(sub).removeprefix('r/')}" if sub else "a subreddit"
     out = (f"You are writing one comment under somebody's post in {where}. Say something you would actually say: "
            "answer what they asked, or add the one thing you know that the thread does not have yet. If you have "
            "nothing to add, say nothing. No sign-off, no 'hope this helps', no hashtags, no emoji.")
@@ -155,7 +155,7 @@ def clean_comment(text: str, most: int = 1200) -> str:
 
 def post_context(mood: str = "", saw: str = "", sub: str = "") -> str:
     """How to write a post of its own: a title and a body, not an announcement."""
-    where = f"r/{str(sub).lstrip('r/')}" if sub else "your own profile"
+    where = f"r/{str(sub).removeprefix('r/')}" if sub else "your own profile"
     out = (f"Write one post for {where}, in your own voice: something you would actually post, not an "
            "announcement. Give it a plain title on the first line and the post itself after it. No hashtags, no "
            "emoji in the title, nobody tagged.")
@@ -271,6 +271,14 @@ def post_source(pid: str) -> tuple[str, str]:
 
 # ── What the bridge asks every platform ─────────────────────────────────────
 # Reddit has nothing to share the way Instagram shares a reel, so these answer no and keep out of the way.
+
+def seen_pool(account: int) -> list:     # noqa: ARG001
+    return []
+
+
+def seen_block(pool: list, now: float | None = None, most: int = 3) -> str:   # noqa: ARG001
+    return ""
+
 
 def share_settings() -> bool:
     return False

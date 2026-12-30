@@ -10,6 +10,7 @@ the models are asked and what is in the log have to be the same.
 """
 import base64
 import difflib
+import hashlib
 import io
 import itertools
 import json
@@ -55,7 +56,7 @@ def picture(colour=(9, 99, 200)):
 # "begin" and "end": the same, with something else in between. "tell": the runner says something. "wait": until there is so much.
 
 M = {"provider": "mistral", "model": "talk-parrot"}
-KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false", "IMESSAGE_SERVER_1": "https://mac.example", "IMESSAGE_SPAWN_NODE": "false"}
+KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false", "SNAP_USERNAME": "zoe.r", "SNAP_PASSWORD": "made up", "SNAP_SPAWN_NODE": "false", "IMESSAGE_SERVER_1": "https://mac.example", "IMESSAGE_SPAWN_NODE": "false"}
 BASE = {"bot": {"mood": {"enabled": False}, "typo_chance": 0, "reactions": {"enabled": False}, "trigger": "zoé", "groq_models": ["talk-a"], "models": {"replies": [M], "small": [{**M, "model": "talk-small-jobs"}]}},
         "whatsapp": {"enabled": True}, "notifications": {"telegram_error_notifications": True}}
 SAM, LOU, US = "wa_33600000001", "wa_33600000002", "wag_1203630000@g.us"
@@ -79,6 +80,13 @@ def tell(kind, **more):
 
 TALK = [said("a1", "yo", at=-400), said("a2", "hey there", True, at=-390), said("a3", "you ok?", at=-380), said("a4", "say:all good", at=-370)]
 B64 = base64.b64encode(picture()).decode()
+
+
+def WA(i, chat="wa_447700900123"):
+    """What the panel knows one of the canned WhatsApp messages by."""
+    return "w" + hashlib.sha1(f"{chat}|{i}".encode()).hexdigest()[:24]
+
+
 STORIES = {
     "hello": ({}, {}, [come(1, "say:hi there é"), come(2, "say:and you?"), ask("get_status"), ask("get_leaderboard"), ask("reply_check")]),
     "some": ({}, {}, [come(1, "say:one"), come(2, "say:two", LOU, "Lou"), come(3, "say:three", chat=US, group=True), come(4, "", LOU, "Lou"), come(5, "say:late", at=-900), come(6, "hi", "0", "WhatsApp"),
@@ -133,8 +141,49 @@ STORIES = {
         "NODE_OPTIONS": "--import=data:text/javascript,Math.random=()=>0.5",     # it drifts off for minutes now and then
         "WHATSAPP_SPAWN_NODE": "true", "WHATSAPP_NUMBER_1": "447711111111", "WHATSAPP_FAKE": "1", "WHATSAPP_FAKE_EVENTS": str(ROOT / "tests" / "fixtures" / "whatsapp_events.json"), "WHATSAPP_FAKE_SENT": "{here}/sent.jsonl",
         "WHATSAPP_TRIGGER": "Alicia, Ali", "WHATSAPP_BURST_MS": "400", "WHATSAPP_POLL_INTERVAL_MS": "300", "WHATSAPP_TYPING": "0", "WHATSAPP_MIN_SEND_GAP_MS": "0", "WHATSAPP_MAX_SEND_GAP_MS": "0", "WHATSAPP_MAX_SENDS_PER_HOUR": "50"}},
-        [["wait", "processed", 3], ["sent", 4], ask("chat_history", user_id="wa_447700900123"), ask("send_message", user_id="wa_447700900123", text="me myself"), ask("react", user_id="wa_447700900123", mid="WA1", emoji="👍"), ask("wa_state"), ask("wa_groups")]),
+        [["wait", "processed", 3], ["sent", 4], ask("chat_history", user_id="wa_447700900123"), ask("send_message", user_id="wa_447700900123", text="me myself"), ask("react", user_id="wa_447700900123", mid=WA("WA1"), emoji="👍"), ask("react", user_id="wa_447700900123", mid=WA("WA1"), emoji="👍", remove=True), ask("react", user_id="wa_447700900123", mid="gone", emoji="👍"),
+         ask("send_message", user_id="wa_447700900123", text="and this", reply_to=WA("WA2"), files=[{"name": "d.png", "data": B64}]), ask("chat_history", user_id="wa_447700900123"), ask("wa_state"), ask("wa_groups")]),
 }
+
+
+# ── And Snapchat's ────────────────────────────────────────────────────────────
+KIM, ASH, AI = "0aa1-kim", "0bb2-ash", "0cc3-ai"
+
+
+def snap(n, text, who=KIM, name="Kim", **more):
+    return come(n, text, who, name, **more)
+
+
+def on_snapchat(steps, how=None, **settings):
+    return settings, {"on": "snapchat", **(how or {})}, steps
+
+
+#: Starts its runner, which only says what it was started with.
+STARTS = {"env": {"SNAP_SPAWN_NODE": "true", "WHATSAPP_SPAWN_NODE": "true", "NODE_OPTIONS": f"--import={(HERE / 'shows_env.mjs').as_uri()}", "SHOWS_ENV": "{here}/shown.json"}, "shows": True}
+BROWSER = {"PUPPETEER_EXECUTABLE_PATH": "{here}/one.png"}
+FRAMES = ["file://{here}/one.png", "file://{here}/two.png"]
+EYES = {"groq_image_model": "talk-eyes"}
+SNAPCHAT = {
+    "snap-hello": on_snapchat([snap(1, "say:hi there é"), snap(2, "", image_url="file://{here}/one.png"), snap(3, "hello", AI, "My AI"), snap(4, "hi", AI, "Team Snapchat"), snap(5, "say:hey", ASH, "Ash"), ask("get_status"), ask("reply_check"), ask("get_leaderboard"),
+                              ask("chat_history", user_id=KIM), ask("send_message", user_id=KIM, text="from me"), ask("send_message", user_id=KIM, text="with", files=[{"name": "d.png", "data": B64}]), ask("react", user_id=KIM, mid="a3", emoji="🤯"), ask("react", user_id=KIM, mid="a3", emoji="🦀"),
+                              ask("react", user_id=KIM, mid="a3", emoji=""), tell("transcript", chat=KIM, name="Kim", messages=TALK), tell("typing", chat=KIM), tell("attention", what="verify"), tell("attention", what="captcha"), ask("friends_pending"), ask("friend_accept", user_id="Kim"),
+                              ask("friend_decline", user_id="Ash"), ask("friend_add", username="@kim.b"), ask("friends_pending"), ask("guilds"), ask("wa_state"), ask("relay"), ask("summarize_user", user_id=KIM)], bot=EYES),
+    "snap-calls": on_snapchat([snap(1, "say:hi"), snap("c1", "", call=True), tell("call", chat=KIM, state="ringing"), tell("call", chat=KIM, state="in_call"), tell("call", chat=KIM, state=""), ask("pauseuser", user_id=KIM), snap("c2", "", call=True), ask("unpauseuser", user_id=KIM),
+                              ask("ignore_add", user_id=ASH), snap("c3", "", ASH, "Ash", call=True), ask("pause"), snap("c4", "", call=True), ask("pause"), snap("c5", "", "0dd4-lee", "Lee", call=True), ask("reply_check")]),
+    "snap-no-words": on_snapchat([snap("c1", "", call=True), ask("reply_check")], bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
+    "snap-videos": on_snapchat([snap(1, "say:wow", frames=FRAMES), snap(2, "say:again", frames=FRAMES), snap(3, "", frames=FRAMES[:1], image_url="file://{here}/one.png"), snap(4, "say:gone", frames=["file://{here}/gone.png"]), snap(5, "say:still", frames=["file://{here}/gone.png"], image_url="file://{here}/one.png"),
+                               snap(6, "say:odd", frames=["https://x.example/a.png", 5]), snap(7, "say:no picture", frames=["file://{here}/voice.ogg"]), snap(8, "say:both", video_url="file://{here}/gone.mp4", frames=FRAMES[::-1])], bot=EYES),
+    "snap-unwatched": on_snapchat([snap(1, "say:wow", frames=FRAMES), snap(2, "say:hm", frames=FRAMES, image_url="file://{here}/one.png")], bot={**EYES, "videos": {"enabled": False}}),
+    "snap-starts": on_snapchat([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "SNAP_PROXY_1": " http://one.example:1 ", "SNAP_MAX_RECIPIENTS": "7"}},
+                               snapchat={"poll_interval_ms": 9000, "reload_interval_ms": 600000, "max_recipients": 3, "headless": True, "auto_add_friends": False, "quiet_hours": "1-7", "max_sends_per_hour": 30, "pictures": {"as_chat_picture": True}, "timezone": "Asia/Tokyo"},
+                               bot={"locale": "fr-FR", "timezone": "Europe/Paris", "friend_requests": {"accept_delay_min": 60, "accept_delay_max": 900.0}}),
+    "snap-careful": on_snapchat([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER}, "luck": [0.2]},
+                                snapchat={"poll_interval_ms": 9000, "auto_add_friends": True, "min_send_gap_ms": 1500, "max_send_gap_ms": 4000, "max_sends_per_hour": 30, "verify_wait_ms": 1000}, bot={"conservative": {"enabled": True}}),
+    "wa-starts": ({"whatsapp": {"poll_interval_ms": 4000, "status": {"post": True, "watch": False}, "calls": {"text": "busy"}, "groups": {"enabled": True}}, "bot": {"locale": "fr-FR", "night_invisible": {"hours": "1-7"}}}, STARTS, [["shown"]]),
+}
+if os.name != "nt":     # a computer that has Node and no browser: on Windows it is looked for in more places
+    SNAPCHAT["snap-no-browser"] = on_snapchat([ask("get_status")], {**STARTS, "path": ["node"]})
+STORIES.update(SNAPCHAT)
 
 
 # ── And Telegram's ────────────────────────────────────────────────────────────
@@ -270,6 +319,8 @@ APPLE = {
     "im-before": on_a_mac([out(1), texts(TO_TOM, "say:now"), out(2), ask("chat_history", user_id=TOM)], how={"before": lambda m: [m.message(TO_TOM, f"earlier {i}", ago=900 - i, mine=i % 2 == 1) for i in range(4)] and m.message(TO_TOM, "say:while it was off", ago=60) and m.message(TO_KIM, "Loved “x”", ago=50, associatedMessageGuid="M-9", associatedMessageType="love")}),
     "im-people": on_a_mac([ask("friend_add"), ask("friend_add", username=" +44 (7700) 900222 ", text="hello you"), ask("friend_add", username="no"), ask("friend_add", username=mac_there.STRANGER, text="by sms\nthis is"), ask("friend_add", username="New@Made.up"), ask("friends_pending"), ask("friend_accept", user_id="Kim"),
                            ask("send_message", user_id="im_new_40_made_2e_up", text="first\nsecond"), ask("chat_history", user_id="im_new_40_made_2e_up"), ask("chat_history", user_id=KIM), ask("chat_history", user_id="wa_1"), ask("send_message", user_id="im_nobody", text="?"), passes("Tom", "hi"), ask("reply_user", user_id=TOM)]),
+    # Its feed says nothing of what goes out, or too late: it is on the page all the same.
+    "im-people-late": on_a_mac([ask("friend_add", username=mac_there.STRANGER, text="by sms"), ask("friend_add", username="New@Made.up"), ask("send_message", user_id="im_new_40_made_2e_up", text="first\nsecond"), ask("chat_history", user_id="im_new_40_made_2e_up")], how={"before": lambda mac: setattr(mac, "echoes", False)}),
     "im-panel": on_a_mac([texts(TO_TOM, "say:hi", guid="AA-1"), out(1), ask("chat_history", user_id=TOM), ask("send_message", user_id=TOM, text=" from me \n and this "), ask("send_message", user_id=TOM, text="as an answer", reply_to="bAA-1"), ask("send_message", user_id=TOM, text="with", files=[{"name": "d.png", "data": B64}]),
                           ask("send_message", user_id=TOM, text="", files=[{"name": "d.png", "data": B64}]), ask("react", user_id=TOM, mid="bAA-1", emoji="👍"), ask("react", user_id=TOM, mid="bAA-1", emoji="👍", remove=True), ask("react", user_id=TOM, mid="bAA-1", emoji="🤣"), ask("react", user_id=TOM, mid="bAA-1", emoji="🔥"),
                           ask("react", user_id=TOM, mid="bAA-1", emoji=""), ask("react", user_id=TOM, mid="AA-1", emoji="👍"), ask("chat_history", user_id=TOM, limit=5), ask("summarize_user", user_id=TOM)]),
@@ -381,7 +432,7 @@ class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(), folder, folder / "ipc", [], how, {}, None
         self.on = how.get("on", "whatsapp")
-        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
+        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
         if self.tg:
             env.update(TELEGRAM_API_ID_1="1", TELEGRAM_API_HASH_1="a" * 32, TELEGRAM_SESSION_1=self.tg.session)
@@ -404,10 +455,18 @@ class Account:
             people.mkdir(parents=True)
             (folder / "snapchat" / "node_modules").mkdir(parents=True)      # the stand-in needs none of them
             (people / "contacts_1.json").write_text('{"wa_447700900123": {"name": "Theo", "seen": 1}}')
+        if how.get("shows"):
+            (folder / "snapchat" / "node_modules").mkdir(parents=True)
+        if how.get("path"):
+            (folder / "bin").mkdir(parents=True)
+            for program in how["path"]:
+                (folder / "bin" / program).symlink_to(shutil.which(program))
+            env["PATH"] = str(folder / "bin")
         subprocess.run([sys.executable, "-c", f"import sys; sys.path[:0] = [{str(HERE)!r}, {str(ROOT)!r}]; import cases; cases.make_data()"], env=env, check=True, stdout=subprocess.DEVNULL)
         shutil.rmtree(self.ipc, ignore_errors=True)
         self.ipc.mkdir()
         (folder / "one.png").write_bytes(picture())
+        (folder / "two.png").write_bytes(picture((200, 9, 9)))
         (folder / "voice.ogg").write_bytes(b"OggS made up")
         more = {k: v.replace("{here}", folder.as_posix()) for k, v in {**KEYS, **({"IMESSAGE_SPAWN_NODE": "true", **self.mac.env} if self.mac else {}), **how.get("env", {})}.items()}
         (folder / "config" / "config.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True, sort_keys=False), encoding="utf-8")
@@ -435,7 +494,7 @@ class Account:
             return
         port = self.ipc / f"{self.key}_port"
         self.until(lambda: port.exists() and port.read_text().strip(), "its port")
-        if how.get("real"):
+        if how.get("real") or how.get("shows"):
             return
         self.s = socket.create_connection(("127.0.0.1", int(port.read_text())))
         threading.Thread(target=self._runner, daemon=True).start()
@@ -591,7 +650,12 @@ class Account:
                 self.answers.append([cmd, self.answer(n)])
             self.begun = []
         elif what == "tell":
+            told = lambda: sum(c["cmd"] == "send_error_notification" for c in self.file(f"tg_commands_{self.key}.json") or [])  # noqa: E731
+            before = told()
             self.say(a[0])
+            # Its owner is told through the file commands are left in: one left at that moment would be gone.
+            if a[0]["kind"] == "attention" and a[0]["what"] in ("captcha", "code", "verify") and not self.how.get("mail"):
+                self.until(lambda: told() > before, "what its owner is told")
         elif what == "raw":
             self.say(a[0])
         elif what == "until":
@@ -600,6 +664,8 @@ class Account:
             self.until(lambda: len(self.file(f"{self.key}_{a[0]}.json") or []) >= a[1], a[0])
         elif what == "sent":
             self.until(lambda: len(self.sent()) >= a[0], f"{a[0]} sent, only {self.sent()}")
+        elif what == "shown":
+            self.until((self.folder / "shown.json").exists, "what its runner was started with")
         elif what == "gone":
             self.until(lambda: self.p.poll() is not None, "its end")
 
@@ -623,6 +689,8 @@ class Account:
         people = "cache/imessage_people"
         more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {}
         self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None)}
+        if self.how.get("shows"):
+            more = {"started with": self.config("../shown.json")}
         return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
                 **{n: self.file(f"{self.key}_{n}.json") for n in ("incoming", "responses", "outgoing", "processed", "unanswered")}, "notes": self.file(f"tg_commands_{self.key}.json") or [],
                 "asked": sorted((alike(a) for a in self.web.told()), key=lambda a: json.dumps(a, sort_keys=True))}
@@ -645,9 +713,10 @@ class Account:
         c = sqlite3.connect(self.folder / "config" / "bot_data.db")
         try:
             tables = {t for t, in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            table = {"snapchat": "snap"}.get(self.on, self.on)
             rows = lambda t, what, more="": c.execute(f"SELECT {what} FROM {t} {more}").fetchall() if t in tables else []
-            return {"chats": rows("chat_log", "uid, mid, mine, ts, body", f"WHERE account = {self.log_at} ORDER BY uid, ts, mid"), "counted": rows(f"user_stats_{self.on}", "chat_id, username, message_count", "ORDER BY chat_id"),
-                    "log rows": rows(f"message_log_{self.on}", "chat_id, username, account", "ORDER BY chat_id, username"), "ignored": rows(f"ignored_users_{self.on}", "id", "ORDER BY id"), "memory": rows("user_memory", "*", "ORDER BY 1, 2, 3"),
+            return {"chats": rows("chat_log", "uid, mid, mine, ts, body", f"WHERE account = {self.log_at} ORDER BY uid, ts, mid"), "counted": rows(f"user_stats_{table}", "chat_id, username, message_count", "ORDER BY chat_id"),
+                    "log rows": rows(f"message_log_{table}", "chat_id, username, account", "ORDER BY chat_id, username"), "ignored": rows(f"ignored_users_{table}", "id", "ORDER BY id"), "memory": rows("user_memory", "*", "ORDER BY 1, 2, 3"),
                     "pictures": rows("pictures", "*", "ORDER BY 1, 2"), "files": sorted(p.name for p in (self.folder / "config").rglob("*") if p.suffix in (".png", ".jpg", ".webp", ".gif"))}
         finally:
             c.close()
@@ -686,7 +755,7 @@ def tidy(v, folder):
 ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ", "Node runner started", "Snapchat runner updated from this build")
 
 
-NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage"}
+NAMES = {"snapchat": "Snapchat", "whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage"}
 
 
 def by_number(v):
@@ -727,6 +796,8 @@ def alike_all(got: dict, folder: Path, how: dict):
         got["events"] = [e for e in got["events"] if e["t"] != "state" or e["state"]]
     if how.get("excused"):      # to a call Python answers as to a message, which the Rust app does by itself
         got["log"], got["processed"] = list(dict.fromkeys(got["log"])), None
+    if how.get("real"):         # two chats at a time, and a call in one of them: each in its own order
+        got["events"].sort(key=lambda e: (str(e.get("uid") or ""), e["t"]))
     if how.get("at_once"):
         got["events"].sort(key=json.dumps)
         got["processed"].sort()

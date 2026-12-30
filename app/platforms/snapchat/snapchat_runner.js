@@ -16,6 +16,7 @@ import { fileURLToPath } from "url";
 import { createHash, randomUUID } from "crypto";
 import { createRequire } from "module";
 import { patchConsole } from "./log.js";
+import { leaveWithKeeper } from "./runner_core.js";
 
 // .env location: explicit override (set by the Python bridge) > bundled config
 // (source) > repo config (frozen, where the bridge usually set it already).
@@ -31,6 +32,7 @@ if (!process.env.SNAP_USERNAME) {
 
 // Reformats all console output into one clean style; respects SNAP_DEBUG.
 patchConsole();
+leaveWithKeeper();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_DIR = path.resolve(__dirname, "../../config");

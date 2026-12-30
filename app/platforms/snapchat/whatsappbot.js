@@ -319,8 +319,8 @@ export default class WhatsAppBot {
     const jid = jidOf(chatId);
     if (!jid) return { ok: false, reason: "not a chat id" };
     try {
-      await this.sock.sendMessage(jid, { text: String(text || "") }, quote ? { quoted: quote } : {});
-      return { ok: true };
+      const sent = await this.sock.sendMessage(jid, { text: String(text || "") }, quote ? { quoted: quote } : {});
+      return { ok: true, key: sent?.key || null };
     } catch (e) {
       return { ok: false, reason: e.message };
     }
@@ -330,8 +330,8 @@ export default class WhatsAppBot {
     const jid = jidOf(chatId);
     if (!jid) return { ok: false, reason: "not a chat id" };
     try {
-      await this.sock.sendMessage(jid, { image: { url: file }, caption: String(caption || "") });
-      return { ok: true };
+      const sent = await this.sock.sendMessage(jid, { image: { url: file }, caption: String(caption || "") });
+      return { ok: true, key: sent?.key || null };
     } catch (e) {
       return { ok: false, reason: e.message };
     }
@@ -342,18 +342,20 @@ export default class WhatsAppBot {
     const jid = jidOf(chatId);
     if (!jid) return { ok: false, reason: "not a chat id" };
     try {
-      await this.sock.sendMessage(jid, { audio: { url: file }, ptt: true, mimetype: "audio/ogg; codecs=opus" });
-      return { ok: true };
+      const sent = await this.sock.sendMessage(jid, { audio: { url: file }, ptt: true,
+                                                      mimetype: "audio/ogg; codecs=opus" });
+      return { ok: true, key: sent?.key || null };
     } catch (e) {
       return { ok: false, reason: e.message };
     }
   }
 
-  async react(chatId, messageId, emoji) {
+  /** `key` is the message's own, whole: in a group WhatsApp also wants to know who wrote it. No emoji takes it back. */
+  async react(chatId, key, emoji) {
     const jid = jidOf(chatId);
-    if (!jid || !messageId) return { ok: false, reason: "nothing to react to" };
+    if (!jid || !key?.id) return { ok: false, reason: "nothing to react to" };
     try {
-      await this.sock.sendMessage(jid, { react: { text: String(emoji || ""), key: { remoteJid: jid, id: messageId } } });
+      await this.sock.sendMessage(jid, { react: { text: String(emoji || ""), key } });
       return { ok: true };
     } catch (e) {
       return { ok: false, reason: e.message };

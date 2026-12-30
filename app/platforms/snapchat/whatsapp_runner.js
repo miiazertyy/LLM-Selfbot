@@ -11,6 +11,7 @@
  * Its login is the folder of keys a person's phone handed over. Without that folder there is nothing to run: it
  * exits 4 and waits, which is what the supervisor reads as "a person has to".
  */
+import { createHash } from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -88,7 +89,8 @@ const budget = createBudget(path.join(PEOPLE_DIR, `budget_${ACCOUNT}.json`), {
 let bot = null;
 const pending = new Map();        // what was handed over and is waiting on an answer
 const bursts = new Map();         // chat id -> { at, messages, timer }
-const keysOf = new Map();         // chat id -> the newest message key, for reacting and read receipts
+const keysOf = new Map();         // chat id -> the newest message key, for read receipts
+const said = new Map();           // chat id -> what was said there since it started, by either side
 const rawOf = new Map();          // message id -> the message as WhatsApp sent it, for its file
 let lastCall = 0;
 let lastGroupPass = 0;
@@ -123,15 +125,57 @@ function recordIdentity() {
 
 // ── What is said to it ──────────────────────────────────────────────────────
 
-function keyedChat(chatId, messages) {
-  // keyed() is given the whole conversation at once: it counts the same words said twice in a day, which it can
-  // only do by seeing all of them.
-  return keyed(chatId, messages.map((m) => ({ ...m, text: describe(m) })), { monthFirst: MONTH_FIRST, prefix: "w" });
+/** What the panel knows a message by. WhatsApp gives each an id of its own, so the same words twice are two messages. */
+const panelKey = (chatId, id) => `w${createHash("sha1").update(`${chatId}|${id}`).digest("hex").slice(0, 24)}`;
+
+/** Kept while it runs, for the panel to answer or react to one of them: the newest 60 in each of the newest 100 chats. */
+function keep(chatId, m, raw) {
+  const list = said.get(chatId) || [];
+  if (m.id && !list.some((x) => x.id === m.id)) list.push({ ...m, raw });
+  said.delete(chatId);
+  said.set(chatId, list.slice(-60));
+  if (said.size > 100) said.delete(said.keys().next().value);
 }
 
-function share(chatId, name, messages) {
-  core.tellPython({ kind: "transcript", chat: chatId, name: name || chatId,
-                    messages: keyedChat(chatId, messages).slice(-120) });
+const saidAs = (chatId, key) => (said.get(chatId) || []).find((m) => panelKey(chatId, m.id) === key);
+
+/** One reaction from each person on a message; an empty one takes theirs back. */
+function reacted(chatId, id, who, emoji) {
+  const m = (said.get(chatId) || []).find((x) => x.id === id);
+  if (!m) return false;
+  m.reacted = { ...m.reacted, [who]: emoji };
+  return true;
+}
+
+function reactionsOn(m) {
+  const all = new Map();
+  for (const [who, emoji] of Object.entries(m.reacted || {})) {
+    if (!emoji) continue;
+    const r = all.get(emoji) || { name: emoji, count: 0, mine: false };
+    all.set(emoji, { ...r, count: r.count + 1, mine: r.mine || who === "me" });
+  }
+  return [...all.values()];
+}
+
+function chatSoFar(chatId) {
+  const list = said.get(chatId) || [];
+  return keyed(chatId, list.map((m) => ({
+    ...m, text: describe(m), media: undefined, quote: m.quoted?.text || "", reactions: reactionsOn(m),
+    author: m.group && !m.mine ? { name: m.name || m.author } : undefined,
+  })), { monthFirst: MONTH_FIRST, prefix: "w" }).map((m, i) => ({ ...m, key: panelKey(chatId, list[i].id) }));
+}
+
+function share(chatId, name) {
+  core.tellPython({ kind: "transcript", chat: chatId, name: name || (contacts()[chatId] || {}).name || "",
+                    messages: chatSoFar(chatId) });
+}
+
+/** Something of its own that went out: kept and shown like what the others say. */
+function sentOff(chatId, text, out, kind = "") {
+  if (!out?.key?.id) return "";
+  keep(chatId, { id: out.key.id, chat: chatId, group: isGroupId(chatId), mine: true, text, kind, media: [],
+                 key: out.key, at: Date.now() }, { key: out.key, message: { conversation: text } });
+  return panelKey(chatId, out.key.id);
 }
 
 /**
@@ -144,7 +188,14 @@ function onMessage(m, raw) {
     if (STATUS_WATCH && !m.mine) noteStatus(m);
     return;
   }
-  if (m.mine) return;
+  if (m.mine) {
+    // Written on the phone itself: never answered, but part of what was said there.
+    if (m.reaction) reacted(m.chat, m.reaction.to, "me", m.reaction.emoji);
+    else if (known(m.chat)) keep(m.chat, m, raw);
+    else return;
+    share(m.chat);
+    return;
+  }
   if (SYSTEM_CHATS.includes(String(m.author || "")) || SYSTEM_CHATS.includes(String(m.name || "").toLowerCase())) {
     return;
   }
@@ -164,12 +215,15 @@ function onMessage(m, raw) {
   if (m.reaction) {
     // A reaction is worth knowing about, never worth answering.
     core.tellPython({ kind: "reaction", chat: m.chat, emoji: m.reaction.emoji, to: m.reaction.to });
+    if (reacted(m.chat, m.reaction.to, m.author, m.reaction.emoji)) share(m.chat);
     return;
   }
-  remember(m.chat, m.name, m.group ? { group: true } : null);
+  // In a group the name on a message is whoever wrote it, not the group's.
+  remember(m.chat, m.group ? "" : m.name, m.group ? { group: true } : null);
   if (m.key && m.key.id) keysOf.set(m.chat, m.key);
+  keep(m.chat, m, raw);
   if (raw && m.media.length) {
-    rawOf.set(m.id, raw);
+    rawOf.set(panelKey(m.chat, m.id), raw);
     // The newest few hundred only: this is for looking at what was just sent, not a record.
     if (rawOf.size > 300) rawOf.delete(rawOf.keys().next().value);
   }
@@ -204,7 +258,7 @@ function handOver(chatId) {
     group: last.group || undefined,
     photo: true,
   });
-  share(chatId, last.name || row.name, all);
+  share(chatId, last.group ? row.name : last.name || row.name);
   if (READ_RECEIPTS && keysOf.get(chatId)) bot.readReceipt(chatId, keysOf.get(chatId)).catch(() => {});
   console.log(`  ${last.name || chatId}: ${content.slice(0, 80)}`);
 }
@@ -315,6 +369,8 @@ async function drainResponses() {
     if (out && out.ok) {
       pending.delete(id);
       core.recordSend();
+      sentOff(chatId, text, out);
+      share(chatId);
       continue;
     }
     const why = String((out && out.reason) || "");
@@ -340,47 +396,69 @@ async function processOutgoing() {
   writeJson(core.files.outgoing, queue.slice(1));
   const chatId = String(item.chat || "");
   if (!CHAT_ID.test(chatId)) return;
-  if (item.image && PICTURES) await bot.sendImage(chatId, item.image, "").catch(() => {});
-  if (item.voice && VOICE_NOTES) await bot.sendVoice(chatId, item.voice).catch(() => {});
+  if (DRY_RUN) {
+    console.log(`${TAG} DRY RUN, not sent to ${chatId}: ${String(item.message || "a file").slice(0, 80)}`);
+    return;
+  }
+  if (item.image && PICTURES) sentOff(chatId, "", await bot.sendImage(chatId, item.image), "photo");
+  if (item.voice && VOICE_NOTES) sentOff(chatId, "", await bot.sendVoice(chatId, item.voice), "voice");
   if (item.message) {
     if (TYPING) await bot.typing(chatId, true).catch(() => {});
     await delay(core.typingTime(item.message) * 0.25);
     const out = await bot.sendText(chatId, item.message);
     if (TYPING) await bot.typing(chatId, false).catch(() => {});
     if (out && out.ok) core.recordSend();
+    sentOff(chatId, item.message, out);
   }
+  share(chatId);
 }
 
 // ── What the panel asks for ─────────────────────────────────────────────────
 
-async function panelRequest(req) {
-  const op = String(req.op || "");
-  const p = req.payload || {};
+async function panelRequest(p) {
+  const op = String(p.op || "");
   try {
     if (op === "state") {
       return { ok: true, linked: bot.linked(), number: bot.me || NUMBER, name: bot.name,
                live: !!bot.live, since: bot.since };
     }
     if (op === "history") {
-      const chatId = String(p.chat || p.chat_id || "");
+      const chatId = String(p.chat || "");
       if (!CHAT_ID.test(chatId)) return { ok: false, reason: "not a chat id" };
       // WhatsApp keeps no history a linked device may ask for: what there is, is what was seen.
-      return { ok: true, messages: [] };
+      return { ok: true, messages: chatSoFar(chatId) };
     }
     if (op === "send") {
       const chatId = String(p.chat || "");
       if (!CHAT_ID.test(chatId)) return { ok: false, reason: "not a chat id" };
-      const out = await bot.sendText(chatId, String(p.text || ""));
-      if (out.ok) core.recordSend();
-      return out;
+      if (DRY_RUN) return { ok: false, reason: "it is on a dry run, so nothing is sent" };
+      const to = p.reply_to ? saidAs(chatId, String(p.reply_to)) : null;
+      let key = "";
+      for (const file of (p.images || []).slice(0, 4)) {
+        const out = await bot.sendImage(chatId, file);
+        if (!out.ok) return out;
+        key = sentOff(chatId, "", out, "photo");
+      }
+      if (p.text) {
+        const out = await bot.sendText(chatId, String(p.text), { quote: to?.raw || null });
+        if (!out.ok) return out;
+        key = sentOff(chatId, String(p.text), out);
+      }
+      core.recordSend();
+      return { ok: true, messages: chatSoFar(chatId), sent: key, ...(p.reply_to ? { replied: !!to } : {}) };
     }
     if (op === "react") {
       const chatId = String(p.chat || "");
-      const key = keysOf.get(chatId);
-      if (!key) return { ok: false, reason: "nothing recent to react to" };
-      return await bot.react(chatId, key.id, String(p.emoji || "\u{1F44D}"));
+      const m = saidAs(chatId, String(p.key || ""));
+      if (!m) return { ok: false, reason: "that message is from before it was started, so it can't react to it" };
+      const emoji = p.remove ? "" : String(p.emoji || "");
+      const out = await bot.react(chatId, m.key, emoji);
+      if (!out.ok) return out;
+      reacted(chatId, m.id, "me", emoji);
+      return { ok: true, reactions: reactionsOn(m) };
     }
-    if (op === "friends") return { ok: true, friends: contacts() };
+    // Nobody asks to be a friend on WhatsApp.
+    if (op === "friends") return { ok: true, requests: [] };
     if (op === "groups") return { ok: true, groups: await bot.groups() };
     if (op === "group") {
       const chatId = String(p.chat || "");

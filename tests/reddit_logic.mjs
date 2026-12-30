@@ -41,7 +41,80 @@ const pureSource = source
   .replace(/^export default class RedditBot \{[\s\S]*$/m, "");
 const mod = await import(`data:text/javascript;base64,${Buffer.from(pureSource).toString("base64")}`);
 
-console.log("== who is who ==");
+// ── The runner's half of what the panel asks and what it answers in public ────
+// The runner starts itself when it is loaded, so the functions are cut out of it and given a made-up browser.
+{
+  console.log("== what the bridge asks of it, and hands it ==");
+  const runner = fs.readFileSync(path.join(ROOT, "app", "platforms", "snapchat", "reddit_runner.js"), "utf-8");
+  const cut = (start) => {
+    const i = runner.indexOf(start);
+    if (i < 0) throw new Error(`the runner has no ${start}`);
+    return runner.slice(i, runner.indexOf("\n}\n", i) + 3);
+  };
+  const parts = ["function mayGo(", "async function chatNow(", "async function panelRequest(", "async function drainResponses(",
+                 "async function drainOwnWork("].map(cut).join("\n");
+  const made = (dry) => {
+    const did = [], waiting = {}, spent = [], told = [], page = [{ idx: 0, mine: false, text: "hey" }];
+    const thread = "https://www.reddit.com/r/running/comments/1a/b/c/";
+    const bot = {
+      readChat: async () => ({ ok: true, messages: page }),
+      sendText: async (chat, text) => { did.push(["send", chat, text]); page.push({ idx: page.length, mine: true, text }); return { ok: true }; },
+      sendImage: async (chat, file) => { did.push(["picture", chat, file]); return { ok: true }; },
+      react: async (chat, idx, emoji) => { did.push(["react", chat, idx, emoji]); return { ok: true }; },
+      replyTo: async (url, text) => { did.push(["reply", url, text]); return { ok: true, url }; },
+      readThread: async (url) => ({ post: { title: url }, comments: [] }),
+      chatInvites: async () => [{ room: "r1", name: "Kim", people: ["kim-b"], avatar: "" }],
+      answerInvite: async (room, yes) => { did.push(["invite", room, yes]); return { ok: true }; },
+    };
+    const core = {
+      responses: () => ({ ...waiting }), take: (id) => { const v = waiting[id] ?? null; delete waiting[id]; return v; },
+      putBack: (id, v) => { waiting[id] = v; }, sendAllowed: () => false, recordSend() {}, setState() {},
+      tellPython: (what) => told.push(what),
+    };
+    const budget = { allowed: () => true, spend: (what) => spent.push(what), left: () => 1, used: () => 0 };
+    const make = new Function("bot", "core", "budget", "DRY_RUN", `
+      const CHAT_ID = /^rdg?_[A-Za-z0-9_-]+$/, OWN_PACE = new Set(["post"]), COMMENT_MAX_CHARS = 1200, RESPONSE_TTL_MS = 9e9;
+      const TAG = "[Reddit]", delay = async () => {}, share = () => {}, contacts = () => ({}), replyAllowed = () => true;
+      const replySent = () => {}, afterPublic = async () => {}, noteRefused = () => {}, subOf = () => "", postAllowed = () => true;
+      const keyedChat = (chat, all) => all.map((m) => ({ ...m, key: "r" + m.idx })), pending = new Map(), hiddenSince = 0;
+      const console = { log() {}, warn() {} };
+      ${parts}
+      return { panelRequest, drainResponses, drainOwnWork };`);
+    return { ...make(bot, core, budget, dry), did, waiting, spent, thread };
+  };
+  const a = made(false);
+  // As the bridge writes them: everything beside the op, not under it.
+  const read = await a.panelRequest({ kind: "panel", id: "1", op: "history", chat: "rd_sam", name: "Sam" });
+  check("a chat the panel opens is read", read.ok && read.messages.length === 1, JSON.stringify(read));
+  const sent = await a.panelRequest({ kind: "panel", id: "2", op: "send", chat: "rd_sam", text: "yo", images: ["/a.png"] });
+  check("what is typed in the panel is sent, with its pictures, and comes back with its key",
+        sent.ok && sent.sent === "r1" && sent.messages.length === 2
+        && JSON.stringify(a.did) === JSON.stringify([["picture", "rd_sam", "/a.png"], ["send", "rd_sam", "yo"]]), JSON.stringify([sent, a.did]));
+  const liked = await a.panelRequest({ kind: "panel", id: "3", op: "react", chat: "rd_sam", key: "r0", emoji: "🔥" });
+  check("a reaction goes on the message it was meant for", liked.ok && a.did.at(-1).join() === "react,rd_sam,0,🔥"
+        && liked.reactions[0].name === "🔥", JSON.stringify(liked));
+  const thread = await a.panelRequest({ kind: "panel", id: "4", op: "thread", url: a.thread });
+  check("a thread is read by its address", thread.ok && thread.post.title === a.thread);
+  const asked = await a.panelRequest({ kind: "panel", id: "5", op: "friends" });
+  const taken = await a.panelRequest({ kind: "panel", id: "6", op: "friend", name: "Kim", accept: true });
+  check("chat invitations are the requests it has, and one can be taken",
+        asked.requests[0].username === "kim-b" && taken.ok && a.did.at(-1).join() === "invite,r1,true");
+  a.did.length = 0;
+  a.waiting["inbox:1"] = { text: "me too", chat: "inbox_1", name: "u/sam", kind: "comment", video: a.thread };
+  a.waiting["comment:2"] = { text: "nice", chat: "video_2", name: "@lou", kind: "post_comment", video: a.thread };
+  a.waiting.dm = { text: "later", chat: "rd_sam" };
+  await a.drainResponses();
+  check("its answers in public go under what they answer, while a chat waits its turn",
+        JSON.stringify(a.did) === JSON.stringify([["reply", a.thread, "me too"], ["reply", a.thread, "nice"]])
+        && a.spent.join() === "replies,comments" && Object.keys(a.waiting).join() === "dm", JSON.stringify([a.did, a.waiting]));
+  const b = made(true);
+  b.waiting["inbox:1"] = { text: "me too", chat: "inbox_1", kind: "comment", video: b.thread };
+  await b.drainResponses();
+  const no = await b.panelRequest({ kind: "panel", id: "1", op: "send", chat: "rd_sam", text: "yo" });
+  check("on a dry run nothing is sent at all", !b.did.length && !no.ok && !Object.keys(b.waiting).length, JSON.stringify(b.did));
+}
+
+console.log("\n== who is who ==");
 check("a u/ name, a bare one and a link all give the username",
       mod.cleanUser("u/Theo-Wav") === "theo-wav" && mod.cleanUser("theo-wav") === "theo-wav"
       && mod.cleanUser("https://www.reddit.com/user/Theo-Wav/") === "theo-wav"

@@ -1376,14 +1376,20 @@ async def _answer_comment(entry: dict) -> None:
     text = str(entry.get("content") or "").strip()
     if not text:
         return
+    watcher, social = _social()
+    if PLATFORM == "x":
+        context = social.mention_context()
+    elif PLATFORM == "reddit":
+        context = social.mention_context(sub=watcher.subreddit(entry.get("video")))
+    else:
+        context = (f"PUBLIC COMMENT: this is a comment under one of your own {PLATFORM_NAME} "
+                   f"{'posts' if PLATFORM == 'instagram' else 'videos'}, and your answer goes under it in "
+                   "public, where everyone can read it. Answer the way a creator answers their comments: one "
+                   "short, natural line. Nothing private, nothing you would only say in a DM.")
     msg = IncomingMessage(
         platform=PLATFORM, user_id=uid, user_name=name, channel_id=channel, content=text,
         is_private=False, wait_time=0.0,
-        extra={"account": ACCOUNT_INDEX, "no_pictures": True,
-               "context": (f"PUBLIC COMMENT: this is a comment under one of your own {PLATFORM_NAME} "
-                           f"{'posts' if PLATFORM == 'instagram' else 'videos'}, and your answer goes under it in "
-                           "public, where everyone can read it. Answer the way a creator answers their comments: one "
-                           "short, natural line. Nothing private, nothing you would only say in a DM.")},
+        extra={"account": ACCOUNT_INDEX, "no_pictures": True, "context": context},
     )
     try:
         async with _gen_lock(channel), _GEN_SLOTS:
@@ -1393,7 +1399,11 @@ async def _answer_comment(entry: dict) -> None:
         return
     if not response:
         return
-    response = _humanize_reply(response).strip().split("\n")[0][:150]
+    response = _humanize_reply(response)
+    # What a comment may hold: X and Reddit take more than a line.
+    response = social.clean_reply(response) if PLATFORM in ("x", "reddit") else response.strip().split("\n")[0][:150]
+    if not response:
+        return
     responses = _read_json(RESPONSES_FILE, {})
     responses = responses if isinstance(responses, dict) else {}
     responses[str(entry.get("id") or _uuid.uuid4())] = {
@@ -1702,17 +1712,18 @@ async def _write_video_comment(url: str, why: str) -> tuple[str, dict | None]:
     watcher, social = _social()
     if not watcher:
         return "", None
-    w = await watcher.watch(url) if url else None
+    w = await _watch_post(watcher, url) if url else None
     if not w:
         return "", None
     author = str(w.get("author") or "someone")
     channel = f"video_{w.get('id') or 'x'}"
-    lead = "the post" if PLATFORM == "instagram" and w.get("kind") != "reel" else "the video"
+    lead = "the video" if PLATFORM == "tiktok" or w.get("kind") == "reel" else "the post"
     msg = IncomingMessage(
         platform=PLATFORM, user_id=f"video_{author}", user_name=f"@{author}", channel_id=channel,
         content=watcher.summary(w, lead=lead, react=False), is_private=False, wait_time=0.0,
         extra={"account": ACCOUNT_INDEX, "no_pictures": True, "no_memory": True, "no_stats": True,
-               "context": social.comment_context(why)},
+               "context": (social.comment_context(w.get("title") or "", w.get("subreddit") or "")
+                           if PLATFORM == "reddit" else social.comment_context(why))},
     )
     async with _gen_lock(channel), _GEN_SLOTS:
         response = await generate_ai_response(msg)
@@ -1744,7 +1755,7 @@ async def _answer_video_comment(entry: dict) -> None:
                                                         "kind": kind, "video": url}
     _write_json(RESPONSES_FILE, responses)
     _poke_node("response")
-    what = "post" if PLATFORM == "instagram" else "TikTok"
+    what = "TikTok" if PLATFORM == "tiktok" else "post"
     log_system(f"Comment for @{author}'s {what} ({why}): {text}")
 
 
@@ -2032,11 +2043,16 @@ async def _watch_quietly(url: str, said: str = "") -> None:
     if not watcher:
         return
     try:
-        w = await (watcher.watch(url, ACCOUNT_INDEX) if PLATFORM == "instagram" else watcher.watch(url))
+        w = await _watch_post(watcher, url)
     except Exception:
         w = None
     if w and said:
-        log_system(f"{said}: {w.get('seen') or w.get('caption') or ''}"[:200])
+        log_system(f"{said}: {w.get('seen') or w.get('caption') or w.get('title') or w.get('text') or ''}"[:200])
+
+
+async def _watch_post(watcher, url: str) -> dict | None:
+    """Watched, or read, through this account's own browser where that is what it takes."""
+    return await (watcher.watch(url) if PLATFORM == "tiktok" else watcher.watch(url, ACCOUNT_INDEX))
 
 
 def _on_posts(evt: dict) -> None:
@@ -2044,7 +2060,7 @@ def _on_posts(evt: dict) -> None:
     url = str(evt.get("newest") or "")
     if not url:
         return
-    what = "post" if PLATFORM == "instagram" else "TikTok"
+    what = "TikTok" if PLATFORM == "tiktok" else "post"
     said = f"{_name_for(chat) or chat} posted a new {what}" if evt.get("fresh") else ""
     _spawn_panel(_watch_quietly(url, said))
     if evt.get("fresh"):

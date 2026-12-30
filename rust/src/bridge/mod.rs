@@ -28,14 +28,17 @@ pub struct Kind {
     reactions: &'static [&'static str], any: bool,
     /// What a picture is called where there is only room for words.
     photo: &'static str,
+    /// It is a website, in a browser of its own.
+    browser: bool,
 }
 
 /// The platforms whose accounts run in here.
-const KINDS: [Kind; 3] = [
-    Kind { id: "whatsapp", env: "WHATSAPP", runner: "whatsapp_runner.js", system: &["whatsapp", "0", "status"], reactions: &["👍", "❤️", "😂", "😮", "😢", "🙏"], any: true, photo: "📷 sent a photo" },
+const KINDS: [Kind; 4] = [
+    Kind { id: "snapchat", env: "SNAP", runner: "snapchat_runner.js", system: &["my ai", "team snapchat"], reactions: &["❤️", "😂", "🔥", "👍", "👎", "😰", "🤯", "❓"], any: false, photo: "📸 sent a snap", browser: true },
+    Kind { id: "whatsapp", env: "WHATSAPP", runner: "whatsapp_runner.js", system: &["whatsapp", "0", "status"], reactions: &["👍", "❤️", "😂", "😮", "😢", "🙏"], any: true, photo: "📷 sent a photo", browser: false },
     // Its six tapbacks, and no other.
-    Kind { id: "imessage", env: "IMESSAGE", runner: "", system: &[], reactions: &["❤️", "👍", "👎", "😂", "‼️", "❓"], any: false, photo: "📷 sent a photo" },
-    Kind { id: "telegram", env: "TELEGRAM", runner: "", system: &["telegram"], reactions: &["👍", "👎", "❤️", "🔥", "🥰", "😁", "🤔", "😢"], any: true, photo: "📷 sent a photo" },
+    Kind { id: "imessage", env: "IMESSAGE", runner: "", system: &[], reactions: &["❤️", "👍", "👎", "😂", "‼️", "❓"], any: false, photo: "📷 sent a photo", browser: false },
+    Kind { id: "telegram", env: "TELEGRAM", runner: "", system: &["telegram"], reactions: &["👍", "👎", "❤️", "🔥", "🥰", "😁", "🤔", "😢"], any: true, photo: "📷 sent a photo", browser: false },
 ];
 
 /// How an account of this platform runs in here, or nothing: it is the Python app's then. LLMSELFBOT_OURS says otherwise.

@@ -189,10 +189,10 @@ refused, and expects the same answers.
 
 ### Accounts inside the Rust half
 
-A WhatsApp or Telegram account is no program of its own any more there, but a task (`rust/src/bridge/`): what comes in, who gets an
-answer and when, the commands of the panel and of the control bot, nudges, moods and what the pages hear. The part that
-speaks to WhatsApp is still the Node runner, started by it and talked to the same way as before, until the library below
-takes over. Linux, one WhatsApp account, a pretended runner, the model's own time left out:
+A Snapchat, WhatsApp, iMessage or Telegram account is no program of its own any more there, but a task (`rust/src/bridge/`): what
+comes in, who gets an answer and when, the commands of the panel and of the control bot, nudges, moods and what the pages hear. The
+part that speaks to WhatsApp, and the one that has Snapchat's page open, is still the Node runner, started by it and talked to the
+same way as before, until the libraries below take over. Linux, one WhatsApp account, a pretended runner, the model's own time left out:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -201,6 +201,9 @@ takes over. Linux, one WhatsApp account, a pretended runner, the model's own tim
 | Each further account in the app, nothing going on | another 35 MB | under 1 MB |
 | Processor, nothing going on | 0.03% of one core | 0.00% |
 | Processor for one message, with what is remembered of it | 22 ms | 9 ms |
+
+A Snapchat account costs the same as a WhatsApp one. That is without the browser Snapchat's page is open in, which stays the
+biggest part of it until its runner is Rust too.
 
 A Telegram account is all Rust, connection included (`rust/src/telegram/`, on `grammers-client`): it needs no other program. It
 signs in with what the Python app kept, so nobody has to sign in again. One account, a made-up Telegram on the same computer:
@@ -214,13 +217,13 @@ signs in with what the Python app kept, so nobody has to sign in again. One acco
 
 It makes the program 2.7 MB bigger.
 
-`tests/contract/bridge_check.py` plays 82 stories to both, 30 of WhatsApp, 19 of Telegram and 33 of iMessage: messages, voice notes and pictures,
-groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
+`tests/contract/bridge_check.py` plays 91 stories to both, 31 of WhatsApp, 8 of Snapchat, 19 of Telegram and 33 of iMessage: messages,
+voice notes, pictures and videos, calls that aren't taken, what a runner is started with, groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
 and one with the real runner and its stand-in for WhatsApp. For Telegram both talk to the same made-up one
 (`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
 real Node runner. What is sent, kept in the database, asked of the models, shown on the
-pages and written in the log has to be the same. `LLMSELFBOT_OURS` says which platforms run in there (`whatsapp`, `telegram` and
-`imessage` for now), and empty is none.
+pages and written in the log has to be the same. `LLMSELFBOT_OURS` says which platforms run in there (`snapchat`,
+`whatsapp`, `telegram` and `imessage` for now), and empty is none.
 
 Another 13 are about what only the Rust one does. On Telegram several messages in a row get one answer, a connection that breaks
 is made again without losing what came meanwhile, and with a proxy everything goes through it. If the proxy is wrong or gone, it
@@ -411,9 +414,9 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| bridge | a task for each account: `src/bridge/`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for WhatsApp, Telegram and iMessage. Posts, comments, stories, video frames and calls, which the others need: not started |
+| bridge | a task for each account: `src/bridge/`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for Snapchat, WhatsApp, Telegram and iMessage. Posts, comments and stories, which the others need: not started. A picture it sends has none of the touches (`bot.pictures.touches`) yet, and a TikTok, an Instagram post or a Spotlight they send a link of is not watched yet |
 | chrome | `chromiumoxide` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | not started |
-| snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | not started |
+| snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | the runner is still Node's, behind the Rust bridge |
 | instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | not started |
 | tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | not started |
 | x | chrome | `platforms/snapchat/xbot.js`, `platforms/snapchat/x_runner.js`, `platforms/snapchat/x_login.js`, `platforms/snapchat/x_probe.js`, `utils/x_signin.py`, `utils/xsocial.py`, `utils/xwatch.py`, `web/routes/x_routes.py` | not started |

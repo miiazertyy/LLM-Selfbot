@@ -185,6 +185,14 @@ def post_source(pid: str) -> tuple[str, str]:
 # ── What the bridge asks every platform ─────────────────────────────────────
 # X has nothing to share the way Instagram shares a reel, so these answer no and keep out of the way.
 
+def seen_pool(account: int) -> list:     # noqa: ARG001
+    return []
+
+
+def seen_block(pool: list, now: float | None = None, most: int = 3) -> str:   # noqa: ARG001
+    return ""
+
+
 def share_settings() -> bool:
     return False
 

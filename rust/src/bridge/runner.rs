@@ -4,7 +4,7 @@ use crate::{careful::{Careful, varied}, config::get, dice::Dice, env, gallery::l
 use indexmap::IndexMap;
 use serde_json::Value;
 use std::{fs, io::{self, BufRead, BufReader}, path::{Path, PathBuf}, process::Stdio, sync::Arc, time::Duration};
-use tokio::{process::{Child, ChildStdin}, time::timeout};
+use tokio::{process::{Child, ChildStdin}, runtime::Handle, time::timeout};
 
 pub(super) struct Runner { node: Child, held: Option<ChildStdin> }
 
@@ -24,6 +24,11 @@ impl Runner {
 /// What of a platform's settings its runner reads, and as what.
 fn settings(id: &str) -> &'static [(&'static str, &'static str)] {
     match id {
+        "snapchat" => &[
+            ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("max_recipients", "MAX_RECIPIENTS"), ("headless", "HEADLESS"),
+            ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"),
+            ("auto_add_friends", "AUTO_ADD_FRIENDS"), ("verify_wait_ms", "VERIFY_WAIT_MS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"), ("pictures.as_chat_picture", "AS_CHAT_PICTURE"),
+        ],
         "whatsapp" => &[
             ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("burst_ms", "BURST_MS"), ("accept_unknown", "ACCEPT_UNKNOWN"),
             ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("dry_run", "DRY_RUN"),
@@ -48,9 +53,17 @@ fn from_settings(kind: &Kind, cfg: &Value, set: impl Fn(&str) -> bool) -> IndexM
     let own = |key: &str| get(cfg, &format!("{}.{key}", kind.id)).filter(|v| py::truthy(v));
     let bot = |key: &str| get(cfg, &format!("bot.{key}")).filter(|v| py::truthy(v));
     let written = settings(kind.id).iter().filter_map(|(key, name)| Some((*name, get(cfg, &format!("{}.{key}", kind.id)).filter(|v| !v.is_null() && *v != "")?)));
-    let besides = [("LOCALE", own("locale").or(bot("locale"))), ("TIMEZONE", own("timezone").or(bot("timezone"))), ("TRIGGER", bot("trigger")), ("NIGHT_HOURS", bot("night_invisible.hours"))];
-    written.chain(besides.into_iter().filter_map(|(name, v)| Some((name, v?)))).map(|(name, v)| (format!("{}_{name}", kind.env), v))
-        .filter(|(name, _)| !set(name)).map(|(name, v)| (name, match v { Value::Bool(b) => b.to_string(), v => py::text(v) })).collect()
+    let more = match kind.id {
+        // It accepts a friend request after a while, as Discord does.
+        "snapchat" => [("ACCEPT_DELAY_MIN", "min"), ("ACCEPT_DELAY_MAX", "max")].map(|(name, end)| (name, get(cfg, &format!("bot.friend_requests.accept_delay_{end}")).filter(|v| !v.is_null()))),
+        _ => [("TRIGGER", bot("trigger")), ("NIGHT_HOURS", bot("night_invisible.hours"))],
+    };
+    let besides = [("LOCALE", own("locale").or(bot("locale"))), ("TIMEZONE", own("timezone").or(bot("timezone")))].into_iter().chain(more);
+    written.chain(besides.filter_map(|(name, v)| Some((name, v?)))).map(|(name, v)| (format!("{}_{name}", kind.env), v))
+        .filter(|(name, _)| !set(name)).map(|(name, v)| {
+            let v = match v { Value::Bool(b) => b.to_string(), v if name.contains("_ACCEPT_DELAY_") => py::int(v).map(|n| n.to_string()).unwrap_or_default(), v => py::text(v) };
+            (name, v)
+        }).collect()
 }
 
 /// Paced like a person, and in careful mode slower and with nothing public.
@@ -111,10 +124,23 @@ impl Bridge {
             return None
         }
 
+        // Without a browser every one of its starts would end the same way.
+        let found = |again| Handle::current().block_on(programs::browser(&self.paths, again)).is_some();
+        if kind.browser && programs::installed_browser().is_none() && !found(false) && !found(true) {
+            self.wrong(name, &format!("Puppeteer's Chrome is missing or was only partly downloaded. Open the {name} page in the app and run the installer again, it clears the partial download and refetches it."));
+            return None
+        }
+
         let cfg = self.cfg_now().1;
         let careful = Careful::of(&cfg);
         // What is in .env is in the environment of everything the app starts.
         let mut all = self.environment(&cfg, &careful);
+        // The one people use on this computer, when there is one.
+        const BROWSER: &str = "PUPPETEER_EXECUTABLE_PATH";
+        if kind.browser && !all.contains_key(BROWSER) && std::env::var_os(BROWSER).is_none() && let Some((what, path)) = programs::installed_browser() {
+            self.say(&format!("{name} browser: {what} ({})", path.display()));
+            all.insert(BROWSER.into(), path.to_string_lossy().into());
+        }
         if careful.on { self.say("[Stealth] Careful mode is on: this account runs slower, quieter, and does nothing public.") }
         if let Some(proxy) = all.get(&key(&format!("PROXY_{}", self.n))).map(|p| p.trim().to_string()).filter(|p| !p.is_empty()) { all.insert(key("PROXY"), proxy); }
         let data = self.paths.data.to_string_lossy().to_string();

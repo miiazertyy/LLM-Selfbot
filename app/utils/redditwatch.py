@@ -128,8 +128,8 @@ def summary(found: dict, lead: str = "the post", react: bool = True) -> str:
     """One bracketed line about a post, for the model to read. Nothing of Reddit's wording, only what it said."""
     if not found:
         return ""
-    who = str(found.get("author") or "").lstrip("u/")
-    sub = str(found.get("subreddit") or "").lstrip("r/")
+    who = str(found.get("author") or "").removeprefix("u/")
+    sub = str(found.get("subreddit") or "").removeprefix("r/")
     bits = [f"u/{who}" if who else "someone"]
     if sub:
         bits.append(f"in r/{sub}")
@@ -153,7 +153,7 @@ def summary(found: dict, lead: str = "the post", react: bool = True) -> str:
     # On Reddit the comments are usually the thing being shared, so they get more room than X's replies do.
     under = [c for c in (found.get("comments_said") or []) if isinstance(c, dict) and str(c.get("text") or "").strip()]
     if under:
-        said = [f'u/{str(c.get("author") or "someone").lstrip("u/")}: "{" ".join(str(c["text"]).split())[:160]}"'
+        said = [f'u/{str(c.get("author") or "someone").removeprefix("u/")}: "{" ".join(str(c["text"]).split())[:160]}"'
                 for c in under[:4]]
         out += " Underneath, people are saying: " + "; ".join(said) + "."
     if react:

@@ -231,6 +231,12 @@ function keyedChat(chatId, messages) {
   return keyed(chatId, messages, { monthFirst: MONTH_FIRST, prefix: "r" });
 }
 
+/** The chat as its page has it now. */
+async function chatNow(chatId) {
+  const got = await bot.readChat(chatId, { scrollUps: 0 }).catch(() => null);
+  return keyedChat(chatId, (got && got.ok && got.messages) || []);
+}
+
 /** The whole of a chat, for the panel's log. */
 function share(chatId, name, messages) {
   core.tellPython({ kind: "transcript", chat: chatId, name: name || chatId,
@@ -275,7 +281,14 @@ async function readChat(row) {
 // ── Sending what the bridge wrote ───────────────────────────────────────────
 
 /** Answers that go at their own pace, not the chat governor's: they are handled by drainOwnWork. */
-const OWN_PACE = new Set(["post", "comment"]);
+const OWN_PACE = new Set(["post"]);
+
+/** Whether an answer of this kind may go now: public ones have a day's worth of their own. */
+function mayGo(kind) {
+  if (kind === "comment") return replyAllowed();
+  if (kind === "post_comment") return !hiddenSince && budget.allowed("comments");
+  return core.sendAllowed();
+}
 
 async function drainResponses() {
   const now = Date.now();
@@ -288,12 +301,17 @@ async function drainResponses() {
     // "comment" is an answer in its inbox; "post_comment" is one it decided to write itself. Both are a reply
     // under something, and the bridge hands the permalink back as `video`, as it does for X and TikTok.
     const inPublic = kind === "comment" || kind === "post_comment";
-    if (inPublic ? !replyAllowed() : !core.sendAllowed()) break;
+    if (!mayGo(kind)) continue;             // the other kind may still
     const taken = core.take(id);
     if (taken === null) continue;
     const text = typeof taken === "string" ? taken : String(taken.text || "");
     const chatId = (taken && taken.chat) || (pending.get(id) || {}).chat || "";
     if (!text.trim()) { pending.delete(id); continue; }
+    if (DRY_RUN) {
+      console.log(`${TAG} DRY RUN, not sent to ${(taken && taken.name) || chatId}: ${text.slice(0, 80)}`);
+      pending.delete(id);
+      continue;
+    }
     let out;
     if (inPublic) {
       out = await bot.replyTo(String(taken.video || taken.url || ""), text.slice(0, COMMENT_MAX_CHARS));
@@ -307,7 +325,7 @@ async function drainResponses() {
       pending.delete(id);
       if (inPublic) {
         budget.spend(kind === "post_comment" ? "comments" : "replies");
-        replySent();
+        if (kind === "comment") replySent();
         await afterPublic(out.url);
       }
       else {
@@ -328,6 +346,7 @@ async function drainResponses() {
     }
     if (attempts >= 4 || /banned|suspended|not allowed|locked|archived|removed/i.test(why)) {
       console.warn(`${TAG} Giving up on one answer: ${why}`);
+      if (kind === "post_comment") noteRefused(subOf(String(taken.video || "")), why);
       pending.delete(id);
       continue;
     }
@@ -344,6 +363,10 @@ async function processOutgoing() {
   writeJson(core.files.outgoing, queue.slice(1));
   const chatId = String(item.chat || "");
   if (!CHAT_ID.test(chatId)) return;
+  if (DRY_RUN) {
+    console.log(`${TAG} DRY RUN, not sent to ${chatId}: ${String(item.message || "a picture").slice(0, 80)}`);
+    return;
+  }
   if (item.image) await bot.sendImage(chatId, item.image).catch(() => {});
   if (item.message) {
     await delay(core.typingTime(item.message) * 0.25);
@@ -354,48 +377,34 @@ async function processOutgoing() {
   if (again && again.ok) share(chatId, (contacts()[chatId] || {}).name, again.messages || []);
 }
 
-/** Posts and comments, which go at their own pace rather than the chat governor's. */
+/** Posts, which go at their own pace rather than the chat governor's. */
 async function drainOwnWork() {
   const answers = core.responses();
   for (const id of Object.keys(answers)) {
     const val = answers[id];
     const kind = (val && typeof val === "object" && val.kind) || "";
     if (!OWN_PACE.has(kind)) continue;
-    if (kind === "post" && !postAllowed()) continue;
-    if (kind === "comment" && !budget.allowed("comments")) continue;
+    if (!postAllowed()) continue;
     const taken = core.take(id);
     if (taken === null) continue;
-    if (kind === "post") {
-      // The bridge writes one piece of text for every platform. Reddit wants a title and a body, and the first
-      // line is the title - the same split redditsocial.clean_post makes on the Python side.
-      const said = String(taken.title ? `${taken.title}\n${taken.text || ""}` : taken.text || "").trim();
-      const lines = said.split("\n").map((l) => l.trim()).filter(Boolean);
-      const title = (lines[0] || "").replace(/^#+\s*/, "").replace(/^(title|post):\s*/i, "").slice(0, 300);
-      const body = lines.slice(1).join("\n").slice(0, POST_MAX_CHARS);
-      if (!title) continue;
-      const where = POST_WHERE === "subreddits" ? pickSubreddit() : "";
-      if (POST_WHERE === "subreddits" && !where) continue;
-      const out = await bot.post({ title, text: body, where, image: taken.image || "",
-                                   flair: POST_FLAIR, dryRun: DRY_RUN });
-      if (out && out.ok) {
-        budget.spend("posts");
-        lastPostAt = Date.now();
-        console.log(`${TAG} Posted${where ? ` to r/${where}` : " to its own profile"}${out.dry ? " (dry run)" : ""}.`);
-        core.tellPython({ kind: "posts", chat: "", newest: out.url || "", fresh: true });
-      } else {
-        noteRefused(where, (out && out.reason) || "");
-      }
+    // The bridge writes one piece of text for every platform. Reddit wants a title and a body, and the first
+    // line is the title - the same split redditsocial.clean_post makes on the Python side.
+    const said = String(taken.title ? `${taken.title}\n${taken.text || ""}` : taken.text || "").trim();
+    const lines = said.split("\n").map((l) => l.trim()).filter(Boolean);
+    const title = (lines[0] || "").replace(/^#+\s*/, "").replace(/^(title|post):\s*/i, "").slice(0, 300);
+    const body = lines.slice(1).join("\n").slice(0, POST_MAX_CHARS);
+    if (!title) continue;
+    const where = POST_WHERE === "subreddits" ? pickSubreddit() : "";
+    if (POST_WHERE === "subreddits" && !where) continue;
+    const out = await bot.post({ title, text: body, where, image: taken.image || "",
+                                 flair: POST_FLAIR, dryRun: DRY_RUN });
+    if (out && out.ok) {
+      budget.spend("posts");
+      lastPostAt = Date.now();
+      console.log(`${TAG} Posted${where ? ` to r/${where}` : " to its own profile"}${out.dry ? " (dry run)" : ""}.`);
+      core.tellPython({ kind: "posts", chat: "", newest: out.url || "", fresh: true });
     } else {
-      const url = String(taken.url || "");
-      const text = String(taken.text || "").slice(0, COMMENT_MAX_CHARS);
-      if (!url || !text.trim()) continue;
-      const out = await bot.replyTo(url, text);
-      if (out && out.ok) {
-        budget.spend("comments");
-        await afterPublic(out.url || url);
-      } else {
-        noteRefused(subOf(url), (out && out.reason) || "");
-      }
+      noteRefused(where, (out && out.reason) || "");
     }
   }
 }
@@ -498,7 +507,7 @@ async function maybeInvites() {
   for (const room of rooms.slice(0, 2)) {
     const waited = ACCEPT_DELAY_MIN + Math.random() * Math.max(0, ACCEPT_DELAY_MAX - ACCEPT_DELAY_MIN);
     if (Date.now() / 1000 - (room.at || 0) < waited) continue;
-    const out = await bot.acceptInvite(room.room).catch(() => null);
+    const out = await bot.answerInvite(room.room).catch(() => null);
     if (out && out.ok) console.log(`${TAG} Took a chat invitation.`);
     await delay(1500 + Math.random() * 2000);
   }
@@ -578,30 +587,47 @@ async function maybeFollow() {
 
 // ── What the panel asks for ─────────────────────────────────────────────────
 
-async function panelRequest(req) {
-  const op = String(req.op || "");
-  const p = req.payload || {};
+async function panelRequest(p) {
+  const op = String(p.op || "");
   try {
     if (op === "history" || op === "send" || op === "react") {
-      const chatId = String(p.chat || p.chat_id || "");
+      const chatId = String(p.chat || "");
       if (!CHAT_ID.test(chatId)) return { ok: false, reason: "not a chat id" };
       if (op === "history") {
-        const got = await bot.readChat(chatId, { scrollUps: Number(p.scrolls) || 3 });
+        const got = await bot.readChat(chatId, { scrollUps: 3 });
         if (!got.ok) return got;
         share(chatId, (contacts()[chatId] || {}).name, got.messages || []);
         return { ok: true, messages: keyedChat(chatId, got.messages || []) };
       }
       if (op === "send") {
-        const out = await bot.sendText(chatId, String(p.text || ""));
-        if (out.ok) core.recordSend();
-        return out;
+        if (DRY_RUN) return { ok: false, reason: "it is on a dry run, so nothing is sent" };
+        for (const file of (p.images || []).slice(0, 4)) {
+          const out = await bot.sendImage(chatId, file);
+          if (!out.ok) return out;
+        }
+        if (p.text) {
+          const out = await bot.sendText(chatId, String(p.text));
+          if (!out.ok) return out;
+        }
+        core.recordSend();
+        const messages = await chatNow(chatId);
+        return { ok: true, messages, sent: (messages.filter((m) => m.mine).pop() || {}).key || "" };
       }
-      return await bot.react(chatId, p.idx, String(p.emoji || "👍"));
+      const want = (await chatNow(chatId)).find((m) => m.key === p.key);
+      if (!want) return { ok: false, reason: "that message is not on the page" };
+      if (p.remove) return { ok: false, reason: "taking a reaction back has to be done on Reddit" };
+      const out = await bot.react(chatId, want.idx, String(p.emoji || ""));
+      if (!out.ok) return out;
+      return { ok: true, reactions: [{ name: String(p.emoji || ""), count: 1, mine: true }] };
     }
-    if (op === "friends") return { ok: true, friends: contacts() };
+    if (op === "friends") {
+      const waiting = await bot.chatInvites();
+      return { ok: true, requests: waiting.map((r) => ({ name: r.name, username: r.people[0] || "", avatar: r.avatar })) };
+    }
     if (op === "friend") {
-      const info = await bot.profileInfo(String(p.username || ""));
-      return info ? { ok: true, profile: info } : { ok: false, reason: "no such account" };
+      const row = (await bot.chatInvites()).find((r) => r.name === p.name);
+      return row ? await bot.answerInvite(row.room, !!p.accept)
+        : { ok: false, reason: "that invitation is not there any more" };
     }
     if (op === "add_friend" || op === "follow") return await bot.follow(String(p.username || ""));
     if (op === "posts") {
@@ -632,6 +658,7 @@ async function panelRequest(req) {
       return out;
     }
     if (op === "comment") {
+      if (p.dry_run || DRY_RUN) return { ok: true, dry: true };
       const out = await bot.replyTo(String(p.url || ""), String(p.text || "").slice(0, COMMENT_MAX_CHARS));
       if (out.ok) { budget.spend("comments"); await afterPublic(out.url); }
       return out;
