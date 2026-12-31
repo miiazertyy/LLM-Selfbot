@@ -1,0 +1,2518 @@
+[
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": ""
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community?force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "ok",
+   "fetched": "*",
+   "index": {
+    "schema": 1,
+    "totals": {
+     "profiles": 21,
+     "downloads": 3,
+     "week": 1
+    },
+    "profiles": [
+     {
+      "slug": "pebble",
+      "name": "Pebble",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "pebble-v1.zip",
+       "sha256": "2ca62593bb461acebfc00a20dc193ada905f43bd7d9fe7cde002d929589b063a",
+       "bytes": 6848
+      },
+      "avatar": "profiles/pebble/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "spam",
+      "name": "Spam",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "spam-v1.zip",
+       "sha256": "ae57bb697e1c8313acee1ea27c9ed7b2a91a6a4db2c86e2b60ff5f1de723caf7",
+       "bytes": 6899
+      },
+      "avatar": "profiles/spam/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bent",
+      "name": "Bent",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bent-v1.zip",
+       "sha256": "c9e271226b125433d588fc9e7c460592a80bcb1e4bbdcaa35c35d2ef031ea480",
+       "bytes": 6844
+      },
+      "avatar": "profiles/bent/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "short",
+      "name": "Short",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "short-v1.zip",
+       "sha256": "beb13641c174f02801db3d0bfbe36dbae205c3a0b30dfa2622f6dd1930dde27d",
+       "bytes": 6846
+      },
+      "avatar": "profiles/short/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unlisted",
+      "name": "Unlisted",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "x.zip",
+       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "bytes": 5
+      },
+      "avatar": "profiles/unlisted/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unsigned",
+      "name": "Unsigned",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "unsigned-v1.zip",
+       "sha256": "no",
+       "bytes": 5
+      },
+      "avatar": "profiles/unsigned/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-package",
+      "name": "No-package",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": null,
+      "avatar": "profiles/no-package/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "gone",
+      "name": "Gone",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "gone-v1.zip",
+       "sha256": "3e3754640de8dbce82d51b7864fbbde85e44150df49bd4c8b11b96616043c2b9",
+       "bytes": 6844
+      },
+      "avatar": "profiles/gone/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "elsewhere",
+      "name": "Elsewhere",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "elsewhere-v1.zip",
+       "sha256": "3ff69e5649dc6b55e250b31dc6b969e923dd4b878a94992a89e4af6a6c51daf8",
+       "bytes": 6854
+      },
+      "avatar": "profiles/elsewhere/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "around",
+      "name": "Around",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "around-v1.zip",
+       "sha256": "6d070c651d631653094b2ec77a4ce4ae976a23f82f0e118c174e2abd17824391",
+       "bytes": 6848
+      },
+      "avatar": "profiles/around/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "hidden",
+      "name": "Hidden",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "hidden-v1.zip",
+       "sha256": "cf7351c44406e25e4401c64c6a6fae414a287e3ace10923ff7bd0754ca6b877c",
+       "bytes": 6848
+      },
+      "avatar": "profiles/hidden/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "other",
+      "name": "Other",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "other-v1.zip",
+       "sha256": "369c1334adb80508501f440dd71386690e324e17999deeb4d7d67bad5d621513",
+       "bytes": 6847
+      },
+      "avatar": "profiles/other/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "swapped",
+      "name": "Swapped",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "swapped-v1.zip",
+       "sha256": "0a9618d4ca630b776b5376ba1f72065c7a12d7217b9f7da829e6f1d098b1c46a",
+       "bytes": 6850
+      },
+      "avatar": "profiles/swapped/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-picture",
+      "name": "No-picture",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-picture-v1.zip",
+       "sha256": "36c7f72899a298d15a68067b78561902a04368450162ee73f4390a0fa8427472",
+       "bytes": 4105
+      },
+      "avatar": "profiles/no-picture/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-zip",
+      "name": "No-zip",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-zip-v1.zip",
+       "sha256": "5f2462f4a8ede7eda468b6936e93e510d3041efe79189f83ed9ef8855edc01d7",
+       "bytes": 16
+      },
+      "avatar": "profiles/no-zip/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "extra",
+      "name": "Extra",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "extra-v1.zip",
+       "sha256": "af16f07091c4263949a1f8b0695218d6d9db8cacd6c39b22bc324f4d58b88abb",
+       "bytes": 316
+      },
+      "avatar": "profiles/extra/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-value",
+      "name": "Bad-value",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-value-v1.zip",
+       "sha256": "c2af99a66f01613697213b670f552a324e31f024aa1b8ef231fa7cfd41edfc4e",
+       "bytes": 6718
+      },
+      "avatar": "profiles/bad-value/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-face",
+      "name": "Bad-face",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-face-v1.zip",
+       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
+       "bytes": 4585
+      },
+      "avatar": "profiles/bad-face/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "too-little",
+      "name": "Too-little",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "too-little-v1.zip",
+       "sha256": "a458ed2206a35051cc5dad166d74ddd17d75af1900a583c7b0ef9ec1ece77854",
+       "bytes": 6575
+      },
+      "avatar": "profiles/too-little/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "not-text",
+      "name": "Not-text",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "not-text-v1.zip",
+       "sha256": "6f4b7346be047468c5f361abc2a32ff6173d31c0a3b842ac9450f7295b583777",
+       "bytes": 505
+      },
+      "avatar": "profiles/not-text/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "plain",
+      "name": "Plain",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": null,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "plain-v1.zip",
+       "sha256": "d28ee74dc9767076c7db36228811aa4f5b23a71b7e14cf06774803c0ee8cf054",
+       "bytes": "916"
+      },
+      "avatar": "profiles/plain/avatar.jpg",
+      "thumbs": []
+     }
+    ]
+   },
+   "meta": {
+    "tags": [
+     "chill",
+     "funny",
+     "made-up"
+    ],
+    "submissions_open": true,
+    "limits": {
+     "text": [
+      200,
+      12000
+     ]
+    },
+    "settings": [
+     "bot.trigger"
+    ],
+    "min_app": "1.7.0"
+   },
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": ""
+   },
+   "moderator": true,
+   "installed": {
+    "pebble": {
+     "pid": "pebble",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "GET /api/community/queue",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "reports": [
+    {
+     "number": 50,
+     "title": "A report",
+     "by": "",
+     "state": "open",
+     "labels": [],
+     "created": null,
+     "url": null
+    }
+   ],
+   "requests": []
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "takedown",
+   "target": "pebble"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "issue": 1
+  }
+ },
+ {
+  "ask": "POST /api/community/report",
+  "send": {
+   "slug": "pebble",
+   "reason": "A scam or a trick",
+   "details": "it asks\r\nfor ``` money"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "number": 2,
+   "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/2"
+  }
+ },
+ {
+  "ask": "POST /api/community/report",
+  "send": {
+   "slug": "pebble",
+   "reason": "made up",
+   "details": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "number": 3,
+   "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/3"
+  }
+ },
+ {
+  "ask": "POST /api/community/report",
+  "send": {
+   "slug": "No"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "No such profile."
+  }
+ },
+ {
+  "ask": "POST /api/community/report",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "No such profile."
+  }
+ },
+ {
+  "ask": "POST /api/community/signout",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community?force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "ok",
+   "fetched": "*",
+   "index": {
+    "schema": 1,
+    "totals": {
+     "profiles": 21,
+     "downloads": 3,
+     "week": 1
+    },
+    "profiles": [
+     {
+      "slug": "pebble",
+      "name": "Pebble",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "pebble-v1.zip",
+       "sha256": "2ca62593bb461acebfc00a20dc193ada905f43bd7d9fe7cde002d929589b063a",
+       "bytes": 6848
+      },
+      "avatar": "profiles/pebble/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "spam",
+      "name": "Spam",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "spam-v1.zip",
+       "sha256": "ae57bb697e1c8313acee1ea27c9ed7b2a91a6a4db2c86e2b60ff5f1de723caf7",
+       "bytes": 6899
+      },
+      "avatar": "profiles/spam/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bent",
+      "name": "Bent",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bent-v1.zip",
+       "sha256": "c9e271226b125433d588fc9e7c460592a80bcb1e4bbdcaa35c35d2ef031ea480",
+       "bytes": 6844
+      },
+      "avatar": "profiles/bent/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "short",
+      "name": "Short",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "short-v1.zip",
+       "sha256": "beb13641c174f02801db3d0bfbe36dbae205c3a0b30dfa2622f6dd1930dde27d",
+       "bytes": 6846
+      },
+      "avatar": "profiles/short/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unlisted",
+      "name": "Unlisted",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "x.zip",
+       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "bytes": 5
+      },
+      "avatar": "profiles/unlisted/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unsigned",
+      "name": "Unsigned",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "unsigned-v1.zip",
+       "sha256": "no",
+       "bytes": 5
+      },
+      "avatar": "profiles/unsigned/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-package",
+      "name": "No-package",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": null,
+      "avatar": "profiles/no-package/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "gone",
+      "name": "Gone",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "gone-v1.zip",
+       "sha256": "3e3754640de8dbce82d51b7864fbbde85e44150df49bd4c8b11b96616043c2b9",
+       "bytes": 6844
+      },
+      "avatar": "profiles/gone/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "elsewhere",
+      "name": "Elsewhere",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "elsewhere-v1.zip",
+       "sha256": "3ff69e5649dc6b55e250b31dc6b969e923dd4b878a94992a89e4af6a6c51daf8",
+       "bytes": 6854
+      },
+      "avatar": "profiles/elsewhere/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "around",
+      "name": "Around",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "around-v1.zip",
+       "sha256": "6d070c651d631653094b2ec77a4ce4ae976a23f82f0e118c174e2abd17824391",
+       "bytes": 6848
+      },
+      "avatar": "profiles/around/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "hidden",
+      "name": "Hidden",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "hidden-v1.zip",
+       "sha256": "cf7351c44406e25e4401c64c6a6fae414a287e3ace10923ff7bd0754ca6b877c",
+       "bytes": 6848
+      },
+      "avatar": "profiles/hidden/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "other",
+      "name": "Other",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "other-v1.zip",
+       "sha256": "369c1334adb80508501f440dd71386690e324e17999deeb4d7d67bad5d621513",
+       "bytes": 6847
+      },
+      "avatar": "profiles/other/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "swapped",
+      "name": "Swapped",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "swapped-v1.zip",
+       "sha256": "0a9618d4ca630b776b5376ba1f72065c7a12d7217b9f7da829e6f1d098b1c46a",
+       "bytes": 6850
+      },
+      "avatar": "profiles/swapped/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-picture",
+      "name": "No-picture",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-picture-v1.zip",
+       "sha256": "36c7f72899a298d15a68067b78561902a04368450162ee73f4390a0fa8427472",
+       "bytes": 4105
+      },
+      "avatar": "profiles/no-picture/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-zip",
+      "name": "No-zip",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-zip-v1.zip",
+       "sha256": "5f2462f4a8ede7eda468b6936e93e510d3041efe79189f83ed9ef8855edc01d7",
+       "bytes": 16
+      },
+      "avatar": "profiles/no-zip/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "extra",
+      "name": "Extra",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "extra-v1.zip",
+       "sha256": "af16f07091c4263949a1f8b0695218d6d9db8cacd6c39b22bc324f4d58b88abb",
+       "bytes": 316
+      },
+      "avatar": "profiles/extra/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-value",
+      "name": "Bad-value",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-value-v1.zip",
+       "sha256": "c2af99a66f01613697213b670f552a324e31f024aa1b8ef231fa7cfd41edfc4e",
+       "bytes": 6718
+      },
+      "avatar": "profiles/bad-value/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-face",
+      "name": "Bad-face",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-face-v1.zip",
+       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
+       "bytes": 4585
+      },
+      "avatar": "profiles/bad-face/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "too-little",
+      "name": "Too-little",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "too-little-v1.zip",
+       "sha256": "a458ed2206a35051cc5dad166d74ddd17d75af1900a583c7b0ef9ec1ece77854",
+       "bytes": 6575
+      },
+      "avatar": "profiles/too-little/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "not-text",
+      "name": "Not-text",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "not-text-v1.zip",
+       "sha256": "6f4b7346be047468c5f361abc2a32ff6173d31c0a3b842ac9450f7295b583777",
+       "bytes": 505
+      },
+      "avatar": "profiles/not-text/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "plain",
+      "name": "Plain",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": null,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "plain-v1.zip",
+       "sha256": "d28ee74dc9767076c7db36228811aa4f5b23a71b7e14cf06774803c0ee8cf054",
+       "bytes": "916"
+      },
+      "avatar": "profiles/plain/avatar.jpg",
+      "thumbs": []
+     }
+    ]
+   },
+   "meta": {
+    "tags": [
+     "chill",
+     "funny",
+     "made-up"
+    ],
+    "submissions_open": true,
+    "limits": {
+     "text": [
+      200,
+      12000
+     ]
+    },
+    "settings": [
+     "bot.trigger"
+    ],
+    "min_app": "1.7.0"
+   },
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "moderator": true,
+   "installed": {
+    "pebble": {
+     "pid": "pebble",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "GET /api/community/queue",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "reports": [
+    {
+     "number": 50,
+     "title": "A report",
+     "by": "",
+     "state": "open",
+     "labels": [],
+     "created": null,
+     "url": null
+    }
+   ],
+   "requests": [
+    {
+     "number": 1,
+     "title": "Community moderation log",
+     "by": "someone",
+     "state": "closed",
+     "labels": [
+      "report",
+      "published",
+      "bug"
+     ],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/1"
+    },
+    {
+     "number": 2,
+     "title": "Profile report: pebble",
+     "by": "someone",
+     "state": "open",
+     "labels": [],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/2"
+    },
+    {
+     "number": 3,
+     "title": "Profile report: pebble",
+     "by": "someone",
+     "state": "open",
+     "labels": [],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/3"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "takedown",
+   "target": "pebble",
+   "reason": " because  of\nit "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "issue": 1
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "ban",
+   "target": "@someone"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "issue": 1
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "unban",
+   "target": "some-one",
+   "number": 1
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "issue": 1
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "close",
+   "number": "2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "issue": 2
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "open",
+   "number": 77
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "GitHub couldn't find it."
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "rm",
+   "target": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Not a command."
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "restore",
+   "target": "No"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That isn't a profile's short name."
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "ban",
+   "target": "a b"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Ban by a profile's short name or an @login."
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "ban",
+   "target": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Ban by a profile's short name or an @login."
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {
+   "command": "ban"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Ban by a profile's short name or an @login."
+  }
+ },
+ {
+  "ask": "POST /api/community/moderate",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Not a command."
+  }
+ },
+ {
+  "ask": "GET /api/community/queue",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "reports": [
+    {
+     "number": 50,
+     "title": "A report",
+     "by": "",
+     "state": "open",
+     "labels": [],
+     "created": null,
+     "url": null
+    }
+   ],
+   "requests": [
+    {
+     "number": 1,
+     "title": "Community moderation log",
+     "by": "someone",
+     "state": "closed",
+     "labels": [
+      "report",
+      "published",
+      "bug"
+     ],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/1"
+    },
+    {
+     "number": 2,
+     "title": "Profile report: pebble",
+     "by": "someone",
+     "state": "open",
+     "labels": [],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/2"
+    },
+    {
+     "number": 3,
+     "title": "Profile report: pebble",
+     "by": "someone",
+     "state": "open",
+     "labels": [],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/3"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/community/report",
+  "send": {
+   "slug": "pebble"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "Sign in to GitHub again."
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/queue",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "reports": [
+    {
+     "number": 50,
+     "title": "A report",
+     "by": "",
+     "state": "open",
+     "labels": [],
+     "created": null,
+     "url": null
+    }
+   ],
+   "requests": [
+    {
+     "number": 1,
+     "title": "Community moderation log",
+     "by": "someone",
+     "state": "closed",
+     "labels": [
+      "report",
+      "published",
+      "bug"
+     ],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/1"
+    },
+    {
+     "number": 2,
+     "title": "Profile report: pebble",
+     "by": "someone",
+     "state": "open",
+     "labels": [],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/2"
+    },
+    {
+     "number": 3,
+     "title": "Profile report: pebble",
+     "by": "someone",
+     "state": "open",
+     "labels": [],
+     "created": "2026-12-31T00:00:--Z",
+     "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/3"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/community/remove",
+  "send": {
+   "slug": "pebble"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "Sign in to GitHub again."
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/report",
+  "send": {
+   "slug": "pebble"
+  },
+  "status": 401,
+  "type": "application/json",
+  "json": {
+   "detail": "Sign in with GitHub first."
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/share/juniper-rose",
+  "send": {
+   "slug": "juniper",
+   "name": "Juniper",
+   "tagline": "Night owl *",
+   "description": "One.\n\nTwo.",
+   "author": "june",
+   "tags": [
+    "Chill",
+    "chill",
+    "funny"
+   ],
+   "color": "",
+   "language": "en",
+   "adult": false,
+   "note": "",
+   "settings": [
+    "bot.message_style.mode",
+    "bot.reactions.emojis",
+    "bot.mood.moods",
+    "bot.groq_models",
+    "bot.sampling.top_p",
+    "bot.sampling.temperature",
+    "bot.late_reply.threshold",
+    "made.up"
+   ],
+   "media": [
+    "IMG_1.jpg"
+   ],
+   "checked": true
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "Sign in to GitHub again."
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/mine",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "requests": [],
+   "profiles": [],
+   "author": "",
+   "signed_in": true
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "denied",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "It was turned down on GitHub.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "expired",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "The code ran out. Get a new one.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "GitHub didn't sign you in. Try again.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "Sign in to GitHub again.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "Sign-in with a code isn't turned on for this app yet.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "GitHub didn't give a code. Try again.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "GitHub didn't give a code. Try again.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "failed",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "Couldn't reach GitHub.",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "DELETE /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "idle",
+   "user_code": "",
+   "uri": "",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-report&state=open&per_page=50",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-report&state=open&per_page=50",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-report&state=open&per_page=50",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-report&state=open&per_page=50",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-request&state=all&per_page=30",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-request&state=all&per_page=30",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-request&state=all&per_page=30",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues?labels=profile-request&state=all&per_page=30",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/user",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/user",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/user",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_nobody",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/meta.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"9a4fc2e990da6aac\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/meta.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "PATCH api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "state": "closed"
+    }
+   },
+   {
+    "ask": "POST api.github.com/gists",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "description": "LLMSelfbot profile: juniper",
+     "public": false,
+     "files": {
+      "README.md": {
+       "content": "Pictures and videos for the LLMSelfbot profile juniper, sent from the app.\n"
+      }
+     }
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "title": "Community moderation log",
+     "body": "<!-- llmselfbot:modlog -->\nModeration commands for community profiles, sent from the app."
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "title": "Profile report: pebble",
+     "body": "<!-- llmselfbot:report {\"slug\": \"pebble\", \"reason\": \"A scam or a trick\"} -->\n**pebble**: A scam or a trick\n\n````text\nit asks\nfor ``` money\n````"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "title": "Profile report: pebble",
+     "body": "<!-- llmselfbot:report {\"slug\": \"pebble\", \"reason\": \"Something else\"} -->\n**pebble**: Something else\n\n"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "title": "Profile report: pebble",
+     "body": "<!-- llmselfbot:report {\"slug\": \"pebble\", \"reason\": \"Something else\"} -->\n**pebble**: Something else\n\n"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "title": "Profile removal: pebble",
+     "body": {
+      "asks": {
+       "action": "remove",
+       "app": "0.0.0-dev",
+       "bytes": true,
+       "sha256": true,
+       "slug": "pebble",
+       "v": 1
+      },
+      "files": {},
+      "words": "<!-- -->\nRemove **pebble** from the catalog. Sent from LLMSelfbot.\n\n<!-- -->\n"
+     }
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1/comments",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "body": "/ban @someone"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1/comments",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "body": "/takedown pebble because of it"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1/comments",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_other",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "body": "/takedown pebble"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1/comments",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "body": "/unban some-one"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues/2/comments",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "body": "/close"
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues/77/comments",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "body": "/open"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "grant_type": "refresh_token",
+     "refresh_token": "first"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "grant_type": "refresh_token",
+     "refresh_token": "first"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "grant_type": "refresh_token",
+     "refresh_token": "second"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "made-up",
+     "grant_type": "refresh_token",
+     "refresh_token": "first"
+    }
+   }
+  ]
+ }
+]

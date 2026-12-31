@@ -1,0 +1,150 @@
+[
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…ugh0",
+   "owner_id": "4242",
+   "enabled": true,
+   "bot": null,
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…ugh0",
+   "owner_id": "4242",
+   "enabled": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   },
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/find-owner",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "people": [
+    {
+     "id": "14",
+     "name": "P14",
+     "username": "",
+     "said": "hello 14",
+     "at": 1799999014
+    },
+    {
+     "id": "13",
+     "name": "P13",
+     "username": "",
+     "said": "hello 13",
+     "at": 1799999013
+    },
+    {
+     "id": "12",
+     "name": "P12",
+     "username": "",
+     "said": "hello 12",
+     "at": 1799999012
+    },
+    {
+     "id": "11",
+     "name": "P11",
+     "username": "",
+     "said": "hello 11",
+     "at": 1799999011
+    },
+    {
+     "id": "10",
+     "name": "P10",
+     "username": "",
+     "said": "hello 10",
+     "at": 1799999010
+    },
+    {
+     "id": "6",
+     "name": "Someone",
+     "username": "",
+     "said": "",
+     "at": 1799999000
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/telegram/test",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "2:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 78,
+    "username": "plain_bot",
+    "name": "plain_bot"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…ugh0",
+   "owner_id": "4242",
+   "enabled": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   },
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "GROQ_API_KEY_1=gsk_made_up\nTELEGRAM_BOT_TOKEN=123456789:AAmade-up_tokenThatIsLongEnough0\nTELEGRAM_OWNER_ID=4242\n"
+  }
+ }
+]

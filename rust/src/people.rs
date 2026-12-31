@@ -55,6 +55,12 @@ pub fn handle(on: &Platform, id: &str) -> Option<String> {
     Some(match on.id { "tiktok" => after("tt_").replace('-', "."), "instagram" => after("ig_").replace('-', "."), "minecraft" => after("mc_").replace('-', "."), "x" => after("x_"), "reddit" => after("rd_"), "whatsapp" => after("wa_"), _ => return None })
 }
 
+/// An Instagram person's id from their username: "theo.wav" is "ig_theo-wav".
+pub fn on_instagram(who: &str) -> String {
+    let who = who.trim().trim_start_matches('@').to_lowercase();
+    format!("ig_{}", who.chars().map(|c| if c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' { c } else { '-' }).collect::<String>())
+}
+
 /// Someone's id on iMessage, from their number, email, or what they are called on the phone. A long one is a checksum.
 pub fn on_imessage(who: &str) -> String {
     let who = who.trim().to_lowercase();

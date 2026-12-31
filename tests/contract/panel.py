@@ -134,6 +134,9 @@ media_routes._PACE = 0.01
 told = []
 live.push = lambda _request, what, data, persona=None, platforms=(): told.append([what, data, persona]) or []
 appchat.PAUSE = 0.05
+from app.utils import github_signin  # noqa: E402
+_typed = github_signin._stop.wait
+github_signin._stop.wait = lambda secs: _typed(secs * float(os.environ["LLMSELFBOT_WAITS"]))
 config_routes._apply_socials = lambda _request, before=None: told.append(["socials"])
 
 

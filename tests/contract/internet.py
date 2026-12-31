@@ -88,7 +88,14 @@ class Server(ThreadingHTTPServer):
 
 
 class Internet:
-    def __init__(self, near: dict | None = None, sites: dict | None = None):
+    def __init__(self, near: dict | None = None, sites: dict | None = None, github=None):
+        #: Community profiles' GitHub (community.py), for the groups about them.
+        self.github = None
+        if github:
+            from community import GitHub
+            self.github = GitHub(github)
+            if github is not True:
+                self.github.now(*github)
         #: What other answers a story gets than everyone else: {address: [status, what, and what is said of it]}, or [] for none at all.
         self.sites = sites or {}
         self.asked, self._lock = [], threading.Lock()
@@ -123,15 +130,16 @@ class Internet:
                 kind = self.headers.get("content-type") or ""
                 sent = form(body) if "multipart" in kind else dict(parse_qsl(body.decode())) if "urlencoded" in kind else {"sound": len(body)} if kind.startswith("audio/") else json.loads(body) if body else None
                 a_page = pages.is_page(host)
+                hub = web.github if web.github and web.github.ITS.fullmatch(host) else None
                 with web._lock:
-                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in (pages.who(host) if a_page else WHO) if self.headers.get(h)}, **({"sent": sent} if sent else {})})
+                    web.asked.append({"ask": f"{self.command} {host}/{path}", "who": {h: self.headers[h].split("; boundary")[0] for h in (hub.WHO if hub else pages.who(host) if a_page else WHO) if self.headers.get(h)}, **({"sent": hub.told(path, sent) if hub else sent} if sent else {})})
                     if a_page:
                         web.asked[-1]["time"] = sum(a["ask"] == web.asked[-1]["ask"] for a in web.asked)
                 until = time.monotonic() + 5
                 while len(web.asked) < web.hold and time.monotonic() < until:
                     time.sleep(0.002)
                 other = web.sites.get(f"{host}/{path}")
-                got = (tuple(other) if len(other) > 2 else (*other, {}) if other else None) if other is not None else web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
+                got = hub.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if hub else (tuple(other) if len(other) > 2 else (*other, {}) if other else None) if other is not None else web.near.answer(self.command, host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if web.near and NEAR.fullmatch(host) else pages.page(host, path, sent, {k.lower(): v for k, v in self.headers.items()}) if a_page else web.site(host, path, sent, " ".join(self.headers[h] for h in ("authorization", "x-api-key", "xi-api-key", "x-goog-api-key", "x-mine") if self.headers.get(h)),
                                self.headers.get("user-agent") or "")
                 if got is None:
                     # Hung up on, with no answer at all.
@@ -186,7 +194,7 @@ class Internet:
                 self.end_headers()
                 self.close_connection = True
 
-            do_GET = do_POST = do_DELETE = answer
+            do_GET = do_POST = do_DELETE = do_PATCH = answer
 
         self._server = Server(("127.0.0.1", 0), Site)
         self._server.daemon_threads = True

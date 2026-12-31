@@ -1,0 +1,843 @@
+[
+ {
+  "ask": "GET /api/telegram/commands",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "groups": [
+    {
+     "group": "Getting around",
+     "commands": [
+      {
+       "name": "start",
+       "does": "Show the commands (/start snapchat for Snapchat's)"
+      },
+      {
+       "name": "help",
+       "does": "Show the command list"
+      },
+      {
+       "name": "account",
+       "does": "Show or switch the account commands go to"
+      },
+      {
+       "name": "status",
+       "does": "How the account is doing"
+      },
+      {
+       "name": "ping",
+       "does": "Check the controller is running"
+      }
+     ]
+    },
+    {
+     "group": "Replies",
+     "commands": [
+      {
+       "name": "pause",
+       "does": "Pause or resume replies"
+      },
+      {
+       "name": "reply",
+       "does": "Reply now: check, all, or a user's ID"
+      },
+      {
+       "name": "wipe",
+       "does": "Clear the conversation history"
+      },
+      {
+       "name": "mood",
+       "does": "See or set the mood"
+      },
+      {
+       "name": "toggledm",
+       "does": "Discord: replies in DMs on or off"
+      },
+      {
+       "name": "togglegc",
+       "does": "Discord: replies in group chats on or off"
+      },
+      {
+       "name": "toggleserver",
+       "does": "Discord: replies in servers on or off"
+      },
+      {
+       "name": "toggleactive",
+       "does": "Discord: replies in one channel on or off"
+      }
+     ]
+    },
+    {
+     "group": "People",
+     "commands": [
+      {
+       "name": "pauseuser",
+       "does": "Stop replying to someone"
+      },
+      {
+       "name": "unpauseuser",
+       "does": "Start replying to someone again"
+      },
+      {
+       "name": "ignore",
+       "does": "Ignore someone, or stop ignoring them"
+      },
+      {
+       "name": "persona",
+       "does": "Set or clear someone's own persona"
+      },
+      {
+       "name": "analyse",
+       "does": "A read of someone from their messages"
+      },
+      {
+       "name": "leaderboard",
+       "does": "Who talks to it most"
+      },
+      {
+       "name": "addfriend",
+       "does": "Discord: send a friend request"
+      }
+     ]
+    },
+    {
+     "group": "Persona and settings",
+     "commands": [
+      {
+       "name": "prompt",
+       "does": "See or set the instructions"
+      },
+      {
+       "name": "instructions",
+       "does": "Upload a new instructions.txt"
+      },
+      {
+       "name": "getinstructions",
+       "does": "Download instructions.txt"
+      },
+      {
+       "name": "config",
+       "does": "See or change a setting"
+      },
+      {
+       "name": "getconfig",
+       "does": "Download config.yaml"
+      },
+      {
+       "name": "setconfig",
+       "does": "Upload a new config.yaml"
+      },
+      {
+       "name": "reload",
+       "does": "Reload the instructions and settings"
+      },
+      {
+       "name": "getdb",
+       "does": "Download the memory database"
+      }
+     ]
+    },
+    {
+     "group": "Pictures",
+     "commands": [
+      {
+       "name": "imagels",
+       "does": "Browse the pictures"
+      },
+      {
+       "name": "imageupload",
+       "does": "Add pictures"
+      },
+      {
+       "name": "imagedownload",
+       "does": "Download a picture by number"
+      },
+      {
+       "name": "imagedesc",
+       "does": "Set a picture's description"
+      },
+      {
+       "name": "imagedelete",
+       "does": "Delete a picture by number"
+      },
+      {
+       "name": "imagedeleteall",
+       "does": "Delete every picture"
+      }
+     ]
+    },
+    {
+     "group": "Discord profile",
+     "commands": [
+      {
+       "name": "setstatus",
+       "does": "Set the custom status"
+      },
+      {
+       "name": "bio",
+       "does": "Set the bio"
+      },
+      {
+       "name": "pfp",
+       "does": "Change the profile picture"
+      },
+      {
+       "name": "banner",
+       "does": "Change the banner"
+      }
+     ]
+    },
+    {
+     "group": "TikTok",
+     "commands": [
+      {
+       "name": "visit",
+       "does": "TikTok: join someone's LIVE (/visit @name, /visit leave)"
+      },
+      {
+       "name": "foryou",
+       "does": "TikTok: scroll For You for a few minutes"
+      }
+     ]
+    },
+    {
+     "group": "Instagram",
+     "commands": [
+      {
+       "name": "reels",
+       "does": "Instagram: scroll Reels for a few minutes"
+      },
+      {
+       "name": "story",
+       "does": "Instagram: watch someone's story, or answer it"
+      },
+      {
+       "name": "note",
+       "does": "Instagram: set its Note"
+      }
+     ]
+    },
+    {
+     "group": "Minecraft",
+     "commands": [
+      {
+       "name": "mc",
+       "does": "Minecraft: what it is doing; /mc say, /mc do, /mc go <server>, /mc home, /mc leave, /mc join"
+      }
+     ]
+    },
+    {
+     "group": "Voice",
+     "commands": [
+      {
+       "name": "join",
+       "does": "Discord: join a voice channel"
+      },
+      {
+       "name": "leave",
+       "does": "Discord: leave voice"
+      },
+      {
+       "name": "autojoin",
+       "does": "Discord: join voice on start"
+      },
+      {
+       "name": "call",
+       "does": "Discord: be in its channel, ready to talk"
+      },
+      {
+       "name": "hangup",
+       "does": "Discord: end the call it is on"
+      }
+     ]
+    },
+    {
+     "group": "The app",
+     "commands": [
+      {
+       "name": "restart",
+       "does": "Restart the bot"
+      },
+      {
+       "name": "shutdown",
+       "does": "Shut the bot down"
+      },
+      {
+       "name": "update",
+       "does": "Update to the latest version"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": false,
+   "token_hint": "",
+   "owner_id": "",
+   "enabled": true,
+   "bot": null,
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/find-owner",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Add the bot's token first."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/test",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Add the token and your ID first."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "No token yet."
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": false,
+   "token_hint": "",
+   "owner_id": "",
+   "enabled": true,
+   "bot": null,
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "123456789:AAmade-up_tokenThatIsLongEnough0"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   }
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "  123456789:AAmade-up_tokenThatIsLongEnough0\n"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   }
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "1:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Telegram doesn't know that token. Copy it again from @BotFather."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "2:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 78,
+    "username": "plain_bot",
+    "name": "plain_bot"
+   }
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "3:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx3"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 79,
+    "username": "",
+    "name": "Your bot"
+   }
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "4:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx4"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Internal Server Error"
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "5:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx5"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Telegram doesn't know that token. Copy it again from @BotFather."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "6:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx6"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "HTTP 502"
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "7:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx7"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Couldn't reach Telegram. Check the connection and try again."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "x"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "1:short"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "x123456789:AAmade-up_tokenThatIsLongEnough0"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": "123456789:AAmade-up_tokenThatIsLongEnough0 and more"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": ""
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "No token yet."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": null
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "No token yet."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {
+   "token": 5
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": "[1]",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "No token yet."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": "{no",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "No token yet."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {
+   "token": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {
+   "token": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {
+   "token": "1:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Telegram doesn't know that token. Copy it again from @BotFather."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {
+   "token": "6:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx6"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "HTTP 502"
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That doesn't look like a bot token. It's a number, a colon, then letters."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {
+   "token": "123456789:AAmade-up_tokenThatIsLongEnough0"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…ugh0",
+   "owner_id": "",
+   "enabled": true,
+   "bot": {
+    "id": 77,
+    "username": "zoe_bot",
+    "name": "Zoé's"
+   },
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/find-owner",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "people": [
+    {
+     "id": "14",
+     "name": "P14",
+     "username": "",
+     "said": "hello 14",
+     "at": 1799999014
+    },
+    {
+     "id": "13",
+     "name": "P13",
+     "username": "",
+     "said": "hello 13",
+     "at": 1799999013
+    },
+    {
+     "id": "12",
+     "name": "P12",
+     "username": "",
+     "said": "hello 12",
+     "at": 1799999012
+    },
+    {
+     "id": "11",
+     "name": "P11",
+     "username": "",
+     "said": "hello 11",
+     "at": 1799999011
+    },
+    {
+     "id": "10",
+     "name": "P10",
+     "username": "",
+     "said": "hello 10",
+     "at": 1799999010
+    },
+    {
+     "id": "6",
+     "name": "Someone",
+     "username": "",
+     "said": "",
+     "at": 1799999000
+    }
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/telegram/test",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Add the token and your ID first."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": ""
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Your Telegram ID is a number, like 123456789."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": "me"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Your Telegram ID is a number, like 123456789."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": "-5"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Your Telegram ID is a number, like 123456789."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": "111111111111111111111"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Your Telegram ID is a number, like 123456789."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": null
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Your Telegram ID is a number, like 123456789."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {},
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Your Telegram ID is a number, like 123456789."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/token",
+  "send": {
+   "token": "2:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 78,
+    "username": "plain_bot",
+    "name": "plain_bot"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…xxx2",
+   "owner_id": "",
+   "enabled": true,
+   "bot": {
+    "id": 78,
+    "username": "plain_bot",
+    "name": "plain_bot"
+   },
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": 5555
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…xxx2",
+   "owner_id": "5555",
+   "enabled": true,
+   "bot": {
+    "id": 78,
+    "username": "plain_bot",
+    "name": "plain_bot"
+   },
+   "state": "starting",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "# --- Discord ---\nDISCORD_TOKEN_1=made-up-token-number-one\nDISCORD_PROXY_1=http://user:pass@127.0.0.1:9\nDISCORD_TOKEN_2=made-up-token-number-two\n\n# --- Snapchat ---\nSNAP_USERNAME=made.up.one\nSNAP_PASSWORD=made-up-password\n\nTIKTOK_USERNAME_1=made.up.tt\nTIKTOK_USERNAME_2=made.up.tt2\nTIKTOK_USERNAME_4=after.a.gap\nX_USERNAME_1=made_up_x\nREDDIT_USERNAME_1=switched_off\nTELEGRAM_SESSION_1=made-up-session\n\nGROQ_API_KEY_1=gsk_made_up_key_one_0001\nGROQ_API_KEY_3=gsk_made_up_key_three_0003\nOPENROUTER_API_KEY=short\nMY_OWN=été = \"quoted\" # not a comment\nEMPTY=\nTELEGRAM_BOT_TOKEN=2:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx2\nTELEGRAM_OWNER_ID=5555\n"
+  }
+ }
+]

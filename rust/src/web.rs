@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, community::{self, Community}, config, control::page as control, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub health: health::Last, pub practice: Arc<Practice> }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub health: health::Last, pub practice: Arc<Practice>, pub community: Arc<Community>, pub control: Arc<control::Whose> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -316,6 +316,20 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         ["live-demo", "audio", name] if get => practice::audio(&app.paths, &named(name), Part::of(r.headers())).await,
         ["live-demo", "screen"] if get => { let who = asked(&r, "persona"); ask.run(move |a| practice::has(&a.paths, &who)).await }
         ["live-demo", "screen", "file"] if get => match flag(&r, "still") { Ok(still) => practice::show(app.paths.clone(), asked(&r, "persona"), still, Part::of(r.headers())).await, Err(e) => reply::answer(Err(e), false) },
+        ["community", ref at @ ..] => return community(app, own, ask, from, r, at).await,
+        ["telegram"] if get => { let c = own.control.clone(); ask.run(move |a| c.status(&a.paths, &w)).await }
+        ["telegram", "commands"] if get => ask.done(control::commands()),
+        ["telegram", what @ ("check" | "token" | "owner" | "find-owner" | "test")] if post && app.backend.can_tell() => {
+            let (app, c, what) = (app.clone(), own.control.clone(), what.to_string());
+            let b = sent(r).await.unwrap_or(json!({}));
+            // Its own task: a page that goes away in between leaves nothing half saved.
+            ask.finish(tokio::spawn(async move {
+                match &*what {
+                    "check" => Ok(c.check(&app.paths, &b).await), "token" => c.token(&app.paths, &w, &b).await, "owner" => control::owner(&app.paths, &w, &b).await,
+                    "find-owner" => Ok(control::find_owner(&app.paths).await), _ => Ok(control::test(&app.paths).await),
+                }
+            }).await).await
+        }
         // A form on any page there is can send a file here.
         ["live-demo", "screen"] if (post || r.method() == Method::DELETE) && !from_here(&r) => reply::answer(no(403, "Refused."), false),
         ["live-demo", "screen"] if post => { let (who, got) = (asked(&r, "persona"), adding::receive(&app.paths, r).await); ask.finish(tokio::spawn(own.practice.clone().put_up(who, got)).await).await }
@@ -489,6 +503,65 @@ async fn sent_up_to(r: Request, most: usize) -> Result<Value, No> {
 fn port(r: &Request) -> Option<u16> { r.headers().get("host")?.to_str().ok()?.rsplit_once(':')?.1.parse().ok() }
 
 /// A whole number after the ? of an address.
+/// Community profiles. Every change has to come from the panel's own page: some of them act as the person on GitHub.
+async fn community(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request, parts: &[&str]) -> Response {
+    let (c, p) = (own.community.clone(), app.paths.clone());
+    // A slash inside a name is one of the address for the other half, but in a file's.
+    if parts.iter().enumerate().any(|(i, part)| (parts[0] != "files" || i < 2) && part.to_ascii_lowercase().contains("%2f")) { return proxy::pass(&app.backend, from, r).await }
+    // Looked at before anything is waited for.
+    let (force, v) = (flag(&r, "force"), number(&r, "v", 1));
+    if r.method() == Method::GET {
+        let a = match *parts {
+            [] => match force { Ok(f) => c.home(f).await, Err(e) => Err(e) },
+            ["stats"] => match force { Ok(f) => c.stats(f).await, Err(e) => Err(e) },
+            ["mine"] => match force { Ok(f) => tokio::spawn(async move { c.mine(f).await }).await.unwrap_or_else(|_| no(500, "That did not work.")), Err(e) => Err(e) },
+            ["profiles", slug] => c.inspect(&named(slug)).await,
+            ["files", slug, ref name @ ..] if !name.is_empty() => match v {
+                Ok(v) => return c.show(&named(slug), &named(&name.join("/")), v).await.unwrap_or_else(|e| reply::answer(Err(e), false)),
+                Err(e) => Err(e),
+            },
+            ["installed", id, "update"] => c.update_preview(id).await,
+            ["share", id] => c.share_form(id.to_string()).await,
+            ["queue"] => c.queue().await,
+            ["signin"] => Ok(c.hub.status().into()),
+            _ => return proxy::pass(&app.backend, from, r).await,
+        };
+        return ask.finish(Ok(a)).await
+    }
+    let post = r.method() == Method::POST;
+    let known = match *parts {
+        ["install" | "remove" | "report" | "moderate" | "signout" | "link"] | ["share", _] | ["share", _, "preview"] => post,
+        ["installed", _, "update"] => post && app.backend.can_tell(),
+        ["signin"] => post || r.method() == Method::DELETE,
+        _ => false,
+    };
+    if !known { return proxy::pass(&app.backend, from, r).await }
+    if !from_here(&r) { return reply::answer(no(403, "Refused."), false) }
+    match *parts {
+        ["signin"] if post => return ask.finish(Ok(c.sign_in().await)).await,
+        ["signin"] => return ask.done(c.hub.cancel()),
+        ["signout"] => return ask.done(c.hub.sign_out()),
+        // Asked before what was sent is looked at.
+        ["share" | "installed", id, ..] if let Err(e) = community::mine_is(&p, id) => return reply::answer(Err(e), false),
+        _ => {}
+    }
+    let b = match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) };
+    let (what, id, last, w) = (parts[0].to_string(), parts.get(1).map_or(String::new(), |s| s.to_string()), parts.len(), own.workers.clone());
+    // To its end even when the page is closed meanwhile: a request that went out is to be written down.
+    ask.finish(tokio::spawn(async move {
+        match (&*what, last) {
+            ("install", _) => c.install(b).await,
+            ("installed", _) => c.update(id, b, w).await,
+            ("share", 3) => c.preview(&id, &b).await,
+            ("share", _) => c.send(id, b).await,
+            ("remove", _) => c.remove(b).await,
+            ("report", _) => c.report(b).await,
+            ("moderate", _) => c.moderate(b).await,
+            _ => c.link(&b, from.is_loopback()),
+        }
+    }).await).await
+}
+
 fn number(r: &Request, name: &str, none: i64) -> Result<i64, No> {
     if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(none) }
     let v = asked(r, name);
@@ -504,12 +577,12 @@ fn fraction(r: &Request, name: &str, none: f64) -> Result<f64, No> {
     v.trim().parse().map_err(|_| not_a_float("query", name, &v))
 }
 
-/// A yes or a no after the ? of an address: no when it isn't there.
 /// Whether it is the panel that asks, and no other site's page.
 fn from_here(r: &Request) -> bool {
     let h = |n: &str| r.headers().get(n).and_then(|v| v.to_str().ok());
     h("x-llmselfbot") == Some("1") && h("origin").is_none_or(|o| o.is_empty() || o.split_once("://").is_some_and(|(_, at)| Some(at.split('/').next().unwrap_or("")) == h("host")))
 }
+/// A yes or a no after the ? of an address: no when it isn't there.
 fn flag(r: &Request, name: &str) -> Result<bool, No> {
     if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(false) }
     let v = asked(r, name);

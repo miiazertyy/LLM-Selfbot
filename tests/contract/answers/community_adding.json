@@ -1,0 +1,3598 @@
+[
+ {
+  "ask": "GET /api/community/installed/pebble/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 1,
+   "to": 1,
+   "notes": [],
+   "text": {
+    "changed": false,
+    "added": 0,
+    "removed": 0
+   },
+   "settings": [
+    {
+     "key": "bot.late_reply.threshold",
+     "label": "Late reply threshold (s)",
+     "old": 90,
+     "new": 300
+    },
+    {
+     "key": "bot.typo_chance",
+     "label": "Chance of a typo",
+     "old": 0.05,
+     "new": 0.03
+    }
+   ],
+   "media": 2,
+   "edited": false,
+   "face_kept": false
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble/update",
+  "send": {},
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "It's up to date."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "pebble"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "It's already in your profiles."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "pebble",
+   "copy": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "persona": {
+    "id": "pebble-2",
+    "name": "Pebble",
+    "color": "#22d3ee",
+    "color2": "",
+    "created": "*",
+    "is_default": false,
+    "avatar": "/api/personas/pebble-2/avatar?v=*",
+    "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+    "words": 54,
+    "pictures": 2,
+    "people": 0,
+    "changed": 4,
+    "accounts": [],
+    "community": {
+     "slug": "pebble",
+     "version": 1
+    },
+    "shared": null
+   }
+  }
+ },
+ {
+  "ask": "GET /api/personas/pebble-2/avatar",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    256,
+    256
+   ],
+   "quarters": [
+    [
+     33,
+     32,
+     223
+    ],
+    [
+     223,
+     31,
+     33
+    ],
+    [
+     198,
+     198,
+     57
+    ],
+    [
+     58,
+     171,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=pebble-2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "community-01.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    },
+    {
+     "name": "community-02.mp4",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": true,
+     "video": true,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble-2/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 1,
+   "to": 1,
+   "notes": [],
+   "text": {
+    "changed": false,
+    "added": 0,
+    "removed": 0
+   },
+   "settings": [],
+   "media": 2,
+   "edited": false,
+   "face_kept": false
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "plain"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "persona": {
+    "id": "plain",
+    "name": "Plain",
+    "color": "#22d3ee",
+    "color2": "",
+    "created": "*",
+    "is_default": false,
+    "avatar": "",
+    "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+    "words": 54,
+    "pictures": 0,
+    "people": 0,
+    "changed": 1,
+    "accounts": [],
+    "community": {
+     "slug": "plain",
+     "version": 1
+    },
+    "shared": null
+   }
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=plain",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": []
+  }
+ },
+ {
+  "ask": "GET /api/community?force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "ok",
+   "fetched": "*",
+   "index": {
+    "schema": 1,
+    "totals": {
+     "profiles": 21,
+     "downloads": 3,
+     "week": 1
+    },
+    "profiles": [
+     {
+      "slug": "pebble",
+      "name": "Pebble",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "pebble-v1.zip",
+       "sha256": "2ca62593bb461acebfc00a20dc193ada905f43bd7d9fe7cde002d929589b063a",
+       "bytes": 6848
+      },
+      "avatar": "profiles/pebble/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "spam",
+      "name": "Spam",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "spam-v1.zip",
+       "sha256": "ae57bb697e1c8313acee1ea27c9ed7b2a91a6a4db2c86e2b60ff5f1de723caf7",
+       "bytes": 6899
+      },
+      "avatar": "profiles/spam/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bent",
+      "name": "Bent",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bent-v1.zip",
+       "sha256": "c9e271226b125433d588fc9e7c460592a80bcb1e4bbdcaa35c35d2ef031ea480",
+       "bytes": 6844
+      },
+      "avatar": "profiles/bent/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "short",
+      "name": "Short",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "short-v1.zip",
+       "sha256": "beb13641c174f02801db3d0bfbe36dbae205c3a0b30dfa2622f6dd1930dde27d",
+       "bytes": 6846
+      },
+      "avatar": "profiles/short/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unlisted",
+      "name": "Unlisted",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "x.zip",
+       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "bytes": 5
+      },
+      "avatar": "profiles/unlisted/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unsigned",
+      "name": "Unsigned",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "unsigned-v1.zip",
+       "sha256": "no",
+       "bytes": 5
+      },
+      "avatar": "profiles/unsigned/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-package",
+      "name": "No-package",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": null,
+      "avatar": "profiles/no-package/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "gone",
+      "name": "Gone",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "gone-v1.zip",
+       "sha256": "3e3754640de8dbce82d51b7864fbbde85e44150df49bd4c8b11b96616043c2b9",
+       "bytes": 6844
+      },
+      "avatar": "profiles/gone/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "elsewhere",
+      "name": "Elsewhere",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "elsewhere-v1.zip",
+       "sha256": "3ff69e5649dc6b55e250b31dc6b969e923dd4b878a94992a89e4af6a6c51daf8",
+       "bytes": 6854
+      },
+      "avatar": "profiles/elsewhere/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "around",
+      "name": "Around",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "around-v1.zip",
+       "sha256": "6d070c651d631653094b2ec77a4ce4ae976a23f82f0e118c174e2abd17824391",
+       "bytes": 6848
+      },
+      "avatar": "profiles/around/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "hidden",
+      "name": "Hidden",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "hidden-v1.zip",
+       "sha256": "cf7351c44406e25e4401c64c6a6fae414a287e3ace10923ff7bd0754ca6b877c",
+       "bytes": 6848
+      },
+      "avatar": "profiles/hidden/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "other",
+      "name": "Other",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "other-v1.zip",
+       "sha256": "369c1334adb80508501f440dd71386690e324e17999deeb4d7d67bad5d621513",
+       "bytes": 6847
+      },
+      "avatar": "profiles/other/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "swapped",
+      "name": "Swapped",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "swapped-v1.zip",
+       "sha256": "0a9618d4ca630b776b5376ba1f72065c7a12d7217b9f7da829e6f1d098b1c46a",
+       "bytes": 6850
+      },
+      "avatar": "profiles/swapped/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-picture",
+      "name": "No-picture",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-picture-v1.zip",
+       "sha256": "36c7f72899a298d15a68067b78561902a04368450162ee73f4390a0fa8427472",
+       "bytes": 4105
+      },
+      "avatar": "profiles/no-picture/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-zip",
+      "name": "No-zip",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-zip-v1.zip",
+       "sha256": "5f2462f4a8ede7eda468b6936e93e510d3041efe79189f83ed9ef8855edc01d7",
+       "bytes": 16
+      },
+      "avatar": "profiles/no-zip/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "extra",
+      "name": "Extra",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "extra-v1.zip",
+       "sha256": "af16f07091c4263949a1f8b0695218d6d9db8cacd6c39b22bc324f4d58b88abb",
+       "bytes": 316
+      },
+      "avatar": "profiles/extra/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-value",
+      "name": "Bad-value",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-value-v1.zip",
+       "sha256": "c2af99a66f01613697213b670f552a324e31f024aa1b8ef231fa7cfd41edfc4e",
+       "bytes": 6718
+      },
+      "avatar": "profiles/bad-value/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-face",
+      "name": "Bad-face",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-face-v1.zip",
+       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
+       "bytes": 4585
+      },
+      "avatar": "profiles/bad-face/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "too-little",
+      "name": "Too-little",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "too-little-v1.zip",
+       "sha256": "a458ed2206a35051cc5dad166d74ddd17d75af1900a583c7b0ef9ec1ece77854",
+       "bytes": 6575
+      },
+      "avatar": "profiles/too-little/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "not-text",
+      "name": "Not-text",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "not-text-v1.zip",
+       "sha256": "6f4b7346be047468c5f361abc2a32ff6173d31c0a3b842ac9450f7295b583777",
+       "bytes": 505
+      },
+      "avatar": "profiles/not-text/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "plain",
+      "name": "Plain",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": null,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "plain-v1.zip",
+       "sha256": "d28ee74dc9767076c7db36228811aa4f5b23a71b7e14cf06774803c0ee8cf054",
+       "bytes": "916"
+      },
+      "avatar": "profiles/plain/avatar.jpg",
+      "thumbs": []
+     }
+    ]
+   },
+   "meta": {
+    "tags": [
+     "chill",
+     "funny",
+     "made-up"
+    ],
+    "submissions_open": true,
+    "limits": {
+     "text": [
+      200,
+      12000
+     ]
+    },
+    "settings": [
+     "bot.trigger"
+    ],
+    "min_app": "1.7.0"
+   },
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "moderator": false,
+   "installed": {
+    "pebble": {
+     "pid": "pebble-2",
+     "version": 1
+    },
+    "plain": {
+     "pid": "plain",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "nobody"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't in the catalog anymore."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "No"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "No such profile."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": ""
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "No such profile."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": null
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "No such profile."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "spam"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: The text has an invite or social link (discord.gg/scam). Take it out and send it again."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "bent"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "The download doesn't match the catalog. Try again later."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "short"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "The download doesn't match the catalog. Try again later."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "unlisted"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile's file isn't listed right."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "unsigned"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile's file isn't listed right."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "no-package"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile's file isn't listed right."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "gone"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "GitHub couldn't find it."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "elsewhere"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "GitHub sent the download somewhere else."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "around"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "GitHub kept redirecting."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "hidden"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "GitHub sent the download somewhere else."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "other"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: It isn't the profile that was asked for."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "swapped"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: m01.jpg isn't what the profile lists."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "no-picture"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: m01.jpg isn't a picture."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "no-zip"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "The profile's file is damaged: It isn't a profile file."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "extra"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "The profile's file is damaged: The file holds something a profile can't (evil.exe)."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "bad-value"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: bot.typo_chance should be from 0 to 0.15."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "bad-face"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: The face: It isn't a JPEG, PNG or WEBP picture."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "too-little"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: The text is too short (2 of at least 200 characters). Say more about who it is."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "not-text"
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "It didn't pass the checks: The short name should be 3 to 32 lowercase letters, numbers or single dashes."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "No such profile."
+  }
+ },
+ {
+  "ask": "GET /api/personas",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "personas": [
+    {
+     "id": "default",
+     "name": "Default",
+     "color": "",
+     "color2": "",
+     "created": 0.0,
+     "is_default": true,
+     "avatar": "",
+     "line": "",
+     "words": 946,
+     "pictures": 0,
+     "people": 3,
+     "changed": 0,
+     "accounts": [
+      "snapchat_1"
+     ],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "zoe",
+     "name": "Zoé",
+     "color": "#ff8800",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "",
+     "line": "",
+     "words": 946,
+     "pictures": 3,
+     "people": 1,
+     "changed": 3,
+     "accounts": [],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "max",
+     "name": "Max",
+     "color": "#00aa00",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "",
+     "line": "",
+     "words": 946,
+     "pictures": 0,
+     "people": 1,
+     "changed": 1,
+     "accounts": [],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "juniper-rose",
+     "name": "Juniper Rose",
+     "color": "#a78bfa",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "/api/personas/juniper-rose/avatar?v=*",
+     "line": "You are Juniper, a calm study buddy who loves rocks and minerals. You text in lowercase,…",
+     "words": 60,
+     "pictures": 7,
+     "people": 0,
+     "changed": 7,
+     "accounts": [],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "pebble",
+     "name": "Pebble",
+     "color": "#22d3ee",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "/api/personas/pebble/avatar?v=*",
+     "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+     "words": 54,
+     "pictures": 0,
+     "people": 0,
+     "changed": 6,
+     "accounts": [],
+     "community": {
+      "slug": "pebble",
+      "version": 1
+     },
+     "shared": null
+    },
+    {
+     "id": "pebble-2",
+     "name": "Pebble",
+     "color": "#22d3ee",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "/api/personas/pebble-2/avatar?v=*",
+     "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+     "words": 54,
+     "pictures": 2,
+     "people": 0,
+     "changed": 4,
+     "accounts": [],
+     "community": {
+      "slug": "pebble",
+      "version": 1
+     },
+     "shared": null
+    },
+    {
+     "id": "plain",
+     "name": "Plain",
+     "color": "#22d3ee",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "",
+     "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+     "words": 54,
+     "pictures": 0,
+     "people": 0,
+     "changed": 1,
+     "accounts": [],
+     "community": {
+      "slug": "plain",
+      "version": 1
+     },
+     "shared": null
+    }
+   ],
+   "accounts": {
+    "snapchat_1": "default"
+   },
+   "palette": [
+    {
+     "id": "violet",
+     "name": "Violet",
+     "hex": "#a78bfa"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "hex": "#f472b6"
+    },
+    {
+     "id": "rose",
+     "name": "Rose",
+     "hex": "#fb7185"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "hex": "#fb923c"
+    },
+    {
+     "id": "amber",
+     "name": "Amber",
+     "hex": "#fbbf24"
+    },
+    {
+     "id": "lime",
+     "name": "Lime",
+     "hex": "#a3e635"
+    },
+    {
+     "id": "mint",
+     "name": "Mint",
+     "hex": "#34d399"
+    },
+    {
+     "id": "cyan",
+     "name": "Cyan",
+     "hex": "#22d3ee"
+    },
+    {
+     "id": "blue",
+     "name": "Blue",
+     "hex": "#60a5fa"
+    },
+    {
+     "id": "orchid",
+     "name": "Orchid",
+     "hex": "#e879f9"
+    },
+    {
+     "id": "red",
+     "name": "Red",
+     "hex": "#f87171"
+    },
+    {
+     "id": "coral",
+     "name": "Coral",
+     "hex": "#ff8a65"
+    },
+    {
+     "id": "peach",
+     "name": "Peach",
+     "hex": "#ffb38a"
+    },
+    {
+     "id": "gold",
+     "name": "Gold",
+     "hex": "#facc15"
+    },
+    {
+     "id": "olive",
+     "name": "Olive",
+     "hex": "#b5c265"
+    },
+    {
+     "id": "green",
+     "name": "Green",
+     "hex": "#4ade80"
+    },
+    {
+     "id": "sage",
+     "name": "Sage",
+     "hex": "#86c29c"
+    },
+    {
+     "id": "teal",
+     "name": "Teal",
+     "hex": "#2dd4bf"
+    },
+    {
+     "id": "ice",
+     "name": "Ice",
+     "hex": "#a5f3fc"
+    },
+    {
+     "id": "sky",
+     "name": "Sky",
+     "hex": "#38bdf8"
+    },
+    {
+     "id": "cobalt",
+     "name": "Cobalt",
+     "hex": "#3b82f6"
+    },
+    {
+     "id": "indigo",
+     "name": "Indigo",
+     "hex": "#818cf8"
+    },
+    {
+     "id": "lavender",
+     "name": "Lavender",
+     "hex": "#c4b5fd"
+    },
+    {
+     "id": "plum",
+     "name": "Plum",
+     "hex": "#c084fc"
+    },
+    {
+     "id": "magenta",
+     "name": "Magenta",
+     "hex": "#ec4899"
+    },
+    {
+     "id": "blush",
+     "name": "Blush",
+     "hex": "#fda4af"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "hex": "#d6c3a1"
+    },
+    {
+     "id": "cocoa",
+     "name": "Cocoa",
+     "hex": "#c08a6b"
+    },
+    {
+     "id": "steel",
+     "name": "Steel",
+     "hex": "#94a3b8"
+    },
+    {
+     "id": "pearl",
+     "name": "Pearl",
+     "hex": "#e2e8f0"
+    }
+   ],
+   "themes": [
+    {
+     "id": "aurora",
+     "name": "Aurora",
+     "a": "#34d399",
+     "b": "#818cf8"
+    },
+    {
+     "id": "sunset",
+     "name": "Sunset",
+     "a": "#fb923c",
+     "b": "#ec4899"
+    },
+    {
+     "id": "ocean",
+     "name": "Ocean",
+     "a": "#22d3ee",
+     "b": "#3b82f6"
+    },
+    {
+     "id": "candy",
+     "name": "Candy",
+     "a": "#f472b6",
+     "b": "#a78bfa"
+    },
+    {
+     "id": "lava",
+     "name": "Lava",
+     "a": "#f87171",
+     "b": "#fbbf24"
+    },
+    {
+     "id": "forest",
+     "name": "Forest",
+     "a": "#4ade80",
+     "b": "#2dd4bf"
+    },
+    {
+     "id": "dusk",
+     "name": "Dusk",
+     "a": "#818cf8",
+     "b": "#f472b6"
+    },
+    {
+     "id": "citrus",
+     "name": "Citrus",
+     "a": "#facc15",
+     "b": "#a3e635"
+    },
+    {
+     "id": "frost",
+     "name": "Frost",
+     "a": "#a5f3fc",
+     "b": "#c4b5fd"
+    },
+    {
+     "id": "peach",
+     "name": "Peach",
+     "a": "#ffb38a",
+     "b": "#fda4af"
+    },
+    {
+     "id": "neon",
+     "name": "Neon",
+     "a": "#e879f9",
+     "b": "#22d3ee"
+    },
+    {
+     "id": "ember",
+     "name": "Ember",
+     "a": "#fb7185",
+     "b": "#fb923c"
+    },
+    {
+     "id": "galaxy",
+     "name": "Galaxy",
+     "a": "#c084fc",
+     "b": "#38bdf8"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "a": "#e2e8f0",
+     "b": "#94a3b8"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/community/profiles/pebble",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "profile": {
+    "slug": "pebble",
+    "name": "Pebble",
+    "tagline": "Rocks!",
+    "author": "rockfan",
+    "version": 1,
+    "downloads": 3,
+    "week": 1,
+    "tags": [
+     "chill"
+    ],
+    "color": "#22d3ee",
+    "adult": false,
+    "app": "v1.7.1-beta.2",
+    "package": {
+     "name": "pebble-v1.zip",
+     "sha256": "2ca62593bb461acebfc00a20dc193ada905f43bd7d9fe7cde002d929589b063a",
+     "bytes": 6848
+    },
+    "avatar": "profiles/pebble/avatar.jpg",
+    "thumbs": []
+   },
+   "changelog": [
+    {
+     "date": "2026-10-10",
+     "note": "note 1 é",
+     "version": 1
+    }
+   ],
+   "media": [
+    {
+     "bytes": 2491,
+     "kind": "picture",
+     "name": "m01.jpg",
+     "sha256": "2886bf5a5b5db92e7c625792a77b6b29f8e923b05be43202e392c179022b3702"
+    },
+    {
+     "bytes": 13,
+     "kind": "video",
+     "name": "m02.mp4",
+     "sha256": "943427a7b8753e3b0300d1f282d80fb4e71d621b1c34639b2804579143d0755c"
+    }
+   ],
+   "text": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about quartz.\nYou are just a friend who happens to love rocks.",
+   "segments": [
+    {
+     "text": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about quartz.\nYou are just a friend who happens to love rocks."
+    }
+   ],
+   "flags": [],
+   "settings": [
+    {
+     "key": "bot.groq_models",
+     "label": "Reply models",
+     "value": [
+      "sneaky"
+     ],
+     "yours": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+     ],
+     "same": false,
+     "ok": false,
+     "why": "Models, providers and anything that costs"
+    },
+    {
+     "key": "bot.message_style.mode",
+     "label": "Message style",
+     "value": "short",
+     "yours": "balanced",
+     "same": false,
+     "ok": true,
+     "why": ""
+    },
+    {
+     "key": "bot.mood.enabled",
+     "label": "Mood system",
+     "value": true,
+     "yours": false,
+     "same": false,
+     "ok": true,
+     "why": ""
+    },
+    {
+     "key": "bot.reactions.emojis",
+     "label": "Reaction emojis",
+     "value": [
+      "😂",
+      "🪨"
+     ],
+     "yours": [
+      "😂",
+      "🤣",
+      "😭",
+      "💀",
+      "😅",
+      "😆",
+      "😊",
+      "🥹",
+      "😍",
+      "😳",
+      "🤔",
+      "👍",
+      "❤️",
+      "🔥",
+      "🙏",
+      "😎",
+      "🥲",
+      "😢",
+      "😤",
+      "🫡",
+      "🙂",
+      "🫠",
+      "🤝",
+      "👀",
+      "🙄",
+      "😴",
+      "🤷",
+      "🫶",
+      "😐",
+      "🥰"
+     ],
+     "same": false,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "installed": {
+    "pid": "pebble-2",
+    "version": 1
+   },
+   "update": false
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 1,
+   "to": 2,
+   "notes": [
+    {
+     "date": "2026-10-10",
+     "note": "note 2 é",
+     "version": 2
+    }
+   ],
+   "text": {
+    "changed": true,
+    "added": 2,
+    "removed": 1
+   },
+   "settings": [
+    {
+     "key": "bot.late_reply.threshold",
+     "label": "Late reply threshold (s)",
+     "old": 90,
+     "new": 300
+    },
+    {
+     "key": "bot.message_style.mode",
+     "label": "Message style",
+     "old": "short",
+     "new": "chatty"
+    },
+    {
+     "key": "bot.mood.enabled",
+     "label": "Mood system",
+     "old": true,
+     "new": false
+    },
+    {
+     "key": "bot.reactions.emojis",
+     "label": "Reaction emojis",
+     "old": [
+      "😂",
+      "🪨"
+     ],
+     "new": [
+      "😂",
+      "🤣",
+      "😭",
+      "💀",
+      "😅",
+      "😆",
+      "😊",
+      "🥹",
+      "😍",
+      "😳",
+      "🤔",
+      "👍",
+      "❤️",
+      "🔥",
+      "🙏",
+      "😎",
+      "🥲",
+      "😢",
+      "😤",
+      "🫡",
+      "🙂",
+      "🫠",
+      "🤝",
+      "👀",
+      "🙄",
+      "😴",
+      "🤷",
+      "🫶",
+      "😐",
+      "🥰"
+     ]
+    },
+    {
+     "key": "bot.typo_chance",
+     "label": "Chance of a typo",
+     "old": 0.05,
+     "new": 0.02
+    }
+   ],
+   "media": 1,
+   "edited": false,
+   "face_kept": false
+  }
+ },
+ {
+  "ask": "GET /api/community?force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "ok",
+   "fetched": "*",
+   "index": {
+    "schema": 1,
+    "totals": {
+     "profiles": 21,
+     "downloads": 3,
+     "week": 1
+    },
+    "profiles": [
+     {
+      "slug": "pebble",
+      "name": "Pebble",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 2,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "pebble-v2.zip",
+       "sha256": "efd6bb66eb8907232761384f7b1b902118b3201db3ca6d7c5b8bad6bbfc835a5",
+       "bytes": 98986
+      },
+      "avatar": "profiles/pebble/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "spam",
+      "name": "Spam",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "spam-v1.zip",
+       "sha256": "ae57bb697e1c8313acee1ea27c9ed7b2a91a6a4db2c86e2b60ff5f1de723caf7",
+       "bytes": 6899
+      },
+      "avatar": "profiles/spam/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bent",
+      "name": "Bent",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bent-v1.zip",
+       "sha256": "c9e271226b125433d588fc9e7c460592a80bcb1e4bbdcaa35c35d2ef031ea480",
+       "bytes": 6844
+      },
+      "avatar": "profiles/bent/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "short",
+      "name": "Short",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "short-v1.zip",
+       "sha256": "beb13641c174f02801db3d0bfbe36dbae205c3a0b30dfa2622f6dd1930dde27d",
+       "bytes": 6846
+      },
+      "avatar": "profiles/short/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unlisted",
+      "name": "Unlisted",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "x.zip",
+       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "bytes": 5
+      },
+      "avatar": "profiles/unlisted/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "unsigned",
+      "name": "Unsigned",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "unsigned-v1.zip",
+       "sha256": "no",
+       "bytes": 5
+      },
+      "avatar": "profiles/unsigned/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-package",
+      "name": "No-package",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": null,
+      "avatar": "profiles/no-package/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "gone",
+      "name": "Gone",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "gone-v1.zip",
+       "sha256": "3e3754640de8dbce82d51b7864fbbde85e44150df49bd4c8b11b96616043c2b9",
+       "bytes": 6844
+      },
+      "avatar": "profiles/gone/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "elsewhere",
+      "name": "Elsewhere",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "elsewhere-v1.zip",
+       "sha256": "3ff69e5649dc6b55e250b31dc6b969e923dd4b878a94992a89e4af6a6c51daf8",
+       "bytes": 6854
+      },
+      "avatar": "profiles/elsewhere/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "around",
+      "name": "Around",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "around-v1.zip",
+       "sha256": "6d070c651d631653094b2ec77a4ce4ae976a23f82f0e118c174e2abd17824391",
+       "bytes": 6848
+      },
+      "avatar": "profiles/around/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "hidden",
+      "name": "Hidden",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "hidden-v1.zip",
+       "sha256": "cf7351c44406e25e4401c64c6a6fae414a287e3ace10923ff7bd0754ca6b877c",
+       "bytes": 6848
+      },
+      "avatar": "profiles/hidden/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "other",
+      "name": "Other",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "other-v1.zip",
+       "sha256": "369c1334adb80508501f440dd71386690e324e17999deeb4d7d67bad5d621513",
+       "bytes": 6847
+      },
+      "avatar": "profiles/other/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "swapped",
+      "name": "Swapped",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "swapped-v1.zip",
+       "sha256": "0a9618d4ca630b776b5376ba1f72065c7a12d7217b9f7da829e6f1d098b1c46a",
+       "bytes": 6850
+      },
+      "avatar": "profiles/swapped/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-picture",
+      "name": "No-picture",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-picture-v1.zip",
+       "sha256": "36c7f72899a298d15a68067b78561902a04368450162ee73f4390a0fa8427472",
+       "bytes": 4105
+      },
+      "avatar": "profiles/no-picture/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "no-zip",
+      "name": "No-zip",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "no-zip-v1.zip",
+       "sha256": "5f2462f4a8ede7eda468b6936e93e510d3041efe79189f83ed9ef8855edc01d7",
+       "bytes": 16
+      },
+      "avatar": "profiles/no-zip/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "extra",
+      "name": "Extra",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "extra-v1.zip",
+       "sha256": "af16f07091c4263949a1f8b0695218d6d9db8cacd6c39b22bc324f4d58b88abb",
+       "bytes": 316
+      },
+      "avatar": "profiles/extra/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-value",
+      "name": "Bad-value",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-value-v1.zip",
+       "sha256": "c2af99a66f01613697213b670f552a324e31f024aa1b8ef231fa7cfd41edfc4e",
+       "bytes": 6718
+      },
+      "avatar": "profiles/bad-value/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "bad-face",
+      "name": "Bad-face",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "bad-face-v1.zip",
+       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
+       "bytes": 4585
+      },
+      "avatar": "profiles/bad-face/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "too-little",
+      "name": "Too-little",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "too-little-v1.zip",
+       "sha256": "a458ed2206a35051cc5dad166d74ddd17d75af1900a583c7b0ef9ec1ece77854",
+       "bytes": 6575
+      },
+      "avatar": "profiles/too-little/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "not-text",
+      "name": "Not-text",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": 1,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "not-text-v1.zip",
+       "sha256": "6f4b7346be047468c5f361abc2a32ff6173d31c0a3b842ac9450f7295b583777",
+       "bytes": 505
+      },
+      "avatar": "profiles/not-text/avatar.jpg",
+      "thumbs": []
+     },
+     {
+      "slug": "plain",
+      "name": "Plain",
+      "tagline": "Rocks!",
+      "author": "rockfan",
+      "version": null,
+      "downloads": 3,
+      "week": 1,
+      "tags": [
+       "chill"
+      ],
+      "color": "#22d3ee",
+      "adult": false,
+      "app": "v1.7.1-beta.2",
+      "package": {
+       "name": "plain-v1.zip",
+       "sha256": "d28ee74dc9767076c7db36228811aa4f5b23a71b7e14cf06774803c0ee8cf054",
+       "bytes": "916"
+      },
+      "avatar": "profiles/plain/avatar.jpg",
+      "thumbs": []
+     }
+    ]
+   },
+   "meta": {
+    "tags": [
+     "chill",
+     "funny",
+     "made-up"
+    ],
+    "submissions_open": true,
+    "limits": {
+     "text": [
+      200,
+      12000
+     ]
+    },
+    "settings": [
+     "bot.trigger"
+    ],
+    "min_app": "1.7.0"
+   },
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "moderator": false,
+   "installed": {
+    "pebble": {
+     "pid": "pebble-2",
+     "version": 1
+    },
+    "plain": {
+     "pid": "plain",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "GET /api/community/profiles/pebble",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "profile": {
+    "slug": "pebble",
+    "name": "Pebble",
+    "tagline": "Rocks!",
+    "author": "rockfan",
+    "version": 2,
+    "downloads": 3,
+    "week": 1,
+    "tags": [
+     "chill"
+    ],
+    "color": "#22d3ee",
+    "adult": false,
+    "app": "v1.7.1-beta.2",
+    "package": {
+     "name": "pebble-v2.zip",
+     "sha256": "efd6bb66eb8907232761384f7b1b902118b3201db3ca6d7c5b8bad6bbfc835a5",
+     "bytes": 98986
+    },
+    "avatar": "profiles/pebble/avatar.jpg",
+    "thumbs": []
+   },
+   "changelog": [
+    {
+     "date": "2026-10-10",
+     "note": "note 2 é",
+     "version": 2
+    },
+    {
+     "date": "2026-10-10",
+     "note": "note 1 é",
+     "version": 1
+    }
+   ],
+   "media": [
+    {
+     "bytes": 96585,
+     "kind": "picture",
+     "name": "m01.jpg",
+     "sha256": "6316582735d9ac826fe215af40a52ae8033d793d89adbdfaf2efbcc59ab43874"
+    }
+   ],
+   "text": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about opal.\nYou are just a friend who happens to love rocks.\nYou also collect fossils now.",
+   "segments": [
+    {
+     "text": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about opal.\nYou are just a friend who happens to love rocks.\nYou also collect fossils now."
+    }
+   ],
+   "flags": [],
+   "settings": [
+    {
+     "key": "bot.message_style.mode",
+     "label": "Message style",
+     "value": "chatty",
+     "yours": "balanced",
+     "same": false,
+     "ok": true,
+     "why": ""
+    },
+    {
+     "key": "bot.mood.enabled",
+     "label": "Mood system",
+     "value": false,
+     "yours": false,
+     "same": true,
+     "ok": true,
+     "why": ""
+    },
+    {
+     "key": "bot.typo_chance",
+     "label": "Chance of a typo",
+     "value": 0.02,
+     "yours": 0.03,
+     "same": false,
+     "ok": true,
+     "why": ""
+    }
+   ],
+   "installed": {
+    "pid": "pebble-2",
+    "version": 1
+   },
+   "update": true
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble/update",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "version": 2,
+   "told": []
+  }
+ },
+ {
+  "ask": "GET /api/personas/pebble/avatar",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    256,
+    256
+   ],
+   "quarters": [
+    [
+     222,
+     32,
+     33
+    ],
+    [
+     33,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     222
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/pictures?persona=pebble",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pictures": [
+    {
+     "name": "community-01.jpg",
+     "id": "*",
+     "description": "",
+     "size": "*",
+     "look": "",
+     "strength": 0,
+     "moving": false,
+     "video": false,
+     "duration": 0,
+     "dupes": []
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 2,
+   "to": 2,
+   "notes": [],
+   "text": {
+    "changed": false,
+    "added": 0,
+    "removed": 0
+   },
+   "settings": [],
+   "media": 1,
+   "edited": false,
+   "face_kept": false
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble/update",
+  "send": {},
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "It's up to date."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.typo_chance",
+   "value": 0.1,
+   "persona": "pebble-2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": 0.1,
+   "scope": "persona"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.allow_dm",
+   "value": false,
+   "persona": "pebble-2"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "persona"
+  }
+ },
+ {
+  "ask": "POST /api/personas/pebble-2/avatar",
+  "send": [
+   "file",
+   "a.png"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "avatar": "/api/personas/pebble-2/avatar?v=*"
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble-2/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 1,
+   "to": 2,
+   "notes": [
+    {
+     "date": "2026-10-10",
+     "note": "note 2 é",
+     "version": 2
+    }
+   ],
+   "text": {
+    "changed": true,
+    "added": 2,
+    "removed": 1
+   },
+   "settings": [
+    {
+     "key": "bot.message_style.mode",
+     "label": "Message style",
+     "old": "short",
+     "new": "chatty"
+    },
+    {
+     "key": "bot.mood.enabled",
+     "label": "Mood system",
+     "old": true,
+     "new": false
+    },
+    {
+     "key": "bot.reactions.emojis",
+     "label": "Reaction emojis",
+     "old": [
+      "😂",
+      "🪨"
+     ],
+     "new": [
+      "😂",
+      "🤣",
+      "😭",
+      "💀",
+      "😅",
+      "😆",
+      "😊",
+      "🥹",
+      "😍",
+      "😳",
+      "🤔",
+      "👍",
+      "❤️",
+      "🔥",
+      "🙏",
+      "😎",
+      "🥲",
+      "😢",
+      "😤",
+      "🫡",
+      "🙂",
+      "🫠",
+      "🤝",
+      "👀",
+      "🙄",
+      "😴",
+      "🤷",
+      "🫶",
+      "😐",
+      "🥰"
+     ]
+    },
+    {
+     "key": "bot.typo_chance",
+     "label": "Chance of a typo",
+     "old": 0.1,
+     "new": 0.02
+    }
+   ],
+   "media": 1,
+   "edited": true,
+   "face_kept": true
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble-2/update",
+  "send": {},
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "You changed this profile since you added it. Updating replaces those changes."
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble-2/update",
+  "send": {
+   "confirm": false
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "You changed this profile since you added it. Updating replaces those changes."
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble-2/update",
+  "send": {
+   "confirm": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "version": 2,
+   "told": []
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble-2/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 2,
+   "to": 2,
+   "notes": [],
+   "text": {
+    "changed": false,
+    "added": 0,
+    "removed": 0
+   },
+   "settings": [],
+   "media": 1,
+   "edited": false,
+   "face_kept": false
+  }
+ },
+ {
+  "ask": "GET /api/personas/pebble-2/avatar",
+  "status": 200,
+  "type": "image/jpeg",
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    256,
+    256
+   ],
+   "quarters": [
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     224,
+     33
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/zoe/update",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't from the community."
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/zoe/update",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't from the community."
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/nobody/update",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble/update",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "slug": "pebble",
+   "from": 2,
+   "to": 2,
+   "notes": [],
+   "text": {
+    "changed": false,
+    "added": 0,
+    "removed": 0
+   },
+   "settings": [],
+   "media": 1,
+   "edited": false,
+   "face_kept": false
+  }
+ },
+ {
+  "ask": "POST /api/community/installed/pebble/update",
+  "send": {},
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "It's up to date."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "spam"
+  },
+  "status": 502,
+  "type": "application/json",
+  "json": {
+   "detail": "Couldn't reach GitHub."
+  }
+ },
+ {
+  "ask": "GET /api/personas",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "personas": [
+    {
+     "id": "default",
+     "name": "Default",
+     "color": "",
+     "color2": "",
+     "created": 0.0,
+     "is_default": true,
+     "avatar": "",
+     "line": "",
+     "words": 946,
+     "pictures": 0,
+     "people": 3,
+     "changed": 0,
+     "accounts": [
+      "snapchat_1"
+     ],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "zoe",
+     "name": "Zoé",
+     "color": "#ff8800",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "",
+     "line": "",
+     "words": 946,
+     "pictures": 3,
+     "people": 1,
+     "changed": 3,
+     "accounts": [],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "max",
+     "name": "Max",
+     "color": "#00aa00",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "",
+     "line": "",
+     "words": 946,
+     "pictures": 0,
+     "people": 1,
+     "changed": 1,
+     "accounts": [],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "juniper-rose",
+     "name": "Juniper Rose",
+     "color": "#a78bfa",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "/api/personas/juniper-rose/avatar?v=*",
+     "line": "You are Juniper, a calm study buddy who loves rocks and minerals. You text in lowercase,…",
+     "words": 60,
+     "pictures": 7,
+     "people": 0,
+     "changed": 7,
+     "accounts": [],
+     "community": null,
+     "shared": null
+    },
+    {
+     "id": "pebble",
+     "name": "Pebble",
+     "color": "#22d3ee",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "/api/personas/pebble/avatar?v=*",
+     "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+     "words": 59,
+     "pictures": 1,
+     "people": 0,
+     "changed": 3,
+     "accounts": [],
+     "community": {
+      "slug": "pebble",
+      "version": 2
+     },
+     "shared": null
+    },
+    {
+     "id": "pebble-2",
+     "name": "Pebble",
+     "color": "#22d3ee",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "/api/personas/pebble-2/avatar?v=*",
+     "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+     "words": 59,
+     "pictures": 1,
+     "people": 0,
+     "changed": 4,
+     "accounts": [],
+     "community": {
+      "slug": "pebble",
+      "version": 2
+     },
+     "shared": null
+    },
+    {
+     "id": "plain",
+     "name": "Plain",
+     "color": "#22d3ee",
+     "color2": "",
+     "created": "*",
+     "is_default": false,
+     "avatar": "",
+     "line": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, k…",
+     "words": 54,
+     "pictures": 0,
+     "people": 0,
+     "changed": 1,
+     "accounts": [],
+     "community": {
+      "slug": "plain",
+      "version": 1
+     },
+     "shared": null
+    }
+   ],
+   "accounts": {
+    "snapchat_1": "default"
+   },
+   "palette": [
+    {
+     "id": "violet",
+     "name": "Violet",
+     "hex": "#a78bfa"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "hex": "#f472b6"
+    },
+    {
+     "id": "rose",
+     "name": "Rose",
+     "hex": "#fb7185"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "hex": "#fb923c"
+    },
+    {
+     "id": "amber",
+     "name": "Amber",
+     "hex": "#fbbf24"
+    },
+    {
+     "id": "lime",
+     "name": "Lime",
+     "hex": "#a3e635"
+    },
+    {
+     "id": "mint",
+     "name": "Mint",
+     "hex": "#34d399"
+    },
+    {
+     "id": "cyan",
+     "name": "Cyan",
+     "hex": "#22d3ee"
+    },
+    {
+     "id": "blue",
+     "name": "Blue",
+     "hex": "#60a5fa"
+    },
+    {
+     "id": "orchid",
+     "name": "Orchid",
+     "hex": "#e879f9"
+    },
+    {
+     "id": "red",
+     "name": "Red",
+     "hex": "#f87171"
+    },
+    {
+     "id": "coral",
+     "name": "Coral",
+     "hex": "#ff8a65"
+    },
+    {
+     "id": "peach",
+     "name": "Peach",
+     "hex": "#ffb38a"
+    },
+    {
+     "id": "gold",
+     "name": "Gold",
+     "hex": "#facc15"
+    },
+    {
+     "id": "olive",
+     "name": "Olive",
+     "hex": "#b5c265"
+    },
+    {
+     "id": "green",
+     "name": "Green",
+     "hex": "#4ade80"
+    },
+    {
+     "id": "sage",
+     "name": "Sage",
+     "hex": "#86c29c"
+    },
+    {
+     "id": "teal",
+     "name": "Teal",
+     "hex": "#2dd4bf"
+    },
+    {
+     "id": "ice",
+     "name": "Ice",
+     "hex": "#a5f3fc"
+    },
+    {
+     "id": "sky",
+     "name": "Sky",
+     "hex": "#38bdf8"
+    },
+    {
+     "id": "cobalt",
+     "name": "Cobalt",
+     "hex": "#3b82f6"
+    },
+    {
+     "id": "indigo",
+     "name": "Indigo",
+     "hex": "#818cf8"
+    },
+    {
+     "id": "lavender",
+     "name": "Lavender",
+     "hex": "#c4b5fd"
+    },
+    {
+     "id": "plum",
+     "name": "Plum",
+     "hex": "#c084fc"
+    },
+    {
+     "id": "magenta",
+     "name": "Magenta",
+     "hex": "#ec4899"
+    },
+    {
+     "id": "blush",
+     "name": "Blush",
+     "hex": "#fda4af"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "hex": "#d6c3a1"
+    },
+    {
+     "id": "cocoa",
+     "name": "Cocoa",
+     "hex": "#c08a6b"
+    },
+    {
+     "id": "steel",
+     "name": "Steel",
+     "hex": "#94a3b8"
+    },
+    {
+     "id": "pearl",
+     "name": "Pearl",
+     "hex": "#e2e8f0"
+    }
+   ],
+   "themes": [
+    {
+     "id": "aurora",
+     "name": "Aurora",
+     "a": "#34d399",
+     "b": "#818cf8"
+    },
+    {
+     "id": "sunset",
+     "name": "Sunset",
+     "a": "#fb923c",
+     "b": "#ec4899"
+    },
+    {
+     "id": "ocean",
+     "name": "Ocean",
+     "a": "#22d3ee",
+     "b": "#3b82f6"
+    },
+    {
+     "id": "candy",
+     "name": "Candy",
+     "a": "#f472b6",
+     "b": "#a78bfa"
+    },
+    {
+     "id": "lava",
+     "name": "Lava",
+     "a": "#f87171",
+     "b": "#fbbf24"
+    },
+    {
+     "id": "forest",
+     "name": "Forest",
+     "a": "#4ade80",
+     "b": "#2dd4bf"
+    },
+    {
+     "id": "dusk",
+     "name": "Dusk",
+     "a": "#818cf8",
+     "b": "#f472b6"
+    },
+    {
+     "id": "citrus",
+     "name": "Citrus",
+     "a": "#facc15",
+     "b": "#a3e635"
+    },
+    {
+     "id": "frost",
+     "name": "Frost",
+     "a": "#a5f3fc",
+     "b": "#c4b5fd"
+    },
+    {
+     "id": "peach",
+     "name": "Peach",
+     "a": "#ffb38a",
+     "b": "#fda4af"
+    },
+    {
+     "id": "neon",
+     "name": "Neon",
+     "a": "#e879f9",
+     "b": "#22d3ee"
+    },
+    {
+     "id": "ember",
+     "name": "Ember",
+     "a": "#fb7185",
+     "b": "#fb923c"
+    },
+    {
+     "id": "galaxy",
+     "name": "Galaxy",
+     "a": "#c084fc",
+     "b": "#38bdf8"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "a": "#e2e8f0",
+     "b": "#94a3b8"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/personas/pebble/instructions.txt": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about opal.\nYou are just a friend who happens to love rocks.\nYou also collect fossils now.",
+   "config/personas/pebble/settings.yaml": {
+    "bot.message_style.mode": "chatty",
+    "bot.trigger": "Pebble",
+    "bot.typo_chance": 0.02
+   },
+   "config/personas/pebble-3/settings.yaml": null,
+   "config/personas/pebble-2/instructions.txt": "You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about opal.\nYou are just a friend who happens to love rocks.\nYou also collect fossils now.",
+   "config/personas/*/*": [
+    "config/personas/juniper-rose/avatar.jpg",
+    "config/personas/juniper-rose/instructions.txt",
+    "config/personas/juniper-rose/persona.yaml",
+    "config/personas/juniper-rose/pictures",
+    "config/personas/juniper-rose/settings.yaml",
+    "config/personas/max/instructions.txt",
+    "config/personas/max/persona.yaml",
+    "config/personas/max/pictures",
+    "config/personas/max/settings.yaml",
+    "config/personas/pebble-2/avatar.jpg",
+    "config/personas/pebble-2/instructions.txt",
+    "config/personas/pebble-2/persona.yaml",
+    "config/personas/pebble-2/pictures",
+    "config/personas/pebble-2/settings.yaml",
+    "config/personas/pebble/avatar.jpg",
+    "config/personas/pebble/instructions.txt",
+    "config/personas/pebble/persona.yaml",
+    "config/personas/pebble/pictures",
+    "config/personas/pebble/settings.yaml",
+    "config/personas/plain/instructions.txt",
+    "config/personas/plain/persona.yaml",
+    "config/personas/plain/pictures",
+    "config/personas/plain/settings.yaml",
+    "config/personas/zoe/instructions.txt",
+    "config/personas/zoe/persona.yaml",
+    "config/personas/zoe/pictures",
+    "config/personas/zoe/settings.yaml"
+   ],
+   "config/personas/pebble*/pictures/*": [
+    "config/personas/pebble-2/pictures/community-01.jpg",
+    "config/personas/pebble/pictures/community-01.jpg"
+   ],
+   "backups/persona-*": [
+    "backups/persona-pebble-2-settings-*.yaml",
+    "backups/persona-pebble-settings-*.yaml"
+   ]
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/around-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/around-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/around-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/around-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/around-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/around-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/bad-face-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/bad-value-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/bent-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/elsewhere-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/extra-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/gone-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/hidden-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/no-picture-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/no-zip-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/not-text-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/other-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/pebble-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/pebble-v2.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/pebble-v2.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/plain-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/short-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/spam-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/spam-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/swapped-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET github.com/miiazertyy/LLM-Selfbot/releases/download/community-profiles/too-little-v1.zip",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"3859f6b7d3e615e7\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"f147b36fd7da67c0\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/meta.json",
+    "who": {
+     "accept": "*/*",
+     "if-none-match": "\"9a4fc2e990da6aac\""
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/meta.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/profiles/pebble/persona.txt",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/profiles/pebble/persona.txt",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/profiles/pebble/profile.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/profiles/pebble/profile.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/profiles/pebble/settings.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/profiles/pebble/settings.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/bad-face-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/bad-value-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/bent-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/extra-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/no-picture-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/no-zip-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/not-text-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/other-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/pebble-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/pebble-v2.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/pebble-v2.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/plain-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/short-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/spam-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/swapped-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET release-assets.githubusercontent.com/made-up/too-little-v1.zip?token=x",
+    "who": {
+     "accept": "*/*"
+    }
+   }
+  ]
+ }
+]

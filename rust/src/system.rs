@@ -72,12 +72,16 @@ pub fn open_folder(p: &Paths, body: &Value) -> Answer {
     match open(&at.to_string_lossy()) { Ok(()) => Ok(json!({ "ok": true, "path": at.to_string_lossy() }).into()), Err(e) => no(500, format!("{}: 'xdg-open'", py::os_error(&e))) }
 }
 
+/// A page in the browser of this computer. Whether there is one: on a Linux with no screen there is nothing to open it in.
+pub fn show(url: &str) -> bool {
+    let screen = !cfg!(target_os = "linux") || ["DISPLAY", "WAYLAND_DISPLAY"].iter().any(|k| std::env::var_os(k).is_some_and(|v| !v.is_empty()));
+    screen && open(url).is_ok()
+}
+
 /// One of a few links, by its name, never an address the page sends: whoever reaches the panel could open anything here.
 pub fn open_link(body: &Value) -> Answer {
     let Some(url) = TABLES["links"][py::text_or_empty(&body["name"])].as_str() else { return no(404, "no such link") };
-    // On a Linux with no screen there is nothing to open one in.
-    let screen = !cfg!(target_os = "linux") || ["DISPLAY", "WAYLAND_DISPLAY"].iter().any(|k| std::env::var_os(k).is_some_and(|v| !v.is_empty()));
-    if screen && open(url).is_ok() { Ok(json!({ "ok": true, "url": url }).into()) } else { no(500, "could not open the browser") }
+    if show(url) { Ok(json!({ "ok": true, "url": url }).into()) } else { no(500, "could not open the browser") }
 }
 
 // ── New versions ──

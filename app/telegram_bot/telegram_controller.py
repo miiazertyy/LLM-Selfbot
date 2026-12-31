@@ -60,7 +60,6 @@ if str(_BASE) not in sys.path:
 from app.utils.paths import DATA_DIR
 from app.core.ipc import (
     cmd_file as _cmd_file,
-    result_file as _result_file,
     send_command as _send_command,
     wait_for_result as _wait_for_result,
     is_bridged as _is_snap,
@@ -375,9 +374,9 @@ def owner_only(func):
 
 # ── Config helpers (direct file access, same filesystem) ─────────────────────
 def _load_config() -> dict:
-    import yaml
-    with open(_CONFIG_YAML, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+    """The settings the selected account runs with: its persona's own where it has some, everyone's otherwise."""
+    from app.utils import configstore
+    return configstore.effective(_selected_persona())
 
 
 # ── The selected account's persona (app/utils/personas.py) ───────────────────
@@ -421,6 +420,22 @@ def _fmt_bool(val) -> str:
     return "✅" if val else "❌"
 
 
+def _plain(text) -> str:
+    """For the older Markdown, where only these mean something."""
+    return re.sub(r"([_*`\[])", r"\\\1", str(text))
+
+
+def _marked(mark: str, text) -> str:
+    """Bold, code and so on, unless the mark is in it: Telegram has no way to write that."""
+    text = str(text)
+    return _plain(text) if not text or mark in text else f"{mark}{text}{mark}"
+
+
+def _listed(value) -> str:
+    """A setting as it is typed: a list with commas."""
+    return ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+
+
 def _escape(text: str) -> str:
     for ch in r"\_*[]()~`>#+-=|{}.!":
         text = text.replace(ch, f"\\{ch}")
@@ -450,6 +465,12 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
             cur_str = "*iMessage*" if NUM_IMSG_ACCOUNTS <= 1 else f"*iMessage #{_imsg_index(current)}*"
         elif _is_tg(current):
             cur_str = "*Telegram*" if NUM_TG_ACCOUNTS <= 1 else f"*Telegram #{_tg_index(current)}*"
+        elif _is_x(current):
+            cur_str = "*X*" if NUM_X_ACCOUNTS <= 1 else f"*X #{_x_index(current)}*"
+        elif _is_reddit(current):
+            cur_str = "*Reddit*" if NUM_REDDIT_ACCOUNTS <= 1 else f"*Reddit #{_reddit_index(current)}*"
+        elif _is_wa(current):
+            cur_str = "*WhatsApp*" if NUM_WHATSAPP_ACCOUNTS <= 1 else f"*WhatsApp #{_wa_index(current)}*"
         elif _is_snap(current):
             cur_str = "*Snapchat*" if NUM_SNAP_ACCOUNTS <= 1 else f"*Snapchat #{_snap_index(current)}*"
         else:
@@ -468,7 +489,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"Currently targeting {cur_str}.\n"
             f"Available targets: {', '.join(targets)}\n"
             f"Switch with `/account <n>`, `/account snap`, `/account tiktok`, `/account insta`, "
-            f"`/account x`, `/account reddit`, `/account wa`, `/account mc` or `/account imsg`.",
+            f"`/account x`, `/account reddit`, `/account wa`, `/account mc`, `/account imsg` or `/account tg`.",
             parse_mode=ParseMode.MARKDOWN
         )
         return
@@ -479,7 +500,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     tt_match = re.fullmatch(r"(?:tiktok|tt)(\d*)", arg)
     if tt_match:
         idx = int(tt_match.group(1)) if tt_match.group(1) else 1
-        if not NUM_TIKTOK_ACCOUNTS or idx > NUM_TIKTOK_ACCOUNTS:
+        if not 1 <= idx <= NUM_TIKTOK_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_TIKTOK_ACCOUNTS or 'No'} TikTok account(s) signed in. "
                                             "Add one from the panel's Accounts page.")
             return
@@ -492,7 +513,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     tg_match = re.fullmatch(r"(?:tg|telegram)(\d*)", arg)
     if tg_match:
         idx = int(tg_match.group(1)) if tg_match.group(1) else 1
-        if not NUM_TG_ACCOUNTS or idx > NUM_TG_ACCOUNTS:
+        if not 1 <= idx <= NUM_TG_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_TG_ACCOUNTS or 'No'} Telegram account(s) added. "
                                             "Sign one in from the panel's Accounts page.")
             return
@@ -505,7 +526,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     im_match = re.fullmatch(r"(?:imsg|imessage|im)(\d*)", arg)
     if im_match:
         idx = int(im_match.group(1)) if im_match.group(1) else 1
-        if not NUM_IMSG_ACCOUNTS or idx > NUM_IMSG_ACCOUNTS:
+        if not 1 <= idx <= NUM_IMSG_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_IMSG_ACCOUNTS or 'No'} iMessage account(s) added. "
                                             "Add one from the panel's Accounts page.")
             return
@@ -518,7 +539,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ig_match = re.fullmatch(r"(?:insta|instagram|ig)(\d*)", arg)
     if ig_match:
         idx = int(ig_match.group(1)) if ig_match.group(1) else 1
-        if not NUM_INSTA_ACCOUNTS or idx > NUM_INSTA_ACCOUNTS:
+        if not 1 <= idx <= NUM_INSTA_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_INSTA_ACCOUNTS or 'No'} Instagram account(s) added. "
                                             "Add one from the panel's Accounts page.")
             return
@@ -531,7 +552,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     x_match = re.fullmatch(r"(?:x|twitter)(\d*)", arg)
     if x_match:
         idx = int(x_match.group(1)) if x_match.group(1) else 1
-        if not NUM_X_ACCOUNTS or idx > NUM_X_ACCOUNTS:
+        if not 1 <= idx <= NUM_X_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_X_ACCOUNTS or 'No'} X account(s) added. "
                                             "Add one from the panel's Accounts page.")
             return
@@ -544,7 +565,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     reddit_match = re.fullmatch(r"(?:reddit|rd)(\d*)", arg)
     if reddit_match:
         idx = int(reddit_match.group(1)) if reddit_match.group(1) else 1
-        if not NUM_REDDIT_ACCOUNTS or idx > NUM_REDDIT_ACCOUNTS:
+        if not 1 <= idx <= NUM_REDDIT_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_REDDIT_ACCOUNTS or 'No'} Reddit account(s) added. "
                                             "Add one from the panel's Accounts page.")
             return
@@ -557,7 +578,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     wa_match = re.fullmatch(r"(?:wa|whatsapp)(\d*)", arg)
     if wa_match:
         idx = int(wa_match.group(1)) if wa_match.group(1) else 1
-        if not NUM_WHATSAPP_ACCOUNTS or idx > NUM_WHATSAPP_ACCOUNTS:
+        if not 1 <= idx <= NUM_WHATSAPP_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_WHATSAPP_ACCOUNTS or 'No'} WhatsApp account(s) added. "
                                             "Link one from the panel's Accounts page.")
             return
@@ -570,7 +591,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     mc_match = re.fullmatch(r"(?:mc|minecraft)(\d*)", arg)
     if mc_match:
         idx = int(mc_match.group(1)) if mc_match.group(1) else 1
-        if not NUM_MC_ACCOUNTS or idx > NUM_MC_ACCOUNTS:
+        if not 1 <= idx <= NUM_MC_ACCOUNTS:
             await update.message.reply_text(f"❌ {NUM_MC_ACCOUNTS or 'No'} Minecraft account(s) added. "
                                             "Add one from the panel's Accounts page.")
             return
@@ -583,7 +604,7 @@ async def cmd_account(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # "snap", "snapchat", "snap2", "snapchat2" -> Snapchat account N.
     snap_match = re.fullmatch(r"(?:snap|snapchat)(\d*)", arg)
     if snap_match:
-        idx = int(snap_match.group(1)) if snap_match.group(1) else 1
+        idx = max(1, int(snap_match.group(1) or 1))
         target = "snap" if idx == 1 else f"snap{idx}"
         context.bot_data["account"] = target
         n_snap = max(1, NUM_SNAP_ACCOUNTS)
@@ -643,7 +664,7 @@ async def cmd_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not result:
         await update.message.reply_text(
-            f"{label}⚠️ LLMSelfbot didn't respond. Make sure the IPC bridge is running in main.py."
+            f"{label}⚠️ LLMSelfbot didn't respond. Make sure the account is running."
         )
         return
 
@@ -836,7 +857,7 @@ async def cmd_config(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 old_val = _candidate[keys_parts[-1]]
                 break
         if dotted is None:
-            await update.message.reply_text(f"❌ Key `{key}` not found in config.")
+            await update.message.reply_text(f"❌ Key `{key}` not found in config.", parse_mode=ParseMode.MARKDOWN)
             return
         new_val = coerce(value, old_val)
         # Written where it comes from (configstore.set_effective), as ,config does on Discord: rewriting the whole
@@ -844,7 +865,7 @@ async def cmd_config(update: Update, context: ContextTypes.DEFAULT_TYPE):
         configstore.set_effective(dotted, new_val, persona=pid)
         _send_command(account, "config_update", {"key": dotted})
         await update.message.reply_text(
-            f"{label}✅ `{key}` updated: `{old_val}` → `{new_val}`",
+            f"{label}✅ `{key}` updated: `{_listed(old_val)}` → `{_listed(new_val)}`",
             parse_mode=ParseMode.MARKDOWN
         )
     except Exception as e:
@@ -867,28 +888,26 @@ async def cmd_getconfig(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def cmd_setconfig(update: Update, context: ContextTypes.DEFAULT_TYPE):
     account = _get_account(context)
     if not update.message.document:
-        await update.message.reply_text(
-            "📎 Attach a `.yaml` file to update the config.\n"
-            "Example: send /setconfig with a config.yaml attached."
-        )
+        await update.message.reply_text("📎 Send the new config.yaml as a file, and it is put in place.")
         return
     doc = update.message.document
-    if not doc.file_name.endswith(".yaml"):
-        await update.message.reply_text("❌ Only `.yaml` files are supported.")
-        return
     try:
         import yaml
         tg_file = await doc.get_file()
         content = await tg_file.download_as_bytearray()
         text = content.decode("utf-8")
-        yaml.safe_load(text)
+        new = yaml.safe_load(text)
     except UnicodeDecodeError:
         await update.message.reply_text("❌ Could not read file, make sure it's valid UTF-8.")
         return
     except Exception as e:
         await update.message.reply_text(f"❌ Invalid YAML: {e}")
         return
-    _CONFIG_YAML.write_text(text, encoding="utf-8")
+    if not isinstance(new, dict) or not isinstance(new.get("bot"), dict):
+        await update.message.reply_text("❌ That isn't this app's config.yaml: it has no bot section.")
+        return
+    from app.utils.atomic import write_text_atomic
+    write_text_atomic(_CONFIG_YAML, text)
     _send_command(account, "restart")
     await update.message.reply_text("✅ Config updated. Restart command sent to selfbot.")
 
@@ -900,6 +919,10 @@ async def cmd_getdb(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     from app.utils.db import write_back
     await asyncio.to_thread(write_back)
+    size = _DB_PATH.stat().st_size
+    if size > 50_000_000:
+        await update.message.reply_text(f"❌ bot_data.db is {size // 1_000_000} MB, and Telegram takes 50 MB from a bot at most. The System page can make a backup of it.")
+        return
     await update.message.reply_document(
         document=open(_DB_PATH, "rb"),
         filename="bot_data.db",
@@ -952,12 +975,16 @@ async def cmd_getinstructions(update: Update, context: ContextTypes.DEFAULT_TYPE
 async def cmd_instructions_file(update: Update, context: ContextTypes.DEFAULT_TYPE):
     account = _get_account(context)
     doc = update.message.document
-    if not doc or not doc.file_name.endswith(".txt"):
+    if not doc:
+        await update.message.reply_text("📎 Send the new instructions as a .txt file, and they are put in place.")
         return
     try:
         tg_file = await doc.get_file()
         content = await tg_file.download_as_bytearray()
         text = content.decode("utf-8")
+    except UnicodeDecodeError:
+        await update.message.reply_text("❌ Could not read file: it isn't UTF-8 text.")
+        return
     except Exception as e:
         await update.message.reply_text(f"❌ Could not read file: {e}")
         return
@@ -1111,32 +1138,21 @@ async def cmd_clear(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = update.effective_chat.id
     clear_msg_id = update.message.message_id
 
-    # Delete the /clear command first
-    try:
-        await update.message.delete()
-    except Exception:
-        pass
-
     # tracked ids + a sweep of recent history, catches everything regardless of tracking
-    ids_to_delete = set(_bot_message_ids)
+    ids = sorted({*_bot_message_ids, *range(max(1, clear_msg_id - 200), clear_msg_id + 1)})
     _bot_message_ids.clear()
-
-    for msg_id in range(max(1, clear_msg_id - 200), clear_msg_id):
-        ids_to_delete.add(msg_id)
-
-    deleted = 0
-    failed = 0
-    for msg_id in sorted(ids_to_delete, reverse=True):
+    for i in range(0, len(ids), 100):
         try:
-            await context.bot.delete_message(chat_id=chat_id, message_id=msg_id)
-            deleted += 1
+            await context.bot.delete_messages(chat_id=chat_id, message_ids=ids[i:i + 100])
         except Exception:
-            failed += 1
+            # One that can't be deleted may keep the others: then each by itself.
+            for one in ids[i:i + 100]:
+                try:
+                    await context.bot.delete_message(chat_id=chat_id, message_id=one)
+                except Exception:
+                    pass
 
-    note = await context.bot.send_message(
-        chat_id=chat_id,
-        text=f"🧹 Cleared {deleted} message(s)." + (f" ({failed} couldn't be deleted, normal for old/user messages)" if failed else ""),
-    )
+    note = await context.bot.send_message(chat_id=chat_id, text="🧹 Cleared. What is older than two days Telegram doesn't let a bot delete.")
     _bot_message_ids.append(note.message_id)
 
 
@@ -1171,7 +1187,7 @@ async def cmd_imagels(update: Update, context: ContextTypes.DEFAULT_TYPE):
         async def _send_image(idx: int, reply_to=None):
             f = files[idx]
             desc = get_picture_description(f.name) or "(no description)"
-            caption = f"🖼 `{f.name}`, {idx+1}/{total}\n\n{desc}"
+            caption = f"🖼 {f.name}, {idx+1}/{total}\n\n{desc}"
             # Truncate to Telegram's 1024-char caption limit
             if len(caption) > 1024:
                 caption = caption[:1021] + "…"
@@ -1253,7 +1269,7 @@ async def _imagels_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     new_name = f"IMG_{i}{rf.suffix}"
                     rf.rename(_pictures_dir() / new_name)
                     rename_picture_db(rf.name, new_name)
-            await query.edit_message_caption(caption=f"🗑 Deleted `{target.name}`.")
+            await query.edit_message_caption(caption=f"🗑 Deleted {target.name}.")
             return
 
         # Navigation
@@ -1266,7 +1282,7 @@ async def _imagels_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         f = files[idx]
         desc = get_picture_description(f.name) or "(no description)"
-        caption = f"🖼 `{f.name}`, {idx+1}/{total}\n\n{desc}"
+        caption = f"🖼 {f.name}, {idx+1}/{total}\n\n{desc}"
         if len(caption) > 1024:
             caption = caption[:1021] + "…"
 
@@ -1354,7 +1370,7 @@ async def cmd_imagedelete(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if token.isdigit():
             nums.append(token)
         else:
-            await update.message.reply_text(f"❌ Invalid number: `{token}`")
+            await update.message.reply_text(f"❌ Invalid number: {token}")
             return
 
     if len(nums) == 1:
@@ -1402,7 +1418,7 @@ async def cmd_imagedesc(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     num = context.args[0].strip()
     if not num.isdigit():
-        await update.message.reply_text(f"❌ Invalid number: `{num}`")
+        await update.message.reply_text(f"❌ Invalid number: {num}")
         return
 
     description = " ".join(context.args[1:]).strip()
@@ -1500,41 +1516,27 @@ async def _process_images(account, label, msg, file_infos):
         if total > 1:
             try:
                 await status.edit_text(
-                    f"{label}⏳ Analysing image {i}/{total}: `{new_name}`..."
+                    f"{label}⏳ Analysing image {i}/{total}: {new_name}..."
                 )
             except Exception:
                 pass
         else:
             try:
-                await status.edit_text(f"{label}⏳ Saved as `{new_name}`, running AI vision analysis...")
+                await status.edit_text(f"{label}⏳ Saved as {new_name}, running AI vision analysis...")
             except Exception:
                 pass
 
         cmd_id = _send_command(account, "image_analyse", {"name": new_name, "b64": "", "ext": ext})
-        _VISION_TIMEOUT = 90.0
-        _TICK = 15.0
+        # Up to a minute and a half, saying every quarter of one that it is still at it.
         result = None
-        f = _result_file(account)
-        deadline = time.time() + _VISION_TIMEOUT
-        while time.time() < deadline:
-            await asyncio.sleep(min(_TICK, max(0.3, deadline - time.time())))
-            if f.exists():
-                try:
-                    res_data = json.loads(f.read_text(encoding="utf-8"))
-                    if cmd_id in res_data:
-                        result = res_data.pop(cmd_id)
-                        f.write_text(json.dumps(res_data, ensure_ascii=False), encoding="utf-8")
-                        break
-                except Exception:
-                    pass
-            if time.time() < deadline:
-                remaining_s = int(deadline - time.time())
-                try:
-                    await status.edit_text(
-                        f"{label}⏳ Analysing {i}/{total}: `{new_name}`... (~{remaining_s}s left)"
-                    )
-                except Exception:
-                    pass
+        for left in range(90, 0, -15):
+            result = await _wait_for_result(account, cmd_id, timeout=15.0)
+            if result is not None or left <= 15:
+                break
+            try:
+                await status.edit_text(f"{label}⏳ Analysing {i}/{total}: {new_name}... (~{left - 15}s left)")
+            except Exception:
+                pass
 
         if result and result.get("ok"):
             desc = result.get("description", "")
@@ -1634,7 +1636,7 @@ async def cmd_mood(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     mood_name = context.args[0].lower().strip()
     if available and mood_name not in available:
-        await update.message.reply_text(f"❌ Unknown mood `{mood_name}`. Available: {', '.join(available)}")
+        await update.message.reply_text(f"❌ Unknown mood {mood_name}. Available: {', '.join(available)}")
         return
 
     _send_command(account, "mood_set", {"mood": mood_name})
@@ -1657,7 +1659,7 @@ async def cmd_pause(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text(
             f"{label}⚠️ Command sent, but selfbot didn't respond.\n"
-            "Make sure the IPC bridge is running in main.py."
+            "Make sure the account is running."
         )
 
 
@@ -1761,7 +1763,7 @@ async def cmd_persona(update: Update, context: ContextTypes.DEFAULT_TYPE):
             p = result.get("persona")
             if p:
                 await update.message.reply_text(
-                    f"{label}🎭 Persona for `{user_id}`:\n{p}",
+                    f"{label}🎭 Persona for `{user_id}`:\n{_plain(p)}",
                     parse_mode=ParseMode.MARKDOWN
                 )
             else:
@@ -1783,7 +1785,7 @@ async def cmd_persona(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     _send_command(account, "persona_set", {"user_id": user_id, "persona": rest.strip()})
     await update.message.reply_text(
-        f"{label}✅ Persona set for `{user_id}`:\n_{rest.strip()}_",
+        f"{label}✅ Persona set for `{user_id}`:\n{_marked('_', rest.strip())}",
         parse_mode=ParseMode.MARKDOWN
     )
 
@@ -1852,7 +1854,7 @@ async def cmd_reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
             lines = [f"*{label}Unreplied conversations:*"]
             for entry in result["users"]:
                 count_label = f" ({entry['count']} msgs)" if entry["count"] > 1 else ""
-                lines.append(f"• *{entry['name']}* (`{entry['id']}`){count_label}, `{entry['snippet']}`")
+                lines.append(f"• {_marked('*', entry['name'])} (`{entry['id']}`){count_label}, {_marked('`', entry['snippet'])}")
             await update.message.reply_text("\n".join(lines), parse_mode=ParseMode.MARKDOWN)
         elif result:
             await update.message.reply_text(f"{label}✅ No unreplied conversations.")
@@ -1873,11 +1875,10 @@ async def cmd_reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 lines = [f"{label}✅ Done, replied to {total} user(s):"]
                 for r in result.get("results", []):
                     icon = "✅" if r["success"] else "❌"
-                    name = _escape(r['name'])
-                    lines.append(f"{icon} {name} (`{r['id']}`)" + ("" if r["success"] else f", {r.get('reason', '')}"))
+                    lines.append(f"{icon} {_plain(r['name'])} (`{r['id']}`)" + ("" if r["success"] else f", {_plain(r.get('reason', ''))}"))
                 await update.message.reply_text("\n".join(lines), parse_mode=ParseMode.MARKDOWN)
         else:
-            await update.message.reply_text(f"{label}⚠️ LLMSelfbot didn't respond in time. It may still be replying, check Discord.")
+            await update.message.reply_text(f"{label}⚠️ LLMSelfbot didn't respond in time. It may still be replying.")
 
     else:
         user_id = _coerce_user_id(account, context.args[0])
@@ -1990,7 +1991,7 @@ async def cmd_join(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if result:
         if result.get("ok"):
             await update.message.reply_text(
-                f"{label}✅ Joined **{result.get('channel', '?')}** in **{result.get('guild', '?')}**."
+                f"{label}✅ Joined {result.get('channel', '?')} in {result.get('guild', '?')}."
             )
         else:
             await update.message.reply_text(f"❌ {result.get('reason', 'Unknown error')}")
@@ -2016,7 +2017,7 @@ async def cmd_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if result:
         if result.get("ok"):
             await update.message.reply_text(
-                f"{label}✅ Left **{result.get('channel', '?')}** in **{result.get('guild', '?')}**."
+                f"{label}✅ Left {result.get('channel', '?')} in {result.get('guild', '?')}."
             )
         else:
             await update.message.reply_text(f"❌ {result.get('reason', 'Not in a voice channel.')}")
@@ -2046,7 +2047,7 @@ async def cmd_autojoin(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await update.message.reply_text(f"{label}✅ Auto-join disabled.")
             else:
                 await update.message.reply_text(
-                    f"{label}✅ Auto-join set to **{result.get('channel', '?')}** in **{result.get('guild', '?')}**."
+                    f"{label}✅ Auto-join set to {result.get('channel', '?')} in {result.get('guild', '?')}."
                 )
         else:
             await update.message.reply_text(f"❌ {result.get('reason', 'Unknown error')}")
@@ -2067,7 +2068,7 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if result.get("ok"):
             note = "" if result.get("hearing", True) else f"\n⚠️ {result.get('reason', 'it cannot hear there')}"
             await update.message.reply_text(
-                f"{label}✅ In **{result.get('channel', '?')}** in **{result.get('guild', '?')}**, "
+                f"{label}✅ In {result.get('channel', '?')} in {result.get('guild', '?')}, "
                 f"ready to answer when someone talks.{note}"
             )
         else:
@@ -2149,10 +2150,10 @@ async def _tg_download_image(tg_obj) -> bytes:
             params={"file_id": file_id},
             timeout=aiohttp.ClientTimeout(total=15),
         ) as resp:
-            resp.raise_for_status()
-            data = await resp.json()
+            # Never raise_for_status() here: its words have the address in them, and that has the bot's token.
+            data = await resp.json(content_type=None)
             if not data.get("ok"):
-                raise RuntimeError(f"Telegram getFile error: {data.get('description', data)}")
+                raise RuntimeError(data.get("description") or f"Telegram answered HTTP {resp.status}")
             file_path = data["result"]["file_path"]
 
         # Step 2: download the actual file bytes
@@ -2161,7 +2162,8 @@ async def _tg_download_image(tg_obj) -> bytes:
             file_url,
             timeout=aiohttp.ClientTimeout(total=60),
         ) as resp:
-            resp.raise_for_status()
+            if resp.status != 200:
+                raise RuntimeError(f"Telegram answered HTTP {resp.status}")
             return await resp.read()
 
 
@@ -2414,7 +2416,7 @@ async def cmd_story(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if await _block_unless_insta(update, account, "Stories"):
         return
     if not context.args:
-        await update.message.reply_text("Usage: /story <user> \u2014 watch their story; /story <user> <text> \u2014 reply to it")
+        await update.message.reply_text("Usage: /story <user>, watch their story\n/story <user> <text>, reply to it")
         return
     chat = str(context.args[0]).strip()
     text = " ".join(context.args[1:]).strip()
@@ -2551,7 +2553,7 @@ async def cmd_update(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     await update.message.reply_text(
-        f"{label}\U0001f504 Update flag written \u2014 pulling {label_str}. Bot will restart shortly."
+        f"{label}\U0001f504 Update flag written, pulling {label_str}. Bot will restart shortly."
     )
 
 
@@ -2636,41 +2638,6 @@ def _switch_platform(context: ContextTypes.DEFAULT_TYPE, platform: str):
         context.bot_data["account"] = 1
 
 
-def _trim_help_for_snap(help_text: str) -> str:
-    """Drop the Discord-only sections so Snapchat help only shows commands that work there (mood & ignore stay)."""
-    SEP_CH = "─"  # the box-drawing char used in the separator rows
-    drop_titles = ("*Channels*", "*Voice*", "*Profile & Status*")
-    drop_cmds = (
-        "/toggleactive", "/toggledm", "/togglegc", "/toggleserver",
-        "/join ", "/leave", "/autojoin", "/setstatus", "/bio", "/pfp",
-        "/banner", "/addfriend",
-    )
-    out, skip_section = [], False
-    for line in help_text.split("\n"):
-        if SEP_CH in line:
-            skip_section = False
-            out.append(line)
-            continue
-        if any(t in line for t in drop_titles):
-            skip_section = True
-            if out and SEP_CH in out[-1]:
-                out.pop()  # drop the leading separator of this removed section
-            continue
-        if skip_section or any(c in line for c in drop_cmds):
-            continue
-        out.append(line)
-    result = "\n".join(out).rstrip()
-    # Re-add the platform-agnostic commands that lived under dropped headers.
-    result += (
-        "\n`─────────────────────────────`"
-        "\n  🎭  *Behaviour*"
-        "\n  /mood \\[name\\], view or set current mood"
-        "\n  /ignore \\<user\\>, ignore / unignore a user"
-        "\n_Voice, profile edits, channel toggles & friend requests are Discord\\-only\\._"
-    )
-    return result
-
-
 async def _send_help(update: Update, context: ContextTypes.DEFAULT_TYPE = None, platform: str = None):
     account = _get_account(context) if context else 1
     if platform is None:
@@ -2680,7 +2647,7 @@ async def _send_help(update: Update, context: ContextTypes.DEFAULT_TYPE = None, 
     account_section = ""
     snap_on = _snap_enabled() or bool(NUM_SNAP_ACCOUNTS)
     if (NUM_ACCOUNTS > 1 or snap_on or NUM_TIKTOK_ACCOUNTS or NUM_INSTA_ACCOUNTS or NUM_X_ACCOUNTS
-            or NUM_REDDIT_ACCOUNTS or NUM_MC_ACCOUNTS or NUM_IMSG_ACCOUNTS or NUM_TG_ACCOUNTS):
+            or NUM_REDDIT_ACCOUNTS or NUM_WHATSAPP_ACCOUNTS or NUM_MC_ACCOUNTS or NUM_IMSG_ACCOUNTS or NUM_TG_ACCOUNTS):
         if _is_tiktok(account):
             cur = "tiktok" if NUM_TIKTOK_ACCOUNTS <= 1 else f"tiktok #{_tiktok_index(account)}"
         elif _is_insta(account):
@@ -2689,6 +2656,8 @@ async def _send_help(update: Update, context: ContextTypes.DEFAULT_TYPE = None, 
             cur = "x" if NUM_X_ACCOUNTS <= 1 else f"x #{_x_index(account)}"
         elif _is_reddit(account):
             cur = "reddit" if NUM_REDDIT_ACCOUNTS <= 1 else f"reddit #{_reddit_index(account)}"
+        elif _is_wa(account):
+            cur = "whatsapp" if NUM_WHATSAPP_ACCOUNTS <= 1 else f"whatsapp #{_wa_index(account)}"
         elif _is_mc(account):
             cur = "minecraft" if NUM_MC_ACCOUNTS <= 1 else f"minecraft #{_mc_index(account)}"
         elif _is_imsg(account):
@@ -2708,6 +2677,8 @@ async def _send_help(update: Update, context: ContextTypes.DEFAULT_TYPE = None, 
             snap_line += "/account x \u2014 control the X bot\n"
         if NUM_REDDIT_ACCOUNTS:
             snap_line += "/account reddit \u2014 control the Reddit bot\n"
+        if NUM_WHATSAPP_ACCOUNTS:
+            snap_line += "/account wa \u2014 control the WhatsApp bot\n"
         if NUM_MC_ACCOUNTS:
             snap_line += "/account mc \u2014 control the Minecraft bot \\(then /mc\\)\n"
         if NUM_IMSG_ACCOUNTS:
@@ -2715,83 +2686,15 @@ async def _send_help(update: Update, context: ContextTypes.DEFAULT_TYPE = None, 
         if NUM_TG_ACCOUNTS:
             snap_line += "/account tg \u2014 control the Telegram bot\n"
         account_section = (
-            f"\n*\ud83d\udd00 Targets* \u2014 currently {cur}\n"
+            f"\n*🔀 Targets* \u2014 currently {_escape(cur)}\n"
             "/start discord \u00b7 /start snapchat \u2014 switch \\+ show that platform's commands\n"
             "/account \u2014 show current target\n"
             "/account \\<n\\> \u2014 switch to Discord account n\n"
             f"{snap_line}"
         )
 
-    help_text = f"""📋 *Commands, {_platform_word(platform)}*{account_section}
-`─────────────────────────────`
-  🌙  *AI*
-  /pause \u2014 pause / unpause AI responses
-  /pauseuser \\<user\\> \u2014 stop responding to a user
-  /unpauseuser \\<user\\> \u2014 resume responding to a user
-  /persona \\<user\\> \\[text\\] \u2014 set / clear / show a per\\-user persona
-  /wipe \u2014 clear conversation history
-  /analyse \\<user\\> \u2014 psychological read of a user
-`─────────────────────────────`
-  💬  *Replies*
-  /reply \\<user\\> \u2014 manually reply to a user \\(also: /response\\)
-  /reply check \u2014 show users with unread messages
-  /reply all \u2014 respond to all users with unread messages
-`─────────────────────────────`
-  ⚙️  *Instructions & Config*
-  /prompt \\[text\\] \u2014 view / set / clear instructions
-  /instructions \u2014 upload a new instructions\\.txt
-  /getinstructions \u2014 download current instructions\\.txt
-  /config \u2014 view full config \\(all sections\\)
-  /config \\<key\\> \\<value\\> \u2014 edit a config value
-  /getconfig \u2014 download config\\.yaml
-  /setconfig \u2014 upload a new config\\.yaml
-`─────────────────────────────`
-  📡  *Channels*
-  /toggleactive \\<id\\> \u2014 toggle a channel as active
-  /toggledm \u2014 toggle DM responses
-  /togglegc \u2014 toggle group chat responses
-  /toggleserver \u2014 toggle server mention\\/reply responses
-  /ignore \\<user\\> \u2014 ignore / unignore a user
-`─────────────────────────────`
-  🎙️  *Voice*
-  /join \\<id\\/link\\> \u2014 join a voice channel
-  /leave \u2014 leave the current voice channel
-  /autojoin \\<id\\/link\\> \u2014 auto\\-join a voice channel on startup
-  /autojoin off \u2014 disable auto\\-join
-`─────────────────────────────`
-  🖼️  *Images*
-  /imagels /imagelist \u2014 list all pictures with descriptions
-  /imageupload \u2014 upload picture\\(s\\) \\(attach file \u2014 auto\\-analysed\\)
-  /imagedownload /imagedl \\<n\\> \u2014 download a picture by number
-  /imagedelete \\<n\\> \u2014 delete a picture by number
-  /imagedesc \\<n\\> \\<text\\> \u2014 manually set an image's description
-  /imagedeleteall \u2014 delete all pictures
-`─────────────────────────────`
-  🎭  *Profile & Status*
-  /setstatus \\[emoji\\] \\[text\\] \u2014 set a custom status
-  /bio \\[text\\] \u2014 set profile bio
-  /pfp \\<url\\> \u2014 change profile picture
-  /banner \\<url\\> \u2014 change profile banner
-  /mood \\[name\\] \u2014 view or set current mood
-`─────────────────────────────`
-  🛠️  *System*
-  /addfriend \\<user\\_id\\> \u2014 send a friend request by user ID
-  /reload \u2014 reload all cogs \\+ instructions
-  /restart \u2014 restart the bot
-  /shutdown \u2014 shut down the bot
-  /update \u2014 update to latest release
-  /update main \u2014 update to latest commit
-  /getdb \u2014 download memory database
-  /leaderboard \\[f\\] \u2014 show top users \\(e\\.g\\. /leaderboard 3d / 1w\\)
-  /ping \u2014 check controller is running
-"""
-    if is_snap:
-        help_text = _trim_help_for_snap(help_text)
-    # recombine UTF-16 surrogate pairs (emoji can land as surrogates, which Telegram's UTF-8 encoder rejects)
-    try:
-        help_text = help_text.encode("utf-16", "surrogatepass").decode("utf-16")
-    except Exception:
-        help_text = help_text.encode("utf-8", "ignore").decode("utf-8")
+    from app.telegram_bot.commands import help_lines
+    help_text = "\n".join([f"📋 *Commands, {_platform_word(platform)}*{account_section}", *help_lines(not is_snap)])
     # Retry up to 3 times on transient network errors, fall back to plain text
     from telegram.error import NetworkError as TGNetworkError
     for attempt in range(3):
@@ -3003,7 +2906,27 @@ def main():
     from telegram.request import HTTPXRequest
     from telegram.ext import CallbackQueryHandler
 
-    request = HTTPXRequest(connect_timeout=20.0, read_timeout=20.0)
+    from telegram.request import RequestData
+    from telegram.request._requestparameter import RequestParameter
+
+    class Plainly(HTTPXRequest):
+        """What Telegram can't read as Markdown, as a name with one _ in it, goes once more as it is. The bot said nothing at all then."""
+        async def do_request(self, url, method, request_data=None, **more):
+            status, answer = await super().do_request(url, method, request_data, **more)
+            if status == 429:       # too many at once: it says for how long, and then it goes
+                wait = ((json.loads(answer).get("parameters") or {}).get("retry_after")) or 1
+                if wait <= 60:
+                    await asyncio.sleep(wait)
+                    status, answer = await super().do_request(url, method, request_data, **more)
+            if status != 400 or request_data is None or b"can't parse entities" not in answer:
+                return status, answer
+            two = any(p.name == "parse_mode" and p.value == ParseMode.MARKDOWN_V2 for p in request_data._parameters)
+            left = [RequestParameter(p.name, re.sub(r"\\([\\_*\[\]()~`>#+\-=|{}.!])", r"\1", p.value), p.input_files)
+                    if two and p.name in ("text", "caption") and isinstance(p.value, str) else p
+                    for p in request_data._parameters if p.name != "parse_mode"]
+            return await super().do_request(url, method, RequestData(left), **more)
+
+    request = Plainly(connect_timeout=20.0, read_timeout=20.0)
     app = Application.builder().token(TG_TOKEN).request(request).build()
 
     # default target: Discord account 1, or snap when Discord is off and Snapchat is on
@@ -3034,6 +2957,7 @@ def main():
     app.add_handler(CommandHandler("config",          cmd_config))
     app.add_handler(CommandHandler("getconfig",       cmd_getconfig))
     app.add_handler(CommandHandler("setconfig",       cmd_setconfig))
+    app.add_handler(CommandHandler("instructions",    cmd_instructions_file))
     app.add_handler(CommandHandler("prompt",          cmd_prompt))
     app.add_handler(CommandHandler("getinstructions", cmd_getinstructions))
     app.add_handler(CommandHandler("getdb",           cmd_getdb))

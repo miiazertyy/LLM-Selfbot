@@ -476,7 +476,8 @@ def update_preview(pid: str) -> dict:
     now, everyone = _effective(pid), _effective()
     settings = settings if isinstance(settings, dict) else {}
     changes = []
-    for k in sorted(set(settings) | {x for x in personas.overrides(pid) if x in rules.ALLOWED}):
+    # One it may not bring is not brought, so it is no change either.
+    for k in sorted(k for k in {*settings, *personas.overrides(pid)} if k in rules.ALLOWED):
         if k == "bot.trigger":
             continue
         old, new = now.get(k), settings.get(k, everyone.get(k))
@@ -747,11 +748,14 @@ def _clean_media(pid: str, picked: list, work: Path, progress=None) -> list:
         if progress:
             progress(f"Getting {m['name']} ready", i, len(picked))
         if m["video"]:
-            info = videos.probe(src)
-            if info["duration"] > rules.LIMITS["video_seconds"]:
-                raise CommunityError(f"{m['name']} is longer than {int(rules.LIMITS['video_seconds'])} seconds.", 422)
             dst = work / name
-            videos.convert(src, dst, limit=rules.LIMITS["video_bytes"])
+            try:
+                info = videos.probe(src)
+                if info["duration"] > rules.LIMITS["video_seconds"]:
+                    raise CommunityError(f"{m['name']} is longer than {int(rules.LIMITS['video_seconds'])} seconds.", 422)
+                videos.convert(src, dst, limit=rules.LIMITS["video_bytes"])
+            except videos.VideoError as e:
+                raise CommunityError(f"{m['name']}: {e}", 422)
             out.append({"name": name, "kind": "video", "data": dst.read_bytes(),
                         "seconds": round(float(info["duration"] or 0), 1) or 0.1})
         else:
@@ -857,7 +861,12 @@ def send(pid: str, form: dict, progress=None) -> dict:
         total = sum(len(m["data"]) for m in media)
         if total > rules.LIMITS["package_bytes"]:
             raise CommunityError("The pictures and videos are too big together.", 422)
-        request["media"] = _gist(token, meta["slug"], media, progress)
+        try:
+            request["media"] = _gist(token, meta["slug"], media, progress)
+        except ghhttp.GitHubError as e:
+            if e.status == 401:
+                github_signin.on_401()
+            raise CommunityError(str(e), 502)
     pics = sum(1 for m in picked if not m["video"])
     vids = len(picked) - pics
     summary = (f"**{rules.md_inline(meta['name'], 40)}**, {'an update' if action == 'update' else 'new'}  \n"

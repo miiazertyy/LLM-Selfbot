@@ -63,7 +63,7 @@ pub fn one(p: &Paths, id: &str) -> Answer {
     Ok(out.into())
 }
 
-fn made(p: &Paths, id: &str) -> Answer { Ok(json!({ "ok": true, "persona": summary(p, &db::open(p), id, &shown(p)) }).into()) }
+pub fn made(p: &Paths, id: &str) -> Answer { Ok(json!({ "ok": true, "persona": summary(p, &db::open(p), id, &shown(p)) }).into()) }
 
 pub fn create(p: &Paths, b: &Value) -> Answer {
     let (s, from) = (|k: &str| py::text_or_empty(&b[k]), py::text_or_empty(&b["copy_from"]));
@@ -132,10 +132,14 @@ pub fn set_text(p: &Paths, w: &Workers, id: &str, b: &Value) -> Answer {
     need(p, id)?;
     let Some(text) = b["text"].as_str() else { return no(400, "text required") };
     personas::save_text(p, id, text).map_err(broke)?;
+    Ok(Done(json!({ "ok": true, "told": listening(p, w, id) }), Some(json!({ "what": "instructions", "persona": id }))))
+}
+/// The running Discord accounts that speak as this persona.
+pub fn listening(p: &Paths, w: &Workers, id: &str) -> Vec<String> {
     let (given, running) = (personas::assigned(p), w.running());
-    let mut told: Vec<&str> = running.as_array().into_iter().flatten().filter_map(Value::as_str).filter(|a| a.starts_with("discord_") && given.get(*a).map_or(DEFAULT, |x| x) == id).collect();
-    told.sort();
-    Ok(Done(json!({ "ok": true, "told": told }), Some(json!({ "what": "instructions", "persona": id }))))
+    let mut out: Vec<String> = running.as_array().into_iter().flatten().filter_map(Value::as_str).filter(|a| a.starts_with("discord_") && given.get(*a).map_or(DEFAULT, |x| x) == id).map(String::from).collect();
+    out.sort();
+    out
 }
 
 pub fn face(p: &Paths, id: &str) -> Response {

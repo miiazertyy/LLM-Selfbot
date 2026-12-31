@@ -24,12 +24,12 @@ fn valid(id: &str) -> bool {
 }
 
 pub fn folder(p: &Paths, id: &str) -> PathBuf { p.config("personas").join(id) }
-fn text_path(p: &Paths, id: &str) -> PathBuf { if id == DEFAULT { p.config("instructions.txt") } else { folder(p, id).join("instructions.txt") } }
+pub fn text_path(p: &Paths, id: &str) -> PathBuf { if id == DEFAULT { p.config("instructions.txt") } else { folder(p, id).join("instructions.txt") } }
 pub fn pictures(p: &Paths, id: &str) -> PathBuf { if id == DEFAULT { p.config("pictures") } else { folder(p, id).join("pictures") } }
 pub fn avatar(p: &Paths, id: &str) -> PathBuf { folder(p, id).join("avatar.jpg") }
 /// What is written down about it: its name, its colours, when it was made, and where it came from.
 pub fn meta(p: &Paths, id: &str) -> Arc<Value> { table(folder(p, id).join("persona.yaml")) }
-fn settings(p: &Paths, id: &str) -> PathBuf { folder(p, id).join("settings.yaml") }
+pub fn settings(p: &Paths, id: &str) -> PathBuf { folder(p, id).join("settings.yaml") }
 
 pub fn exists(p: &Paths, id: &str) -> bool { valid(id) && (id == DEFAULT || folder(p, id).join("persona.yaml").is_file()) }
 
@@ -209,6 +209,17 @@ pub fn update(p: &Paths, id: &str, new: &Value) -> io::Result<()> {
     if !new["name"].is_null() && !name.is_empty() { m["name"] = py::cut(&name, 40).into() }
     // The two go together: a plain colour leaves no second one behind from the theme it had.
     if !new["color"].is_null() { for k in ["color", "color2"] { m[k] = hex(&new[k]).into() } }
+    if m.get("created").is_none() { m["created"] = if id == DEFAULT { 0.into() } else { clock::now().into() } }
+    yaml::write(&folder(p, id).join("persona.yaml"), &m, true)
+}
+
+/// What is noted about it: where it came from in the community, or what it was shared as.
+pub fn extra(p: &Paths, id: &str, key: &str) -> Option<Value> { if !exists(p, id) { return None } Some(meta(p, id)[key].clone()).filter(|v| v.as_object().is_some_and(|m| !m.is_empty())) }
+/// Notes that, or that there is nothing any more.
+pub fn set_extra(p: &Paths, id: &str, key: &str, what: Option<Value>) -> io::Result<()> {
+    let _one = config::hold();
+    let mut m = (*meta(p, id)).clone();
+    match (what, m.as_object_mut()) { (Some(v), _) => m[key] = v, (None, Some(m)) => { m.remove(key); } _ => {} }
     if m.get("created").is_none() { m["created"] = if id == DEFAULT { 0.into() } else { clock::now().into() } }
     yaml::write(&folder(p, id).join("persona.yaml"), &m, true)
 }

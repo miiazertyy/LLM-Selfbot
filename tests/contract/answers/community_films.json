@@ -1,0 +1,693 @@
+[
+ {
+  "ask": "POST /api/community/signin",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "waiting",
+   "user_code": "ABCD-1234",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/signin",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "done",
+   "user_code": "",
+   "uri": "https://github.com/login/device",
+   "expires_at": "*",
+   "reason": "",
+   "me": {
+    "signed_in": true,
+    "login": "rockfan-gh",
+    "id": 4242,
+    "avatar": "https://avatars.githubusercontent.com/u/4242"
+   },
+   "left": "*"
+  }
+ },
+ {
+  "ask": "GET /api/community/share/juniper-rose",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pid": "juniper-rose",
+   "action": "publish",
+   "slug": "juniper-rose",
+   "name": "Juniper Rose",
+   "tagline": "You are Juniper, a calm study buddy who loves rocks and minerals. You text in lowercase,…",
+   "color": "#a78bfa",
+   "author": "",
+   "language": "en",
+   "tags": [],
+   "adult": false,
+   "settings": [
+    {
+     "key": "bot.default_language",
+     "label": "Fallback language",
+     "value": "en",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.enabled",
+     "label": "Late reply openers",
+     "value": true,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.openers",
+     "label": "Late reply openers",
+     "value": {
+      "en": [
+       "sorry was watching tiktok lol ",
+       "omg sorry just saw this ",
+       "sorry was busy haha ",
+       "oh sorry didn't see this ",
+       "lol sorry took a while ",
+       "sorry was distracted ",
+       "oh wait i just saw this lol "
+      ],
+      "fr": [
+       "déso je viens de voir lol ",
+       "pardon j'étais occupée haha ",
+       "mdrr déso je t'avais pas vu ",
+       "oh pardon je regardais tiktok ",
+       "déso j'ai mis du temps "
+      ]
+     },
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.style",
+     "label": "Style",
+     "value": "casual and offhand, the way someone who was just busy would put it, never formal and never an apology paragraph",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.threshold",
+     "label": "Late reply threshold (s)",
+     "value": 300,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.message_style.mode",
+     "label": "Message style",
+     "value": "chatty",
+     "own": true,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.enabled",
+     "label": "Mood system",
+     "value": false,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.moods",
+     "label": "Moods",
+     "value": {
+      "chill": "Be relaxed.",
+      "sleepy": "Yawn, é."
+     },
+     "own": true,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.shift_interval_max",
+     "label": "Mood shift max (s)",
+     "value": 3600,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.shift_interval_min",
+     "label": "Mood shift min (s)",
+     "value": 1800,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.chance",
+     "label": "How often it reacts",
+     "value": 0.3,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.emojis",
+     "label": "Reaction emojis",
+     "value": [
+      "😂",
+      "❤️"
+     ],
+     "own": true,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.enabled",
+     "label": "Context-aware emoji reactions",
+     "value": true,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.react_only_max_ratio",
+     "label": "Max ratio of reaction-only replies",
+     "value": 0.1,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.refusal.extra_phrases",
+     "label": "Extra refusal phrases",
+     "value": [],
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.refusal.fallbacks",
+     "label": "Send instead",
+     "value": [
+      "wtf",
+      "??"
+     ],
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.sampling.top_p",
+     "label": "Top-p",
+     "value": 0.9,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.trigger",
+     "label": "Trigger words (comma-separated)",
+     "value": "Juniper Rose",
+     "own": false,
+     "trigger": true
+    },
+    {
+     "key": "bot.tts.tones",
+     "label": "Delivery",
+     "value": [
+      "[casual]",
+      "[warm]"
+     ],
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.tts.voice",
+     "label": "Voice",
+     "value": "diana",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.typo_chance",
+     "label": "Chance of a typo",
+     "value": 0.03,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.emoji",
+     "label": "Emoji",
+     "value": true,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.language",
+     "label": "Language",
+     "value": "viewer",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.max_words",
+     "label": "Line length",
+     "value": 15,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.tone",
+     "label": "Mood on the LIVE",
+     "value": "persona",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.topic",
+     "label": "What the LIVE is about",
+     "value": "",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.use_names",
+     "label": "Say their name",
+     "value": true,
+     "own": false,
+     "trigger": false
+    }
+   ],
+   "never": [
+    {
+     "label": "Models, providers and anything that costs",
+     "count": 37
+    },
+    {
+     "label": "How fast and how often it sends",
+     "count": 11
+    },
+    {
+     "label": "Things it does on its own",
+     "count": 15
+    },
+    {
+     "label": "Where it answers",
+     "count": 10
+    },
+    {
+     "label": "How your accounts look to the apps",
+     "count": 5
+    },
+    {
+     "label": "Discord, Snapchat and TikTok",
+     "count": 89
+    },
+    {
+     "label": "Yours alone",
+     "count": 22
+    }
+   ],
+   "media": [
+    {
+     "name": "IMG_1.jpg",
+     "video": false,
+     "bytes": 2527
+    },
+    {
+     "name": "IMG_2.PNG",
+     "video": false,
+     "bytes": 801
+    },
+    {
+     "name": "a.webp",
+     "video": false,
+     "bytes": 88
+    },
+    {
+     "name": "bad.jpg",
+     "video": false,
+     "bytes": 43
+    },
+    {
+     "name": "clip.mp4",
+     "video": true,
+     "bytes": 208
+    },
+    {
+     "name": "long.mp4",
+     "video": true,
+     "bytes": 207
+    },
+    {
+     "name": "moves.gif",
+     "video": false,
+     "bytes": 2649
+    }
+   ],
+   "has_avatar": true,
+   "shared": null,
+   "limits": {
+    "pictures": 20,
+    "videos": 4,
+    "video_seconds": 30.5,
+    "text": [
+     200,
+     20000
+    ],
+    "core_bytes": 42000
+   },
+   "tags_allowed": [
+    "chill",
+    "funny",
+    "made-up"
+   ]
+  }
+ },
+ {
+  "ask": "POST /api/community/share/juniper-rose",
+  "send": {
+   "slug": "juniper",
+   "name": "Juniper",
+   "tagline": "Night owl *",
+   "description": "One.\n\nTwo.",
+   "author": "june",
+   "tags": [
+    "Chill",
+    "chill",
+    "funny"
+   ],
+   "color": "",
+   "language": "en",
+   "adult": false,
+   "note": "",
+   "settings": [
+    "bot.message_style.mode",
+    "bot.reactions.emojis",
+    "bot.mood.moods",
+    "bot.groq_models",
+    "bot.sampling.top_p",
+    "bot.sampling.temperature",
+    "bot.late_reply.threshold",
+    "made.up"
+   ],
+   "media": [
+    "long.mp4"
+   ],
+   "checked": true
+  },
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": "long.mp4 is longer than 30 seconds."
+  }
+ },
+ {
+  "ask": "POST /api/community/share/juniper-rose",
+  "send": {
+   "slug": "juniper",
+   "name": "Juniper",
+   "tagline": "Night owl *",
+   "description": "One.\n\nTwo.",
+   "author": "june",
+   "tags": [
+    "Chill",
+    "chill",
+    "funny"
+   ],
+   "color": "",
+   "language": "en",
+   "adult": false,
+   "note": "",
+   "settings": [
+    "bot.message_style.mode",
+    "bot.reactions.emojis",
+    "bot.mood.moods",
+    "bot.groq_models",
+    "bot.sampling.top_p",
+    "bot.sampling.temperature",
+    "bot.late_reply.threshold",
+    "made.up"
+   ],
+   "media": [
+    "IMG_1.jpg",
+    "clip.mp4"
+   ],
+   "checked": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "number": 1,
+   "url": "https://github.com/miiazertyy/LLM-Selfbot/issues/1"
+  }
+ },
+ {
+  "ask": "GET /api/community/mine",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "requests": [
+    {
+     "number": 1,
+     "slug": "juniper",
+     "action": "publish",
+     "pid": "juniper-rose",
+     "sent": "*",
+     "sha": "*",
+     "state": "checking"
+    }
+   ],
+   "profiles": [],
+   "author": "june",
+   "signed_in": true
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "cache/convert/*": []
+  }
+ },
+ {
+  "ask": "the internet",
+  "asked": [
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/repos/miiazertyy/LLM-Selfbot/issues/1/comments?per_page=100",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET api.github.com/user",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "x-github-api-version": "2022-11-28"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "GET miiazertyy.github.io/LLM-Selfbot/meta.json",
+    "who": {
+     "accept": "*/*"
+    }
+   },
+   {
+    "ask": "PATCH api.github.com/gists/0000000000000000000000000000000a",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "files": {
+      "m01.jpg.part000": {
+       "content": "data:image/jpeg, JPEG 240x320, [[1, 1, 7], [7, 1, 1], [7, 7, 1], [1, 6, 1]]"
+      },
+      "m02.mp4.part000": {
+       "content": [
+        850,
+        "bf5c4c1d12cb02c0"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "ask": "POST api.github.com/gists",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "description": "LLMSelfbot profile: juniper",
+     "public": false,
+     "files": {
+      "README.md": {
+       "content": "Pictures and videos for the LLMSelfbot profile juniper, sent from the app.\n"
+      }
+     }
+    }
+   },
+   {
+    "ask": "POST api.github.com/repos/miiazertyy/LLM-Selfbot/issues",
+    "who": {
+     "accept": "application/vnd.github+json",
+     "authorization": "Bearer ghu_made_up",
+     "content-type": "application/json",
+     "x-github-api-version": "2022-11-28"
+    },
+    "sent": {
+     "title": "Profile: Juniper (juniper)",
+     "body": {
+      "asks": {
+       "action": "publish",
+       "app": "0.0.0-dev",
+       "bytes": true,
+       "media": {
+        "files": [
+         {
+          "bytes": true,
+          "kind": "picture",
+          "name": "m01.jpg",
+          "sha256": true
+         },
+         {
+          "bytes": 850,
+          "kind": "video",
+          "name": "m02.mp4",
+          "seconds": 8.5,
+          "sha256": true
+         }
+        ],
+        "gist": "0000000000000000000000000000000a",
+        "revision": "0000000000000000000000000000000000000002"
+       },
+       "sha256": true,
+       "slug": "juniper",
+       "v": 1
+      },
+      "files": {
+       "profile.json": "{\n  \"adult\": false,\n  \"author\": \"june\",\n  \"color\": \"#a78bfa\",\n  \"description\": \"One.\\n\\nTwo.\",\n  \"language\": \"en\",\n  \"name\": \"Juniper\",\n  \"note\": \"\",\n  \"slug\": \"juniper\",\n  \"tagline\": \"Night owl *\",\n  \"tags\": [\n    \"chill\",\n    \"funny\"\n  ]\n}\n",
+       "persona.txt": "You are Juniper, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\nYou get excited about geodes and you always know a fun fact about quartz.\nYou are just a friend who happens to love rocks. Find me as mysnapname or @junie.",
+       "settings.json": "{\n  \"bot.late_reply.threshold\": 300,\n  \"bot.message_style.mode\": \"chatty\",\n  \"bot.mood.moods\": {\n    \"chill\": \"Be relaxed.\",\n    \"sleepy\": \"Yawn, é.\"\n  },\n  \"bot.reactions.emojis\": [\n    \"😂\",\n    \"❤️\"\n  ],\n  \"bot.sampling.temperature\": null,\n  \"bot.sampling.top_p\": 0.9\n}\n",
+       "avatar.jpg": "data:image/jpeg, JPEG 256x256, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+      },
+      "words": "<!-- -->\n**Juniper**, new  \nNight owl \\*  \n60 words · 6 settings · 1 pictures · 1 videos\n\nSent from LLMSelfbot. The checks run in a moment.\n\n<!-- -->\n"
+     }
+    }
+   },
+   {
+    "ask": "POST github.com/login/device/code",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27"
+    }
+   },
+   {
+    "ask": "POST github.com/login/oauth/access_token",
+    "who": {
+     "accept": "application/json",
+     "content-type": "application/x-www-form-urlencoded"
+    },
+    "sent": {
+     "client_id": "Iv23lixnkoFP4wTqwn27",
+     "device_code": "dev123",
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-i",
+      "{BOX}/data/config/personas/juniper-rose/pictures/clip.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-sn",
+      "-dn",
+      "-map_metadata",
+      "-1",
+      "-vf",
+      "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "23",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ac",
+      "2",
+      "-movflags",
+      "+faststart",
+      "-max_muxing_queue_size",
+      "4096",
+      "-progress",
+      "pipe:1",
+      "-nostats",
+      "<file>.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/juniper-rose/pictures/clip.mp4"
+     ]
+    }
+   },
+   {
+    "ask": "a program ran",
+    "sent": {
+     "args": [
+      "-v",
+      "error",
+      "-print_format",
+      "json",
+      "-show_format",
+      "-show_streams",
+      "{BOX}/data/config/personas/juniper-rose/pictures/long.mp4"
+     ]
+    }
+   }
+  ]
+ }
+]

@@ -16,7 +16,7 @@ pub fn personal(key: &str) -> bool {
     TABLES.personal.contains_key(key) || ["token", "secret", "password", "webhook", "apikey", "api_key"].iter().any(|w| last.contains(w))
 }
 
-fn label(key: &str) -> Value {
+pub fn label(key: &str) -> Value {
     let given = TABLES.names.get(key).or_else(|| FIELDS.get(key).map(|f| &f["label"])).filter(|l| py::truthy(l));
     given.cloned().unwrap_or_else(|| config::label(key))
 }
@@ -28,7 +28,7 @@ fn flat<'a>(v: &'a Value, prefix: &str, out: &mut IndexMap<String, &'a Value>) {
         if v.is_object() && !TABLES.whole.contains(&k) { flat(v, &k, out) } else { out.insert(k, v); }
     }
 }
-fn flatten(v: &Value) -> IndexMap<String, &Value> { let mut out = IndexMap::new(); flat(v, "", &mut out); out }
+pub fn flatten(v: &Value) -> IndexMap<String, &Value> { let mut out = IndexMap::new(); flat(v, "", &mut out); out }
 
 pub fn export(p: &Paths, all: bool) -> Answer {
     let cfg = config::base(p)?;

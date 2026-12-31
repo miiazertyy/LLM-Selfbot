@@ -321,7 +321,7 @@ def tell(group: str, rust: str = "") -> tuple:
         from mail_there import Mail
         mail = Mail(box / "mail", [])
         sites = json.loads(json.dumps(sites).replace("{MAILPORT}", mail.server.split(":")[1]))
-    web = Internet(GROUPS[group].get("near"), sites)
+    web = Internet(GROUPS[group].get("near"), sites, GROUPS[group].get("github"))
     tg = way = None
     if GROUPS[group].get("telegram"):
         from telegram_there import Telegram, Way
@@ -330,7 +330,7 @@ def tell(group: str, rust: str = "") -> tuple:
         if near:
             (box / "home").mkdir()
             programs(box, GROUPS[group]["near"]["programs"])
-        subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data(); [__import__(m).fill() for m in sys.argv[3:]]",
+        subprocess.run([sys.executable, "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import cases; cases.make_data(); [getattr(__import__(m.partition(':')[0]), m.partition(':')[2] or 'fill')() for m in sys.argv[3:]]",
                         str(HERE), str(ROOT), *([GROUPS[group]["filled"]] if "filled" in GROUPS[group] else [])], env=environment(data), check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
         for name, what in GROUPS[group].get("has", {}).items():
             (data / name).parent.mkdir(parents=True, exist_ok=True)
@@ -356,6 +356,8 @@ def tell(group: str, rust: str = "") -> tuple:
                 return text
             for c in GROUPS[group]["cases"]:
                 sent = c.get("send")
+                if "then" in c:
+                    web.github.now(*c["then"])
                 if isinstance(sent, dict):
                     sent = json.loads(filled(json.dumps(sent)))
                 try:

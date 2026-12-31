@@ -1,4 +1,5 @@
 //! What Python does with values and files, where an answer or a file depends on it.
+use icu_properties::{CodePointMapData, props::GeneralCategory};
 use serde::Serialize;
 use serde_json::{Map, Value, ser::{Formatter, Serializer}};
 use std::io;
@@ -131,6 +132,15 @@ pub fn read(path: &std::path::Path) -> Option<String> {
     let s = String::from_utf8_lossy(&std::fs::read(path).ok()?).into_owned();
     Some(if s.contains('\r') { s.replace("\r\n", "\n").replace('\r', "\n") } else { s })
 }
+
+/// What Python's `\w` takes: letters and numbers of any alphabet, and `_`. Rust also calls a vowel written as a mark a letter.
+pub fn letter(c: char) -> bool {
+    if c.is_ascii() { return c.is_ascii_alphanumeric() || c == '_' }
+    c.is_alphanumeric() && !matches!(kind(c), GeneralCategory::NonspacingMark | GeneralCategory::SpacingMark | GeneralCategory::OtherSymbol)
+}
+/// And its `\d`: 0 to 9, in any script.
+pub fn digit(c: char) -> bool { if c.is_ascii() { c.is_ascii_digit() } else { kind(c) == GeneralCategory::DecimalNumber } }
+fn kind(c: char) -> GeneralCategory { CodePointMapData::<GeneralCategory>::new().get(c) }
 
 #[cfg(test)]
 mod tests {

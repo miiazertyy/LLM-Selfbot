@@ -413,6 +413,41 @@ def in_here(rust: str):
         a.end()
 
 
+def bot_in_here(rust: str):
+    """The Telegram control bot in the Rust half itself, on a made-up Telegram."""
+    from bot_there import Bot
+    bot = Bot("12345:made-up-bot-token")
+    a = App(rust, "", {"LLMSELFBOT_OURS": "control", "LLMSELFBOT_WEB_AT": bot.url})
+    heard = lambda text: until(lambda: next((s for s in bot.said if text in s.get("text", "")), None))  # noqa: E731
+    try:
+        up = until(lambda: a.child("telegram").get("state") == "running" and a.child("discord_1").get("state") == "running" and bot.polls, 40)
+        check("the control bot runs in here, with no process of its own", up and a.child("telegram")["pid"] is None and bot.menu, a.child("telegram"))
+        bot.says("/ping")
+        check("it answers", heard("Latency: "), bot.said)
+        for n in (1, 2):
+            kill(until(lambda n=n: (c := a.child("discord_1"))["restarts"] == n - 1 and alive(c["pid"]) and c["pid"]))
+        check("an account that keeps crashing is told of", heard("Discord #1 keeps restarting"), bot.said)
+        check("stopped from the page", a.act("telegram", "stop").get("ok") is True and until(lambda: a.child("telegram")["state"] == "stopped"), a.child("telegram"))
+        polls, said = bot.polls, len(bot.said)
+        bot.says("/account snap")
+        time.sleep(0.5)
+        check("it is quiet", bot.polls <= polls + 1 and len(bot.said) == said, bot.said[said:])
+        a.act("telegram", "start")
+        check("and reads what came meanwhile once it is back", heard("Switched to Snapchat") and a.child("telegram")["restarts"] == 0, bot.said[said:])
+        until(lambda: a.child("telegram")["state"] == "running")
+        got = a.ask("GET", "/api/telegram")[1]
+        check("the page knows how it does", got.get("state") == "running" and got.get("token_hint") == "…oken" and got.get("owner_id") == "4242", got)
+        log = (a.data / "logs" / "app.jsonl").read_text(encoding="utf-8")
+        check("its token is in no log", "made-up-bot-token" not in log and "Telegram stopped" in log, log[-600:])
+        bot.token = "12345:another-made-up-token"
+        bot.says("/ping")
+        check("a token Telegram doesn't take any more stops it, and it says so", until(lambda: a.child("telegram")["state"] == "stopped" and any("token" in e["text"].lower() for e in a.lines("telegram"))),
+              (a.child("telegram"), a.lines("telegram")[-3:]))
+    finally:
+        a.end()
+        bot.stop()
+
+
 def quit_with(rust: str):
     """Quit the way the tray does it, with the Rust half there."""
     a = App(rust)
@@ -448,6 +483,8 @@ if "rust" in which or "here" in which:
         if "here" in which:
             print("== an account that runs in the Rust half ==")
             in_here(exe)
+            print("== the control bot in it ==")
+            bot_in_here(exe)
     elif os.environ.get("RUST_REQUIRED") == "1":
         check(f"the Rust half is at {exe}", False)
     else:

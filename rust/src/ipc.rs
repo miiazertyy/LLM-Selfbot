@@ -71,6 +71,22 @@ pub fn listens(p: &Paths, target: &str) -> bool { here().contains_key(&file(p, "
 /// Somebody left this one a command.
 pub fn look(target: &str) { here().values().filter(|(t, ..)| t == target).for_each(|(_, _, look)| look.notify_one()) }
 
+/// Something went wrong with an account in here, or with one this program looks after: the control bot looks for it at once.
+pub static ALERTS: Notify = Notify::const_new();
+
+/// What an account left the control bot of that, taken out.
+pub fn alerts(p: &Paths, target: &str) -> Vec<Value> {
+    let path = file(p, "commands", target);
+    let of = |c: &Value| c["cmd"] == "send_error_notification";
+    if !read(&path).as_array().is_some_and(|a| a.iter().any(of)) { return Vec::new() }
+    let _one = hold(p, &path);
+    let Value::Array(all) = read(&path) else { return Vec::new() };
+    let (mine, keep): (Vec<_>, Vec<_>) = all.into_iter().partition(of);
+    // What can't be taken out would be said again and again.
+    if write_whole(&path, Value::from(keep).to_string()).is_err() { return Vec::new() }
+    mine.into_iter().map(|mut c| c["payload"].take()).collect()
+}
+
 /// Said to it directly, when it runs in here. What is for the control bot stays in the file, where that one looks.
 fn told(p: &Paths, target: &str, cmd: &str, with: &Value, answer: Option<oneshot::Sender<Value>>) -> bool {
     if cmd == "send_error_notification" { return false }
@@ -119,7 +135,9 @@ pub fn leave(p: &Paths, target: &str, cmd: &str, with: Value) -> Option<String> 
     let _one = hold(p, &path);
     let mut all = match read(&path) { Value::Array(a) => a, _ => Vec::new() };
     all.push(json!({ "id": id, "cmd": cmd, "payload": with, "ts": clock::now() }));
-    write_whole(&path, Value::from(all).to_string()).ok().map(|_| id)
+    let done = write_whole(&path, Value::from(all).to_string()).ok().map(|_| id);
+    if cmd == "send_error_notification" { ALERTS.notify_one() }
+    done
 }
 
 /// Its answer, taken out of the file.

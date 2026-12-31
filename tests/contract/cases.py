@@ -8,8 +8,10 @@ import time
 from urllib.parse import quote
 
 from apple import GROUPS as APPLE
+from bot_page import GROUPS as BOT_PAGE
 from chats import CHATS
 from nearby import FILES
+from community import GROUPS as COMMUNITY
 from practice import GROUPS as PRACTICE
 from sent import SENT
 from socials import GROUPS as SOCIALS_PAGES
@@ -959,5 +961,5 @@ GROUPS = {
     "given": {"web": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "files": ["models/*"], "cases": [
         post("/api/local/import?name=My%20Model_v2.gguf", FILES["whole"]), post("/api/local/import?name=refuse%20me.gguf", FILES["whole"]), post("/api/local/import?name=x.gguf", b""), local(),
     ]},
-    **TALK, **SYSTEM, **APPLE, **SOCIALS_PAGES, **PRACTICE,
+    **TALK, **SYSTEM, **APPLE, **SOCIALS_PAGES, **PRACTICE, **COMMUNITY, **BOT_PAGE,
 }

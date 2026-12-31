@@ -236,7 +236,7 @@ signs in with what the Python app kept, so nobody has to sign in again. One acco
 
 It makes the program 2.7 MB bigger.
 
-`tests/contract/bridge_check.py` plays 130 stories to both, 31 of WhatsApp, 12 of Snapchat, 14 of TikTok, 7 of Instagram, 10 of X, 5 of Reddit, 19 of Telegram and 32 of iMessage: messages,
+`tests/contract/bridge_check.py` plays 133 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
 voice notes, pictures and videos, calls that aren't taken, what a runner is started with, groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
 and one with the real runner and its stand-in for WhatsApp. For Telegram both talk to the same made-up one
 (`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
@@ -352,7 +352,6 @@ own when the rest is done.
 | For | Library | Last release | Licence |
 | --- | --- | --- | --- |
 | Telegram accounts | `grammers-client` 0.12 | November 2026 | MIT or Apache-2.0 |
-| Telegram control bot | `frankenstein` 0.54 | November 2026 | WTFPL |
 | WhatsApp | `whatsapp-rust` 0.9 | December 2026 | MIT |
 | Discord's voice and DAVE | `songbird` 0.6.1, `davey` 0.2 | October, December 2026 | ISC, MIT |
 | Driving Chrome | `chromiumoxide` 0.9.1 (`chromey` 3.0 if it stops) | February, November 2026 | MIT or Apache-2.0 |
@@ -462,10 +461,33 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| telegram control bot | `frankenstein`, or plain HTTP if that is smaller | `telegram_bot/telegram_controller.py`, `telegram_bot/commands.py`, `web/routes/telegram_routes.py` | not started |
-| community | the HTTP client | `utils/community.py`, `utils/community_rules.py`, `utils/ghhttp.py`, `utils/github_signin.py`, `web/routes/community_routes.py` | not started |
+| telegram control bot | the HTTP client: `src/control/mod.rs` (reading, alerts), `commands.rs`, `pictures.rs`, `api.rs` (the Bot API), `page.rs` (its page). The commands and the help come from the Python app's list | `telegram_bot/telegram_controller.py`, `telegram_bot/commands.py`, `web/routes/telegram_routes.py` | same answers, with a made-up Telegram (`tests/contract/bot_there.py`). Not tried: the real one |
+| community | the HTTP client: `src/community/mod.rs` (the catalog, adding, updating, sharing, moderating), `src/community/rules.rs` (what a profile may hold), `src/community/github.rs` (GitHub, and signing in to it) | `utils/community.py`, `utils/community_rules.py`, `utils/ghhttp.py`, `utils/github_signin.py`, `web/routes/community_routes.py` | same answers, with a made-up GitHub (`tests/contract/community.py`), and the same 23,000 answers about the rules (`tests/contract/rules_check.py`). Not tried: the real GitHub |
 | system page | plain Rust: `src/system.rs`. Backups: `src/kept.rs`. Fetching ffmpeg, Opus and the browser packages: `src/programs.rs`. What works on this device: `src/device.rs`, from the Python app's list (`scripts/shared_tables.py`) | `web/routes/system_routes.py`, the looking half of `core/update.py` | same answers, on ten made-up kinds of device. Restarting the app and putting an update in place are not started: they belong to whoever owns the process |
 | window, tray | `wry` and `tao` (the same WebView2 as now), `tray-icon`; Inno Setup stays | `desktop.py`, `tray.py`, `utils/backdrop.py` | not started |
+
+Community profiles are checked twice: on GitHub, by `community/scripts`, and in the app before one is added. The check on GitHub stays
+the Python it is, so the Rust one has to say the same, and `rules_check.py` asks both. The comparison found that the Python app answered
+a bare 500 when GitHub went away while pictures were sent, or when a video could not be read: both say why now. A setting a profile may
+not bring was listed as one that an update would change; it isn't any more.
+
+The Telegram control bot is a task of the Rust half too, and no program of its own. `tests/contract/control_check.py` sends both bots the
+same messages, pictures, files and presses on buttons, with pretend accounts behind them: 28 stories, some 500 messages. What a person
+would see, what is asked of the accounts and what is left on the disk has to be the same, and the made-up Telegram turns away what the
+real one would. `tests/test_workers.py` has it in the app: an account that keeps crashing is told of, and a token taken back stops it.
+
+| | Python | Rust |
+| --- | --- | --- |
+| Memory, nothing going on | 56 MB | 5.5 MB as a program of its own, less inside the app |
+| Processor for one command | 2.2 ms | 0.2 ms |
+
+The comparison found these in the Python app, and they are put right in both. A name or a text with one `_` or `*` in it made Telegram
+refuse the whole answer, and the bot said nothing. A picture that couldn't be fetched was answered with an address that has the bot's
+token in it. `/instructions` was in the menu and did nothing. `/account` said Snapchat for X, Reddit and WhatsApp. `/config`, `/status`
+and `/mood` showed everyone's settings where the account's persona has its own. A database over 50 MB, which Telegram doesn't take, was
+answered with nothing. When Telegram says to wait, the answer is sent after that instead of never. `/clear` deletes a hundred messages
+at a time, where it asked for each.
+
 ### 9. Android and iPhone
 
 `mobile/` (660 lines) stays on Briefcase and Python until the rest is done.

@@ -1,0 +1,52 @@
+[
+ {
+  "ask": "POST /api/telegram/find-owner",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "The controller is reading the bot's messages right now. Type your ID instead."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/test",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Bad Request: something new"
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "Internal Server Error"
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…xxx4",
+   "owner_id": "4242",
+   "enabled": true,
+   "bot": null,
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "GROQ_API_KEY_1=gsk_made_up\nTELEGRAM_BOT_TOKEN=4:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx4\nTELEGRAM_OWNER_ID=4242\n"
+  }
+ }
+]

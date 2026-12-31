@@ -53,10 +53,9 @@ const KINDS: [Kind; 8] = [
 ];
 
 /// How an account of this platform runs in here, or nothing: it is the Python app's then. LLMSELFBOT_OURS says otherwise.
-pub fn ours(id: &str) -> Option<&'static Kind> {
-    let kind = KINDS.iter().find(|k| k.id == id)?;
-    std::env::var("LLMSELFBOT_OURS").map_or(true, |set| set.split(',').any(|s| s.trim() == id)).then_some(kind)
-}
+pub fn ours(id: &str) -> Option<&'static Kind> { KINDS.iter().find(|k| k.id == id).filter(|_| here(id)) }
+/// The same of one that is no platform: "control", the bot that controls the app (control/).
+pub fn here(id: &str) -> bool { std::env::var("LLMSELFBOT_OURS").map_or(true, |set| set.split(',').any(|s| s.trim() == id)) }
 
 /// How it ends: its login was refused (started again it would only log in again and again, which gets accounts locked), its
 /// runner stopped, or it was asked to start again.

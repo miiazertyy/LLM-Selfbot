@@ -1,6 +1,6 @@
 //! For tests/contract/ai_check.py: a JSON line in is something to do with a model, a line out is what came of it.
 use base64::{Engine as _, prelude::BASE64_STANDARD};
-use llmselfbot::{accounts, ai::{Ai, Fail, For}, engine::{self, Engine, Message, With}, logs::Logs, minecraft, online::{self, Online, agent, guard, journal, links, lookup, page}, paths::Paths, providers, py, sound::Sound, speech, touches};
+use llmselfbot::{accounts, ai::{Ai, Fail, For}, community::rules, engine::{self, Engine, Message, With}, logs::Logs, minecraft, online::{self, Online, agent, guard, journal, links, lookup, page}, paths::Paths, providers, py, sound::Sound, speech, touches};
 use serde_json::{Map, Value, json};
 use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::{Arc, Mutex}};
 
@@ -150,6 +150,26 @@ async fn act(o: &Arc<Online>, what: &str, a: &Value) -> Result<Value, Fail> {
             let im = image::RgbaImage::from_raw(n("w"), n("h"), BASE64_STANDARD.decode(s("rgba")).unwrap()).unwrap();
             let im = if a["clear"] == true { image::DynamicImage::from(im) } else { image::DynamicImage::from(im).into_rgb8().into() };
             BASE64_STANDARD.encode(llmselfbot::pictures::shrink(&im, n("to_w"), n("to_h")).into_rgba8().as_raw()).into()
+        }
+        // What a community profile may hold, for rules_check.py.
+        "rules" => {
+            let (v, text) = (&a["v"], s("text"));
+            let zip = |r: Result<Vec<u8>, String>| r.map_or_else(|e| json!([Value::Null, e]), |z| json!([BASE64_STANDARD.encode(z), ""]));
+            match s("do") {
+                "scan" => rules::scan(&talk(v).iter().map(|f| (f[0].as_str().unwrap().into(), f[1].as_str().unwrap().into())).collect::<Vec<_>>(), &providers::strings(&a["yours"])).into_iter()
+                    .map(|f| json!([f.kind, f.field, f.what, f.from, f.to])).collect(),
+                "words" => json!([rules::plain(text), rules::line(text, 0), rules::line(text, 12), rules::slug_from(text), rules::words(text), rules::app_version(text), rules::inert(text, 120), rules::fence(text), rules::slug(text), rules::status(text)]),
+                "text" => { let (t, wrong) = rules::check_text(text); json!([t, wrong, rules::pieces(&t, &rules::scan(&[("text".into(), t.clone())], &[]))]) }
+                "meta" => { let (m, wrong) = rules::check_meta(v, &providers::strings(&a["tags"])); json!([m, wrong]) }
+                "settings" => { let (m, wrong) = rules::check_settings(v.as_object().unwrap()); json!([rules::json_kept(&m.clone().into()), wrong, rules::text_values(&m)]) }
+                "request" => rules::request(v, &BASE64_STANDARD.decode(text).unwrap(), s("summary")).into(),
+                "zip" => { let files: Vec<_> = facts(v).into_iter().map(|(k, d)| (k, BASE64_STANDARD.decode(d.as_str().unwrap()).unwrap())).collect(); zip(rules::build_zip(&files.iter().map(|(k, d)| (&**k, &**d)).collect::<Vec<_>>())) }
+                "unzip" => rules::read_zip(&BASE64_STANDARD.decode(text).unwrap()).map_or_else(|e| json!([Value::Null, e]), |f| json!([f.into_iter().map(|(k, d)| (k, BASE64_STANDARD.encode(d).into())).collect::<Map<_, _>>(), ""])),
+                "parts" => json!(rules::parts("m01.mp4", &BASE64_STANDARD.decode(text).unwrap())),
+                "never" => json!([rules::allowed(text), rules::never(text), rules::field_word(text)]),
+                "lists" => { let kinds = ["invite", "link", "email", "money", "secret", "phone", "id", "handle", "yours"].map(|k| json!([rules::words_for(k), rules::warns(k)])); json!([rules::limits(), rules::TAGS, rules::keys().collect::<Vec<_>>(), rules::NEVER, rules::BRANCH, rules::RELEASE, rules::label("x"), rules::asset("mix-v2", 3), kinds]) }
+                what => panic!("{what}"),
+            }
         }
         _ => panic!("{what}"),
     })

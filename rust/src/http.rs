@@ -122,6 +122,10 @@ pub async fn begin(url: &str, body: Body, wait: Duration) -> Result<Response, Tr
 /// The same for something that is asked for.
 pub async fn start(url: &str, headers: &[(String, String)], wait: Duration) -> Result<Response, Trouble> { open(&CLIENT, Method::GET, url, headers, None, wait).await }
 
+/// One question of any kind, its answer as it comes, also when that sends on to somewhere else: whoever asks looks at where
+/// before it goes there.
+pub async fn once(how: Method, url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Response, Trouble> { open(&HUB[1], how, url, headers, body, wait).await }
+
 /// A WebSocket, the certificates and the proxy as for anything else.
 pub async fn socket(url: &str, headers: &[(String, String)], wait: Duration) -> Result<WebSocketStream<Upgraded>, Trouble> {
     let key = STANDARD.encode(std::array::from_fn::<u8, 16, _>(|_| getrandom::u32().unwrap_or(1) as u8));

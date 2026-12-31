@@ -1,6 +1,6 @@
 """The lists both halves of the app have (docs/RUST_PORT.md), written for the Rust one from the Python one's.
 
-    python scripts/shared_tables.py          write rust/src/devices.json, families.json, local.json, mail.json, manner.json, programs.json, providers.json,
+    python scripts/shared_tables.py          write rust/src/control.json, devices.json, families.json, local.json, mail.json, manner.json, programs.json, providers.json,
                                              settings.json, speech.json and tools.json
     python scripts/shared_tables.py check    say whether they are up to date (tests/test_front.py does this)
 """
@@ -32,6 +32,7 @@ def one_a_line(value) -> str:
 
 
 def tables() -> dict:
+    from app.telegram_bot import commands
     from app.core import engine
     from app.core import update
     from app.utils import appchat, apptools, behavior, binaries, compat, credentials, device, groqmodels, languages, localai, localfix, mailcodes, personas, pictures, providers, socials, stealth, whatsleft
@@ -48,6 +49,7 @@ def tables() -> dict:
     listed = {p["id"]: rows for p in built_in if p["id"] not in ("cartesia", "fish", "elevenlabs") for rows in [asyncio.run(speech.voices(p["id"]))["voices"]] if rows}
     local = os.environ.get("LOCALAPPDATA") or "%LOCALAPPDATA%"      # Windows puts this person's own in as it reads the list
     return {
+        "control.json": one_a_line({"groups": commands.as_json(), "help": {"discord": commands.help_lines(), "others": commands.help_lines(False)}}),
         "devices.json": one_a_line({
             "devices": device.DEVICES, "assets": update._NAMES, "features": compat.FEATURES, "links": LINKS,
             "left_out": {"folders": sorted(_EXPORT_SKIP_DIRS), "endings": sorted(e[1:] for e in _EXPORT_SKIP_SUFFIXES)},

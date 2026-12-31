@@ -36,6 +36,7 @@ grammers-mtproto = { version = "0.12", default-features = false }
 grammers-session = { version = "0.12", default-features = false }
 heifer = { version = "1.11", default-features = false, features = ["avif", "heic"] } # what an iPhone keeps its photos as
 icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] } # what a web address needs anyway
+icu_properties = { version = "2", default-features = false, features = ["compiled_data"] } # as is this
 indexmap = "2"
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp"] }
 http-body-util = "0.1"
@@ -55,6 +56,7 @@ rustls = { version = "0.23", default-features = false, features = ["std", "tls12
 rustls-platform-verifier = "0.7" # what reqwest checks certificates with
 saphyr-parser = "0.5"
 sha1 = "0.10"
+sha2 = "0.11" # what a community profile is checked with
 serde = { version = "1", default-features = false, features = ["std"] }
 sherpa-onnx = { version = "=1.13.8", optional = true } # the last version that can speak: 2.x dropped the text-to-sounds part
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }

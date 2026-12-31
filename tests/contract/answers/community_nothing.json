@@ -1,0 +1,532 @@
+[
+ {
+  "ask": "GET /api/community",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "closed",
+   "fetched": "*",
+   "index": {
+    "profiles": [],
+    "totals": {
+     "profiles": 0,
+     "downloads": 0,
+     "week": 0
+    }
+   },
+   "meta": {
+    "tags": null,
+    "submissions_open": null,
+    "limits": null,
+    "settings": null,
+    "min_app": null
+   },
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "moderator": false,
+   "installed": {
+    "pebble": {
+     "pid": "pebble",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "GET /api/community?force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "closed",
+   "fetched": "*",
+   "index": {
+    "profiles": [],
+    "totals": {
+     "profiles": 0,
+     "downloads": 0,
+     "week": 0
+    }
+   },
+   "meta": {
+    "tags": null,
+    "submissions_open": null,
+    "limits": null,
+    "settings": null,
+    "min_app": null
+   },
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "moderator": false,
+   "installed": {
+    "pebble": {
+     "pid": "pebble",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "GET /api/community/stats",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "closed",
+   "days": [],
+   "total": {},
+   "profiles": {}
+  }
+ },
+ {
+  "ask": "GET /api/community/profiles/pebble",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't in the catalog."
+  }
+ },
+ {
+  "ask": "POST /api/community/install",
+  "send": {
+   "slug": "pebble"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't in the catalog anymore."
+  }
+ },
+ {
+  "ask": "GET /api/community/mine",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "requests": [],
+   "profiles": [],
+   "author": "",
+   "signed_in": false
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/pebble/update",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't in the catalog anymore."
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/zoe/update",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "That profile isn't from the community."
+  }
+ },
+ {
+  "ask": "GET /api/community/installed/nobody/update",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "GET /api/community/share/juniper-rose",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "pid": "juniper-rose",
+   "action": "publish",
+   "slug": "juniper-rose",
+   "name": "Juniper Rose",
+   "tagline": "You are Juniper, a calm study buddy who loves rocks and minerals. You text in lowercase,…",
+   "color": "#a78bfa",
+   "author": "",
+   "language": "en",
+   "tags": [],
+   "adult": false,
+   "settings": [
+    {
+     "key": "bot.default_language",
+     "label": "Fallback language",
+     "value": "en",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.enabled",
+     "label": "Late reply openers",
+     "value": true,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.openers",
+     "label": "Late reply openers",
+     "value": {
+      "en": [
+       "sorry was watching tiktok lol ",
+       "omg sorry just saw this ",
+       "sorry was busy haha ",
+       "oh sorry didn't see this ",
+       "lol sorry took a while ",
+       "sorry was distracted ",
+       "oh wait i just saw this lol "
+      ],
+      "fr": [
+       "déso je viens de voir lol ",
+       "pardon j'étais occupée haha ",
+       "mdrr déso je t'avais pas vu ",
+       "oh pardon je regardais tiktok ",
+       "déso j'ai mis du temps "
+      ]
+     },
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.style",
+     "label": "Style",
+     "value": "casual and offhand, the way someone who was just busy would put it, never formal and never an apology paragraph",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.late_reply.threshold",
+     "label": "Late reply threshold (s)",
+     "value": 300,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.message_style.mode",
+     "label": "Message style",
+     "value": "chatty",
+     "own": true,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.enabled",
+     "label": "Mood system",
+     "value": false,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.moods",
+     "label": "Moods",
+     "value": {
+      "chill": "Be relaxed.",
+      "sleepy": "Yawn, é."
+     },
+     "own": true,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.shift_interval_max",
+     "label": "Mood shift max (s)",
+     "value": 3600,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.mood.shift_interval_min",
+     "label": "Mood shift min (s)",
+     "value": 1800,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.chance",
+     "label": "How often it reacts",
+     "value": 0.3,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.emojis",
+     "label": "Reaction emojis",
+     "value": [
+      "😂",
+      "❤️"
+     ],
+     "own": true,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.enabled",
+     "label": "Context-aware emoji reactions",
+     "value": true,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.reactions.react_only_max_ratio",
+     "label": "Max ratio of reaction-only replies",
+     "value": 0.1,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.refusal.extra_phrases",
+     "label": "Extra refusal phrases",
+     "value": [],
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.refusal.fallbacks",
+     "label": "Send instead",
+     "value": [
+      "wtf",
+      "??"
+     ],
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.sampling.top_p",
+     "label": "Top-p",
+     "value": 0.9,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.trigger",
+     "label": "Trigger words (comma-separated)",
+     "value": "Juniper Rose",
+     "own": false,
+     "trigger": true
+    },
+    {
+     "key": "bot.tts.tones",
+     "label": "Delivery",
+     "value": [
+      "[casual]",
+      "[warm]"
+     ],
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.tts.voice",
+     "label": "Voice",
+     "value": "diana",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "bot.typo_chance",
+     "label": "Chance of a typo",
+     "value": 0.03,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.emoji",
+     "label": "Emoji",
+     "value": true,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.language",
+     "label": "Language",
+     "value": "viewer",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.max_words",
+     "label": "Line length",
+     "value": 15,
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.tone",
+     "label": "Mood on the LIVE",
+     "value": "persona",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.topic",
+     "label": "What the LIVE is about",
+     "value": "",
+     "own": false,
+     "trigger": false
+    },
+    {
+     "key": "tiktok.live.use_names",
+     "label": "Say their name",
+     "value": true,
+     "own": false,
+     "trigger": false
+    }
+   ],
+   "never": [
+    {
+     "label": "Models, providers and anything that costs",
+     "count": 37
+    },
+    {
+     "label": "How fast and how often it sends",
+     "count": 11
+    },
+    {
+     "label": "Things it does on its own",
+     "count": 15
+    },
+    {
+     "label": "Where it answers",
+     "count": 10
+    },
+    {
+     "label": "How your accounts look to the apps",
+     "count": 5
+    },
+    {
+     "label": "Discord, Snapchat and TikTok",
+     "count": 89
+    },
+    {
+     "label": "Yours alone",
+     "count": 22
+    }
+   ],
+   "media": [
+    {
+     "name": "IMG_1.jpg",
+     "video": false,
+     "bytes": 2527
+    },
+    {
+     "name": "IMG_2.PNG",
+     "video": false,
+     "bytes": 801
+    },
+    {
+     "name": "a.webp",
+     "video": false,
+     "bytes": 88
+    },
+    {
+     "name": "bad.jpg",
+     "video": false,
+     "bytes": 43
+    },
+    {
+     "name": "clip.mp4",
+     "video": true,
+     "bytes": 208
+    },
+    {
+     "name": "long.mp4",
+     "video": true,
+     "bytes": 207
+    },
+    {
+     "name": "moves.gif",
+     "video": false,
+     "bytes": 2649
+    }
+   ],
+   "has_avatar": true,
+   "shared": null,
+   "limits": {
+    "pictures": 20,
+    "videos": 4,
+    "video_seconds": 30.5,
+    "text": [
+     200,
+     20000
+    ],
+    "core_bytes": 42000
+   },
+   "tags_allowed": [
+    "chill",
+    "funny",
+    "flirty",
+    "sweet",
+    "sarcastic",
+    "wholesome",
+    "dramatic",
+    "shy",
+    "chaotic",
+    "gamer",
+    "anime",
+    "student",
+    "artist",
+    "music",
+    "sports",
+    "roleplay",
+    "friendly",
+    "mysterious",
+    "romantic",
+    "nerdy"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/community?force=true",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "state": "offline",
+   "fetched": "*",
+   "index": {
+    "profiles": [],
+    "totals": {
+     "profiles": 0,
+     "downloads": 0,
+     "week": 0
+    }
+   },
+   "meta": {
+    "tags": null,
+    "submissions_open": null,
+    "limits": null,
+    "settings": null,
+    "min_app": null
+   },
+   "me": {
+    "signed_in": false,
+    "login": "",
+    "id": 0,
+    "avatar": ""
+   },
+   "moderator": false,
+   "installed": {
+    "pebble": {
+     "pid": "pebble",
+     "version": 1
+    }
+   },
+   "shared": {},
+   "sharing": true,
+   "repo": "miiazertyy/LLM-Selfbot",
+   "app": ""
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

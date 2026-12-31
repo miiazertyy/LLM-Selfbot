@@ -23,7 +23,7 @@ def tell(what: str, value: dict) -> socket.socket:
 
 def named(args: list) -> list:
     """The same with files that only are there for a moment called by their kind: each has a name of its own."""
-    return [re.sub(r"^.*(?:llmselfbot-video-|[\\/]convert[\\/])\.?[0-9a-z_]+(?:\.part)?(?=\.)", "<file>", a) for a in args]
+    return [re.sub(r"^.*(?:llmselfbot-video-|llmselfbot-share-[^\\/]+[\\/]|[\\/]convert[\\/])\.?[0-9a-z_]+(?:\.part)?(?=\.)", "<file>", a) for a in args]
 
 
 def serve(port: str, value: dict) -> None:
@@ -71,7 +71,9 @@ def main(args: list) -> int:
                     pass
     elif ME.name == "ffprobe":
         # A made-up video is what is to be said of it.
-        tell("ran", {"args": named(args)}).recv(100)
+        # Python looks at what it made once more, and does nothing with it.
+        if "llmselfbot-share-" not in args[-1]:
+            tell("ran", {"args": named(args)}).recv(100)
         sys.stdout.write(Path(args[-1]).read_text(encoding="utf-8"))
         return "x" in args[-1]
     elif ME.name == "ffmpeg":

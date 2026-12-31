@@ -1,0 +1,60 @@
+[
+ {
+  "ask": "POST /api/telegram/find-owner",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "The controller is reading the bot's messages right now. Type your ID instead."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/test",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": false,
+   "reason": "You've blocked the bot. Unblock it in Telegram, then try again."
+  }
+ },
+ {
+  "ask": "POST /api/telegram/check",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "bot": {
+    "id": 79,
+    "username": "",
+    "name": "Your bot"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…xxx3",
+   "owner_id": "4242",
+   "enabled": true,
+   "bot": {
+    "id": 79,
+    "username": "",
+    "name": "Your bot"
+   },
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "GROQ_API_KEY_1=gsk_made_up\nTELEGRAM_BOT_TOKEN=3:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx3\nTELEGRAM_OWNER_ID=4242\n"
+  }
+ }
+]

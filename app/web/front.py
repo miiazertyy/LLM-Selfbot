@@ -243,4 +243,7 @@ async def changed(request: Request):
     elif body.get("what") == "instructions":
         from app.web import live
         live.push(request, "instructions_update", {}, persona=body.get("persona") or "default", platforms=("discord",))
+        if body.get("settings"):
+            # A community profile that was updated brings its settings along.
+            live.push(request, "config_update", {"key": "bot"}, persona=body.get("persona") or "default", platforms=("discord",))
     return {"ok": True}

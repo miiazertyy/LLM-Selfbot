@@ -1,6 +1,6 @@
 //! The accounts' processes (app/web/supervisor.py): started, asked to log out before they are ended, and started again when
 //! they crash, later each time. Nothing here looks around every second: a task waits for each one to end.
-use crate::{accounts::{self, real}, bridge::{self, Bridge}, chats::Chats, clock, config, env, ipc, link, logs::Logs, online::Online, paths::{Paths, write_whole}, personas, py};
+use crate::{accounts::{self, real}, bridge::{self, Bridge}, chats::Chats, clock, config, control::Control, env, ipc, link, logs::Logs, online::Online, paths::{Paths, write_whole}, personas, py};
 use indexmap::IndexMap;
 use serde_json::{Value, json};
 use std::{collections::{BTreeSet, HashSet}, fs, io::{self, Read}, path::PathBuf, process::{ExitStatus, Stdio}, sync::{Arc, Mutex, MutexGuard, OnceLock}, time::Duration};
@@ -148,6 +148,13 @@ impl Workers {
     }
 
     fn one(self: &Arc<Self>, id: &str, role: &str, account: Option<u32>) -> io::Result<Runs> {
+        if account.is_none() && bridge::here("control") {
+            let (paths, logs, (stop, stopped)) = (self.paths.clone(), self.logs.clone(), oneshot::channel::<()>());
+            return Ok(Runs::Here(tokio::spawn(async move {
+                let Ok(Some(bot)) = spawn_blocking(move || Control::new(paths, logs)).await else { return 0 };
+                bot.run(async { if stopped.await.is_err() { std::future::pending().await } }).await
+            }), Some(stop)));
+        }
         let Some(((kind, n), online)) = bridge::ours(role).zip(account).zip(self.online.get()) else { return self.process(id, role, account).map(|p| Runs::Process(Box::new(p))) };
         let (chats, child, (stop, stopped)) = (self.chats.clone(), id.to_string(), oneshot::channel::<()>());
         let bridge = Bridge::new(kind, n, online.clone(), self.logs.clone(), Box::new(move |v| chats.heard(&child, v)));
@@ -228,6 +235,8 @@ impl Workers {
         // Its number may be another program's by the next time the app opens.
         let _ = fs::remove_file(self.pid_file(c.role, c.account));
         if c.stop || !running { c.state = State::Stopped; return }
+        // The control bot said why it can't, and would only say it again.
+        if code == 0 && c.account.is_none() { (c.stop, c.state) = (true, State::Stopped); return }
         // It was asked to start again (/restart), and did what it had to first.
         if code == bridge::AGAIN { return self.launch(&mut all, id) }
         if code == bridge::SIGN_IN {

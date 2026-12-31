@@ -85,6 +85,87 @@ GROUPS = [
 ]
 
 
+# /help, as Telegram's MarkdownV2 has it. A section is between two lines of these.
+_LINE = "`" + "─" * 29 + "`"
+_HELP = """`─────────────────────────────`
+  🌙  *AI*
+  /pause \u2014 pause / unpause AI responses
+  /pauseuser \\<user\\> \u2014 stop responding to a user
+  /unpauseuser \\<user\\> \u2014 resume responding to a user
+  /persona \\<user\\> \\[text\\] \u2014 set / clear / show a per\\-user persona
+  /wipe \u2014 clear conversation history
+  /analyse \\<user\\> \u2014 psychological read of a user
+`─────────────────────────────`
+  💬  *Replies*
+  /reply \\<user\\> \u2014 manually reply to a user \\(also: /response\\)
+  /reply check \u2014 show users with unread messages
+  /reply all \u2014 respond to all users with unread messages
+`─────────────────────────────`
+  ⚙️  *Instructions & Config*
+  /prompt \\[text\\] \u2014 view / set / clear instructions
+  /instructions \u2014 upload a new instructions\\.txt
+  /getinstructions \u2014 download current instructions\\.txt
+  /config \u2014 view full config \\(all sections\\)
+  /config \\<key\\> \\<value\\> \u2014 edit a config value
+  /getconfig \u2014 download config\\.yaml
+  /setconfig \u2014 upload a new config\\.yaml
+`─────────────────────────────`
+  📡  *Channels*
+  /toggleactive \\<id\\> \u2014 toggle a channel as active
+  /toggledm \u2014 toggle DM responses
+  /togglegc \u2014 toggle group chat responses
+  /toggleserver \u2014 toggle server mention\\/reply responses
+  /ignore \\<user\\> \u2014 ignore / unignore a user
+`─────────────────────────────`
+  🎙️  *Voice*
+  /join \\<id\\/link\\> \u2014 join a voice channel
+  /leave \u2014 leave the current voice channel
+  /autojoin \\<id\\/link\\> \u2014 auto\\-join a voice channel on startup
+  /autojoin off \u2014 disable auto\\-join
+`─────────────────────────────`
+  🖼️  *Images*
+  /imagels /imagelist \u2014 list all pictures with descriptions
+  /imageupload \u2014 upload picture\\(s\\) \\(attach file \u2014 auto\\-analysed\\)
+  /imagedownload /imagedl \\<n\\> \u2014 download a picture by number
+  /imagedelete \\<n\\> \u2014 delete a picture by number
+  /imagedesc \\<n\\> \\<text\\> \u2014 manually set an image's description
+  /imagedeleteall \u2014 delete all pictures
+`─────────────────────────────`
+  🎭  *Profile & Status*
+  /setstatus \\[emoji\\] \\[text\\] \u2014 set a custom status
+  /bio \\[text\\] \u2014 set profile bio
+  /pfp \\<url\\> \u2014 change profile picture
+  /banner \\<url\\> \u2014 change profile banner
+  /mood \\[name\\] \u2014 view or set current mood
+`─────────────────────────────`
+  🛠️  *System*
+  /addfriend \\<user\\_id\\> \u2014 send a friend request by user ID
+  /reload \u2014 reload all cogs \\+ instructions
+  /restart \u2014 restart the bot
+  /shutdown \u2014 shut down the bot
+  /update \u2014 update to latest release
+  /update main \u2014 update to latest commit
+  /getdb \u2014 download memory database
+  /leaderboard \\[f\\] \u2014 show top users \\(e\\.g\\. /leaderboard 3d / 1w\\)
+  /ping \u2014 check controller is running"""
+# What only Discord has: whole sections, and the lines of others.
+_DISCORD_SECTIONS = ("*Channels*", "*Voice*", "*Profile & Status*")
+_DISCORD_LINES = ("/addfriend",)
+_BEHAVIOUR = """  🎭  *Behaviour*
+  /mood \\[name\\], view or set current mood
+  /ignore \\<user\\>, ignore / unignore a user
+_Voice, profile edits, channel toggles & friend requests are Discord\\-only\\._"""
+
+
+def help_lines(discord: bool = True) -> list[str]:
+    """What /help shows under its first line: everything for Discord, and what works there for the others."""
+    if discord:
+        return _HELP.split("\n")
+    sections = [s for s in _HELP.split(_LINE + "\n")[1:] if not any(t in s.split("\n")[0] for t in _DISCORD_SECTIONS)]
+    lines = [line for s in sections for line in [_LINE, *s.rstrip("\n").split("\n")] if not any(c in line for c in _DISCORD_LINES)]
+    return [*lines, _LINE, *_BEHAVIOUR.split("\n")]
+
+
 def menu() -> list[tuple[str, str]]:
     """Every command in order, for Telegram's "/" menu."""
     return [pair for _, pairs in GROUPS for pair in pairs]

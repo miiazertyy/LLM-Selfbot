@@ -1,0 +1,47 @@
+[
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…ugh0",
+   "owner_id": "4242",
+   "enabled": false,
+   "bot": null,
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "POST /api/telegram/owner",
+  "send": {
+   "id": "6666"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/telegram",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "token_set": true,
+   "token_hint": "…ugh0",
+   "owner_id": "6666",
+   "enabled": false,
+   "bot": null,
+   "state": "stopped",
+   "uptime": 0
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/.env": "GROQ_API_KEY_1=gsk_made_up\nTELEGRAM_BOT_TOKEN=123456789:AAmade-up_tokenThatIsLongEnough0\nTELEGRAM_OWNER_ID=6666\n"
+  }
+ }
+]

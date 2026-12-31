@@ -15,6 +15,7 @@ at a time), which is only needed while there is no owner, when it does not run.
 
 import asyncio
 import hashlib
+import re
 import time
 
 from fastapi import APIRouter, HTTPException, Request
@@ -71,7 +72,7 @@ def _call(token: str, method: str, params: dict | None = None, timeout: float = 
 
 def _looks_like_token(token: str) -> bool:
     head, _, tail = (token or "").partition(":")
-    return head.isdigit() and len(tail) >= 20
+    return head.isascii() and head.isdigit() and re.fullmatch(r"[A-Za-z0-9_-]{20,}", tail) is not None
 
 
 # Who a token belongs to, kept for a while: the page asks every time it opens.
