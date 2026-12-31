@@ -29,6 +29,26 @@ fn settings(id: &str) -> &'static [(&'static str, &'static str)] {
             ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"),
             ("auto_add_friends", "AUTO_ADD_FRIENDS"), ("verify_wait_ms", "VERIFY_WAIT_MS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"), ("pictures.as_chat_picture", "AS_CHAT_PICTURE"),
         ],
+        "tiktok" => &[
+            ("headless", "HEADLESS"), ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("max_recipients", "MAX_RECIPIENTS"),
+            ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"),
+            ("accept_message_requests", "ACCEPT_MESSAGE_REQUESTS"), ("follow_back", "FOLLOW_BACK"), ("night_activity_status", "NIGHT_ACTIVITY_STATUS"), ("dry_run", "DRY_RUN"), ("proxy", "PROXY"),
+            ("comments.enabled", "COMMENTS"), ("comments.per_hour", "COMMENTS_PER_HOUR"), ("comments.videos", "COMMENTS_VIDEOS"), ("live.enabled", "LIVE"), ("live.chat", "LIVE_CHAT"), ("live.per_minute", "LIVE_PER_MINUTE"),
+            ("watch.enabled", "WATCH"), ("watch.their_posts", "THEIR_POSTS"),
+            ("engage.like_sent", "LIKE_SENT"), ("engage.like_theirs", "LIKE_THEIRS"), ("engage.comment_sent", "COMMENT_SENT"), ("engage.comment_theirs", "COMMENT_THEIRS"), ("engage.mentions", "MENTIONS"), ("engage.likes_per_day", "LIKES_PER_DAY"), ("engage.comments_per_day", "COMMENTS_PER_DAY"),
+            ("visits.enabled", "VISITS"), ("visits.chats", "VISITS_CHATS"), ("visits.shared", "VISITS_SHARED"), ("visits.following", "VISITS_FOLLOWING"), ("visits.stay_minutes", "VISIT_MINUTES"), ("visits.lines_per_5min", "VISIT_LINES"), ("visits.per_day", "VISITS_PER_DAY"), ("visits.follow_host", "VISIT_FOLLOW_HOST"),
+            ("foryou.enabled", "FORYOU"), ("foryou.sessions_per_day", "FORYOU_SESSIONS"), ("foryou.minutes", "FORYOU_MINUTES"), ("foryou.like_percent", "FORYOU_LIKE_PERCENT"), ("posting.per_day", "POSTS_PER_DAY"),
+        ],
+        "instagram" => &[
+            ("headless", "HEADLESS"), ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("max_recipients", "MAX_RECIPIENTS"),
+            ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"),
+            ("accept_message_requests", "ACCEPT_MESSAGE_REQUESTS"), ("follow_back", "FOLLOW_BACK"), ("accept_follow_requests", "ACCEPT_FOLLOW_REQUESTS"), ("night_activity_status", "NIGHT_ACTIVITY_STATUS"), ("dry_run", "DRY_RUN"), ("proxy", "PROXY"),
+            ("watch.enabled", "WATCH"), ("watch.their_posts", "THEIR_POSTS"), ("watch.voice_notes", "VOICE_NOTES"),
+            ("stories.watch", "STORIES_WATCH"), ("stories.reply", "STORIES_REPLY"), ("stories.replies_per_day", "STORY_REPLIES_PER_DAY"), ("stories.post", "STORIES_POST"), ("stories.post_per_day", "STORIES_PER_DAY"),
+            ("reels.enabled", "REELS"), ("reels.sessions_per_day", "REELS_SESSIONS"), ("reels.minutes", "REELS_MINUTES"), ("reels.like_percent", "REELS_LIKE_PERCENT"),
+            ("engage.like_sent", "LIKE_SENT"), ("engage.like_theirs", "LIKE_THEIRS"), ("engage.comment_sent", "COMMENT_SENT"), ("engage.comment_theirs", "COMMENT_THEIRS"), ("engage.likes_per_day", "LIKES_PER_DAY"), ("engage.comments_per_day", "COMMENTS_PER_DAY"),
+            ("comments.enabled", "COMMENTS"), ("comments.per_hour", "COMMENTS_PER_HOUR"), ("comments.posts", "COMMENTS_POSTS"), ("notes.enabled", "NOTES"), ("notes.every_hours", "NOTES_HOURS"), ("posting.per_day", "POSTS_PER_DAY"),
+        ],
         "x" => &[
             ("headless", "HEADLESS"), ("poll_interval_ms", "POLL_INTERVAL_MS"), ("response_timeout_ms", "RESPONSE_TIMEOUT_MS"), ("max_recipients", "MAX_RECIPIENTS"),
             ("min_send_gap_ms", "MIN_SEND_GAP_MS"), ("max_send_gap_ms", "MAX_SEND_GAP_MS"), ("max_sends_per_hour", "MAX_SENDS_PER_HOUR"), ("quiet_hours", "QUIET_HOURS"), ("reload_interval_ms", "RELOAD_INTERVAL_MS"),
@@ -166,7 +186,7 @@ impl Bridge {
         if careful.on { self.say("[Stealth] Careful mode is on: this account runs slower, quieter, and does nothing public.") }
         if let Some(proxy) = all.get(&key(&format!("PROXY_{}", self.n))).map(|p| p.trim().to_string()).filter(|p| !p.is_empty()) { all.insert(key("PROXY"), proxy); }
         let data = self.paths.data.to_string_lossy().to_string();
-        if self.feed().is_some() { all.insert(key("DOTENV_PATH"), self.paths.config(".env").to_string_lossy().into()); }
+        if self.goes_out().is_some() { all.insert(key("DOTENV_PATH"), self.paths.config(".env").to_string_lossy().into()); }
         all.extend([(key("ACCOUNT_INDEX"), self.n.to_string()), (key("DATA_DIR"), data.clone()), ("SNAP_DATA_DIR".into(), data), ("SNAP_DOTENV_PATH".into(), self.paths.config(".env").to_string_lossy().into()), ("LLMSELFBOT_HELD".into(), "1".into())]);
         match self.spawn(&node, &program, &folder, &all) {
             Ok(r) => { self.say(&format!("Node runner started (PID {}, account #{})", r.node.id().unwrap_or_default(), self.n)); Some(r) }

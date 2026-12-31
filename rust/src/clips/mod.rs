@@ -8,6 +8,7 @@ use std::path::Path;
 use tokio::task::spawn_blocking;
 
 pub mod instagram;
+pub mod known;
 pub mod spotlight;
 pub mod tiktok;
 

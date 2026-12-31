@@ -212,6 +212,18 @@ only kept once it opened, and the contract group `mail` does it with a made-up m
 Making posts of its own (`x.posting`, `reddit.posting`) has never worked, in the Python app either: the settings are there, but nothing
 ever asks a runner to post. It is left as it is until the owner says what it should do.
 
+TikTok and Instagram accounts are answered for in the same way, their runners still Node's. What is up there is watched rather than
+read (`src/clips/`): a TikTok, a post, a reel, a story or a Spotlight, whoever sends a link to it and on whichever platform. Around that
+(`src/clips/known.rs`, `src/bridge/feeds.rs`): who somebody is there and what they put up since, a comment under a post and an answer to
+one, a word about a story, a Note, and a TikTok or a reel for whoever asks for one. On a TikTok LIVE of its own it answers in the chat
+and out loud, and it can drop in on somebody else's (`src/live.rs` for the rules, `src/bridge/live.rs`). Not tried: a real TikTok or
+Instagram account, or a real LIVE. The comparison found that the Python app kept the spoken lines of a LIVE in the program's folder,
+while the page looks for them in the data folder: they were never heard. That is put right in both, and they are deleted after six hours.
+
+The database was opened for each question and closed after it. The last to close it writes everything back into the file and waits
+for the disk, which was most of the work of keeping one line of a chat. The Rust half now keeps one connection open while it runs
+(`db::stay_open()`): on Linux a write takes 0.04 ms where it took 0.48, and a read half of what it did.
+
 A Telegram account is all Rust, connection included (`rust/src/telegram/`, on `grammers-client`): it needs no other program. It
 signs in with what the Python app kept, so nobody has to sign in again. One account, a made-up Telegram on the same computer:
 
@@ -224,13 +236,13 @@ signs in with what the Python app kept, so nobody has to sign in again. One acco
 
 It makes the program 2.7 MB bigger.
 
-`tests/contract/bridge_check.py` plays 105 stories to both, 31 of WhatsApp, 8 of Snapchat, 10 of X, 5 of Reddit, 19 of Telegram and 32 of iMessage: messages,
+`tests/contract/bridge_check.py` plays 130 stories to both, 31 of WhatsApp, 12 of Snapchat, 14 of TikTok, 7 of Instagram, 10 of X, 5 of Reddit, 19 of Telegram and 32 of iMessage: messages,
 voice notes, pictures and videos, calls that aren't taken, what a runner is started with, groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
 and one with the real runner and its stand-in for WhatsApp. For Telegram both talk to the same made-up one
 (`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
 real Node runner. What is sent, kept in the database, asked of the models, shown on the
-pages and written in the log has to be the same. `LLMSELFBOT_OURS` says which platforms run in there (`snapchat`, `x`,
-`reddit`, `whatsapp`, `telegram` and `imessage` for now), and empty is none.
+pages and written in the log has to be the same. `LLMSELFBOT_OURS` says which platforms run in there (all but Discord and Minecraft
+for now), and empty is none.
 
 A command to an account goes through a file (`ipc/tg_commands_*.json`) that the panel, the control bot and the account itself all read,
 change and write back. What one of them wrote while another was at it was lost, rarely, in the released app too. Both halves now hold the
@@ -427,11 +439,11 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
-| bridge | a task for each account: `src/bridge/`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for Snapchat, X, Reddit, WhatsApp, Telegram and iMessage. Stories, notes and LIVEs, which Instagram and TikTok need: not started. A picture it sends has none of the touches (`bot.pictures.touches`) yet, and a TikTok, an Instagram post or a Spotlight they send a link of is not watched yet |
+| bridge | a task for each account: `src/bridge/`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for all of them. A picture it sends has none of the touches (`bot.pictures.touches`) yet |
 | chrome | `chromiumoxide` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | reading codes from the mailbox, and the mailboxes in Settings: same answers. The rest: not started |
 | snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | the runner is still Node's, behind the Rust bridge |
-| instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | not started |
-| tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | not started |
+| instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | its accounts, and watching what is there: same answers, the runner still Node's. Its pages: not started |
+| tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | its accounts, LIVEs included, and watching what is there: same answers, the runner still Node's. Its pages, and the LIVE to practise on: not started |
 | x | chrome | `platforms/snapchat/xbot.js`, `platforms/snapchat/x_runner.js`, `platforms/snapchat/x_login.js`, `platforms/snapchat/x_probe.js`, `utils/x_signin.py`, `utils/xsocial.py`, `utils/xwatch.py`, `web/routes/x_routes.py` | its accounts: same answers, the runner still Node's. Its pages: not started |
 | reddit | chrome | `platforms/snapchat/redditbot.js`, `platforms/snapchat/reddit_runner.js`, `platforms/snapchat/reddit_login.js`, `platforms/snapchat/reddit_probe.js`, `utils/reddit_signin.py`, `utils/redditsocial.py`, `utils/redditwatch.py`, `web/routes/reddit_routes.py` | its accounts: same answers, the runner still Node's. Its pages: not started |
 

@@ -57,7 +57,11 @@ impl Bridge {
         let chat = e.get("channel_id").map_or(who.clone(), py::text);
         let at = py::float(&e["ts"]).unwrap_or_else(clock::now);
         let mut text = e["content"].as_str().unwrap_or("").trim().to_string();
-        if !who.is_empty() { lock(&self.now).names.insert(who.clone(), name.clone()); }
+        {
+            let mut now = lock(&self.now);
+            if !who.is_empty() { now.names.insert(who.clone(), name.clone()); }
+            match e.get("photo").map(py::truthy) { Some(true) => { now.photos.insert(chat.clone()); } Some(false) => { now.photos.remove(&chat); } None => {} }
+        }
         if self.kind.system.contains(&&*name.trim().to_lowercase()) { return }
 
         // The runner has turned the call down already.
@@ -104,10 +108,13 @@ impl Bridge {
         // What iMessage can do: everything through a Mac, only words through a phone.
         let apple = |what: &str| self.on.id == "imessage" && self.phone.is_none() && config::get(&cfg, &format!("imessage.{what}")).is_none_or(py::truthy);
         let taps = (apple("tapbacks") || py::truthy(&e["tapbacks"])) && py::truthy(&e["react_to"]);
-        let context = if py::truthy(&e["group"]) { String::new() } else { self.known(&chat).await };
+        // What is known of them there, and something to send if they ask for that.
+        let (known, send) = if py::truthy(&e["group"]) { (String::new(), None) } else { (self.known(&chat).await, self.to_send(&chat, &text).await) };
+        let context = [&*known, send.as_ref().map_or("", |s| &s.1)].into_iter().filter(|c| !c.is_empty()).collect::<Vec<_>>().join("\n");
+        let cover = py::truthy(&e["cover"]) && picture.is_some();
         let m = Message {
             on: self.on, who: who.clone(), name: name.clone(), channel: chat.clone(), text: text.clone(), picture, private: !py::truthy(&e["group"]), waited: age,
-            with: With { account: Some(self.n.into()), context, looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| taps).map(|r| r.to_string()).collect(), effects: apple("effects"), no_web: py::truthy(&e["relay"]), ..With::default() },
+            with: With { account: Some(self.n.into()), context, looking: Some(Arc::new(looking)), tapbacks: self.kind.reactions.iter().filter(|_| taps).map(|r| r.to_string()).collect(), effects: apple("effects"), no_web: py::truthy(&e["relay"]), cover, no_pictures: self.no_pictures(&chat), ..With::default() },
         };
         self.quote(&format!("{name} in #{0} DM ({0})", self.on.name), &text);
         let began = clock::now();
@@ -150,6 +157,7 @@ impl Bridge {
                 None => self.answer(id, &chat, &name, [&words, &fixed], &reply, e).await,
             }
             self.send_picture(&chat, &reply).await;
+            if let Some((one, _)) = &send { self.sends_a_clip(&chat, &name, one).await }
         }
         let me = self.clone();
         self.aside(move |_| me.handed_over(&chat, &cfg)).await;
@@ -160,6 +168,9 @@ impl Bridge {
         let door = lock(&self.doors).entry(chat.into()).or_default().clone();
         (door.lock_owned().await, self.slots.acquire().await.expect("never closed"))
     }
+
+    /// Whether none can be sent there.
+    fn no_pictures(&self, chat: &str) -> bool { self.phone.is_some() || self.on.id == "tiktok" && !lock(&self.now).photos.contains(chat) }
 
     pub(super) fn is_ignored(&self, chat: &str) -> bool { lock(&self.now).ignored.contains(chat) }
 
@@ -272,6 +283,12 @@ impl Bridge {
         let f = For { job: "tts", persona: &persona, account: &self.id, chat, hurry: false, first: None, turn: 0 };
         let all = self.engine.ai.note(&f, &words.replace(['\u{2014}', '\u{2013}'], "")).await?;
         self.aside(move |b| {
+            let name = |end: &str| b.paths.config("temp").join(format!("{}_{}_voice_{:010x}.{end}", b.on.target, b.n, getrandom::u64().unwrap_or(0) & 0xff_ffff_ffff));
+            let said = all.iter().filter_map(|w| Sound::from_wav(w).ok()).reduce(Sound::then)?;
+            let secs = (said.pcm.len() as f64 / 0.2 / said.rate.max(1) as f64).round_ties_even() / 10.0;
+            fs::create_dir_all(b.paths.config("temp")).ok()?;
+            // Instagram's page gets it through a microphone that isn't one.
+            if b.on.id == "instagram" { let to = name("wav"); return fs::write(&to, said.wav()).is_ok().then_some((to, secs)) }
             // On iMessage an MP3, which BlueBubbles makes Apple's own on the Mac.
             let apple = b.on.id == "imessage";
             let Some(ffmpeg) = program(&b.paths, "ffmpeg") else {
@@ -280,11 +297,8 @@ impl Bridge {
                 return None
             };
             let (end, how): (_, &[&str]) = if apple { ("mp3", &["-codec:a", "libmp3lame", "-b:a", "64k", "-ac", "1"]) } else { ("ogg", &["-c:a", "libopus", "-b:a", "64k", "-f", "ogg"]) };
-            let said = all.iter().filter_map(|w| Sound::from_wav(w).ok()).reduce(Sound::then)?;
-            let (secs, wav) = ((said.pcm.len() as f64 / 0.2 / said.rate.max(1) as f64).round_ties_even() / 10.0, videos::Aside::new(&b.paths, "wav").ok()?);
+            let (wav, to) = (videos::Aside::new(&b.paths, "wav").ok()?, name(end));
             fs::write(&wav.0, said.wav()).ok()?;
-            let to = b.paths.config("temp").join(format!("{}_{}_voice_{:010x}.{end}", b.on.target, b.n, getrandom::u64().unwrap_or(0) & 0xff_ffff_ffff));
-            fs::create_dir_all(to.parent()?).ok()?;
             let args = ["-y", "-i"].map(OsStr::new).into_iter().chain([wav.0.as_os_str()]).chain(how.iter().map(OsStr::new)).chain([to.as_os_str()]);
             let made = videos::run(&ffmpeg, args, 60).is_some_and(|(fine, _)| fine);
             if !made { b.wrong(&format!("{} voice note", b.on.name), "ffmpeg could not make it") }
@@ -307,7 +321,7 @@ impl Bridge {
             }
             if said.is_empty() { return Err("no unanswered message found".into()) }
             self.state(chat, "writing", None, "");
-            let m = Message { on: self.on, who: chat.into(), name: name.clone(), channel: chat.into(), text: said, picture: None, private: true, waited: 0.0, with: With { account: Some(self.n.into()), ..With::default() } };
+            let m = Message { on: self.on, who: chat.into(), name: name.clone(), channel: chat.into(), text: said, picture: None, private: true, waited: 0.0, with: With { account: Some(self.n.into()), no_pictures: self.no_pictures(chat), ..With::default() } };
             self.engine.reply(&m).await
         };
         let reply = match got {

@@ -12,6 +12,7 @@ from discord.ext import commands
 from app.utils.helpers import load_instructions, load_config, resource_path
 from app.utils.logger import log_system, log_error
 from app.utils.db import (
+    write_back,
     add_ignored_user,
     remove_ignored_user,
     remove_channel,
@@ -467,6 +468,7 @@ class Management(commands.Cog):
         if not os.path.exists(db_path):
             await ctx.send("No database file found.", delete_after=10)
             return
+        await asyncio.to_thread(write_back)
         await ctx.send(file=discord.File(db_path, filename="bot_data.db"))
 
     @commands.command(name="getconfig", description="Sends the current config.yaml file.", aliases=["gc"])

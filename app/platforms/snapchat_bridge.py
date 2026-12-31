@@ -1423,7 +1423,10 @@ async def _answer_comment(entry: dict) -> None:
 # settings say (app/utils/livecohost.py). At most a few a minute, so a busy chat is not a wall of answers; the newest
 # comment wins when there is more than that. When the chat goes quiet it can say something of its own.
 _LIVE: dict = {"on": False, "feed": [], "pace": None, "names": [], "last": 0.0}
-LIVE_AUDIO_DIR = Path(resource_path("cache/live_audio"))
+def _live_audio_dir() -> Path:
+    """Where the panel plays them from (chat_routes.live_audio): the data folder, not the program's own."""
+    from app.utils.paths import DATA_DIR
+    return DATA_DIR / "cache" / "live_audio"
 
 
 def _live_cfg() -> dict:
@@ -1570,11 +1573,12 @@ async def _live_answer(kind: str, name: str, text: str, handle: str = "") -> Non
         audio = []
         if cfg["voice"]:
             try:
-                LIVE_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+                folder = _live_audio_dir()
+                folder.mkdir(parents=True, exist_ok=True)
                 chunks = await livecohost.voice(response, livecohost.reading(kind, name, text, cfg))
                 for i, wav in enumerate(chunks):
                     name_i = f"{ACCOUNT_INDEX}_{rid}_{i}.wav"
-                    (LIVE_AUDIO_DIR / name_i).write_bytes(wav)
+                    (folder / name_i).write_bytes(wav)
                     audio.append(name_i)
             except Exception as e:
                 log_error("TikTok LIVE voice", str(e))
@@ -3643,20 +3647,18 @@ async def _cleanup_loop():
 
 
 def _prune_temp_media(max_age_seconds: float = 21600):  # 6 hours
-    """Delete old downloaded snap/voice/image files in config/temp. Returns count."""
-    temp_dir = resource_path("config/temp")
-    if not os.path.isdir(temp_dir):
-        return 0
+    """Delete old downloaded snap/voice/image files in config/temp, and what was said on a LIVE. Returns count."""
     now = time.time()
     removed = 0
-    for fname in os.listdir(temp_dir):
-        fpath = os.path.join(temp_dir, fname)
-        try:
-            if os.path.isfile(fpath) and now - os.path.getmtime(fpath) > max_age_seconds:
-                os.remove(fpath)
-                removed += 1
-        except Exception:
-            pass
+    for folder in (resource_path("config/temp"), str(_live_audio_dir())):
+        for fname in os.listdir(folder) if os.path.isdir(folder) else ():
+            fpath = os.path.join(folder, fname)
+            try:
+                if os.path.isfile(fpath) and now - os.path.getmtime(fpath) > max_age_seconds:
+                    os.remove(fpath)
+                    removed += 1
+            except Exception:
+                pass
     return removed
 
 

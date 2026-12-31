@@ -33,6 +33,12 @@ def _connect():
         conn.close()
 
 
+def write_back():
+    """Put what is still in the write-ahead log into the file itself, for whoever sends the file as it is."""
+    with _connect() as conn:
+        conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+
+
 def init_db():
     with _connect() as conn:
         cursor = conn.cursor()

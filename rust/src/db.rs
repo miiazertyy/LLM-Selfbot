@@ -3,7 +3,7 @@
 use crate::{accounts::{PLATFORMS, Platform}, clock, paths::Paths};
 use rusqlite::{Connection, OpenFlags, Params, Row, Transaction, TransactionBehavior, types::ValueRef};
 use serde_json::Value;
-use std::{collections::HashMap, time::Duration};
+use std::{collections::HashMap, sync::{Mutex, atomic::{AtomicBool, Ordering::Relaxed}}, time::Duration};
 
 pub struct Db(Option<Connection>);
 
@@ -12,7 +12,24 @@ pub fn open(p: &Paths) -> Db {
     let c = Connection::open_with_flags(p.config("bot_data.db"), OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX).ok();
     // An account may be writing: wait for it.
     if let Some(c) = &c { let _ = c.busy_timeout(Duration::from_secs(15)); let _ = c.execute_batch("PRAGMA synchronous=NORMAL"); }
+    if c.is_some() && HOLDS.load(Relaxed) { hold(p) }
     Db(c)
+}
+
+/// The last one to close the database writes everything back into the file and waits for the disk. That was after every question, and
+/// eleven times the work of the change itself. With one that stays open it is once in a while, and when the program ends.
+static HOLDS: AtomicBool = AtomicBool::new(false);
+static HELD: Mutex<Option<Connection>> = Mutex::new(None);
+
+/// From now on one stays open. Only for the program that runs the accounts: a backup is put back before it starts.
+pub fn stay_open() { HOLDS.store(true, Relaxed) }
+pub fn let_go() { HOLDS.store(false, Relaxed); HELD.lock().unwrap_or_else(|e| e.into_inner()).take(); }
+fn hold(p: &Paths) {
+    let mut held = HELD.lock().unwrap_or_else(|e| e.into_inner());
+    if held.is_some() { return }
+    let Ok(c) = Connection::open_with_flags(p.config("bot_data.db"), OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX) else { return };
+    // It counts as open once it has read something.
+    if c.busy_timeout(Duration::from_secs(15)).and_then(|()| c.query_row("SELECT COUNT(*) FROM sqlite_master", (), |_| Ok(()))).is_ok() { *held = Some(c) }
 }
 
 impl Db {

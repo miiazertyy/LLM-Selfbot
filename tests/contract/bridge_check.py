@@ -45,6 +45,7 @@ from telethon.tl import types as t  # noqa: E402
 show = "--show" in sys.argv
 EXE, *only = [a for a in sys.argv[1:] if a != "--show"]
 NOW = 1_800_000_000
+SLOW = os.name == "nt"      # there, and on GitHub's Windows most of all, a moment can take a second
 
 
 def picture(colour=(9, 99, 200)):
@@ -60,7 +61,7 @@ def picture(colour=(9, 99, 200)):
 
 M = {"provider": "mistral", "model": "talk-parrot"}
 KEYS = {"MISTRAL_API_KEY": "mistral-one", "GROQ_API_KEY_1": "groq-one", "WHATSAPP_NUMBER_1": "33612345678", "WHATSAPP_SPAWN_NODE": "false", "SNAP_USERNAME": "zoe.r", "SNAP_PASSWORD": "made up", "SNAP_SPAWN_NODE": "false", "IMESSAGE_SERVER_1": "https://mac.example", "IMESSAGE_SPAWN_NODE": "false",
-        "X_USERNAME_1": "zoe_x", "X_SPAWN_NODE": "false", "REDDIT_USERNAME_1": "zoe_r", "REDDIT_SPAWN_NODE": "false"}
+        "X_USERNAME_1": "zoe_x", "X_SPAWN_NODE": "false", "REDDIT_USERNAME_1": "zoe_r", "REDDIT_SPAWN_NODE": "false", "TIKTOK_USERNAME_1": "zoe.tt", "TIKTOK_SPAWN_NODE": "false"}
 BASE = {"bot": {"mood": {"enabled": False}, "typo_chance": 0, "reactions": {"enabled": False}, "trigger": "zoé", "groq_models": ["talk-a"], "models": {"replies": [M], "small": [{**M, "model": "talk-small-jobs"}]}},
         "whatsapp": {"enabled": True}, "notifications": {"telegram_error_notifications": True}}
 SAM, LOU, US = "wa_33600000001", "wa_33600000002", "wag_1203630000@g.us"
@@ -198,9 +199,12 @@ STORIES.update(SNAPCHAT)
 # ── And X's and Reddit's ──────────────────────────────────────────────────────
 BEA, IDA, ROOM = "x_bea_b", "x_ida", "xg_123-456"
 MAX, EVE = "rd_max_m", "rd_eve"
+ZOE, KIM_T, ZOE_G, KIM_G = "tt_zoe-b", "tt_kim", "ig_zoe-b", "ig_kim"
 X_AT, R_AT = "https://x.com/bea_b/status/", "https://www.reddit.com/r/cooking/comments/"
 KNOWN = {
     "x": {BEA: {"name": "Bea B", "username": "bea_b", "followers": 40200, "verified": True, "bio": "soup,  mostly", "newest": f"{X_AT}11", "posts_at": NOW - 90}, IDA: {"name": "@ida", "private": True, "newest": f"{X_AT}99"}},
+    "tiktok": {ZOE: {"name": "Zoé B", "followers": 40200, "verified": True, "bio": "soup,  mostly", "newest": clips.TRIP, "posts_at": NOW - 90, "posts": [{"caption": "my  cat", "views": "458K", "pinned": True}, {"caption": ""}, {"caption": "a " * 80, "views": 0}, {"caption": "a fourth"}]}, KIM_T: {"name": "@kim"}},
+    "instagram": {ZOE_G: {"name": "Zoé B", "followers": 1_200_000, "private": True, "bio": "soup", "newest": clips.POST, "posts_at": NOW - 90, "posts": [{"caption": "us two", "kind": "reel"}, {"caption": ""}], "story_seen": clips.STORY}, KIM_G: {"name": "Kim"}},
     "reddit": {MAX: {"name": "u/max_m", "karma": 1_200_000, "years": 4, "moderates": True, "bio": "cooks", "newest": f"{R_AT}1ab/soup/", "posts_at": NOW - 90}, EVE: {"karma": 12}},
 }
 
@@ -254,6 +258,74 @@ if os.name != "nt":     # the certificate of the made-up mailbox can't be truste
     FEED["reddit-mail-code"] = on_a_feed("reddit", [tell("attention", what="code"), ["hunted"], tell("attention", what="code"), ["wait-told", 1], tell("attention", what="shadowbanned")], {"mail": True, "mailbox": [
         ("INBOX", 3, NOW - 9, m("Reddit <noreply@redditmail.com>", "=?utf-8?q?V=C3=A9rification?=", "The code is not hard to see: AB12cd")), ("Ind&AOk-sirables", 4, NOW - 90, m("noreply@reddit.com", "Your code: 135791", "135791"))]})
 STORIES.update(FEED)
+
+
+# ── TikTok's and Instagram's: what is there is watched, not read ─────────────
+
+SEEN = [{"id": clips.CAT, "url": clips.A_CAT, "handle": "zoe.b", "at": NOW - 200_000, "liked": True}, {"id": clips.LOST, "url": clips.A_LOST, "handle": "zoe.b", "at": NOW - 100}, {"id": clips.TRIP, "url": clips.A_TRIP, "handle": "zoe.b", "at": NOW - 300, "liked": True}, {"id": "9", "url": "", "at": NOW}]
+SEEN_G = [{"id": "DClooksABC", "url": clips.LOOKS, "handle": "zoe.b", "at": NOW - 100}, {"id": "DCpostABC", "url": clips.POST, "handle": "zoe.b", "at": NOW - 300, "liked": True}]
+
+
+def on_tiktok(steps, how=None, **settings):
+    settings, how, steps = on_a_feed("tiktok", steps, how, **settings)
+    return settings, {"clips": True, **how, "files": {**how["files"], "cache/tiktok_people/seen_1.json": json.dumps(SEEN), **(how.get("more files") or {})}}, steps
+
+
+def on_instagram(steps, how=None, **settings):
+    settings, how, steps = on_a_feed("instagram", steps, how, **settings)
+    # Only here: another account asks one there is to open a post for it, and Python waits a minute and a half for one that isn't on.
+    return settings, {"clips": True, **how, "env": {"INSTAGRAM_USERNAME_1": "zoe.ig", "INSTAGRAM_SPAWN_NODE": "false", **how.get("env", {})}, "files": {**how["files"], "cache/instagram_people/seen_1.json": json.dumps(SEEN_G)}}, steps
+
+
+def live(event, name="Sam", text="", **more):
+    return tell("live", event=event, name=name, text=text, **more)
+
+
+def there(event, name="", text="", host="kim.live"):
+    return tell("visit", event=event, name=name, text=text, host=host)
+
+
+LIVE = {"enabled": True, "voice": False, "per_minute": 30, "viewer_cooldown": 0}
+ON = tell("live_state", live=True)
+WATCHED = {
+    "tt-hello": on_tiktok([dm(1, "say:hi", ZOE, "Zoé"), tell("posts", chat=ZOE, newest=clips.A_TRIP, fresh=True), ["watched", 1], tell("seen_video", url=clips.A_LOST), tell("seen_video"), ["logged", 1], dm(2, "say:again", ZOE, "Zoé"), dm(3, "say:and again", ZOE, "Zoé"), dm(4, "say:hey", KIM_T, "Kim"), dm(5, "zoé say:all", ROOM, "Us", group=True),
+                           dm(6, "hi", "tt_x", "System Notifications"), dm(7, "send me a tiktok say:no", ZOE, "Zoé"), ask("get_status"), ask("chat_history", user_id=ZOE), ask("send_message", user_id=ZOE, text="from me"), ask("react", user_id=ZOE, mid="a3", emoji="🙈"), ask("react", user_id=ZOE, mid="a3", emoji="🦀"), ask("friends_pending"),
+                           tell("attention", what="captcha"), tell("attention", what="verify")]),
+    "tt-public": on_tiktok([under(1, "say:that is fair\nand so is this", ZOE, "@zoe.b", video=clips.A_CAT, comment={"id": "77", "name": "zoe.b"}), ["wait", "responses", 1], under(2, "say:" + "long " * 90, KIM_T, "", video=clips.A_CAT, mention=True), ["wait", "responses", 2], under(3, "  "),
+                            under(4, "", ZOE, kind="video_comment", video=clips.A_TRIP, why="theirs"), ["wait", "responses", 3], under(5, "", ZOE, kind="video_comment", video=f"https://{clips.TIKTOK}/@zoe.b"), ["logged", 1], under(6, "", ZOE, kind="video_comment", video=clips.A_LOST, why="foryou"), ["logged", 1], under(7, "", ZOE, kind="post_comment", video=clips.A_TRIP, why="sent"), ["wait", "responses", 4],
+                            ask("ignore_add", user_id=KIM_T), under(8, "say:never", KIM_T), ask("pause"), under(9, "say:never", ZOE), ask("pause"), dm(9, "say:in between", ZOE, "Zoé")], {"mixed": True}),
+    "tt-asks": on_tiktok([ask("tiktok_posts", user_id=ZOE), ask("tiktok_action", url=clips.A_CAT, action="like"), ask("tiktok_action", url=clips.A_CAT, action="comment", text="so " * 90), ask("tiktok_action", url=clips.A_CAT, action="like", dry_run=True), ask("tiktok_visit", handle="@kim.live"), ask("tiktok_leave"), ask("tiktok_foryou"), ask("tiktok_out"), ask("tiktok_post", file="/a.mp4", caption="hey " * 900), ask("tiktok_post", file="/a.mp4", privacy="friends", dry_run=True),
+                          ask("tiktok_post"), ask("tiktok_comment_text", url=clips.A_TRIP), ask("tiktok_comment_text", url=clips.A_TRIP, why="sent"), ask("tiktok_comment_text", url=f"https://{clips.TIKTOK}/@zoe.b"), ask("tiktok_comment_text"), ask("insta_note", text="t"), ask("x_post", text="t")]),
+    "tt-shares": on_tiktok([dm(1, "got any good tiktoks? say:here", ZOE, "Zoé"), ["wait", "outgoing", 1], dm(2, "send me a tiktok say:another", ZOE, "Zoé"), ["wait", "outgoing", 2], dm(3, "send me a tiktok say:none left", ZOE, "Zoé"), dm(4, "send me a tiktok say:all of you", ROOM, "Us", group=True), dm(5, "envoie moi un tik tok say:tiens", KIM_T, "Kim"), ["wait", "outgoing", 3], dm(6, "say:hm", KIM_T, "Kim")], tiktok={"share": {"enabled": True}}),
+    "tt-pictures": on_tiktok([ask("image_setdesc", name="1", description="me at the beach"), dm(1, "send me a pic of you say:no", ZOE, "Zoé"), dm(2, "send me a pic of you say:here", ZOE, "Zoé", photo=True), dm(3, "look say:nice", ZOE, "Zoé", image_url="file://{here}/two.png", cover=True)], {"luck": [0.0]}, bot={"pictures": {"enabled": True}}),
+    "tt-live": on_tiktok([live("comment", text="say:not on yet"), ["wait", "responses", 1], ON, live("comment", text="say:hi all", handle="Sam.R"), ["said", 2], live("comment", text="say:" + "word " * 40), ["said", 3], live("gift", "Kim", "sent a Rosa x3"), ["said", 4], live("follow", ""), ["said", 5], live("share", "Lou"), ["said", 6],
+                          live("join", "Ash"), live("like", "Ash"), live("dance", "Ash"), live("comment", "Ash", "😀 !"), live("comment", "Troll", "say:no"), live("comment", "Ash", "this is spam"), live("comment", "Ash", ""), ask("pause"), live("comment", text="say:paused"), ["logged", 1], ask("pause"), live("comment", "Ash", "say:last"), ["said", 7], tell("live_state", live=False), dm(1, "say:hi", ZOE, "Zoé")],
+                         {"mixed": True}, tiktok={"live": {**LIVE, "ignore_viewers": ["@troll"], "blocked_words": "spam, eggs"}}),
+    "tt-live-named": on_tiktok([ON, live("comment", text="say:nobody in particular"), live("comment", text="hey Zoe say:yes"), ["said", 1], live("comment", "Ash", "zoey say:no"), live("gift", "Ash", "Rose"), live("gift", "Ash", "Galaxy"), ["said", 2], live("join", "Lou"), ["said", 3], live("like", "Kim"), ["said", 4], live("comment", "Max", "yo zoe say:one too many")],
+                               {"mixed": True}, tiktok={"live": {**LIVE, "per_minute": 4, "answer_mode": "named", "gift_min_coins": 10, "greet_joins": True, "thank_likes": True, "language": "persona", "tone": "hype", "topic": "soup", "use_names": False, "emoji": False, "max_words": 5}}, bot={"default_language": "fr"}),
+    "tt-live-aloud": on_tiktok([ON, live("comment", text="are you there? say:yes i am"), ["said", 1], live("follow", "Kim"), ["said", 2]], {"mixed": True}, tiktok={"live": {**LIVE, "voice": True, "chat": False, "read_comment": True, "answer_mode": "questions"}}),
+    "tt-live-off": on_tiktok([ON, live("comment", text="say:hi"), dm(1, "say:hi", ZOE, "Zoé")], tiktok={"live": {"enabled": False}}),
+    "tt-live-quiet": on_tiktok([ON, ["said", 1, 60], tell("live_state", live=False)], {"mixed": True}, tiktok={"live": {**LIVE, "fill_silence": True, "silence_seconds": 15}}),
+    "tt-live-no-words": on_tiktok([ON, live("comment", text="say:hi"), ["logged", 1], tell("visit_state", on=True, host="kim.live"), there("arrive"), ["logged", 2]], {"mixed": True}, tiktok={"live": LIVE}, bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
+    "tt-visits": on_tiktok([there("comment", "Ash", "zoe say:not there yet"), ["logged", 1], tell("visit_state", on=True, host="kim.live", name="Kim", why="shared"), there("arrive"), ["wait", "responses", 1], there("arrive"), there("comment", "Ash", "nice stream"), there("join", "Lou"), there("comment", "Ash", "zoe say:hi back"), ["wait", "responses", 2], there("comment", "Lou", "@zoe.tt say:hello"), ["wait", "responses", 3],
+                            there("comment", "Lou", "zoe say:enough"), there("comment", "Lou", "zoe say:elsewhere", host="max.live"), ["logged", 1], tell("visit_said", host="kim.live", text="hi back"), tell("visit_state", on=False, host="kim.live"), dm(1, "say:hi", ZOE, "Zoé")], {"mixed": True}),
+    "tt-starts": on_tiktok([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "TIKTOK_SPAWN_NODE": "true", "TIKTOK_PROXY_1": "http://one.example:1"}}, tiktok={"poll_interval_ms": 20000, "headless": True, "accept_message_requests": True, "follow_back": True, "night_activity_status": "off", "comments": {"enabled": True, "per_hour": 4, "videos": 2},
+                             "live": {**LIVE, "chat": False}, "watch": {"enabled": True, "their_posts": True}, "engage": {"like_sent": True, "comment_theirs": True, "mentions": True, "likes_per_day": 9}, "visits": {"enabled": True, "chats": True, "shared": False, "following": True, "stay_minutes": "3-9", "lines_per_5min": 2, "per_day": 3, "follow_host": True}, "foryou": {"enabled": True, "sessions_per_day": 2, "minutes": 5, "like_percent": 10}, "posting": {"enabled": True, "per_day": 1}}),
+    "tt-careful": on_tiktok([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "TIKTOK_SPAWN_NODE": "true"}, "luck": [0.2]}, tiktok={"poll_interval_ms": 20000, "comments": {"enabled": True}, "live": LIVE, "engage": {"like_sent": True, "mentions": True}, "visits": {"enabled": True}, "foryou": {"enabled": True}, "posting": {"enabled": True, "per_day": 1}, "max_sends_per_hour": 20}, bot={"conservative": {"enabled": True}}),
+    "ig-hello": on_instagram([dm(1, "say:hi", ZOE_G, "Zoé"), tell("posts", chat=ZOE_G, newest=clips.POST, fresh=True), ["watched", 1], tell("story", chat=ZOE_G, url=clips.STORY), ["watched", 2], tell("story", chat=ZOE_G), tell("seen_video", url=clips.LOOKS), ["watched", 3], dm(2, "say:again", ZOE_G, "Zoé"), dm(3, "say:and again", ZOE_G, "Zoé"), dm(4, "say:hey", KIM_G, "Kim"), dm(5, "hi", "ig_meta", "Meta AI"),
+                              dm(6, "[they tried to call, and you could not pick up]", ZOE_G, "Zoé", call=True), ask("get_status"), ask("chat_history", user_id=ZOE_G), ask("send_message", user_id=ZOE_G, text="from me"), ask("react", user_id=ZOE_G, mid="a3", emoji="🦀"), tell("attention", what="code")], {"mixed": True}),
+    "ig-public": on_instagram([under(1, "say:that is fair", ZOE_G, "@zoe.b", video=clips.POST, comment={"id": "77"}), ["wait", "responses", 1], under(2, "", ZOE_G, kind="post_comment", video=clips.POST, why="theirs"), ["wait", "responses", 2], under(3, "", ZOE_G, kind="post_comment", video=clips.LOOKS, why="mine"), ["wait", "responses", 3], under(4, "", ZOE_G, kind="post_comment", video="https://www.instagram.com/zoe.b/"), ["logged", 1],
+                               under(5, "", ZOE_G, "Zoé", kind="story_reply", story=clips.STORY), ["wait", "responses", 4], under(6, "", ZOE_G, "", kind="story_reply", story=""), under(7, "", ZOE_G, "Zoé", kind="story_reply", story="https://www.instagram.com/zoe.b/"), ["logged", 2], under(8, "", "", kind="note"), ["wait", "responses", 5],
+                               ask("pauseuser", user_id=ZOE_G), under(9, "", ZOE_G, "Zoé", kind="story_reply", story=clips.STORY), ask("unpauseuser", user_id=ZOE_G), ask("ignore_add", user_id=ZOE_G), under(10, "", ZOE_G, "Zoé", kind="story_reply", story=clips.STORY), ask("pause"), under(11, "", "", kind="note"), ask("pause"), dm(9, "say:in between", KIM_G, "Kim")], {"mixed": True}),
+    "ig-asks": on_instagram([ask("insta_posts", user_id=ZOE_G), ask("insta_stories", user_id=ZOE_G), ask("insta_action", url=clips.POST, action="like"), ask("insta_action", url=clips.POST, action="comment", text="so " * 90), ask("insta_story", user_id=ZOE_G), ask("insta_story", user_id=ZOE_G, action="reply", text="t " * 300, emoji="😂"), ask("insta_reels"), ask("insta_out"), ask("insta_post", file="/a.png", caption="hey"), ask("insta_post", file="/a.mp4", dry_run=True, **{"as": "reel"}),
+                             ask("insta_note", text="soup " * 30), ask("insta_code", code="12345678901234"), ask("insta_fetch", url="https://x.example/a"), ask("insta_follow", username="zoe.b"), ask("insta_comment_text", url=clips.POST), ask("insta_comment_text", url="https://www.instagram.com/zoe.b/"), ask("insta_visit", handle="t")]),
+    "ig-shares": on_instagram([dm(1, "got any good reels? say:here", ZOE_G, "Zoé"), ["wait", "outgoing", 1], dm(2, "send me an insta say:another", ZOE_G, "Zoé"), ["wait", "outgoing", 2], dm(3, "send me a reel say:none left", ZOE_G, "Zoé")], instagram={"share": {"enabled": True}}),
+    "ig-voice": on_instagram([dm(1, "send me a voice note say:hi", ZOE_G, "Zoé", voice=True), dm(2, "send me a voice note say:words", ZOE_G, "Zoé")]),
+    "ig-starts": on_instagram([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "INSTAGRAM_SPAWN_NODE": "true"}}, instagram={"poll_interval_ms": 20000, "proxy": "http://two.example:2", "accept_follow_requests": True, "watch": {"enabled": True, "their_posts": True, "voice_notes": False}, "stories": {"watch": True, "reply": True, "replies_per_day": 2, "post": True, "post_per_day": 1},
+                               "reels": {"enabled": True, "sessions_per_day": 2, "minutes": 5, "like_percent": 10}, "engage": {"like_sent": True, "comment_sent": True, "comments_per_day": 3}, "comments": {"enabled": True, "per_hour": 4, "posts": 2}, "notes": {"enabled": True, "every_hours": 9}, "posting": {"enabled": True, "per_day": 1}}, bot={"locale": "fr-FR", "timezone": "Europe/Paris"}),
+    "ig-careful": on_instagram([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "INSTAGRAM_SPAWN_NODE": "true"}, "luck": [0.2]}, instagram={"poll_interval_ms": 20000, "stories": {"watch": True, "reply": True, "post": True}, "reels": {"enabled": True}, "engage": {"like_sent": True}, "comments": {"enabled": True}, "notes": {"enabled": True}, "posting": {"enabled": True, "per_day": 1}, "follow_back": True}, bot={"conservative": {"enabled": True}}),
+}
+STORIES.update(WATCHED)
 
 
 # ── And Telegram's ────────────────────────────────────────────────────────────
@@ -510,7 +582,7 @@ class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(sites=clips.there(picture(), picture((200, 9, 9))) if how.get("clips") else None), folder, folder / "ipc", [], how, {}, None
         self.on = how.get("on", "whatsapp")
-        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "x": ("x", 7001, None), "reddit": ("reddit", 8001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
+        self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "x": ("x", 7001, None), "reddit": ("reddit", 8001, None), "tiktok": ("tiktok", 2001, None), "instagram": ("insta", 3001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
         if self.tg:
             env.update(TELEGRAM_API_ID_1="1", TELEGRAM_API_HASH_1="a" * 32, TELEGRAM_SESSION_1=self.tg.session)
@@ -655,10 +727,10 @@ class Account:
     def done(self, n):
         self.until(lambda: n in (self.file(f"{self.key}_processed.json") or []) and not any(m.get("id") == n for m in self.file(f"{self.key}_incoming.json") or []), f"end of {n}")
         # What there was to remember in it is asked afterwards, and the next answer goes by that.
-        self.until(lambda: self.web.still(0.12), "end of what it asks")
+        self.until(lambda: self.web.still(0.4 if SLOW else 0.12), "end of what it asks")
         # And what came of that is written down a moment later: on a busy computer the next one was sooner.
         if any("Extract anything the USER" in m["content"] for a in self.web.asked for m in (a.get("sent") or {}).get("messages", ()) if isinstance(m["content"], str)):
-            end = time.monotonic() + 2
+            end = time.monotonic() + (8 if SLOW else 2)
             while not self.remembers() and time.monotonic() < end:
                 time.sleep(0.02)
 
@@ -773,6 +845,14 @@ class Account:
             self.until(lambda: len(self.file(f"{self.key}_{a[0]}.json") or []) >= a[1], a[0])
         elif what == "read":        # so many posts
             self.until(lambda: len(self.config(f"../cache/{self.on}_people/watched.json") or {}) >= a[0], f"{a[0]} read")
+        elif what == "watched":
+            self.until(lambda: len(list(self.folder.glob("cache/*_watched/*.json"))) >= a[0], f"{a[0]} watched")
+            time.sleep(0.1)
+        elif what == "said":        # so many lines on a LIVE. It is ready for another a moment after that
+            self.until(lambda: sum(e["t"] == "live_say" for e in self.events) >= a[0], f"{a[0]} said", *a[1:])
+            time.sleep(0.1)
+        elif what == "logged":        # the Rust one's log is only there at the end
+            time.sleep(1)
         elif what == "hunted":      # through with the mailboxes, one way or the other
             self.until(lambda: any(v.get("op") == "code" for v in self.heard), "a code typed")
             self.until(lambda: self.config("../cache/mail_codes.json") and self.web.still(0.2), "its end")
@@ -811,6 +891,8 @@ class Account:
         self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None)}
         if self.how.get("clips"):
             more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
+            more["aloud"] = sorted([re.sub(r"[0-9a-f]{32}", "ID", p.name), p.stat().st_size] for p in self.folder.glob("cache/live_audio/*"))
+            more["sent them"] = [self.config(f"../cache/{self.on}_people/{n}.json") for n in ("shared", "told_1")]
         if self.how.get("shows"):
             more = {"started with": self.config("../shown.json")}
         return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
@@ -867,6 +949,7 @@ def tidy(v, folder):
         v = re.sub(r"(?<=imsg_1_)(photo|voice|video)_[0-9a-f]+", r"\1_ID", v)
         v = re.sub(r"\btg_[0-9a-f]{12}\b|(?<=_voice_)[0-9a-f]{10}", "ID", v).replace("ID.oga", "ID.ogg")
         v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg|r)?[0-9a-f]{32}\b|\br[0-9a-f]{16}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
+        v = re.sub(r"(?<=^1_)[0-9a-f]{32}(?=_\d\.wav$)", "ID", v)
         v = re.sub(r"(?<=^Watched )(.*?) \(\d+s\)(?=: )", r"\1", v)
         v = re.sub(r"(?<=feed dropped )\(.*\)(?=;)", "N", v)
         return re.sub(r"\(\d+s old\)|PID \d+|127\.0\.0\.1:\d+|\bin \d+s\b|_1[78]\d{8}(\.\d+)?", "N", v)
@@ -878,7 +961,7 @@ def tidy(v, folder):
 ONE = ("Remembered for", "AI Error: ", "AI error: ", "Model fallback", "using Groq instead", "Telegram IPC bridge started", "Hourly cleanup", "wake channel listening", " Groq API key(s), ", "\x1e", "Replies: ", "Also: ", "Node runner started", "Snapchat runner updated from this build")
 
 
-NAMES = {"snapchat": "Snapchat", "whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage", "x": "X", "reddit": "Reddit"}
+NAMES = {"snapchat": "Snapchat", "whatsapp": "WhatsApp", "telegram": "Telegram", "imessage": "iMessage", "x": "X", "reddit": "Reddit", "tiktok": "TikTok", "instagram": "Instagram"}
 
 
 def by_number(v):
@@ -924,6 +1007,8 @@ def alike_all(got: dict, folder: Path, how: dict):
     if how.get("at_once"):
         got["events"].sort(key=json.dumps)
         got["processed"].sort()
+    if isinstance(got["responses"], dict):      # a line on a LIVE has a number of its own, made up each time
+        got["responses"] = [{k: v for k, v in got["responses"].items() if not re.fullmatch(r"[0-9a-f]{32}", k)}, *sorted((v for k, v in got["responses"].items() if re.fullmatch(r"[0-9a-f]{32}", k)), key=json.dumps)]
     # Asked to start again, Python does so itself, and the Rust app's keeper does it for this one.
     got["files"].sort()
     for one in (got.get("contacts") or {}).values():

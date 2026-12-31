@@ -898,6 +898,8 @@ async def cmd_getdb(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not _DB_PATH.exists():
         await update.message.reply_text("❌ bot_data.db not found.")
         return
+    from app.utils.db import write_back
+    await asyncio.to_thread(write_back)
     await update.message.reply_document(
         document=open(_DB_PATH, "rb"),
         filename="bot_data.db",

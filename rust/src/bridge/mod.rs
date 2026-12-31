@@ -4,6 +4,7 @@
 mod commands;
 mod feeds;
 mod imessage;
+mod live;
 mod nudges;
 mod phone;
 mod replies;
@@ -37,8 +38,11 @@ pub struct Kind {
 const PICKER: &[&str] = &["❤️", "😂", "😮", "😢", "🔥", "👍", "👎"];
 
 /// The platforms whose accounts run in here.
-const KINDS: [Kind; 6] = [
+const KINDS: [Kind; 8] = [
     Kind { id: "snapchat", env: "SNAP", runner: "snapchat_runner.js", system: &["my ai", "team snapchat"], reactions: &["❤️", "😂", "🔥", "👍", "👎", "😰", "🤯", "❓"], any: false, photo: "📸 sent a snap", browser: true },
+    // TikTok's twelve, and Instagram's six at a glance.
+    Kind { id: "tiktok", env: "TIKTOK", runner: "tiktok_runner.js", system: &["tiktok", "system notifications", "notifications système"], reactions: &["❤️", "😂", "😡", "😭", "👍", "🤔", "🎉", "🤗", "😳", "😱", "🤪", "🙈"], any: false, photo: "📸 sent a photo", browser: true },
+    Kind { id: "instagram", env: "INSTAGRAM", runner: "instagram_runner.js", system: &["instagram", "meta ai", "instagram user"], reactions: &["❤️", "😂", "😮", "😢", "😡", "👍"], any: true, photo: "📷 sent a photo", browser: true },
     Kind { id: "x", env: "X", runner: "x_runner.js", system: &["x", "twitter", "x support", "grok"], reactions: PICKER, any: true, photo: "🖼️ sent a photo", browser: true },
     // Its two bots write to everybody.
     Kind { id: "reddit", env: "REDDIT", runner: "reddit_runner.js", system: &["reddit", "reddit support", "redditcareresources", "automoderator", "u/reddit"], reactions: PICKER, any: true, photo: "🖼️ sent a photo", browser: true },
@@ -75,6 +79,8 @@ struct Now {
     /// When a person last answered a chat themselves, and when they cancelled what the bot was going to say.
     by_hand: HashMap<String, f64>, cancelled: HashMap<String, f64>,
     calls: HashMap<String, f64>, asking: Vec<Value>,
+    /// Where a picture can be sent: TikTok lets only some people do that, and the runner sees whether it is there.
+    photos: HashSet<String>,
     /// The messages that are done with, the last 500.
     done: VecDeque<String>,
     /// The replies a person asked for, and how to stop them.
@@ -90,7 +96,7 @@ pub struct Bridge {
     keeps: Mutex<()>,
     /// The waits in a test are shorter.
     pace: f64,
-    now: Mutex<Now>, dice: Mutex<Dice>,
+    now: Mutex<Now>, dice: Mutex<Dice>, live: Mutex<live::Live>, visit: Mutex<live::Visit>,
     /// One reply at a time to a chat, and three at a time to all of them.
     doors: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>, slots: Semaphore,
     /// Something came in, and something has to go out (a runner looks for itself).
@@ -108,7 +114,7 @@ impl Bridge {
         let phone = (on.id == "imessage" && crate::env::read(&online.ai.paths).get(&format!("IMESSAGE_SERVER_{n}")).cloned().or_else(|| std::env::var(format!("IMESSAGE_SERVER_{n}")).ok()).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))).then(phone::Phone::default);
         Arc::new(Bridge {
             phone, mac: OnceLock::new(), keeps: Mutex::default(), on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
-            now: Mutex::default(), dice: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
+            now: Mutex::default(), dice: Mutex::default(), live: Mutex::default(), visit: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
             files: Mutex::default(), jobs: Mutex::default(), leave, left: Mutex::new(Some(left)),
         })
     }
@@ -286,7 +292,7 @@ impl Bridge {
             sleep(Duration::from_secs(3600)).await;
             let gone = self.aside(|b| {
                 let old = |e: &fs::DirEntry| e.metadata().is_ok_and(|m| m.is_file() && m.modified().is_ok_and(|t| t.elapsed().is_ok_and(|t| t > OLD)));
-                fs::read_dir(b.paths.config("temp")).into_iter().flatten().flatten().filter(old).filter(|e| fs::remove_file(e.path()).is_ok()).count()
+                [b.paths.config("temp"), b.paths.data.join("cache").join("live_audio")].iter().filter_map(|f| fs::read_dir(f).ok()).flatten().flatten().filter(old).filter(|e| fs::remove_file(e.path()).is_ok()).count()
             }).await;
             if gone > 0 { self.say(&format!("Hourly cleanup: removed {gone} old temp file(s).")) }
             lock(&self.doors).retain(|_, door| Arc::strong_count(door) > 1);

@@ -1,4 +1,4 @@
-use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, db, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
 use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
 use tokio::sync::Notify;
 
@@ -43,6 +43,7 @@ fn main() -> ExitCode {
     rt.block_on(async {
         let over = Arc::new(Notify::new());
         let own = a.with_parent.then(|| {
+            db::stay_open();
             let logs = Arc::new(Logs::new(&paths.data));
             // How the app starts itself as one of its accounts: said by the Python half, which is what it starts.
             let argv = std::env::var("LLMSELFBOT_ARGV").ok().and_then(|a| serde_json::from_str(&a).ok()).filter(|a: &Vec<String>| !a.is_empty()).unwrap_or_else(|| vec!["llmselfbot".into()]);
@@ -69,6 +70,8 @@ fn main() -> ExitCode {
             // Its input closed: who started it is gone. The port is let go of first, then the accounts are.
             _ = over.notified() => Ok(()),
         };
+        // Whoever starts next may have a backup to put back.
+        db::let_go();
         if let Some(w) = workers { w.stop_all().await }
         match served { Ok(()) => ExitCode::SUCCESS, Err(e) => { eprintln!("{e}"); ExitCode::FAILURE } }
     })
