@@ -403,14 +403,14 @@ export const api = {
   instagramPosting: () => request("/api/instagram/posting"),
   // X and Reddit, which share one dialog (PostTo.svelte).
   xPosting: () => request("/api/x/posting"),
-  xPost: (body: { target: string; text: string; picture?: string; dry_run?: boolean }) =>
+  xPost: (body: { target: string; text: string; picture?: string; persona?: string; dry_run?: boolean }) =>
     request("/api/x/post", { method: "POST", body: JSON.stringify(body) }),
   redditPosting: () => request("/api/reddit/posting"),
-  redditPost: (body: { target: string; title: string; text: string; where?: string; picture?: string;
+  redditPost: (body: { target: string; title: string; text: string; where?: string; picture?: string; persona?: string;
                        dry_run?: boolean }) =>
     request("/api/reddit/post", { method: "POST", body: JSON.stringify(body) }),
   whatsappPosting: () => request("/api/whatsapp/posting"),
-  whatsappStatus: (body: { target: string; text: string; picture?: string; dry_run?: boolean }) =>
+  whatsappStatus: (body: { target: string; text: string; picture?: string; persona?: string; dry_run?: boolean }) =>
     request("/api/whatsapp/status", { method: "POST", body: JSON.stringify(body) }),
   whatsappGroups: (target: string) => request(`/api/whatsapp/groups?target=${encodeURIComponent(target)}`),
   whatsappLeave: (body: { target: string; chat: string }) =>

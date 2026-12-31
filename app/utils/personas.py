@@ -173,6 +173,15 @@ def pictures_dir(pid: str) -> Path:
     return _rp("config/pictures") if _check(pid) == DEFAULT else folder(pid) / "pictures"
 
 
+def picture_file(pid: str, name: str):
+    """One of a persona's pictures or videos on disk, by its name in the Pictures page, or None when there is none."""
+    pid, name = str(pid or "").strip() or DEFAULT, str(name or "")
+    if not exists(pid) or not name or os.path.basename(name) != name:
+        return None
+    path = pictures_dir(pid) / name
+    return path if path.is_file() else None
+
+
 def assignments_path() -> Path:
     return _rp("config/personas.json")
 

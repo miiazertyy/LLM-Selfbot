@@ -1,14 +1,18 @@
 //! X and Reddit: a post, read and kept so that it is read once, and what is known of whoever writes to an account there
 //! (app/utils/xwatch.py, xsocial.py, redditwatch.py, redditsocial.py). A signed-out visitor is shown next to nothing, so a post is
 //! opened in the account's own browser, by its runner.
-use crate::{accounts::Platform, clock, config::get, paths::{Paths, write_whole}, people, py};
+use crate::{accounts::Platform, ai::{Ai, For}, captions, clock, config::get, gallery::ending, paths::{Paths, write_whole}, people, py, videos, watching};
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
-use std::{path::PathBuf, sync::{LazyLock, Mutex}};
+use std::{fs, path::PathBuf, sync::{LazyLock, Mutex}};
+use tokio::task::spawn_blocking;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Feed { X, Reddit }
 use Feed::{Reddit, X};
+
+/// Whoever has a browser that is signed in: it opens a post ("thread"), and saves what is on one ("fetch").
+pub trait Browser { fn asked(&self, what: &'static str, url: &str) -> impl Future<Output = Value> + Send; }
 
 /// How many posts are kept.
 const MANY: usize = 400;
@@ -33,6 +37,9 @@ impl Feed {
 
     /// A post's own number, the same however a link to it was written.
     pub fn post(self, url: &str) -> Option<String> { match self { X => &X_POST, Reddit => &REDDIT_POST }.captures(url).map(|m| m[1].to_lowercase()) }
+
+    /// The first link to one in a message, without what comes after it.
+    pub fn link(self, text: &str) -> Option<String> { match self { X => &X_POST, Reddit => &REDDIT_POST }.find(text).map(|m| m.as_str().to_string()) }
 
     fn kept(self, p: &Paths) -> PathBuf { p.data.join("cache").join(format!("{}_people", self.id())).join("watched.json") }
 
@@ -68,6 +75,30 @@ impl Feed {
 
     /// What is on it, when there is something to look at.
     pub fn shown_on_it(found: &Value) -> Option<String> { all(&found["media"]).map(|m| py::text_or_empty(&m["url"])).find(|u| !u.is_empty()) }
+
+    /// Opened and read now, with the first picture or video on it in words, and kept. Nothing: it isn't one, or it would not open.
+    pub async fn open(self, by: &(impl Browser + Sync), ai: &Ai, f: &For<'_>, cfg: &Value, url: &str) -> Option<Value> {
+        if !self.reads(cfg) || self.post(url).is_none() { return None }
+        let mut found = self.found(cfg, url, &by.asked("thread", url).await)?;
+        if let Some(on_it) = Feed::shown_on_it(&found) { found["seen"] = Feed::looks(&by.asked("fetch", &on_it).await, ai, f, cfg).await.into() }
+        let (p, url, keep) = (ai.paths.clone(), url.to_string(), found.clone());
+        let _ = spawn_blocking(move || self.keep(&p, &url, &keep)).await;
+        Some(found)
+    }
+
+    /// What was saved of a post, in words. "" when nothing was, or nothing can look at it.
+    async fn looks(saved: &Value, ai: &Ai, f: &For<'_>, cfg: &Value) -> String {
+        let Some(file) = saved["file"].as_str().filter(|f| saved["ok"] == true && !f.is_empty()).map(PathBuf::from) else { return String::new() };
+        let (still, most, p) = (matches!(&*ending(&file.to_string_lossy()), "" | "jpg" | "jpeg" | "png" | "webp"), watching::most(cfg), ai.paths.clone());
+        let sheet = spawn_blocking(move || {
+            let sheet = if still { fs::read(&file).ok().and_then(|f| videos::frames(&[f])) } else { videos::shown(&p, &file, most, false).ok().map(|(sheet, ..)| sheet) };
+            // It was only downloaded for this.
+            let _ = fs::remove_file(file);
+            sheet
+        }).await.ok().flatten();
+        let Some(sheet) = sheet else { return String::new() };
+        watching::in_words(ai, f, &if still { captions::PHOTOS.into() } else { captions::video("") }, &sheet).await
+    }
 
     pub fn keep(self, p: &Paths, url: &str, found: &Value) {
         let (Some(post), _one) = (self.post(url), KEEPS.lock().unwrap_or_else(|e| e.into_inner())) else { return };

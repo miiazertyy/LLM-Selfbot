@@ -54,8 +54,15 @@ if do[:1] == ["crash"]:
     sys.stdout.write("and no end to the last line")
     sys.stdout.flush()
     os._exit(int(do[1]))
-target = "" if me == "telegram" else {"discord": "", "snapchat": "snap", "tiktok": "tiktok", "imessage": "imsg", "telegram": "tg"}[args["--role"]]
+target = "" if me == "telegram" else {"discord": "", "snapchat": "snap", "instagram": "insta", "imessage": "imsg", "telegram": "tg", "whatsapp": "wa"}.get(args["--role"], args["--role"])
 n = args.get("--account", "1")
+
+
+def named(v):
+    """A file in the data folder, by a name that is the same wherever that folder is."""
+    if isinstance(v, (dict, list)):
+        return {k: named(x) for k, x in v.items()} if isinstance(v, dict) else [named(x) for x in v]
+    return "{DATA}/" + Path(v).relative_to(data).as_posix() if isinstance(v, str) and v.startswith(str(data)) else v
 
 
 def note(name, what):
@@ -79,7 +86,8 @@ folder = data / ("config" if target[:1].isdigit() else "ipc")
 commands, results = folder / f"tg_commands_{target}.json", folder / f"tg_results_{target}.json"
 # What it says to what it is asked, for contract.py: one after the other, the last again and again, and None is nothing.
 try:
-    says = json.loads((data / "play" / "says.json").read_text(encoding="utf-8")).get(me)
+    # Where one says a file is, it is in this data folder.
+    says = json.loads((data / "play" / "says.json").read_text(encoding="utf-8").replace("{DATA}", json.dumps(str(data))[1:-1])).get(me)
 except OSError:
     says = None
 while data.is_dir():
@@ -100,7 +108,7 @@ while data.is_dir():
                 say(f"{me} logs out")
                 sys.exit(0)
         elif says is not None:
-            note("asked.jsonl", [me, c["cmd"], c["payload"]])
+            note("asked.jsonl", [me, c["cmd"], named(c["payload"])])
             left = says.get(c["cmd"]) or [None]
             answer = left.pop(0) if len(left) > 1 else left[0]
             # What happens in its chats meanwhile. They come another way than the answer does: given time to be there first.

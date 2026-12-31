@@ -1,0 +1,830 @@
+[
+ {
+  "ask": "GET /api/x/theirs?target=x_1&user_id=x_bea_b",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "handle": "bea_b",
+   "followers": 40200,
+   "looked_at": 1799999993,
+   "newest": "https://x.com/bea_b/status/1790000000000000001",
+   "post": {
+    "url": "https://x.com/bea_b/status/1790000000000000001",
+    "handle": "@Bea_B",
+    "name": "Bea",
+    "text": "tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time ",
+    "counts": {
+     "likes": 12.9,
+     "replies": "3"
+    },
+    "at": 1799999993,
+    "seen": "a pot",
+    "media": [
+     "x",
+     {
+      "kind": "picture"
+     },
+     {
+      "url": "https://pbs.example/1.jpg",
+      "kind": "picture"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "ask": "GET /api/x/theirs?target=x_1&user_id=x_quiet",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "handle": "quiet",
+   "followers": 0,
+   "looked_at": 0,
+   "newest": "https://x.com/quiet/status/9",
+   "post": null
+  }
+ },
+ {
+  "ask": "GET /api/x/theirs?target=x_1&user_id=x_never",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "handle": "never",
+   "followers": 0,
+   "looked_at": 0,
+   "newest": "",
+   "post": null
+  }
+ },
+ {
+  "ask": "GET /api/x/theirs?target=x_1&user_id=x_a-b",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which chat?"
+  }
+ },
+ {
+  "ask": "GET /api/x/theirs?target=x_1&user_id=",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which chat?"
+  }
+ },
+ {
+  "ask": "GET /api/x/theirs?target=x_9&user_id=x_bea_b",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not an X account"
+  }
+ },
+ {
+  "ask": "GET /api/x/theirs?target=&user_id=x_bea_b",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not an X account"
+  }
+ },
+ {
+  "ask": "POST /api/x/theirs/refresh",
+  "send": {
+   "target": "x_1",
+   "user_id": "x_bea_b"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Not signed in é"
+  }
+ },
+ {
+  "ask": "POST /api/x/theirs/refresh",
+  "send": {
+   "target": "x_1",
+   "user_id": "x_bea_b"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "handle": "bea_b",
+   "followers": 40200,
+   "looked_at": 1799999993,
+   "newest": "https://x.com/bea_b/status/1790000000000000001",
+   "post": {
+    "url": "https://x.com/bea_b/status/1790000000000000001",
+    "handle": "@Bea_B",
+    "name": "Bea",
+    "text": "tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time tea \n time ",
+    "counts": {
+     "likes": 12.9,
+     "replies": "3"
+    },
+    "at": 1799999993,
+    "seen": "a pot",
+    "media": [
+     "x",
+     {
+      "kind": "picture"
+     },
+     {
+      "url": "https://pbs.example/1.jpg",
+      "kind": "picture"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "ask": "POST /api/x/theirs/refresh",
+  "send": {
+   "target": "x_1",
+   "user_id": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which chat?"
+  }
+ },
+ {
+  "ask": "GET /api/x/mentions?target=x_1&since=5",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "mentions": []
+  }
+ },
+ {
+  "ask": "GET /api/x/mentions?target=x_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "mentions": []
+  }
+ },
+ {
+  "ask": "GET /api/x/thread?target=x_1&url=https://x.com/bea_b/status/1790000000000000001",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "posts": [
+    {
+     "handle": "Bea_B",
+     "name": "Bea",
+     "text": "look  at\nthis",
+     "counts": {
+      "likes": 3,
+      "replies": 1
+     },
+     "at": 1799999910,
+     "media": [
+      {
+       "url": "https://pbs.example/cat.png",
+       "kind": "picture"
+      }
+     ]
+    },
+    {
+     "handle": "max",
+     "text": "nice"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/x/thread?target=x_1&url=nothing",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not an X post"
+  }
+ },
+ {
+  "ask": "GET /api/x/thread?target=&url=https://x.com/bea_b/status/1790000000000000001",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not an X account"
+  }
+ },
+ {
+  "ask": "GET /api/x/out?target=x_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/x/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "accounts": [
+    "x_1"
+   ],
+   "subreddits": [],
+   "where": "",
+   "max_chars": 270
+  }
+ },
+ {
+  "ask": "POST /api/x/action",
+  "send": {
+   "target": "x_1",
+   "url": "https://x.com/bea_b/status/1790000000000000001",
+   "action": "like"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/x/action",
+  "send": {
+   "target": "x_1",
+   "url": "https://x.com/bea_b/status/1790000000000000001",
+   "action": "quote",
+   "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/x/action",
+  "send": {
+   "target": "x_1",
+   "url": "https://x.com/bea_b/status/1790000000000000001",
+   "action": "save"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "save is not something it does to a post"
+  }
+ },
+ {
+  "ask": "POST /api/x/action",
+  "send": {
+   "target": "x_1",
+   "url": "https://x.com/bea_b/status/1790000000000000001"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "that is not something it does to a post"
+  }
+ },
+ {
+  "ask": "POST /api/x/action",
+  "send": {
+   "target": "x_1",
+   "url": "x",
+   "action": "like"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not an X post"
+  }
+ },
+ {
+  "ask": "POST /api/x/follow",
+  "send": {
+   "target": "x_1",
+   "username": " @Bea_B"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/x/follow",
+  "send": {
+   "target": "x_1",
+   "username": "b-b"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not an X handle"
+  }
+ },
+ {
+  "ask": "POST /api/x/post",
+  "send": {
+   "target": "x_1",
+   "text": " hey \n é ",
+   "dry_run": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://x.com/bea_b/status/1790000000000000001"
+  }
+ },
+ {
+  "ask": "POST /api/x/post",
+  "send": {
+   "target": "x_1",
+   "text": "with one",
+   "picture": "IMG_2.png",
+   "persona": "zoe"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://x.com/bea_b/status/1790000000000000001"
+  }
+ },
+ {
+  "ask": "POST /api/x/post",
+  "send": {
+   "target": "x_1",
+   "text": "his",
+   "picture": "IMG_1.png"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://x.com/bea_b/status/1790000000000000001"
+  }
+ },
+ {
+  "ask": "POST /api/x/post",
+  "send": {
+   "target": "x_1",
+   "text": "his",
+   "picture": "IMG_2.png"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such picture"
+  }
+ },
+ {
+  "ask": "POST /api/x/post",
+  "send": {
+   "target": "x_1",
+   "text": "his",
+   "picture": "../IMG_1.png"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such picture"
+  }
+ },
+ {
+  "ask": "POST /api/x/post",
+  "send": {
+   "target": "x_1",
+   "text": " "
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a post needs words"
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=reddit_2&user_id=rd_max-m",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "username": "max-m",
+   "karma": 0,
+   "looked_at": 0,
+   "newest": "",
+   "post": null
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=reddit_2&user_id=rd_never",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "username": "never",
+   "karma": 0,
+   "looked_at": 0,
+   "newest": "",
+   "post": null
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=reddit_2&user_id=rd_x",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which chat?"
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=reddit_2&user_id=",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which chat?"
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=reddit_9&user_id=rd_max-m",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not a Reddit account"
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=&user_id=rd_max-m",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not a Reddit account"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/theirs/refresh",
+  "send": {
+   "target": "reddit_2",
+   "user_id": "rd_max-m"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "username": "max-m",
+   "karma": 0,
+   "looked_at": 0,
+   "newest": "",
+   "post": null
+  }
+ },
+ {
+  "ask": "POST /api/reddit/theirs/refresh",
+  "send": {
+   "target": "reddit_2",
+   "user_id": "rd_max-m"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "username": "max-m",
+   "karma": 0,
+   "looked_at": 0,
+   "newest": "",
+   "post": null
+  }
+ },
+ {
+  "ask": "POST /api/reddit/theirs/refresh",
+  "send": {
+   "target": "reddit_2",
+   "user_id": "x"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "which chat?"
+  }
+ },
+ {
+  "ask": "GET /api/reddit/theirs?target=reddit_1&user_id=rd_max-m",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "username": "max-m",
+   "karma": 1500,
+   "looked_at": 0,
+   "newest": "https://www.reddit.com/r/cooking/comments/1abc2d",
+   "post": {
+    "url": "https://www.reddit.com/r/cooking/comments/1abc2d",
+    "author": "u/Max-M",
+    "subreddit": "r/cooking",
+    "title": "Soup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup é",
+    "text": "",
+    "score": 41,
+    "comments": 7,
+    "comments_said": [],
+    "at": 1799999991,
+    "media": []
+   }
+  }
+ },
+ {
+  "ask": "GET /api/reddit/inbox?target=reddit_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "inbox": []
+  }
+ },
+ {
+  "ask": "GET /api/reddit/subs?target=reddit_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "subs": [
+    "cooking"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/reddit/out?target=reddit_2",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "GET /api/reddit/thread?target=reddit_2&url=https://www.reddit.com/r/cooking/comments/1abc2d",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "post": {
+    "title": "Soup"
+   }
+  }
+ },
+ {
+  "ask": "GET /api/reddit/thread?target=reddit_2&url=x",
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a Reddit post"
+  }
+ },
+ {
+  "ask": "GET /api/reddit/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "accounts": [
+    "reddit_1",
+    "reddit_2"
+   ],
+   "subreddits": [
+    "cooking",
+    "soup"
+   ],
+   "where": "profile",
+   "max_chars": 1500
+  }
+ },
+ {
+  "ask": "POST /api/reddit/action",
+  "send": {
+   "target": "reddit_2",
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d",
+   "action": "upvote"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/reddit/action",
+  "send": {
+   "target": "reddit_2",
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d",
+   "action": "like"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "like is not something it does to a post"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/comment",
+  "send": {
+   "target": "reddit_2",
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d",
+   "text": " good "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/reddit/comment",
+  "send": {
+   "target": "reddit_2",
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "nothing to say"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/comment",
+  "send": {
+   "target": "reddit_2",
+   "url": "x",
+   "text": "good"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a Reddit post"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/follow",
+  "send": {
+   "target": "reddit_2",
+   "username": "u/Max-M"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/reddit/follow",
+  "send": {
+   "target": "reddit_2",
+   "username": "ab"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a Reddit username"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": " Soup ",
+   "text": "hot",
+   "where": "r/cooking",
+   "flair": "Food"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": "Soup",
+   "where": "Soup",
+   "link": "https://example.com",
+   "dry_run": 1
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": "Soup",
+   "where": "tea"
+  },
+  "status": 403,
+  "type": "application/json",
+  "json": {
+   "detail": "r/tea is not on its list. Add it in Settings, Reddit, Comments."
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": "Soup",
+   "where": "u_made_up"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": "Soup",
+   "where": "a b"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a subreddit"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": "Soup",
+   "picture": "IMG_2.png",
+   "persona": "zoe"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "title": "Soup",
+   "picture": "IMG_2.png"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such picture"
+  }
+ },
+ {
+  "ask": "POST /api/reddit/post",
+  "send": {
+   "target": "reddit_2",
+   "text": "no title"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a post needs a title"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "play/asked.jsonl": [
+    "[\"x_1\", \"x_posts\", {\"user_id\": \"x_bea_b\"}]",
+    "[\"x_1\", \"x_posts\", {\"user_id\": \"x_bea_b\"}]",
+    "[\"x_1\", \"x_mentions\", {\"since\": \"5\"}]",
+    "[\"x_1\", \"x_mentions\", {\"since\": \"\"}]",
+    "[\"x_1\", \"x_thread\", {\"url\": \"https://x.com/bea_b/status/1790000000000000001\"}]",
+    "[\"x_1\", \"x_out\", {}]",
+    "[\"x_1\", \"x_action\", {\"url\": \"https://x.com/bea_b/status/1790000000000000001\", \"action\": \"like\", \"text\": \"\"}]",
+    "[\"x_1\", \"x_action\", {\"url\": \"https://x.com/bea_b/status/1790000000000000001\", \"action\": \"quote\", \"text\": \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}]",
+    "[\"x_1\", \"x_follow\", {\"username\": \"bea_b\"}]",
+    "[\"x_1\", \"x_post\", {\"text\": \"hey \\n é\", \"images\": [], \"thread\": [], \"dry_run\": true}]",
+    "[\"x_1\", \"x_post\", {\"text\": \"with one\", \"images\": [\"{DATA}/config/personas/zoe/pictures/IMG_2.png\"], \"thread\": [], \"dry_run\": false}]",
+    "[\"x_1\", \"x_post\", {\"text\": \"his\", \"images\": [\"{DATA}/config/pictures/IMG_1.png\"], \"thread\": [], \"dry_run\": false}]",
+    "[\"reddit_2\", \"reddit_posts\", {\"user_id\": \"rd_max-m\"}]",
+    "[\"reddit_2\", \"reddit_posts\", {\"user_id\": \"rd_max-m\"}]",
+    "[\"reddit_2\", \"reddit_inbox\", {}]",
+    "[\"reddit_2\", \"reddit_subs\", {}]",
+    "[\"reddit_2\", \"reddit_out\", {}]",
+    "[\"reddit_2\", \"reddit_thread\", {\"url\": \"https://www.reddit.com/r/cooking/comments/1abc2d\"}]",
+    "[\"reddit_2\", \"reddit_action\", {\"url\": \"https://www.reddit.com/r/cooking/comments/1abc2d\", \"action\": \"upvote\"}]",
+    "[\"reddit_2\", \"reddit_comment\", {\"url\": \"https://www.reddit.com/r/cooking/comments/1abc2d\", \"text\": \"good\", \"dry_run\": false}]",
+    "[\"reddit_2\", \"reddit_follow\", {\"username\": \"max-m\"}]",
+    "[\"reddit_2\", \"reddit_post\", {\"title\": \"Soup\", \"text\": \"hot\", \"link\": \"\", \"images\": [], \"where\": \"cooking\", \"flair\": \"Food\", \"dry_run\": false}]",
+    "[\"reddit_2\", \"reddit_post\", {\"title\": \"Soup\", \"text\": \"\", \"link\": \"https://example.com\", \"images\": [], \"where\": \"Soup\", \"flair\": \"\", \"dry_run\": true}]",
+    "[\"reddit_2\", \"reddit_post\", {\"title\": \"Soup\", \"text\": \"\", \"link\": \"\", \"images\": [], \"where\": \"u_made_up\", \"flair\": \"\", \"dry_run\": false}]",
+    "[\"reddit_2\", \"reddit_post\", {\"title\": \"Soup\", \"text\": \"\", \"link\": \"\", \"images\": [\"{DATA}/config/personas/zoe/pictures/IMG_2.png\"], \"where\": \"\", \"flair\": \"\", \"dry_run\": false}]"
+   ]
+  }
+ }
+]

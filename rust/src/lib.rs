@@ -64,6 +64,7 @@ pub mod py;
 pub mod reply;
 pub mod settings_io;
 pub mod slots;
+pub mod socials;
 pub mod sound;
 pub mod speech;
 pub mod start;

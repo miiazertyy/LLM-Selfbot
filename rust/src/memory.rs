@@ -22,7 +22,7 @@ pub fn all(d: &Db, persona: &str, who: &str) -> Map<String, Value> {
     let with = || params_from_iter(std::iter::once(persona).chain(ids.iter().map(String::as_str)));
     let row = |r: &rusqlite::Row| Ok((db::text(r, 0)?, db::value(r, 1)?));
     // A table from before the times were kept has none to go by.
-    d.try_rows(&format!("{sql} ORDER BY COALESCE(learned_at, 0)"), with(), row).unwrap_or_else(|_| d.rows(&sql, with(), row)).into_iter().collect()
+    d.try_rows(&format!("{sql} ORDER BY COALESCE(learned_at, 0), rowid"), with(), row).unwrap_or_else(|_| d.rows(&sql, with(), row)).into_iter().collect()
 }
 
 /// What one persona knows about them.

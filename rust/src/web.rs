@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -314,7 +314,13 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             ask.run(move |_| match at.trim().parse::<f64>() { Ok(t) => online.forget(&persona, t), Err(_) => Err(not_a_float("path", "ts", &at)) }).await
         }
         // The cards for a link to another social are Python's still.
-        ["chats", "tiktok-card" | "reddit-card" | "x-card" | "instagram-card"] => proxy::pass(&app.backend, from, r).await,
+        ["chats", what @ ("tiktok-card" | "reddit-card" | "x-card" | "instagram-card")] if get => { let url = asked(&r, "url"); ask.finish(Ok(socials::card(&app.paths, &own.ai, &w, what.trim_end_matches("-card"), &url).await)).await }
+        [on @ ("tiktok" | "instagram" | "x" | "reddit" | "whatsapp"), ref what @ ..] if (get || post) && socials::has(on, &what.join("/"), post) => {
+            let on = PLATFORMS.iter().find(|p| p.id == on).map_or("", |p| p.id);
+            let b = if post { match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) } } else { ["target", "user_id", "since", "url"].into_iter().map(|k| (k.to_string(), Value::from(asked(&r, k)))).collect() };
+            // On its own: a page that is closed meanwhile stops nothing that was begun.
+            ask.finish(tokio::spawn(socials::route(app.paths.clone(), own.ai.clone(), on, what.join("/"), b)).await).await
+        }
         ["chats", ..] | ["friends", ..] | ["gifts", ..] | ["live", ..] if get || post => chats(app, own.chats.clone(), ask, from, r, parts).await,
         ["memory"] if get => { let who = asked(&r, "persona"); ask.run(move |a| memory::list(&a.paths, &who)).await }
         ["memory", what @ ("link" | "unlink")] if post => { let link = what == "link"; ask.body(r, move |a, b| if link { memory::link(&a.paths, &w, b) } else { memory::unlink(&a.paths, &w, b) }).await }

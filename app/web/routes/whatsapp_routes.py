@@ -9,7 +9,6 @@ Manual actions here work whatever the automatic switches say, as Reddit's and X'
 counted in the day's allowance but never refused by it. Putting up a status is the one exception the runner keeps:
 it refuses when statuses are switched off, because a status is public and nothing else here is.
 """
-import os
 import re
 
 from fastapi import APIRouter, HTTPException, Request
@@ -106,10 +105,9 @@ async def post_status(request: Request):
         raise HTTPException(status_code=400, detail="a status needs words or a picture")
     picture = ""
     if name:
-        from app.utils.paths import DATA_DIR
-        safe = os.path.basename(name)
-        path = DATA_DIR / "pictures" / safe
-        if safe != name or not path.exists():
+        from app.utils import personas
+        path = personas.picture_file(body.get("persona"), name)
+        if not path:
             raise HTTPException(status_code=404, detail="no such picture")
         picture = str(path)
     return await _ask(meta, "wa_post_status", {

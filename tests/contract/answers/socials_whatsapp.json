@@ -1,0 +1,168 @@
+[
+ {
+  "ask": "GET /api/whatsapp/state?target=whatsapp_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "state": "ready"
+  }
+ },
+ {
+  "ask": "GET /api/whatsapp/groups?target=whatsapp_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "groups": []
+  }
+ },
+ {
+  "ask": "GET /api/whatsapp/statuses?target=whatsapp_1",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "statuses": []
+  }
+ },
+ {
+  "ask": "GET /api/whatsapp/state?target=",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "not a WhatsApp account"
+  }
+ },
+ {
+  "ask": "GET /api/whatsapp/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "accounts": [
+    "whatsapp_1"
+   ],
+   "subreddits": [],
+   "where": "",
+   "posts": true,
+   "per_day": 1,
+   "max_chars": 700
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/group/leave",
+  "send": {
+   "target": "whatsapp_1",
+   "chat": "wag_15550100-1"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/group/leave",
+  "send": {
+   "target": "whatsapp_1",
+   "chat": "wag_15550100-1"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Not signed in é"
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/group/leave",
+  "send": {
+   "target": "whatsapp_1",
+   "chat": "wa_15550100"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "not a group"
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/status",
+  "send": {
+   "target": "whatsapp_1",
+   "text": " hey "
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/status",
+  "send": {
+   "target": "whatsapp_1",
+   "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "picture": "IMG_2.png",
+   "persona": "zoe",
+   "dry_run": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/status",
+  "send": {
+   "target": "whatsapp_1",
+   "picture": "IMG_1.png"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/status",
+  "send": {
+   "target": "whatsapp_1",
+   "picture": "IMG_1.png",
+   "persona": "nobody"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such picture"
+  }
+ },
+ {
+  "ask": "POST /api/whatsapp/status",
+  "send": {
+   "target": "whatsapp_1"
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "a status needs words or a picture"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "play/asked.jsonl": [
+    "[\"whatsapp_1\", \"wa_state\", {}]",
+    "[\"whatsapp_1\", \"wa_groups\", {}]",
+    "[\"whatsapp_1\", \"wa_status\", {}]",
+    "[\"whatsapp_1\", \"wa_group\", {\"chat\": \"wag_15550100-1\", \"leave\": true}]",
+    "[\"whatsapp_1\", \"wa_group\", {\"chat\": \"wag_15550100-1\", \"leave\": true}]",
+    "[\"whatsapp_1\", \"wa_post_status\", {\"text\": \"hey\", \"picture\": \"\", \"dry_run\": false}]",
+    "[\"whatsapp_1\", \"wa_post_status\", {\"text\": \"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\", \"picture\": \"{DATA}/config/personas/zoe/pictures/IMG_2.png\", \"dry_run\": true}]",
+    "[\"whatsapp_1\", \"wa_post_status\", {\"text\": \"\", \"picture\": \"{DATA}/config/pictures/IMG_1.png\", \"dry_run\": false}]"
+   ]
+  }
+ }
+]

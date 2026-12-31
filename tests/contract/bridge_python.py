@@ -54,6 +54,10 @@ for name, module in list(sys.modules.items()):
             module.datetime = Then
 sys.modules["app.utils.ai"].webhook_log = _hook
 sys.modules["app.utils.mood"].current_mood = "chill"
+# Told to start again it starts another of itself and ends. That one would be nobody's here, and go on for ever.
+from app.core import launcher  # noqa: E402
+
+launcher.spawn_role = lambda *_a, **_k: None
 bridge.asyncio = Quick()
 from app.utils import mailcodes  # noqa: E402
 

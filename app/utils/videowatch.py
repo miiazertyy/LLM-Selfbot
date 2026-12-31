@@ -335,7 +335,8 @@ async def download(url: str, limit: int = MAX_BYTES, headers: dict | None = None
 
 async def watch_url(url: str, suffix: str = "") -> dict | None:
     """A video at a link (a Discord attachment), downloaded and watched."""
-    if not settings()["enabled"]:
+    from app.utils import videos
+    if not settings()["enabled"] or not videos.available():
         return None
     blob = await download(url)
     if not suffix:
@@ -425,14 +426,14 @@ async def spotlight(url: str) -> dict | None:
     key = f"spot_{facts['id']}"[:140] if facts.get("id") else hashlib.sha1(url.encode()).hexdigest()
 
     async def work():
-        blob = await download(facts["video"]) if facts.get("video") else b""
+        from app.utils import videos
         w = dict(facts)
+        # Nothing to look at it with: then there is no use in downloading it either.
+        blob = await download(facts["video"]) if facts.get("video") and videos.available() else b""
         if blob:
-            from app.utils import videos
-            if videos.available():
-                board, sound, duration = await asyncio.to_thread(look_video, blob, settings(), ".mp4")
-                w["seen"], w["said"] = await _seen_and_said(board, sound)
-                w["duration"] = round(duration, 1)
+            board, sound, duration = await asyncio.to_thread(look_video, blob, settings(), ".mp4")
+            w["seen"], w["said"] = await _seen_and_said(board, sound)
+            w["duration"] = round(duration, 1)
         return w
     w = await _once(key, work)
     return w or facts

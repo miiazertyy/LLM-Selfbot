@@ -11,6 +11,7 @@ from apple import GROUPS as APPLE
 from chats import CHATS
 from nearby import FILES
 from sent import SENT
+from socials import GROUPS as SOCIALS_PAGES
 from system import GROUPS as SYSTEM
 from talk import GROUPS as TALK
 
@@ -957,5 +958,5 @@ GROUPS = {
     "given": {"web": True, "near": {"programs": ["ollama"], "there": ["11434"]}, "files": ["models/*"], "cases": [
         post("/api/local/import?name=My%20Model_v2.gguf", FILES["whole"]), post("/api/local/import?name=refuse%20me.gguf", FILES["whole"]), post("/api/local/import?name=x.gguf", b""), local(),
     ]},
-    **TALK, **SYSTEM, **APPLE,
+    **TALK, **SYSTEM, **APPLE, **SOCIALS_PAGES,
 }

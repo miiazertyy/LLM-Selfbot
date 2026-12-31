@@ -6,7 +6,6 @@ X has had all of this in its runner since it was added (app/platforms/snapchat_b
 for the panel to reach any of it: there was no file like this one. Written alongside Reddit's, which is the same
 shape, so the two can be read against each other.
 """
-import os
 import re
 
 from fastapi import APIRouter, HTTPException, Request
@@ -140,10 +139,9 @@ async def post(request: Request):
     images = []
     name = str(body.get("picture") or "").strip()
     if name:
-        from app.utils.paths import DATA_DIR
-        safe = os.path.basename(name)
-        path = DATA_DIR / "pictures" / safe
-        if safe != name or not path.exists():
+        from app.utils import personas
+        path = personas.picture_file(body.get("persona"), name)
+        if not path:
             raise HTTPException(status_code=404, detail="no such picture")
         images = [str(path)]
     return await _ask(meta, "x_post", {"text": text[:2000], "images": images, "thread": [],

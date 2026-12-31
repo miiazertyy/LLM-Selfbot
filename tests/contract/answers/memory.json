@@ -904,9 +904,9 @@
   "type": "application/json",
   "json": {
    "facts": {
-    "seen": "",
     "city": "Porto é",
     "ok": "True",
+    "seen": "",
     "likes": "water",
     "name": "12"
    },
@@ -919,9 +919,9 @@
   "type": "application/json",
   "json": {
    "facts": {
-    "seen": "",
     "city": "Porto é",
     "ok": "True",
+    "seen": "",
     "likes": "water",
     "name": "12"
    },
@@ -937,9 +937,9 @@
    "user_id": "7",
    "cached": false,
    "facts": {
-    "seen": "",
     "city": "Porto é",
     "ok": "True",
+    "seen": "",
     "likes": "water",
     "age": "None",
     "job": "none"

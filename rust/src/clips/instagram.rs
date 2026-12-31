@@ -2,8 +2,8 @@
 //! read: whose it is, its caption, its pictures, and sometimes the video itself. A story has none, and Instagram hides much of the rest
 //! from who isn't signed in: then an Instagram account that runs opens it in its own browser and saves it for as long as it takes to
 //! look at it. With none running the caption and the picture are all there is, and the note says so.
-use super::{Eyes, REACT, Read, ago, clip, links, long, meta, number, numbers, told, who};
-use crate::{accounts, bridge, html, ipc, online::page::Visit, py, videos, watching::{Set, Shelf, on, seen_or_heard}};
+use super::{Eyes, REACT, Read, ago, bare, clip, links, long, meta, number, numbers, told, who};
+use crate::{accounts, bridge, gallery::away, html, ipc, online::page::Visit, paths::Paths, py, reply::{Answer, no}, videos, watching::{Set, Shelf, on, seen_or_heard}};
 use futures_util::future::join_all;
 use regex_lite::Regex;
 use serde_json::{Value, json};
@@ -190,6 +190,25 @@ fn named(f: &Value) -> String {
     let caption = py::text_or_empty(&f["caption"]);
     let caption = if caption.is_empty() { caption } else { format!(". Caption: \"{}\"", clip(&caption, 220)) };
     format!("[About the Instagram {} they shared: by {}{caption}.]", if f["kind"] == "reel" { "reel" } else { "post" }, who(f))
+}
+
+/// What one in a chat is, for its card there: what was made of it when it was watched, or what its page says.
+pub async fn card(p: &Paths, text: &str) -> Answer {
+    let Some(url) = links(&LINK, text, 1).pop().filter(|u| *u == bare(text)) else { return no(400, "not an Instagram link") };
+    let (key, q) = (key(&url), p.clone());
+    let had = away(move || Ok(SHELF.had(&q, &key))).await?;
+    let f = match had { Some(w) => w, None => match look_up(&mut Visit::default(), &url).await {
+        Some(post) => post.facts,
+        // A story, or one that isn't shown to who isn't signed in: the card says what the link is and no more.
+        None => return match kind(&url) {
+            "" => no(404, "Instagram did not say"),
+            kind => Ok(json!({ "url": url, "kind": kind, "title": "", "author": STORY.captures(&url).map(|m| m[1].to_lowercase()).unwrap_or_default(), "author_name": "", "cover": "", "seen": "", "said": "", "private": true }).into()),
+        }
+    } };
+    let said = |k: &str| py::text_or_empty(&f[k]);
+    let what = [said("kind"), kind(&url).into()].into_iter().find(|k| !k.is_empty()).unwrap_or("post".into());
+    let cover = Some(said("thumbnail")).filter(|c| c.starts_with("https://")).unwrap_or_default();
+    Ok(json!({ "url": url, "kind": what, "title": said("caption"), "author": said("author"), "author_name": said("name"), "cover": cover, "seen": said("seen"), "said": said("said"), "likes": n_of(&f, "likes"), "views": n_of(&f, "views") }).into())
 }
 
 pub(super) async fn read(eyes: &Eyes<'_>, text: &str, out: &mut Read) {

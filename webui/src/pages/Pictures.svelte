@@ -988,7 +988,7 @@
 
 <!-- ── One of its pictures, to Instagram: a post, a reel or a story ─────── -->
 <PostInstagram bind:open={igOpen} name={igName} persona={pid} video={igVideo} />
-<PostTo bind:open={toOpen} platform={toPlatform} name={toName} />
+<PostTo bind:open={toOpen} platform={toPlatform} name={toName} persona={pid} />
 
 <!-- ── Full size ────────────────────────────────────────────────────────── -->
 <!-- Grown out of its card, with what the bot reads under it; the arrows step through the rest. -->

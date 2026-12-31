@@ -9,7 +9,6 @@ are the user's own, counted in the day's allowances but never refused by them.
 One thing is refused here and nowhere else: a subreddit the account was not told it may take part in. That list
 is the whole of where it may speak (reddit.subreddits), and the panel is not a way around it.
 """
-import os
 import re
 
 from fastapi import APIRouter, HTTPException, Request
@@ -175,10 +174,9 @@ async def post(request: Request):
     images = []
     name = str(body.get("picture") or "").strip()
     if name:
-        from app.utils.paths import DATA_DIR
-        safe = os.path.basename(name)
-        path = DATA_DIR / "pictures" / safe
-        if safe != name or not path.exists():
+        from app.utils import personas
+        path = personas.picture_file(body.get("persona"), name)
+        if not path:
             raise HTTPException(status_code=404, detail="no such picture")
         images = [str(path)]
     return await _ask(meta, "reddit_post", {

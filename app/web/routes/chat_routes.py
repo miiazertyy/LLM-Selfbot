@@ -479,6 +479,13 @@ async def tiktok_card(url: str = ""):
     }
 
 
+def _first_up(request: Request, platform: str) -> int:
+    """The first account of one that runs, 0 when none does. A post on X or Reddit is only shown to who is signed in:
+    with nobody there to open it, there is nothing to wait for."""
+    up = [i.rpartition("_") for i in request.app.state.supervisor.running_ids()]
+    return min((int(n) for who, _, n in up if who == platform and n.isdigit()), default=0)
+
+
 def _post_card(url: str, found: dict, where_key: str, by_key: str) -> dict:
     """One shape for a Reddit card and an X one: they carry the same things under different names."""
     media = [m for m in (found.get("media") or []) if isinstance(m, dict) and m.get("url")]
@@ -498,30 +505,36 @@ def _post_card(url: str, found: dict, where_key: str, by_key: str) -> dict:
 
 
 @router.get("/api/chats/reddit-card")
-async def reddit_card(url: str = ""):
+async def reddit_card(request: Request, url: str = ""):
     """What a shared Reddit post is, for its card in a conversation (any platform's): its title, whose it is,
     which subreddit and what it scored. Reddit stopped taking new API apps and shows a signed-out visitor less
     every month, so this is what the account's own signed-in browser read (app/utils/redditwatch.py) - already
     kept, or asked for once. With no Reddit account running there is nothing to ask and no card is drawn."""
+    import asyncio
     from app.utils import redditwatch
     links = redditwatch.links(url)
     if not links or redditwatch.post_id(url) != redditwatch.post_id(links[0]):
         raise HTTPException(status_code=400, detail="not a Reddit link")
-    found = redditwatch.cached(links[0]) or await redditwatch.watch(links[0])
+    found = redditwatch.cached(links[0])
+    if not found and (n := await asyncio.to_thread(_first_up, request, "reddit")):
+        found = await redditwatch.watch(links[0], account=n)
     if not found:
         raise HTTPException(status_code=404, detail="nothing could read it")
     return _post_card(links[0], found, "subreddit", "author")
 
 
 @router.get("/api/chats/x-card")
-async def x_card(url: str = ""):
+async def x_card(request: Request, url: str = ""):
     """And the same for a shared X post: X's free tier cannot read one either, so it is what the account's own
     signed-in browser read (app/utils/xwatch.py)."""
+    import asyncio
     from app.utils import xwatch
     links = xwatch.links(url)
     if not links or xwatch.post_id(url) != xwatch.post_id(links[0]):
         raise HTTPException(status_code=400, detail="not an X link")
-    found = xwatch.cached(links[0]) or await xwatch.watch(links[0])
+    found = xwatch.cached(links[0])
+    if not found and (n := await asyncio.to_thread(_first_up, request, "x")):
+        found = await xwatch.watch(links[0], account=n)
     if not found:
         raise HTTPException(status_code=404, detail="nothing could read it")
     return _post_card(links[0], found, "", "handle")

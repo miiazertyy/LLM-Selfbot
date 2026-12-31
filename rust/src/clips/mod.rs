@@ -62,11 +62,14 @@ impl Eyes<'_> {
     }
 }
 
+/// A link without what a sentence puts behind it.
+fn bare(url: &str) -> &str { url.trim().trim_end_matches(['.', ',', ')', ';', '!', '?', '"', '\'']) }
+
 /// The links of one kind in a message, each once. `most` of them.
 fn links(of: &Regex, text: &str, most: usize) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
     for m in of.find_iter(text) {
-        let url = m.as_str().trim_end_matches(['.', ',', ')', ';', '!', '?', '"', '\'']);
+        let url = bare(m.as_str());
         if !all.iter().any(|a| a == url) { all.push(url.into()) }
     }
     all.truncate(most);

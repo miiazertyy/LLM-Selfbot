@@ -19,8 +19,8 @@
   import { toast } from "../stores";
   import { PLATFORMS } from "../platforms";
 
-  let { open = $bindable(false), platform = "reddit", name = "", onposted }: {
-    open?: boolean; platform?: "reddit" | "x" | "whatsapp"; name?: string; onposted?: () => void;
+  let { open = $bindable(false), platform = "reddit", name = "", persona = "", onposted }: {
+    open?: boolean; platform?: "reddit" | "x" | "whatsapp"; name?: string; persona?: string; onposted?: () => void;
   } = $props();
 
   type Info = { enabled: boolean; accounts: string[]; subreddits: string[]; where: string; max_chars: number };
@@ -65,7 +65,7 @@
     posting = true;
     play("send");
     try {
-      const body: any = { target: account, text: words, picture: name, dry_run: trial };
+      const body: any = { target: account, text: words, picture: name, persona, dry_run: trial };
       if (isReddit) { body.title = title.trim(); body.where = where; }
       const r: any = platform === "reddit" ? await api.redditPost(body)
         : isStatus ? await api.whatsappStatus(body) : await api.xPost(body);

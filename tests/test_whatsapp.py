@@ -265,7 +265,7 @@ check("the panel can ask for all of it",
 check("a status with no words and no picture is refused before it reaches WhatsApp",
       "a status needs words or a picture" in read("app/web/routes/whatsapp_routes.py"))
 check("and a picture that is not one of its own is refused too",
-      'DATA_DIR / "pictures" / safe' in read("app/web/routes/whatsapp_routes.py"))
+      "personas.picture_file(" in read("app/web/routes/whatsapp_routes.py"))
 
 print("\n== and every switch does something ==")
 # The deafness sweep above proves each setting reaches the runner. This is the other half: that something reads

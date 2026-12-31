@@ -1,15 +1,19 @@
 //! What an account does where everyone can read it: it reads or watches what somebody puts up, answers who writes under a post, and
 //! does there what the page asks of it. X and Reddit are read, in the account's own browser; TikTok and Instagram are watched.
 use super::Bridge;
-use crate::{ai::For, captions, clips::{Eyes, known::{self, Clips}}, clock, engine::{Message, With}, feeds::Feed, gallery::ending, mail, py, videos, watching};
+use crate::{ai::For, clips::{Eyes, known::{self, Clips}}, clock, engine::{Message, With}, feeds::{Browser, Feed}, mail, py};
 use serde_json::{Map, Value, json};
-use std::{fs, path::PathBuf, sync::Arc, time::{Duration, Instant}};
+use std::{fs, sync::Arc, time::{Duration, Instant}};
 
 fn no(why: impl Into<String>) -> Value { json!({ "ok": false, "reason": why.into() }) }
 
 #[derive(Clone, Copy)]
 pub(super) enum Out { Reads(Feed), Watches(Clips) }
 use Out::{Reads, Watches};
+
+impl Browser for Arc<Bridge> {
+    async fn asked(&self, what: &'static str, url: &str) -> Value { self.panel(what, json!({ "url": url }), if what == "fetch" { 85.0 } else { 60.0 }).await }
+}
 
 impl Bridge {
     /// What it goes out with, on the platforms that have more than an inbox.
@@ -36,28 +40,8 @@ impl Bridge {
         if !feed.reads(&cfg) || feed.post(&url).is_none() { return None }
         let at = url.clone();
         if let Some(had) = self.aside(move |b| feed.read_before(&b.paths, &at)).await { return Some(had) }
-        let mut found = feed.found(&cfg, &url, &self.panel("thread", json!({ "url": url }), 60.0).await)?;
-        if let Some(on_it) = Feed::shown_on_it(&found) { found["seen"] = self.looks(&persona, &cfg, &on_it).await.into() }
-        let keep = found.clone();
-        self.aside(move |b| feed.keep(&b.paths, &url, &keep)).await;
-        Some(found)
-    }
-
-    /// The first picture or video on a post, in words.
-    async fn looks(self: &Arc<Self>, persona: &str, cfg: &Value, url: &str) -> String {
-        let r = self.panel("fetch", json!({ "url": url }), 85.0).await;
-        let Some(file) = r["file"].as_str().filter(|f| r["ok"] == true && !f.is_empty()).map(String::from) else { return String::new() };
-        let (still, most) = (matches!(&*ending(&file), "" | "jpg" | "jpeg" | "png" | "webp"), watching::most(cfg));
-        let sheet = self.aside(move |b| {
-            let file = PathBuf::from(file);
-            let sheet = if still { fs::read(&file).ok().and_then(|f| videos::frames(&[f])) } else { videos::shown(&b.paths, &file, most, false).ok().map(|(sheet, ..)| sheet) };
-            // It was only downloaded for this.
-            let _ = fs::remove_file(file);
-            sheet
-        }).await;
-        let Some(sheet) = sheet else { return String::new() };
-        let f = For { job: "vision", persona, account: &self.id, chat: "", hurry: false, first: None, turn: 0 };
-        watching::in_words(&self.engine.ai, &f, &if still { captions::PHOTOS.into() } else { captions::video("") }, &sheet).await
+        let f = For { job: "vision", persona: &persona, account: &self.id, chat: "", hurry: false, first: None, turn: 0 };
+        feed.open(self, &self.engine.ai, &f, &cfg, &url).await
     }
 
     /// The runner came across somebody's newest post: read now, so that it is known when it comes up.

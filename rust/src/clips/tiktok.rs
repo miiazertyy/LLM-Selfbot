@@ -1,8 +1,8 @@
 //! A TikTok (app/utils/tiktokwatch.py, tiktoklinks.py). Its page says whose it is, its caption, its sound and how it is doing, and where
 //! the video is: frames from across it go to the model that sees, and what is said in it is written down. A photo post is looked at photo by
 //! photo. When it won't open, TikTok's own oEmbed still says whose it is and what it is called, and has its cover.
-use super::{Eyes, REACT, Read, ago, clip, links, long, number, numbers, told, who};
-use crate::{clock, gallery::lock, http, online::page::Visit, py, videos, watching::{Set, Shelf, on, seen_or_heard}};
+use super::{Eyes, REACT, Read, ago, bare, clip, links, long, number, numbers, told, who};
+use crate::{clock, gallery::{away, lock}, http, online::page::Visit, paths::Paths, py, reply::{Answer, no}, videos, watching::{Set, Shelf, on, seen_or_heard}};
 use futures_util::future::join_all;
 use regex_lite::Regex;
 use serde_json::{Map, Value, json};
@@ -162,6 +162,18 @@ fn named(e: &Value) -> String {
         (true, false) => format!("[The TikTok they shared is captioned: \"{title}\"]"),
         _ => String::new(),
     }
+}
+
+/// What one in a chat is, for its card there, and what was made of it when it was watched.
+pub async fn card(p: &Paths, text: &str) -> Answer {
+    let Some(url) = links(&LINK, text, 1).pop().filter(|u| *u == bare(text)) else { return no(400, "not a TikTok link") };
+    let e = embed(&url).await;
+    let said = |k: &str| py::text_or_empty(&e[k]);
+    if !e.as_object().is_some_and(|e| !e.is_empty()) { return no(404, "TikTok did not say") }
+    let (id, p) = (id(&url).unwrap_or_else(|| said("embed_product_id")), p.clone());
+    let w = away(move || Ok(SHELF.had(&p, &id).unwrap_or_default())).await?;
+    let cover = Some(said("thumbnail_url")).filter(|c| c.starts_with("https://")).unwrap_or_default();
+    Ok(json!({ "url": url, "title": said("title"), "author": said("author_unique_id"), "author_name": said("author_name"), "cover": cover, "seen": py::text_or_empty(&w["seen"]), "said": py::text_or_empty(&w["said"]) }).into())
 }
 
 pub(super) async fn read(eyes: &Eyes<'_>, text: &str, out: &mut Read) {

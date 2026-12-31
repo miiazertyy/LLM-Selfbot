@@ -1,0 +1,153 @@
+[
+ {
+  "ask": "GET /api/chats/x-card?url=https%3A//x.com/bea_b/status/31",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "nothing could read it"
+  }
+ },
+ {
+  "ask": "GET /api/chats/reddit-card?url=https%3A//redd.it/9zz",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "nothing could read it"
+  }
+ },
+ {
+  "ask": "GET /api/chats/reddit-card?url=https%3A//www.reddit.com/r/cooking/comments/1abc2d",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "url": "https://www.reddit.com/r/cooking/comments/1abc2d",
+   "author": "Max-M",
+   "title": "Soup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup éSoup é",
+   "text": "",
+   "where": "cooking",
+   "score": 41,
+   "comments": 7,
+   "cover": "",
+   "seen": "",
+   "at": 1799999991
+  }
+ },
+ {
+  "ask": "GET /api/tiktok/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": false,
+   "accounts": [
+    "tiktok_1",
+    "tiktok_2"
+   ],
+   "privacy": "friends"
+  }
+ },
+ {
+  "ask": "GET /api/instagram/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": false,
+   "accounts": [
+    "instagram_1"
+   ],
+   "as": [
+    "post",
+    "reel",
+    "story"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/x/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "accounts": [
+    "x_1"
+   ],
+   "subreddits": [],
+   "where": "",
+   "max_chars": 90
+  }
+ },
+ {
+  "ask": "GET /api/reddit/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": false,
+   "accounts": [
+    "reddit_1",
+    "reddit_2"
+   ],
+   "subreddits": [],
+   "where": "tea",
+   "max_chars": 500
+  }
+ },
+ {
+  "ask": "GET /api/whatsapp/posting",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "enabled": true,
+   "accounts": [
+    "whatsapp_1"
+   ],
+   "subreddits": [],
+   "where": "",
+   "posts": false,
+   "per_day": 1,
+   "max_chars": 700
+  }
+ },
+ {
+  "ask": "POST /api/tiktok/post",
+  "send": {
+   "target": "tiktok_1",
+   "persona": "zoe",
+   "name": "IMG_1.mp4"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Posting is off in Settings, TikTok, Posting"
+  }
+ },
+ {
+  "ask": "POST /api/tiktok/foryou",
+  "send": {
+   "target": "tiktok_1"
+  },
+  "status": 504,
+  "type": "application/json",
+  "json": {
+   "detail": "TikTok did not answer; is the account running?"
+  }
+ },
+ {
+  "ask": "POST /api/instagram/post",
+  "send": {
+   "target": "instagram_1",
+   "persona": "zoe",
+   "name": "IMG_2.png"
+  },
+  "status": 409,
+  "type": "application/json",
+  "json": {
+   "detail": "Posting is off in Settings, Instagram, Posting"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

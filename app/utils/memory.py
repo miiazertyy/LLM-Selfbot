@@ -27,7 +27,7 @@ def get_memory(user_id: int, persona=None) -> dict:
         try:
             rows = conn.execute(
                 f"SELECT key, value FROM user_memory WHERE persona = ? AND user_id IN ({marks}) "
-                "ORDER BY COALESCE(learned_at, 0)", (persona_key(persona), *ids)).fetchall()
+                "ORDER BY COALESCE(learned_at, 0), rowid", (persona_key(persona), *ids)).fetchall()
         except sqlite3.OperationalError:
             rows = conn.execute(f"SELECT key, value FROM user_memory WHERE persona = ? AND user_id IN ({marks})",
                                 (persona_key(persona), *ids)).fetchall()
