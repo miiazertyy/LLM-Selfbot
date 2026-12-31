@@ -5,10 +5,12 @@ import hashlib
 import io
 import json
 import re
+import struct
 import sys
 import zipfile
 from pathlib import Path
 
+from album import flat, quarters
 from sent import SENT, film
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -17,6 +19,8 @@ from app.utils import community_rules as rules  # noqa: E402
 PANEL = {"X-LLMSelfbot": "1"}
 REPO = "miiazertyy/LLM-Selfbot"
 SITE = "miiazertyy.github.io"
+_PNG, _TINY = flat(quarters(160, 120)), flat(quarters(64, 64))
+_ICO = struct.pack("<HHHBBBBHHII", 0, 1, 1, 64, 64, 0, 0, 1, 24, len(_TINY), 22) + _TINY
 TEXT = ("You are Pebble, a calm study buddy who loves rocks and minerals. You text in lowercase, keep things short and kind, and ask what the other person is working on.\n"
         "You get excited about geodes and you always know a fun fact about quartz.\nYou are just a friend who happens to love rocks.")
 
@@ -26,7 +30,9 @@ def _packed(files: dict) -> bytes:
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
         for name, data in files.items():
-            z.writestr(zipfile.ZipInfo(name), data)
+            info = zipfile.ZipInfo(name)
+            info.create_system = 3
+            z.writestr(info, data)
     return out.getvalue()
 
 
@@ -44,13 +50,13 @@ def _profile(slug, version=1, text=TEXT, settings=None, media=(("m01.jpg", SENT[
 
 
 _OLD = _profile("pebble")
-_NEW = _profile("pebble", 2, TEXT.replace("quartz", "opal") + "\nYou also collect fossils now.", {"bot.mood.enabled": False, "bot.message_style.mode": "chatty", "bot.typo_chance": 0.02}, media=(("m01.jpg", SENT["wide_side_jpg"]),), face=SENT["png"])
+_NEW = _profile("pebble", 2, TEXT.replace("quartz", "opal") + "\nYou also collect fossils now.", {"bot.mood.enabled": False, "bot.message_style.mode": "chatty", "bot.typo_chance": 0.02}, media=(("m01.jpg", SENT["wide_side_jpg"]),), face=_PNG)
 #: What is wrong with one, by its name.
 _WRONG = [
     _profile("spam", text=TEXT + " join discord.gg/scam or write to me@site.com, @rockfan"), _profile("bent", change=lambda b: b[:-1] + b"X"), _profile("short", change=lambda b: b[:-1]), _profile("unlisted", entry={"package": {"name": "x.zip", "sha256": "0" * 64, "bytes": 5}}),
     _profile("unsigned", entry={"package": {"name": "unsigned-v1.zip", "sha256": "no", "bytes": 5}}), _profile("no-package", entry={"package": None}), _profile("gone"), _profile("elsewhere"), _profile("around"), _profile("hidden"), _profile("other", about={"slug": "pebble"}),
     _profile("swapped", listed={"m01.jpg": "0" * 64}), _profile("no-picture", media=(("m01.jpg", b"not a picture at all"),)), _profile("no-zip", raw=b"not a zip at all"), _profile("extra", raw=_packed({"profile.json": b"{}", "persona.txt": b"", "evil.exe": b"MZ"})),
-    _profile("bad-value", settings={"bot.typo_chance": 0.5}), _profile("bad-face", face=SENT["ico"]), _profile("too-little", text="hi"), _profile("not-text", raw=_packed({"profile.json": b"{}", "persona.txt": TEXT.encode()})),
+    _profile("bad-value", settings={"bot.typo_chance": 0.5}), _profile("bad-face", face=_ICO), _profile("too-little", text="hi"), _profile("not-text", raw=_packed({"profile.json": b"{}", "persona.txt": TEXT.encode()})),
 ]
 _PLAIN = _profile("plain", settings={}, media=(), face=b"", entry={"version": None, "package": None})
 _PLAIN = (_PLAIN[0] | {"package": {"name": "plain-v1.zip", "sha256": rules.sha256(_PLAIN[1]), "bytes": str(len(_PLAIN[1]))}}, *_PLAIN[1:])
@@ -203,8 +209,9 @@ def fill() -> None:
     personas.save_text(june, TEXT.replace("Pebble", "Juniper") + " Find me as mysnapname or @junie.")
     for key, value in {"bot.message_style.mode": "chatty", "bot.reactions.emojis": ["\U0001f602", "\u2764\ufe0f"], "bot.mood.moods": {"chill": "Be relaxed.", "sleepy": "Yawn, é."}, "bot.groq_models": ["paid"], "bot.allow_server": False, "bot.sampling": {"top_p": 0.9}}.items():
         personas.set_override(june, key, value)
-    personas.set_avatar(june, SENT["png"])
-    for name, what in {"IMG_1.jpg": "side_jpg", "IMG_2.PNG": "png", "a.webp": "webp", "moves.gif": "moves_gif", "photo.heic": "side_heic", "bad.jpg": "words", "old.bmp": "bmp", "clip.mp4": "clip", "notes.txt": "words"}.items():
+    personas.set_avatar(june, _PNG)
+    (personas.pictures_dir(june) / "IMG_2.PNG").write_bytes(_PNG)
+    for name, what in {"IMG_1.jpg": "side_jpg", "a.webp": "webp", "moves.gif": "moves_gif", "photo.heic": "side_heic", "bad.jpg": "words", "old.bmp": "bmp", "clip.mp4": "clip", "notes.txt": "words"}.items():
         (personas.pictures_dir(june) / name).write_bytes(SENT[what])
     (personas.pictures_dir(june) / "long.mp4").write_bytes(film(31))
     # As the Python half writes one down that it added: the other one has to come to the same.
@@ -287,7 +294,7 @@ ADDING = {"filled": "community", "github": True, "web": True, "files": ["config/
     _get("/installed/pebble-2/update"), _post("installed/pebble-2/update"), _post("installed/pebble-2/update", {"confirm": False}), _post("installed/pebble-2/update", {"confirm": True}), _get("/installed/pebble-2/update"), _face("pebble-2"),
     _get("/installed/zoe/update"), _post("installed/zoe/update"), _post("installed/nobody/update"), _get("/installed/pebble/update", ["down"]), _post("installed/pebble/update"), _post("install", {"slug": "spam"}), {"path": "/api/personas", "settled": True}]}
 SHARING = {"filled": "community", "github": True, "web": True, "cases": [
-    _get(f"/share/{_JUNE}"), _get("/share/pebble"), _get("/share/zoe"), _get("/share/default"), _get("/share/nobody"), _get("/share/..%2Fx"),
+    _get(f"/share/{_JUNE}"), _get("/share/pebble"), _get("/share/zoe", changes=["media.*.bytes"]), _get("/share/default"), _get("/share/nobody"), _get("/share/..%2Fx"),
     *[_post(f"share/{_JUNE}/preview", s) for s in (_form(), {}, _form(slug="pebble"), _form(slug="No", name="x" * 50, tags=["chill", "nerdy"], author="@me", language="english", color="red", adult="yes"), _form(tagline="see example.com", note="e" * 201, description="a\n" * 9),
                                                    _form(settings=["bot.trigger", "bot.default_language", "bot.tts.voice"], media=["clip.mp4", "long.mp4", "bad.jpg"]), _form(settings=None, media=None, tags=None), _form(tags=[f"t{i}" for i in range(12)], settings=["bot.typing.wpm_min"]))],
     _post("share/nobody/preview", _form()), _post("share/zoe/preview", {"slug": "zoe", "author": "me"}), _post(f"share/{_JUNE}", _form(checked=True)), _post(f"share/{_JUNE}", _form(slug="pebble", checked=True)), _post("remove", {"slug": "juniper"}), _post("report", {"slug": "pebble"}), _get("/queue"), _get("/mine"),

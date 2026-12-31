@@ -505,5 +505,14 @@ else:
     print("\n".join("  " + line for line in p.stdout.strip().splitlines()[-3:]))
     check("whatsapp_logic.mjs passes", p.returncode == 0, (p.stdout + p.stderr)[-700:])
 
+print("\n== linking a number, and staying connected ==")
+if not node:
+    print("  SKIP  needs Node")
+else:
+    p = subprocess.run([node, str(ROOT / "tests" / "whatsapp_connection.mjs")], cwd=str(ROOT),
+                       capture_output=True, text=True, timeout=300, encoding="utf-8", errors="replace")
+    print("\n".join("  " + line for line in p.stdout.strip().splitlines()[-3:]))
+    check("whatsapp_connection.mjs passes", p.returncode == 0, (p.stdout + p.stderr)[-1500:])
+
 print(f"\n{len(PASS)} passed, {len(FAIL)} failed")
 sys.exit(1 if FAIL else 0)

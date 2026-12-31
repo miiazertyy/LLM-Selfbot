@@ -81,7 +81,7 @@ MUTE = {"has": {"config/.env": "only_mistral"}, "set": {**_CALM, "bot.models": {
     _get(""), _says("comment", "Sam", "hi say:only written", keep={"line": "id"}), _post("voice", {"id": "<line>"})]}
 FILM = {"near": {"programs": ["ffmpeg", "ffprobe"], "there": []}, "files": ["cache/convert/*"], "cases": [
     *[c for w, n in (("clip", "My clip é.mov"), ("big", "x.avi")) for c in (_put(w, n), _screen(), _shown(), _shown(more="&still=true", body="picture"))], _get("/screen/file?persona=zoe", headers={"Range": "bytes=2-5"}, heads=["content-range"]),
-    *[_put(w, "x.mp4") for w in ("breaks", "song", "torn")], _screen(), _put("png"), _screen(), _shown(more="&still=true")]}
+    *[_put(w, "x.mp4") for w in ("breaks", "song", "torn")], _screen(), _put("flat_png", "x.png"), _screen(), _shown(more="&still=true")]}
 AS_IT_IS = {"near": {"programs": [], "there": []}, "files": ["cache/convert/*"], "cases": [
     *[c for n in ("a.mp4", "b.M4V", "c.webm", "d.mov", "e") for c in (_put("clip", n), _screen(), _shown())], _shown(more="&still=true")]}
 

@@ -319,7 +319,7 @@ async function onCall(call) {
   lastCall = Date.now();
   const chatId = call.from ? `wa_${call.from}` : "";
   try {
-    await bot.sock.rejectCall?.(call.id, jidOf(chatId));
+    await bot.sock.rejectCall?.(call.id, call.jid || jidOf(chatId));
   } catch { /* it may have rung out already */ }
   core.tellPython({ kind: "call", chat: chatId, state: "declined" });
   if (!CALL_SAY_WHY || !chatId) return;
@@ -345,6 +345,7 @@ async function onCall(call) {
 // ── Sending what the bridge wrote ───────────────────────────────────────────
 
 async function drainResponses() {
+  if (!bot.live) return;             // kept until the connection is back, rather than tried and given up on
   const now = Date.now();
   for (const [id, info] of [...pending]) if (now - info.at > RESPONSE_TTL_MS) pending.delete(id);
   const answers = core.responses();
@@ -389,6 +390,7 @@ async function drainResponses() {
 
 /** Messages the bridge sends on its own: a Reply from the panel, a nudge, a picture, a voice note. */
 async function processOutgoing() {
+  if (!bot.live) return;
   const queue = readJson(core.files.outgoing, []);
   if (!queue.length) return;
   const item = queue[0];
@@ -530,8 +532,17 @@ async function main() {
     try { onMessage(m, raw); } catch (e) { console.error(`${TAG} Reading a message went wrong: ${e.message}`); }
   };
   bot.onCall = (c) => { onCall(c).catch(() => {}); };
+  let been = false;
   bot.onState = (state, detail) => {
     core.setState(state, detail || "");
+    if (state === "ready" && been) console.log(`${TAG} Connected again.`);
+    if (state === "logged-out" && detail) console.log(`${TAG} ${detail}`);
+    if (state === "ready" && !been) {
+      been = true;
+      recordIdentity();
+      console.log(`${TAG} Ready as +${bot.me || NUMBER}. ${core.minGap / 1000}-${core.maxGap / 1000}s between `
+                  + `sends, at most ${core.perHour} an hour${core.quiet ? `, quiet ${core.quiet}` : ""}.`);
+    }
     if (state === "needs-you") {
       // The phone unlinked it. Started again it would sit there unlinked for ever.
       console.error(`${TAG} ${detail}`);
@@ -546,12 +557,6 @@ async function main() {
   await bot.connect({ online: ONLINE });
 
   for (let i = 0; i < 60 && !bot.live; i++) await delay(1000);
-  if (bot.live) {
-    recordIdentity();
-    core.setState("ready");
-    console.log(`${TAG} Ready as +${bot.me || NUMBER}. ${core.minGap / 1000}-${core.maxGap / 1000}s between `
-                + `sends, at most ${core.perHour} an hour${core.quiet ? `, quiet ${core.quiet}` : ""}.`);
-  }
 
   while (true) {
     core.heartbeatState();

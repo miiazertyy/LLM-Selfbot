@@ -432,6 +432,12 @@ See the choices above. 11,027 lines today.
 | telegram | `grammers-client` | `platforms/telegram/__init__.py`, `platforms/telegram/client.py`, `platforms/telegram/people.py`, `platforms/telegram/signin.py` | same answers |
 | whatsapp | the bridge (below) with the Node runner for now, then `whatsapp-rust` | `platforms/whatsapp/__init__.py`, `platforms/whatsapp/link.py`, `platforms/snapchat/whatsapp_link.js`, `platforms/snapchat/whatsapp_runner.js`, `platforms/snapchat/whatsappbot.js`, `web/routes/whatsapp_routes.py` | its accounts, and its pages (`src/socials.rs`): same answers. The connection itself: not started |
 
+Reading WhatsApp's protocol for this showed that in the released app an account could not be linked at all, and never came back after its
+connection dropped. A code was asked for before the connection was open, with a name for the computer that WhatsApp refuses, and after
+the phone agreed WhatsApp wants a second connection that was never made. People whose number WhatsApp hides (`@lid`) were ignored, and an
+@ at the account in a group didn't count as its name. That is put right in the Node runner too. It is tested with a stand-in that
+insists on the same things (`tests/whatsapp_connection.mjs`; the old runner fails it), **not yet with the real WhatsApp**.
+
 ### 6. The Chrome window ones
 
 Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the page stays JavaScript. 30,166 lines today.

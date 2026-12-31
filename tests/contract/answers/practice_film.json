@@ -212,14 +212,14 @@
   "ask": "POST /api/live-demo/screen?persona=zoe",
   "send": [
    "file",
-   "png"
+   "x.png"
   ],
   "status": 200,
   "type": "application/json",
   "json": {
    "present": true,
    "kind": "image",
-   "size": 801,
+   "size": 230723,
    "still": false,
    "version": "*"
   }
@@ -231,7 +231,7 @@
   "json": {
    "present": true,
    "kind": "image",
-   "size": 801,
+   "size": 230723,
    "still": false,
    "version": "*"
   }

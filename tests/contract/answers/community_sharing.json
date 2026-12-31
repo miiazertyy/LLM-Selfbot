@@ -273,7 +273,7 @@
     {
      "name": "IMG_2.PNG",
      "video": false,
-     "bytes": 801
+     "bytes": 57788
     },
     {
      "name": "a.webp",
@@ -952,17 +952,17 @@
     {
      "name": "not one.gif",
      "video": false,
-     "bytes": 11
+     "bytes": "*"
     },
     {
      "name": "turned.jpg",
      "video": false,
-     "bytes": 4845
+     "bytes": "*"
     },
     {
      "name": "wide.PNG",
      "video": false,
-     "bytes": 1534
+     "bytes": "*"
     }
    ],
    "has_avatar": false,
@@ -1468,7 +1468,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -1692,7 +1692,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -1849,7 +1849,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -2004,7 +2004,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -2335,7 +2335,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -3029,8 +3029,8 @@
       "app": "v1.7.1-beta.2",
       "package": {
        "name": "bad-face-v1.zip",
-       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
-       "bytes": 4585
+       "sha256": "bbb7c5d9d46415348c41fa13618556d98eea4ade28a62860e3a22bbe499953ac",
+       "bytes": 16767
       },
       "avatar": "profiles/bad-face/avatar.jpg",
       "thumbs": []
@@ -3607,7 +3607,7 @@
     {
      "name": "IMG_2.PNG",
      "video": false,
-     "bytes": 801
+     "bytes": 57788
     },
     {
      "name": "a.webp",
@@ -4069,7 +4069,7 @@
     {
      "name": "IMG_2.PNG",
      "video": false,
-     "bytes": 801
+     "bytes": 57788
     },
     {
      "name": "a.webp",
@@ -4253,7 +4253,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -4675,8 +4675,8 @@
       "app": "v1.7.1-beta.2",
       "package": {
        "name": "bad-face-v1.zip",
-       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
-       "bytes": 4585
+       "sha256": "bbb7c5d9d46415348c41fa13618556d98eea4ade28a62860e3a22bbe499953ac",
+       "bytes": 16767
       },
       "avatar": "profiles/bad-face/avatar.jpg",
       "thumbs": []
@@ -4943,7 +4943,7 @@
      {
       "name": "IMG_2.PNG",
       "video": false,
-      "bytes": 801
+      "bytes": 57788
      }
     ],
     "avatar": true
@@ -5631,7 +5631,7 @@
     {
      "name": "IMG_2.PNG",
      "video": false,
-     "bytes": 801
+     "bytes": 57788
     },
     {
      "name": "a.webp",
@@ -6363,14 +6363,14 @@
     "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
     "who": {
      "accept": "*/*",
-     "if-none-match": "\"3859f6b7d3e615e7\""
+     "if-none-match": "\"aa6ea78c9605ca07\""
     }
    },
    {
     "ask": "GET miiazertyy.github.io/LLM-Selfbot/index.json",
     "who": {
      "accept": "*/*",
-     "if-none-match": "\"3859f6b7d3e615e7\""
+     "if-none-match": "\"aa6ea78c9605ca07\""
     }
    },
    {
@@ -6429,7 +6429,7 @@
        "content": "data:image/jpeg, JPEG 240x320, [[1, 1, 7], [7, 1, 1], [7, 7, 1], [1, 6, 1]]"
       },
       "m02.jpg.part000": {
-       "content": "data:image/jpeg, JPEG 320x240, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
+       "content": "data:image/jpeg, JPEG 160x120, [[7, 1, 1], [1, 6, 1], [1, 1, 7], [7, 7, 1]]"
       }
      }
     }

@@ -5,7 +5,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from album import BLUE, GREEN, RED, packed, quarters
+from album import BLUE, GREEN, RED, flat, packed, quarters
 from PIL import Image
 
 PHOTOS = Path(__file__).resolve().parent / "photos"
@@ -37,7 +37,8 @@ clear = Image.new("RGBA", (200, 100), (0, 0, 0, 0))
 clear.paste((*RED, 255), (0, 0, 100, 100))
 png, jpg = packed(im, "PNG"), packed(im, "JPEG", quality=90)
 SENT = {
-    "png": png, "jpg": jpg, "webp": packed(im, "WEBP", lossless=True), "gif": packed(im, "GIF"),
+    # The flat one is as long everywhere, for an answer that says how long it is.
+    "png": png, "flat_png": flat(im), "jpg": jpg, "webp": packed(im, "WEBP", lossless=True), "gif": packed(im, "GIF"),
     "moves_gif": packed(im, "GIF", save_all=True, append_images=[other], duration=100), "moves_webp": packed(im, "WEBP", lossless=True, save_all=True, append_images=[other], duration=100),
     # What a phone makes: turned by a mark in it, two in one file, and one that moves.
     **{p.stem + "_" + p.suffix[1:]: p.read_bytes() for p in sorted(PHOTOS.iterdir())},

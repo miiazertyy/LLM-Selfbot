@@ -554,7 +554,7 @@ def _media_of(pid: str) -> list:
     folder = personas.pictures_dir(pid)
     out = []
     try:
-        files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in personas._IMAGE_EXT)
+        files = sorted((p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in personas._IMAGE_EXT), key=lambda p: p.name)
     except OSError:
         return out
     for p in files:

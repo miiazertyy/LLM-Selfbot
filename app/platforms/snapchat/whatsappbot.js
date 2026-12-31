@@ -26,6 +26,15 @@ export const AUTH_SUFFIX = "-auth";
 const PERSON = /^(\d{5,20})(?::\d+)?@s\.whatsapp\.net$/;
 const GROUP = /^([\w-]{5,40})@g\.us$/;
 const STATUS = "status@broadcast";
+/** A person whose number WhatsApp keeps to itself: an id of its own for them. The number comes beside it, or later. */
+const HIDDEN = /^(\d{5,20})(?::\d+)?@lid$/;
+
+const hiddenOf = (jid) => (HIDDEN.exec(String(jid || "")) || [])[1] || "";
+
+/** The id with the number in it, of the two WhatsApp may give for one person. */
+function phoneOf(jid, alt) {
+  return hiddenOf(jid) && numberOf(alt) ? String(alt) : String(jid || "");
+}
 
 /** The number out of a JID, however much of it WhatsApp put there. "" when it is not a person's. */
 export function numberOf(jid) {
@@ -39,9 +48,14 @@ export function groupOf(jid) {
   return m ? m[1] : "";
 }
 
-/** A person's chat id: "wa_" and their number. */
+/** Who somebody is: their number. For one whose number nobody tells, WhatsApp's own id behind a 0, which no number starts with. */
+function whoOf(jid) {
+  return numberOf(jid) || (hiddenOf(jid) ? `0${hiddenOf(jid)}` : "");
+}
+
+/** A person's chat id: "wa_" and who they are. */
 export function chatIdFor(jid) {
-  const n = numberOf(jid);
+  const n = whoOf(jid);
   return n ? `wa_${n}` : "";
 }
 
@@ -66,6 +80,7 @@ export function idOf(jid) {
 export function jidOf(chatId) {
   const id = String(chatId || "");
   if (id.startsWith("wag_")) return `${id.slice(4)}@g.us`;
+  if (id.startsWith("wa_0")) return `${id.slice(4)}@lid`;
   if (id.startsWith("wa_")) return `${id.slice(3)}@s.whatsapp.net`;
   return "";
 }
@@ -128,7 +143,7 @@ export function kindOf(message) {
 }
 
 /** The quoted message, when this one is a reply: what it said and who said it. */
-export function quotedOf(message) {
+export function quotedOf(message, me = "", hidden = "") {
   const ctx = unwrap(message).extendedTextMessage?.contextInfo
     || unwrap(message).imageMessage?.contextInfo
     || unwrap(message).videoMessage?.contextInfo
@@ -137,26 +152,32 @@ export function quotedOf(message) {
   if (!inner) return null;
   return {
     id: String(ctx.stanzaId || ""),
-    from: numberOf(ctx.participant) || "",
+    from: hidden && hiddenOf(ctx.participant) === hidden ? String(me) : whoOf(ctx.participant),
     text: textOf(inner),
     kind: kindOf(inner),
   };
 }
 
+/** Whether it was pointed at with an @, which writes a number (or a hidden id) into the words, not a name. */
+export function mentions(message, me = "", hidden = "") {
+  const all = Object.values(unwrap(message)).flatMap((part) => part?.contextInfo?.mentionedJid || []);
+  return all.some((jid) => (me && numberOf(jid) === String(me)) || (hidden && hiddenOf(jid) === hidden));
+}
+
 /**
  * One WhatsApp message as the rest of the app wants it. `me` is the account's own number, so its own messages
- * are known as its own without guessing.
+ * are known as its own without guessing, and `hidden` the id WhatsApp has for it where it hides numbers.
  *
  * Everything the runner and the panel read comes out of this one function, which is why it is exported and
  * tested against real-shaped messages rather than against a page.
  */
-export function shape(raw, me = "") {
+export function shape(raw, me = "", hidden = "") {
   const key = raw?.key || {};
-  const remote = String(key.remoteJid || "");
+  const remote = phoneOf(key.remoteJid, key.remoteJidAlt);
   const group = remote.endsWith("@g.us");
   const status = remote === STATUS;
   // In a group the sender is the participant; one to one it is whoever the chat is with.
-  const senderJid = group || status ? String(key.participant || raw?.participant || "") : remote;
+  const senderJid = group || status ? phoneOf(key.participant || raw?.participant, key.participantAlt) : remote;
   const body = unwrap(raw?.message || {});
   const reaction = body.reactionMessage || null;
   const at = Number(raw?.messageTimestamp || 0) * 1000 || 0;
@@ -166,14 +187,15 @@ export function shape(raw, me = "") {
     group,
     status,
     mine: !!key.fromMe,
-    author: numberOf(senderJid) || (key.fromMe ? String(me || "") : ""),
+    author: whoOf(senderJid) || (key.fromMe ? String(me || "") : ""),
     name: String(raw?.pushName || ""),
     text: reaction ? "" : textOf(raw?.message),
     kind: kindOf(raw?.message),
-    quoted: quotedOf(raw?.message),
+    quoted: quotedOf(raw?.message, me, hidden),
+    named: mentions(raw?.message, me, hidden),
     reaction: reaction ? { to: String(reaction.key?.id || ""), emoji: String(reaction.text || "") } : null,
     // Its own key, which is what WhatsApp wants back to react to it or to mark it read.
-    key: { remoteJid: remote, id: String(key.id || ""), fromMe: !!key.fromMe,
+    key: { remoteJid: String(key.remoteJid || ""), id: String(key.id || ""), fromMe: !!key.fromMe,
            ...(key.participant ? { participant: String(key.participant) } : {}) },
     // Where the file is, for whatever wants to look at it; the runner fetches it through the socket.
     media: hasMedia(raw?.message) ? [{ kind: kindOf(raw?.message), id: String(key.id || "") }] : [],
@@ -200,9 +222,9 @@ export function describe(m) {
   return said || "[message]";
 }
 
-/** Whether a group message is for it: its own name said, or a reply to something it said. */
+/** Whether a group message is for it: its own name said, an @ at it, or a reply to something it said. */
 export function forUs(m, trigger, me = "") {
-  if (!m.group) return true;
+  if (!m.group || m.named) return true;
   if (m.quoted && m.quoted.from && String(m.quoted.from) === String(me)) return true;
   const names = String(trigger || "").split(",").map((n) => n.trim()).filter(Boolean);
   if (!names.length) return false;
@@ -212,7 +234,23 @@ export function forUs(m, trigger, me = "") {
 }
 
 /**
- * WhatsApp, connected. One socket, and everything the runner does to it.
+ * What a closed connection asks for. The package never opens the next one itself, so this decides: "again" at once,
+ * "later" after a wait, or "gone" when nothing helps until a person does something, with what that is.
+ */
+export function afterClose(code) {
+  if (code === 515) return { next: "again" };                 // what WhatsApp says once it has let a device in
+  if (code === 401) return { next: "gone", why: "The phone unlinked it. Link it again on the Accounts page." };
+  if (code === 403) return { next: "gone", why: "WhatsApp has blocked this account." };
+  if (code === 411) return { next: "gone", why: "WhatsApp doesn't take this link any more. Link it again on the Accounts page." };
+  if (code === 440) return { next: "later", why: "The same link is being used somewhere else." };
+  return { next: "later", why: "The connection dropped; it comes back by itself." };
+}
+
+/** How long before the next try, in ms: 2 s, 4 s, 8 s, up to a minute, so an hour without internet is not an hour of knocking. */
+export const waitBefore = (tries) => Math.min(60000, 2000 * 2 ** Math.min(tries, 5));
+
+/**
+ * WhatsApp, connected. One socket at a time, and everything the runner does to it.
  */
 export default class WhatsAppBot {
   constructor({ account = 1, number = "", dataDir, tag = "[WhatsApp]", fake = null } = {}) {
@@ -224,8 +262,13 @@ export default class WhatsAppBot {
     this.fake = fake;
     this.sock = null;
     this.me = "";
+    this.hidden = "";
     this.name = "";
     this.live = false;
+    this.tries = 0;
+    this.ended = false;
+    //: Messages are read one after the other, whatever has to be looked up for one of them.
+    this.line = Promise.resolve();
     this.since = 0;
     this.gone = false;
     this.onMessage = () => {};
@@ -241,7 +284,7 @@ export default class WhatsAppBot {
     return fs.existsSync(path.join(this.authDir(), "creds.json"));
   }
 
-  /** Open the connection. Baileys reconnects itself; what this adds is saying so, and giving up on a logout. */
+  /** Connect, and stay connected until the phone unlinks it or close() is called. */
   async connect({ online = false } = {}) {
     if (this.fake) {
       this.sock = this.fake;
@@ -254,10 +297,20 @@ export default class WhatsAppBot {
       this.onState("ready", "");
       return true;
     }
-    const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, DisconnectReason } =
-      await import("baileys");
-    const { state, saveCreds } = await useMultiFileAuthState(this.authDir());
+    const { useMultiFileAuthState } = await import("baileys");
+    // The keys are kept in here from one connection to the next: what one of them changed, the next one needs.
+    this.login = await useMultiFileAuthState(this.authDir());
+    this.online = !!online;
+    await this.open();
+    return true;
+  }
+
+  /** One connection. When it closes, the next is opened from here too. */
+  async open() {
+    const { default: makeWASocket, fetchLatestBaileysVersion } = await import("baileys");
+    const { state, saveCreds } = this.login;
     const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
+    if (this.ended) return;
     // Its own proxy, set when it was added: the connection, and what it uploads and fetches.
     const agent = await agentFor(process.env.WHATSAPP_PROXY);
     this.sock = makeWASocket({
@@ -267,31 +320,57 @@ export default class WhatsAppBot {
       printQRInTerminal: false,
       browser: ["LLMSelfbot", "Desktop", "1.0.0"],
       syncFullHistory: false,
-      markOnlineOnConnect: !!online,
+      markOnlineOnConnect: this.online,
     });
     this.sock.ev.on("creds.update", saveCreds);
     this.sock.ev.on("connection.update", (up) => {
       const { connection, lastDisconnect } = up;
       if (connection === "open") {
         this.live = true;
+        this.tries = 0;
         this.since = Date.now();
+        this.hidden = hiddenOf(this.sock.user?.lid);
         this.me = String(this.sock.user?.id || "").split(":")[0].split("@")[0].replace(/\D/g, "") || this.number;
         this.name = String(this.sock.user?.name || this.sock.user?.verifiedName || "");
         this.onState("ready", "");
       } else if (connection === "close") {
         this.live = false;
+        if (this.ended) return;
         const code = lastDisconnect?.error?.output?.statusCode;
-        if (code === DisconnectReason?.loggedOut) {
-          // The phone unlinked this device. Nothing here can undo that: a person links it again.
+        const { next, why } = afterClose(code);
+        if (next === "gone") {
           this.gone = true;
-          this.onState("needs-you", "The phone unlinked it. Link it again on the Accounts page.");
-        } else {
-          this.onState("logged-out", "The connection dropped; it comes back by itself.");
+          this.onState("needs-you", why);
+          return;
         }
+        if (next === "later") this.onState("logged-out", why);
+        this.reopen(next === "again" ? 0 : waitBefore(code === 440 ? 5 : this.tries++));
       }
     });
     this.listen();
-    return true;
+  }
+
+  reopen(wait) {
+    this.timer = setTimeout(() => {
+      this.open().catch((e) => {
+        this.onState("logged-out", e.message);
+        this.reopen(waitBefore(this.tries++));
+      });
+    }, wait);
+  }
+
+  /** The number behind a hidden id, where the message came without it: WhatsApp said it before, or never. */
+  async numbered(raw) {
+    const key = raw?.key;
+    if (!key) return raw;
+    for (const [jid, alt] of [["remoteJid", "remoteJidAlt"], ["participant", "participantAlt"]]) {
+      if (!hiddenOf(key[jid])) continue;
+      // On a message of its own from the phone, the number beside the chat's id is its own, not the other person's.
+      const theirs = !(key.fromMe && jid === "remoteJid" && numberOf(key[alt]) === this.me);
+      if (theirs && numberOf(key[alt])) continue;
+      key[alt] = await Promise.resolve(this.sock?.signalRepository?.lidMapping?.getPNForLID(key[jid])).catch(() => null) || undefined;
+    }
+    return raw;
   }
 
   /**
@@ -305,12 +384,16 @@ export default class WhatsAppBot {
       if (up?.type !== "notify") return;
       // The shape for everything that reads it, and the message itself for anything that wants its file:
       // downloadMediaMessage needs the whole thing, not a flattened copy of it.
-      for (const raw of up.messages || []) this.onMessage(shape(raw, this.me), raw);
+      for (const raw of up.messages || []) {
+        this.line = this.line.then(() => this.numbered(raw))
+          .then(() => this.onMessage(shape(raw, this.me, this.hidden), raw)).catch(() => {});
+      }
     });
     this.sock.ev.on("call", (calls) => {
       for (const c of calls || []) {
         // An offer is a phone ringing; the rest of the states are it being picked up or given up on elsewhere.
-        if (c?.status === "offer") this.onCall({ id: String(c.id || ""), from: numberOf(c.from) || "", at: Date.now() });
+        if (c?.status !== "offer") continue;
+        this.onCall({ id: String(c.id || ""), from: whoOf(phoneOf(c.from, c.callerPn)), jid: String(c.from || ""), at: Date.now() });
       }
     });
   }
@@ -392,7 +475,8 @@ export default class WhatsAppBot {
       return Object.values(all || {}).map((g) => ({
         chat: groupIdFor(g.id), name: String(g.subject || ""),
         people: (g.participants || []).length,
-        admin: (g.participants || []).some((p) => numberOf(p.id) === this.me && p.admin),
+        admin: (g.participants || []).some((p) => p.admin && (numberOf(phoneOf(p.id, p.phoneNumber)) === this.me
+                                                              || (this.hidden && hiddenOf(p.id) === this.hidden))),
       })).filter((g) => g.chat);
     } catch {
       return [];
@@ -454,6 +538,8 @@ export default class WhatsAppBot {
   }
 
   async close() {
+    this.ended = true;
+    clearTimeout(this.timer);
     try { this.sock?.end?.(undefined); } catch { /* going away anyway */ }
   }
 }

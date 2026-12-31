@@ -420,8 +420,8 @@
       "app": "v1.7.1-beta.2",
       "package": {
        "name": "bad-face-v1.zip",
-       "sha256": "aa4131a00bba0feb3577e444cd402d2ec4af3d9ea4e6dbdb99a5057316b8e5b3",
-       "bytes": 4585
+       "sha256": "bbb7c5d9d46415348c41fa13618556d98eea4ade28a62860e3a22bbe499953ac",
+       "bytes": 16767
       },
       "avatar": "profiles/bad-face/avatar.jpg",
       "thumbs": []

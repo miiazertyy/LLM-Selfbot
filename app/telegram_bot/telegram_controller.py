@@ -1167,7 +1167,7 @@ async def cmd_imagels(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text("No pictures folder found.")
             return
         exts = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4"}
-        files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts])
+        files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts], key=lambda f: f.name)
         if not files:
             await update.message.reply_text("No images saved yet.")
             return
@@ -1252,7 +1252,7 @@ async def _imagels_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         if data.startswith("imgdel:"):
             idx = int(data.split(":")[1])
-            files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts])
+            files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts], key=lambda f: f.name)
             if idx >= len(files):
                 await query.edit_message_caption(caption="❌ Image not found (already deleted?)")
                 return
@@ -1274,7 +1274,7 @@ async def _imagels_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         # Navigation
         idx = int(data.split(":")[1])
-        files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts])
+        files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts], key=lambda f: f.name)
         total = len(files)
         if not files or idx >= total:
             await query.edit_message_caption(caption="No more images.")
@@ -1327,7 +1327,7 @@ async def cmd_imagedownload(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("No pictures folder found.")
         return
     exts = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4"}
-    files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts])
+    files = sorted([f for f in _pictures_dir().iterdir() if f.suffix.lower() in exts], key=lambda f: f.name)
     target = None
     if name.isdigit():
         matches = [f for f in files if f.stem == f"IMG_{name}"]

@@ -1,5 +1,7 @@
 """The pictures and videos of the contract's groups about them: plain colours in quarters, which every packer leaves alone."""
 import io
+import struct
+import zlib
 from pathlib import Path
 
 from PIL import Image
@@ -21,6 +23,15 @@ def packed(im: Image.Image, kind: str, **more) -> bytes:
     for one in (im, *more.get("append_images", ())):
         one.encoderconfig = ()
     return out.getvalue()
+
+
+def flat(im: Image.Image) -> bytes:
+    """A PNG that isn't pressed together, so that it is as long everywhere: how small one gets is up to each system's own zlib."""
+    rows = b"".join(b"\0" + im.crop((0, y, im.width, y + 1)).tobytes() for y in range(im.height))
+    parts = [rows[i:i + 65535] for i in range(0, len(rows), 65535)]
+    data = b"\x78\x01" + b"".join(struct.pack("<BHH", p is parts[-1], len(p), len(p) ^ 0xFFFF) + p for p in parts) + struct.pack(">I", zlib.adler32(rows))
+    head = struct.pack(">IIBBBBB", im.width, im.height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + b"".join(struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d)) for k, d in ((b"IHDR", head), (b"IDAT", data), (b"IEND", b"")))
 
 
 def fill(folder: Path) -> None:

@@ -27,6 +27,7 @@ function say(obj) {
 
 let settled = false;
 let sock = null;
+let saving = Promise.resolve();
 
 function finish(result) {
   if (settled) return;
@@ -35,6 +36,7 @@ function finish(result) {
     // Closed properly, so Baileys has written the last of the keys before Python moves the folder.
     try { sock?.end(undefined); } catch { /* going away anyway */ }
     await new Promise((r) => setTimeout(r, 600));
+    await saving.catch(() => {});
     say(result);
     process.exit(result.linked ? 0 : 1);
   })();
@@ -52,66 +54,74 @@ try {
   if (WAY === "code" && !NUMBER) throw new Error("a pairing code needs the number it is for");
   fs.mkdirSync(AUTH, { recursive: true });
 
-  const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, DisconnectReason } =
+  const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers } =
     await import("baileys");
 
   say({ detail: "Asking WhatsApp" });
   const { state, saveCreds } = await useMultiFileAuthState(AUTH);
   // The protocol version WhatsApp Web is on today: asked for rather than pinned, because a stale one is refused.
   const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
-
   const agent = await agentFor(process.env.WHATSAPP_PROXY);
-  sock = makeWASocket({
-    auth: state,
-    version,
-    ...(agent ? { agent, fetchAgent: agent } : {}),
-    // A pairing code and a QR are mutually exclusive: asking for a code means never printing one.
-    printQRInTerminal: false,
-    browser: ["LLMSelfbot", "Desktop", "1.0.0"],
-    syncFullHistory: false,
-    markOnlineOnConnect: false,
-  });
-  sock.ev.on("creds.update", saveCreds);
 
   setTimeout(() => finish({ error: "Timed out waiting for the link. Nothing was saved." }), TIMEOUT_MS);
 
-  let asked = false;
-  sock.ev.on("connection.update", async (up) => {
-    const { connection, lastDisconnect, qr } = up;
-    if (qr && WAY === "qr") say({ qr });
-    // The code is asked for once, after the connection is open enough to ask on.
-    if (!asked && WAY === "code" && !sock.authState.creds.registered) {
-      asked = true;
-      try {
-        const code = await sock.requestPairingCode(NUMBER);
-        say({ code: String(code || "").replace(/(.{4})(.+)/, "$1-$2") });
-      } catch (e) {
-        finish({ error: `WhatsApp would not give a code for that number: ${e.message}` });
-      }
-    }
-    if (connection === "open") {
-      const me = sock.user || {};
-      const number = ownNumber(me) || NUMBER;
-      if (!number) {
-        finish({ error: "WhatsApp linked it, but would not say which number it is." });
-        return;
-      }
-      finish({ linked: true, number, name: String(me.name || me.verifiedName || "") });
-      return;
-    }
-    if (connection === "close") {
-      const code = lastDisconnect?.error?.output?.statusCode;
+  let asked = false;                 // a code was given, and it only works on the connection it was asked on
+  let paired = false;                // the phone said yes
+  let tries = 0;
+
+  /**
+   * One connection. It takes two to link: once the phone agrees, WhatsApp closes the first and wants to see the new
+   * device come in with the keys it was given. Baileys leaves opening that second one to whoever uses it.
+   */
+  const open = () => {
+    sock = makeWASocket({
+      auth: state,
+      version,
+      ...(agent ? { agent, fetchAgent: agent } : {}),
+      // A pairing code and a QR are mutually exclusive: asking for a code means never printing one.
+      printQRInTerminal: false,
+      // With a code, WhatsApp refuses any name that isn't a real system's. The QR code carries ours.
+      browser: WAY === "code" ? Browsers.appropriate("Chrome") : ["LLMSelfbot", "Desktop", "1.0.0"],
+      syncFullHistory: false,
+      markOnlineOnConnect: false,
+    });
+    sock.ev.on("creds.update", () => { saving = Promise.resolve(saveCreds()); });
+    sock.ev.on("connection.update", async (up) => {
+      const { connection, lastDisconnect, qr, isNewLogin } = up;
       if (settled) return;
-      // Baileys reconnects itself through these; a logout or a refusal is the end of it.
-      if (code === DisconnectReason?.loggedOut) {
-        finish({ error: "WhatsApp refused the link. Start again." });
-      } else if (code === DisconnectReason?.restartRequired) {
-        say({ detail: "WhatsApp asked for a restart of the connection" });
-      } else if (code === 401 || code === 403) {
-        finish({ error: "WhatsApp refused this device." });
+      if (isNewLogin) {
+        paired = true;
+        say({ detail: "The phone said yes. Finishing" });
       }
-    }
-  });
+      if (qr && WAY === "qr") say({ qr });
+      // WhatsApp's offer of a QR code is also the moment it will give a code instead: any earlier, and there is no
+      // connection to ask on.
+      if (qr && WAY === "code" && !asked) {
+        asked = true;
+        try {
+          const code = await sock.requestPairingCode(NUMBER);
+          say({ code: String(code || "").replace(/(.{4})(.+)/, "$1-$2") });
+        } catch (e) {
+          finish({ error: `WhatsApp would not give a code for that number: ${e.message}` });
+        }
+      }
+      if (connection === "open") {
+        const me = sock.user || {};
+        const number = ownNumber(me) || NUMBER;
+        if (!number) finish({ error: "WhatsApp linked it, but would not say which number it is." });
+        else finish({ linked: true, number, name: String(me.name || me.verifiedName || "") });
+      } else if (connection === "close") {
+        const code = lastDisconnect?.error?.output?.statusCode;
+        if (code === 401 || code === 403) finish({ error: "WhatsApp refused the link. Start again." });
+        else if (paired || code === 515) setTimeout(open, code === 515 ? 0 : 2000);
+        else if (asked) finish({ error: "The connection dropped, so that code doesn't work any more. Start again." });
+        else if (WAY === "qr" && code === 408) open();       // it ran out of QR codes: a new connection brings new ones
+        else if (++tries < 5) setTimeout(open, 2000 * tries);
+        else finish({ error: "WhatsApp could not be reached. Check the internet connection and start again." });
+      }
+    });
+  };
+  open();
 } catch (err) {
   const why = /Cannot find (module|package)/i.test(String(err && err.message))
     ? "WhatsApp's package is not installed yet. Install it from Settings, WhatsApp."
