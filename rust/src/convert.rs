@@ -135,7 +135,7 @@ fn whole(data: &[u8]) -> Result<(u32, u32), String> {
 
 /// Whether a JPEG goes on to its end, which is written in it: seen without reading the picture itself, which takes a hundred times
 /// as long. The end of the small one that a camera puts in front is not it.
-fn ends(d: &[u8]) -> bool {
+pub fn ends(d: &[u8]) -> bool {
     let (mut at, mut picture) = (2, false);
     while let Some(n) = d.get(at..).and_then(|d| memchr(0xff, d)) {
         at += n + 1;

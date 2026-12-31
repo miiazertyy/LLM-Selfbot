@@ -200,8 +200,8 @@ fn inter() -> Vec<u8> {
     out
 }
 fn windows(name: &str) -> Option<Vec<u8>> {
-    if !cfg!(windows) { return None }
-    fs::read(Path::new(&std::env::var_os("WINDIR").unwrap_or("C:\\Windows".into())).join("Fonts").join(name)).ok()
+    let at = std::env::var_os("WINDIR").or_else(|| cfg!(windows).then(|| "C:\\Windows".into()))?;
+    fs::read(Path::new(&at).join("Fonts").join(name)).ok()
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -245,8 +245,15 @@ impl Files {
         let side = size * 2;
         let mut on = Layer::new(0, 0, side, side);
         let by = size as f32 / face.units_per_em() as f32;
-        let mut pen = Coloured { face: &face, on: &mut on, by, x: size as f32 / 2.0, y: size as f32 * 1.4, glyph: None };
-        face.paint_color_glyph(face.glyph_index(one.chars().next()?)?, 0, ttf_parser::RgbaColor::new(0, 0, 0, 255), &mut pen)?;
+        for (glyph, ink) in coloured(&face, face.glyph_index(one.chars().next()?)?)? {
+            let mut shape = Layer::new(0, 0, side, side);
+            // Where a shape begins is written beside it, and is not always where its lines say.
+            let begins = face.glyph_hor_side_bearing(glyph).zip(face.glyph_bounding_box(glyph)).map_or(0, |(a, b)| a as i32 - b.x_min as i32);
+            shape.fill(&face, glyph, by, size as f32 / 2.0 + begins as f32 * by, size as f32 * 1.4, ink);
+            // Its edge has its own colour, only less of it.
+            for p in shape.im.pixels_mut().filter(|p| p.0[3] > 0) { p.0[..3].copy_from_slice(&ink[..3]) }
+            on.lay(&shape.im, 0.0, 0.0);
+        }
         // Only as much of it as has something on it.
         let (left, top, right, foot) = on.im.enumerate_pixels().filter(|p| p.2.0[3] > 0).map(|(x, y, _)| (x, y, x, y)).reduce(|a, b| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)))?;
         let (w, h) = (right - left + 1, foot - top + 1);
@@ -401,26 +408,23 @@ fn softened(a: &[f32], w: usize, by: f32) -> Vec<f32> {
     out
 }
 
-/// Windows' emoji: one shape on another, each with its own colour.
-struct Coloured<'a, 'b> { face: &'a Face<'b>, on: &'a mut Layer, by: f32, x: f32, y: f32, glyph: Option<GlyphId> }
-impl<'a> ttf_parser::colr::Painter<'a> for Coloured<'_, '_> {
-    fn outline_glyph(&mut self, glyph: GlyphId) { self.glyph = Some(glyph) }
-    fn paint(&mut self, with: ttf_parser::colr::Paint<'a>) {
-        let ttf_parser::colr::Paint::Solid(c) = with else { return };
-        let Some(glyph) = self.glyph else { return };
-        let mut shape = Layer::new(0, 0, self.on.im.width(), self.on.im.height());
-        shape.fill(self.face, glyph, self.by, self.x, self.y, [c.red, c.green, c.blue, c.alpha]);
-        // Its edge has its own colour, only less of it.
-        for p in shape.im.pixels_mut().filter(|p| p.0[3] > 0) { p.0[..3].copy_from_slice(&[c.red, c.green, c.blue]) }
-        self.on.lay(&shape.im, 0.0, 0.0);
-    }
-    fn push_clip(&mut self) {}
-    fn push_clip_box(&mut self, _: ttf_parser::colr::ClipBox) {}
-    fn pop_clip(&mut self) {}
-    fn push_layer(&mut self, _: ttf_parser::colr::CompositeMode) {}
-    fn pop_layer(&mut self) {}
-    fn push_transform(&mut self, _: ttf_parser::Transform) {}
-    fn pop_transform(&mut self) {}
+/// Windows' emoji: one shape on another, each with its own colour. Newer ones have a second kind in the same file, with soft
+/// shades, which not every reader of fonts knows: these are the plain ones, as the app always drew them.
+fn coloured(face: &Face, glyph: GlyphId) -> Option<Vec<(GlyphId, [u8; 4])>> {
+    let table = |name: &[u8; 4]| face.raw_face().table(Tag::from_bytes(name));
+    let (shapes, inks) = (table(b"COLR")?, table(b"CPAL")?);
+    let two = |t: &[u8], at: usize| Some(u16::from_be_bytes(t.get(at..at + 2)?.try_into().ok()?) as usize);
+    let four = |t: &[u8], at: usize| Some(u32::from_be_bytes(t.get(at..at + 4)?.try_into().ok()?) as usize);
+    let (all, layers) = (four(shapes, 4)?, four(shapes, 8)?);
+    let one = (0..two(shapes, 2)?).map(|n| all + n * 6).find(|at| two(shapes, *at) == Some(glyph.0 as usize))?;
+    let first = two(shapes, one + 2)?;
+    let colours = four(inks, 8)? + two(inks, 12)? * 4;
+    (first..first + two(shapes, one + 4)?).map(|n| {
+        let ink = two(shapes, layers + n * 4 + 2)?;
+        // The colour of the words around it, which is black here.
+        let ink = if ink == 0xffff { [0, 0, 0, 255] } else { let c = inks.get(colours + ink * 4..colours + ink * 4 + 4)?; [c[2], c[1], c[0], c[3]] };
+        Some((GlyphId(two(shapes, layers + n * 4)? as u16), ink))
+    }).collect()
 }
 
 /// Snapchat's caption, as an iPhone draws it: a band of half see-through black across the picture, and white words on it. Its

@@ -49,7 +49,7 @@ TOUCHES = (
     ({"caption": "x " * 200, "big_text": "W" * 16, "big_text_pos": "bottom"}, "en"),
     ({"caption": 5, "time": "false", "emoji": "no", "look": "Noir "}, "en"), ({"caption": "null", "day": 0, "emoji": []}, "en"),
     # Windows' own letters, and its emoji for one that Apple's folder lacks.
-    *([({"time": True, "day": True, "sticker_pos": "bottom-left"}, "en"), ({"day": True}, "fr"), ({"emoji": ["\U0001f62d", "\U0001f44d"], "windows": True}, "en")] if os.name == "nt" else []),
+    *([({"time": True, "day": True, "sticker_pos": "bottom-left"}, "en"), ({"day": True}, "fr"), ({"emoji": ["\U0001f62d", "\U0001f44d"], "windows": True}, "en")] if os.environ.get("WINDIR") else []),
 )
 
 

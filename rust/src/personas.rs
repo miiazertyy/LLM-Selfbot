@@ -13,7 +13,7 @@ const RESERVED: [&str; 4] = ["default", "everyone", "all", "new"];
 /// What a new one's text starts from.
 pub static TEMPLATE: LazyLock<String> = LazyLock::new(|| include_str!("../../resources/instructions.txt").replace("\r\n", "\n"));
 /// A blank in it: a word in capitals, then whatever hint follows it. A note in brackets starts as a sentence does, and is not one.
-static BLANK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[[A-Z]{2,}[^\]\n]{0,80}\]").unwrap());
+pub static BLANK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[[A-Z]{2,}[^\]\n]{0,80}\]").unwrap());
 /// Its lines with the name in, whatever name was put there.
 static NAMED: LazyLock<Vec<(&str, &str)>> = LazyLock::new(|| lines(&TEMPLATE).filter_map(|l| l.split_once("[NAME]")).collect());
 static UNTOUCHED: LazyLock<HashSet<&str>> = LazyLock::new(|| lines(&TEMPLATE).collect());
