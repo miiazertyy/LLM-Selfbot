@@ -25,10 +25,13 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+const INTER: &str = "../resources/fonts/Inter-Variable.ttf";
+
 fn main() {
     let dist = Path::new("../webui/dist");
     println!("cargo:rerun-if-changed={}", dist.display());
     println!("cargo:rerun-if-changed=../resources/example.env");
+    println!("cargo:rerun-if-changed={INTER}");
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
     let mut files = Vec::new();
     walk(dist, &mut files);
@@ -37,6 +40,12 @@ fn main() {
     // Each file on a thread: the best compression is slow, and a release has to have it.
     let quality = if env::var("PROFILE").as_deref() == Ok("release") { 11 } else { 5 };
     let done: Vec<(String, usize, bool)> = std::thread::scope(|s| {
+        // The letters that are written on a picture (src/touches.rs).
+        s.spawn(|| {
+            let mut small = Vec::new();
+            brotli::CompressorWriter::new(&mut small, 1 << 16, quality, 22).write_all(&fs::read(INTER).unwrap()).unwrap();
+            fs::write(out.join("inter"), small).unwrap();
+        });
         let jobs: Vec<_> = files.iter().enumerate().map(|(i, f)| {
             let (f, out) = (f.clone(), out.join(format!("ui{i}")));
             s.spawn(move || {

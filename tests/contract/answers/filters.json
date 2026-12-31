@@ -3087,6 +3087,268 @@
  {
   "ask": "POST /api/config/field",
   "send": {
+   "key": "bot.pictures.touches",
+   "value": {
+    "kinds": [
+     "caption",
+     "time",
+     "emoji",
+     "look"
+    ]
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "kinds": [
+     "caption",
+     "time",
+     "emoji",
+     "look"
+    ]
+   },
+   "scope": "everyone"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "name": "gone.png"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "picture not found"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {
+    "caption": "on my way ✨",
+    "caption_pos": "middle",
+    "time": true,
+    "sticker_pos": "bottom-left",
+    "emoji": [
+     "😍",
+     "🔥"
+    ],
+    "emoji_pos": "top-right"
+   },
+   "said": "a caption, the time and emoji",
+   "sample": false,
+   "note": "It added a caption, the time and emoji.",
+   "image": "*"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=nobody",
+  "send": {
+   "id": "<photo>"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There is no such persona."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>",
+   "kinds": []
+  },
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "nothing is allowed on the pictures"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>",
+   "kinds": "time"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {
+    "caption": "on my way ✨",
+    "caption_pos": "middle",
+    "time": true,
+    "sticker_pos": "bottom-left",
+    "emoji": [
+     "😍",
+     "🔥"
+    ],
+    "emoji_pos": "top-right"
+   },
+   "said": "a caption, the time and emoji",
+   "sample": false,
+   "note": "It added a caption, the time and emoji.",
+   "image": "*"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>",
+   "kinds": [
+    "hat",
+    "look"
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {},
+   "image": "*",
+   "said": "It would send this one as it is.",
+   "note": "It would send this one as it is."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>",
+   "kinds": [
+    "hat",
+    "day",
+    5
+   ]
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {},
+   "image": "*",
+   "said": "It would send this one as it is.",
+   "note": "It would send this one as it is."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>",
+   "kinds": [
+    "look",
+    "emoji",
+    "day",
+    "time",
+    "big_text",
+    "caption"
+   ],
+   "all": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {
+    "caption": "on my way ✨",
+    "caption_pos": "lower",
+    "big_text": "hiii 😘",
+    "big_text_pos": "top",
+    "time": true,
+    "day": true,
+    "sticker_pos": "top-left",
+    "emoji": [
+     "😍",
+     "🔥"
+    ],
+    "emoji_pos": "bottom-right",
+    "look": "warm"
+   },
+   "said": "the Warm filter, a caption, big text, the time, the day and emoji",
+   "sample": true,
+   "note": "Everything it can add, all at once.",
+   "image": "*"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<png>",
+   "all": 1
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {
+    "caption": "on my way ✨",
+    "caption_pos": "lower",
+    "time": true,
+    "sticker_pos": "top-left",
+    "emoji": [
+     "😍",
+     "🔥"
+    ],
+    "emoji_pos": "bottom-right",
+    "look": "warm"
+   },
+   "said": "the Warm filter, a caption, the time and emoji",
+   "sample": true,
+   "note": "Everything it can add, all at once.",
+   "image": "*"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<moves>",
+   "all": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {},
+   "image": "*",
+   "said": "An animated picture is sent as it is.",
+   "note": "An animated picture is sent as it is."
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<video>",
+   "all": true
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {},
+   "image": "*",
+   "said": "A video is sent as it is.",
+   "note": "A video is sent as it is."
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
    "key": "bot.models",
    "value": {
     "small": [
@@ -3121,6 +3383,21 @@
   "type": "application/json",
   "json": {
    "detail": "the AI could not be asked"
+  }
+ },
+ {
+  "ask": "POST /api/pictures/touch-preview?persona=max",
+  "send": {
+   "id": "<photo>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "spec": {},
+   "image": "",
+   "said": "It would send this one as it is.",
+   "note": "It would send this one as it is."
   }
  },
  {
@@ -3164,6 +3441,48 @@
   "ask": "the internet",
   "asked": [
    {
+    "ask": "GET cdn.jsdelivr.net/gh/iamcal/emoji-data@v15.1.2/img-apple-160/1f525.png",
+    "who": {}
+   },
+   {
+    "ask": "GET cdn.jsdelivr.net/gh/iamcal/emoji-data@v15.1.2/img-apple-160/1f60d.png",
+    "who": {}
+   },
+   {
+    "ask": "GET cdn.jsdelivr.net/gh/iamcal/emoji-data@v15.1.2/img-apple-160/1f618.png",
+    "who": {}
+   },
+   {
+    "ask": "GET cdn.jsdelivr.net/gh/iamcal/emoji-data@v15.1.2/img-apple-160/2728.png",
+    "who": {}
+   },
+   {
+    "ask": "GET raw.githubusercontent.com/iamcal/emoji-data/v15.1.2/img-apple-160/1f525.png",
+    "who": {}
+   },
+   {
+    "ask": "POST api.groq.com/openai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-groq",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 220,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You decide how someone decorates a photo before sending it, the way people do on Snapchat. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "You are the person in this photo, about to send it.\nThe photo: A house at the sea\nWho you are: # ══════════════════════════════════════════════════════════════════════════ # PERSONA - edit everything between the lines. Users of this app fill in # their own persona; these are placeholders. # ══════════════════════════════════════════════════════════════════════════ Your name is Max and you are [AGE] years old, [GENDER]. You live in [CITY, COUNTRY]. Your job / studies: [JOB OR SCHOOL]. Your hobbies and interests: [HOBBIES - games, music, sports, shows...]. Your personality in three words: [TRAIT], [TRAIT], [TRAIT]. Things you care about right now: [CURRENT INTERESTS / LIFE SITUATION]. Peo\nThe chat, latest last:\nthem: send a pic\n\nReal people usually add one thing, sometimes two, and often nothing: a short caption; or the time, maybe with the day; or an emoji or two; big text for a strong reaction; a filter now and then. Choose what you would add this time, if anything. Few words, casual, in English, the way you text. Never repeat your message, never describe the photo, no hashtags, no links.\nAnswer with one JSON object using only these keys:\n\"caption\": a few words for the caption bar across the photo, or null\n\"caption_pos\": \"upper\" | \"middle\" | \"lower\"\n\"time\": true to put the time on it, else false\n\"sticker_pos\": \"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"\n\"emoji\": a list of 1 to 3 emoji to stick on it, or []\n\"emoji_pos\": a corner, as for sticker_pos\n\"look\": one of warm, golden, rosy, cool, vivid, soft, cinematic, dreamy, sunset, moody, night, neon, y2k, film, vintage, faded, polaroid, disposable, lomo, matte, mono, noir, silver, sepia, or null"
+      }
+     ],
+     "model": "openai/gpt-oss-20b",
+     "temperature": 0.8
+    }
+   },
+   {
     "ask": "POST api.groq.com/openai/v1/chat/completions",
     "who": {
      "authorization": "Bearer made-up-groq",
@@ -3182,6 +3501,116 @@
       }
      ],
      "model": "openai/gpt-oss-20b",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 220,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You decide how someone decorates a photo before sending it, the way people do on Snapchat. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "You are the person in this photo, about to send it.\nThe photo: A house at the sea\nWho you are: # ══════════════════════════════════════════════════════════════════════════ # PERSONA - edit everything between the lines. Users of this app fill in # their own persona; these are placeholders. # ══════════════════════════════════════════════════════════════════════════ Your name is Max and you are [AGE] years old, [GENDER]. You live in [CITY, COUNTRY]. Your job / studies: [JOB OR SCHOOL]. Your hobbies and interests: [HOBBIES - games, music, sports, shows...]. Your personality in three words: [TRAIT], [TRAIT], [TRAIT]. Things you care about right now: [CURRENT INTERESTS / LIFE SITUATION]. Peo\nThe chat, latest last:\nthem: send a pic\n\nReal people usually add one thing, sometimes two, and often nothing: a short caption; or the time, maybe with the day; or an emoji or two; big text for a strong reaction; a filter now and then. Choose what you would add this time, if anything. Few words, casual, in English, the way you text. Never repeat your message, never describe the photo, no hashtags, no links.\nAnswer with one JSON object using only these keys:\n\"caption\": a few words for the caption bar across the photo, or null\n\"caption_pos\": \"upper\" | \"middle\" | \"lower\"\n\"time\": true to put the time on it, else false\n\"sticker_pos\": \"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"\n\"emoji\": a list of 1 to 3 emoji to stick on it, or []\n\"emoji_pos\": a corner, as for sticker_pos\n\"look\": one of warm, golden, rosy, cool, vivid, soft, cinematic, dreamy, sunset, moody, night, neon, y2k, film, vintage, faded, polaroid, disposable, lomo, matte, mono, noir, silver, sepia, or null"
+      }
+     ],
+     "model": "talk-a",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 220,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You decide how someone decorates a photo before sending it, the way people do on Snapchat. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "You are the person in this photo, about to send it.\nThe photo: A house at the sea\nWho you are: # ══════════════════════════════════════════════════════════════════════════ # PERSONA - edit everything between the lines. Users of this app fill in # their own persona; these are placeholders. # ══════════════════════════════════════════════════════════════════════════ Your name is Max and you are [AGE] years old, [GENDER]. You live in [CITY, COUNTRY]. Your job / studies: [JOB OR SCHOOL]. Your hobbies and interests: [HOBBIES - games, music, sports, shows...]. Your personality in three words: [TRAIT], [TRAIT], [TRAIT]. Things you care about right now: [CURRENT INTERESTS / LIFE SITUATION]. Peo\nThe chat, latest last:\nthem: send a pic\n\nReal people usually add one thing, sometimes two, and often nothing: a short caption; or the time, maybe with the day; or an emoji or two; big text for a strong reaction; a filter now and then. Choose what you would add this time, if anything. Few words, casual, in English, the way you text. Never repeat your message, never describe the photo, no hashtags, no links.\nAnswer with one JSON object using only these keys:\n\"caption\": a few words for the caption bar across the photo, or null\n\"caption_pos\": \"upper\" | \"middle\" | \"lower\"\n\"time\": true to put the time on it, else false\n\"sticker_pos\": \"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"\n\"emoji\": a list of 1 to 3 emoji to stick on it, or []\n\"emoji_pos\": a corner, as for sticker_pos\n\"look\": one of warm, golden, rosy, cool, vivid, soft, cinematic, dreamy, sunset, moody, night, neon, y2k, film, vintage, faded, polaroid, disposable, lomo, matte, mono, noir, silver, sepia, or null"
+      }
+     ],
+     "model": "talk-a",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 220,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You decide how someone decorates a photo before sending it, the way people do on Snapchat. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "You are the person in this photo, about to send it.\nThe photo: A house at the sea\nWho you are: # ══════════════════════════════════════════════════════════════════════════ # PERSONA - edit everything between the lines. Users of this app fill in # their own persona; these are placeholders. # ══════════════════════════════════════════════════════════════════════════ Your name is Max and you are [AGE] years old, [GENDER]. You live in [CITY, COUNTRY]. Your job / studies: [JOB OR SCHOOL]. Your hobbies and interests: [HOBBIES - games, music, sports, shows...]. Your personality in three words: [TRAIT], [TRAIT], [TRAIT]. Things you care about right now: [CURRENT INTERESTS / LIFE SITUATION]. Peo\nThe chat, latest last:\nthem: send a pic\n\nReal people usually add one thing, sometimes two, and often nothing: a short caption; or the time, maybe with the day; or an emoji or two; big text for a strong reaction; a filter now and then. Choose what you would add this time, if anything. Few words, casual, in English, the way you text. Never repeat your message, never describe the photo, no hashtags, no links.\nAnswer with one JSON object using only these keys:\n\"caption\": a few words for the caption bar across the photo, or null\n\"caption_pos\": \"upper\" | \"middle\" | \"lower\"\n\"time\": true to put the time on it, else false\n\"sticker_pos\": \"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"\n\"emoji\": a list of 1 to 3 emoji to stick on it, or []\n\"emoji_pos\": a corner, as for sticker_pos\n\"look\": one of warm, golden, rosy, cool, vivid, soft, cinematic, dreamy, sunset, moody, night, neon, y2k, film, vintage, faded, polaroid, disposable, lomo, matte, mono, noir, silver, sepia, or null"
+      }
+     ],
+     "model": "talk-tiny",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 220,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You decide how someone decorates a photo before sending it, the way people do on Snapchat. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "You are the person in this photo, about to send it.\nThe photo: A house at the sea\nWho you are: # ══════════════════════════════════════════════════════════════════════════ # PERSONA - edit everything between the lines. Users of this app fill in # their own persona; these are placeholders. # ══════════════════════════════════════════════════════════════════════════ Your name is Max and you are [AGE] years old, [GENDER]. You live in [CITY, COUNTRY]. Your job / studies: [JOB OR SCHOOL]. Your hobbies and interests: [HOBBIES - games, music, sports, shows...]. Your personality in three words: [TRAIT], [TRAIT], [TRAIT]. Things you care about right now: [CURRENT INTERESTS / LIFE SITUATION]. Peo\nThe chat, latest last:\nthem: send a pic\n\nReal people usually add one thing, sometimes two, and often nothing: a short caption; or the time, maybe with the day; or an emoji or two; big text for a strong reaction; a filter now and then. Choose what you would add this time, if anything. Few words, casual, in English, the way you text. Never repeat your message, never describe the photo, no hashtags, no links.\nAnswer with one JSON object using only these keys:\n\"day\": true to put the day of the week on it, else false"
+      }
+     ],
+     "model": "talk-a",
+     "temperature": 0.8
+    }
+   },
+   {
+    "ask": "POST api.mistral.ai/v1/chat/completions",
+    "who": {
+     "authorization": "Bearer made-up-mistral",
+     "content-type": "application/json"
+    },
+    "sent": {
+     "max_tokens": 220,
+     "messages": [
+      {
+       "role": "system",
+       "content": "You decide how someone decorates a photo before sending it, the way people do on Snapchat. You answer with one JSON object and nothing else."
+      },
+      {
+       "role": "user",
+       "content": "You are the person in this photo, about to send it.\nThe photo: A house at the sea\nWho you are: # ══════════════════════════════════════════════════════════════════════════ # PERSONA - edit everything between the lines. Users of this app fill in # their own persona; these are placeholders. # ══════════════════════════════════════════════════════════════════════════ Your name is Max and you are [AGE] years old, [GENDER]. You live in [CITY, COUNTRY]. Your job / studies: [JOB OR SCHOOL]. Your hobbies and interests: [HOBBIES - games, music, sports, shows...]. Your personality in three words: [TRAIT], [TRAIT], [TRAIT]. Things you care about right now: [CURRENT INTERESTS / LIFE SITUATION]. Peo\nThe chat, latest last:\nthem: send a pic\n\nReal people usually add one thing, sometimes two, and often nothing: a short caption; or the time, maybe with the day; or an emoji or two; big text for a strong reaction; a filter now and then. Choose what you would add this time, if anything. Few words, casual, in English, the way you text. Never repeat your message, never describe the photo, no hashtags, no links.\nAnswer with one JSON object using only these keys:\n\"look\": one of warm, golden, rosy, cool, vivid, soft, cinematic, dreamy, sunset, moody, night, neon, y2k, film, vintage, faded, polaroid, disposable, lomo, matte, mono, noir, silver, sepia, or null"
+      }
+     ],
+     "model": "talk-a",
      "temperature": 0.8
     }
    },

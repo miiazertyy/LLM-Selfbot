@@ -579,7 +579,12 @@ GROUPS = {
         # The one the AI would pick.
         *[post(f"/api/pictures/ai-look?persona={who}", b) for who, b in (("max", {}), ("max", {"name": "gone.png"}), ("max", {"id": "<photo>"}), ("nobody", {"id": "<photo>"}))],
         post("/api/pictures/whatever/desc?persona=max", {"description": "A house at the sea", "id": "<photo>"}), post("/api/pictures/ai-look?persona=max", {"name": "x", "id": "<photo>"}),
-        post("/api/config/field", {"key": "bot.models", "value": {"small": [{"provider": "mistral", "model": "talk-tiny"}]}}), post("/api/pictures/ai-look?persona=max", {"id": "<photo>"}),
+        
+        # What it would put on one as it sends it, and all it can.
+        post("/api/config/field", {"key": "bot.pictures.touches", "value": {"kinds": ["caption", "time", "emoji", "look"]}}),
+        *[post(f"/api/pictures/touch-preview?persona={who}", b, changes=["image"]) for who, b in (("max", {}), ("max", {"name": "gone.png"}), ("max", {"id": "<photo>"}), ("nobody", {"id": "<photo>"}), ("max", {"id": "<photo>", "kinds": []}), ("max", {"id": "<photo>", "kinds": "time"}),
+            ("max", {"id": "<photo>", "kinds": ["hat", "look"]}), ("max", {"id": "<photo>", "kinds": ["hat", "day", 5]}), ("max", {"id": "<photo>", "kinds": ["look", "emoji", "day", "time", "big_text", "caption"], "all": True}), ("max", {"id": "<png>", "all": 1}), ("max", {"id": "<moves>", "all": True}), ("max", {"id": "<video>", "all": True}))],
+        post("/api/config/field", {"key": "bot.models", "value": {"small": [{"provider": "mistral", "model": "talk-tiny"}]}}), post("/api/pictures/ai-look?persona=max", {"id": "<photo>"}), post("/api/pictures/touch-preview?persona=max", {"id": "<photo>"}),
     ]},
     # Added: kept as it is when it can be sent, else made into something that can.
     "uploads": {"web": True, "has": {"config/.env": "voices"}, "set": SEES, "files": ["config/personas/max/pictures/*", "config/pictures/*"], "cases": [

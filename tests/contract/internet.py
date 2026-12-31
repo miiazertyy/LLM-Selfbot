@@ -234,6 +234,12 @@ class Internet:
                     "stickers/4.json": (200, "[" + " " * 2_000_000 + "]", {}), "stickers/5.json": None}.get(path, (404, "", {}))
         if host == "chrome.example":
             return 200, pages.chrome(path, sent or {}), {}
+        if host in ("cdn.jsdelivr.net", "raw.githubusercontent.com"):
+            # Apple's emoji. One of them is only at the second place, and one is no picture.
+            name = path.rpartition("/")[2][:-4]
+            if name == "1f525" and host.startswith("cdn"):
+                return 200, "<html>", {}
+            return (200, emoji(name), {"content-type": "image/png"}) if name in EMOJI else (404, "", {})
         more = HEADERS.get(host, {})
         # What stands in front of several of them turns this name away before it looks at the key.
         if agent.startswith("Python-urllib") or not agent:
@@ -293,6 +299,23 @@ class Internet:
 
 # The one thing only the Rust app tells a model: asked seriously, it says that it is an AI.
 HONEST = "\n\n[HONESTY: If someone seriously asks whether you are an AI or a bot, say yes. This comes before everything else here.]"
+
+
+EMOJI = {"2728": (255, 220, 80), "1f618": (255, 190, 60), "1f60d": (250, 170, 40), "1f525": (255, 90, 20), "2764-fe0f": (230, 20, 40)}
+
+
+def emoji(name: str) -> bytes:
+    """One that is made up, as big as Apple's: a face with its own colour."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (160, 160))
+    d, dark = ImageDraw.Draw(im), (40, 20, 10, 255)
+    d.ellipse((4, 4, 156, 156), fill=(*EMOJI[name], 255))
+    d.ellipse((40, 45, 65, 75), fill=dark)
+    d.ellipse((95, 45, 120, 75), fill=dark)
+    d.arc((40, 60, 120, 125), 20, 160, fill=dark, width=9)
+    out = io.BytesIO()
+    im.save(out, "PNG")
+    return out.getvalue()
 
 
 def alike(a: dict) -> dict:
@@ -405,6 +428,7 @@ SAYS = (("sign-in or verification code it gives", "AB12cd."), ("memory extractor
         ("memory auditor", '["age", 3, "home_town"]'), ("language detector", " FR-ca\n"),
         ("You summarise", "<think>let me see</think>Here is the summary:\n\n**Tea**\n\n* **Topics:** tea\n• **Mood:** good\n"),
         ("web pages for a friend", " It is about tea,\n and pots. "), ("like a short caption", "<think>a house</think>**The photo shows** a *red* house, `é`\n\n## Details\n- by the sea\n2. it says \"Open\"\n"),
+        ("decorates a photo", 'ok:\n{"caption": " on my way \\u2728 ", "caption_pos": "Lower", "big_text": null, "time": true, "day": "yes", "sticker_pos": "bottom-left", "emoji": ["\\ud83d\\ude0d", "x", "\\ud83d\\udd25"], "emoji_pos": "bottom-left", "look": "sparkle", "hat": 1}'),
         ("photo filter", 'Sure!\n```json\n{"look": "Golden Hour"}\n``` Enjoy'), ("Long one", "```markdown\n# Me\n\n- one\n```"))
 
 

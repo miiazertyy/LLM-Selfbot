@@ -1,6 +1,6 @@
 //! For tests/contract/ai_check.py: a JSON line in is something to do with a model, a line out is what came of it.
 use base64::{Engine as _, prelude::BASE64_STANDARD};
-use llmselfbot::{accounts, ai::{Ai, Fail, For}, engine::{self, Engine, Message, With}, logs::Logs, minecraft, online::{self, Online, agent, guard, journal, links, lookup, page}, paths::Paths, providers, py, sound::Sound, speech};
+use llmselfbot::{accounts, ai::{Ai, Fail, For}, engine::{self, Engine, Message, With}, logs::Logs, minecraft, online::{self, Online, agent, guard, journal, links, lookup, page}, paths::Paths, providers, py, sound::Sound, speech, touches};
 use serde_json::{Map, Value, json};
 use std::{fs, io::{BufRead, Write}, process::ExitCode, sync::{Arc, Mutex}};
 
@@ -135,6 +135,14 @@ async fn act(o: &Arc<Online>, what: &str, a: &Value) -> Result<Value, Fail> {
         "filter" => {
             let im = image::RgbImage::from_raw(a["w"].as_u64().unwrap() as u32, a["h"].as_u64().unwrap() as u32, BASE64_STANDARD.decode(s("rgb")).unwrap()).unwrap();
             BASE64_STANDARD.encode(llmselfbot::looks::apply(im.into(), s("look"), a["strength"].as_f64().unwrap()).into_rgb8().as_raw()).into()
+        }
+        // What a model wants on one, kept to what can be drawn, and that drawn.
+        "touch" => {
+            let what = touches::clean(a["said"].as_object().unwrap(), &touches::KINDS, &json!({}));
+            let im = image::RgbImage::from_raw(a["w"].as_u64().unwrap() as u32, a["h"].as_u64().unwrap() as u32, BASE64_STANDARD.decode(s("rgb")).unwrap()).unwrap();
+            let files = touches::Files::new(&what, touches::drawn(&ai.paths, &what).await);
+            let now = chrono::DateTime::from_timestamp(a["now"].as_i64().unwrap(), 0).unwrap().naive_utc();
+            json!({ "what": what, "told": touches::told(&what), "rgb": BASE64_STANDARD.encode(touches::draw(im.into(), &what, &files, s("language"), now, || a["askew"].as_f64().unwrap()).into_rgb8().as_raw()) })
         }
         // Or one made smaller, or bigger.
         "resize" => {

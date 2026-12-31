@@ -1,6 +1,6 @@
 //! Filters for the pictures (app/utils/looks.py). The sums are Pillow's, step for step, so a picture comes out as it always
 //! did: tests/contract/looks_check.py lays the two side by side.
-use crate::{ai::{Ai, For}, config, db::{self, open}, gallery::{self, ONE, WORK, away, ending, lock, stem}, logs::Logs, paths::{Paths, write_whole}, personas, pictures::{self, WHOLE, flat, quick, shrink, stretch, wide}, py, reply::{Answer, No, no}};
+use crate::{ai::{Ai, For}, config, db::{self, open}, gallery::{self, ONE, WORK, away, ending, lock, stem}, logs::Logs, paths::{Paths, write_whole}, personas, pictures::{self, WHOLE, flat, quick, shrink, stretch, wide}, py, reply::{Answer, No, no}, touches};
 use image::{DynamicImage, RgbImage};
 use serde_json::{Map, Value, json};
 use sha1::{Digest, Sha1};
@@ -259,11 +259,8 @@ pub fn apply(im: DynamicImage, look: &str, strength: f64) -> DynamicImage {
 
 // ── What Settings says ──
 
-/// What the AI may put on a picture as it sends it.
-const TOUCHES: [&str; 6] = ["caption", "big_text", "time", "day", "emoji", "look"];
-
-fn number(v: &Value, none: f64, least: f64, most: f64) -> f64 { py::float(v).map_or(none, |n| least.max(most.min(n))) }
-fn texts(v: &Value) -> Vec<String> { v.as_array().into_iter().flatten().filter(|v| py::truthy(v)).map(py::text).collect() }
+pub(crate) fn number(v: &Value, none: f64, least: f64, most: f64) -> f64 { py::float(v).map_or(none, |n| least.max(most.min(n))) }
+pub(crate) fn texts(v: &Value) -> Vec<String> { v.as_array().into_iter().flatten().filter(|v| py::truthy(v)).map(py::text).collect() }
 
 /// What is put on a new picture.
 pub struct Auto { pub mode: String, pub look: String, pub looks: Vec<String>, pub strength: f64, pub vary: f64 }
@@ -290,16 +287,15 @@ impl Auto {
     }
 }
 /// From 0 up to 1.
-fn chance() -> f64 { getrandom::u64().unwrap_or(1 << 63) as f64 / 18_446_744_073_709_551_616.0 * 0.999_999 }
+pub(crate) fn chance() -> f64 { getrandom::u64().unwrap_or(1 << 63) as f64 / 18_446_744_073_709_551_616.0 * 0.999_999 }
 
 /// The filters there are, what the AI may add as it sends a picture, and what Settings says about both.
 pub fn list(p: &Paths, who: &str) -> Answer {
-    let (auto, t) = (auto(p, who), config::scoped(p, who).map(|(_, c)| c["bot"]["pictures"]["touches"].clone()).unwrap_or_default());
+    let (auto, t) = (auto(p, who), touches::set(&config::scoped(p, who).map(|(_, c)| (*c).clone()).unwrap_or_default()));
     Ok(json!({
-        "looks": LOOKS.map(|(id, name, group)| json!({ "id": id, "name": name, "group": group })), "kinds": TOUCHES,
+        "looks": LOOKS.map(|(id, name, group)| json!({ "id": id, "name": name, "group": group })), "kinds": touches::KINDS,
         "auto": { "mode": auto.mode, "look": auto.look, "looks": auto.looks, "strength": auto.strength, "vary": auto.vary },
-        "touches": { "accounts": texts(&t["accounts"]), "chance": number(&t["chance"], 0.5, 0.0, 1.0),
-            "kinds": t["kinds"].as_array().map_or_else(|| TOUCHES.to_vec(), |k| k.iter().filter_map(|k| TOUCHES.into_iter().find(|t| k == t)).collect()) },
+        "touches": { "accounts": t.accounts, "chance": t.chance, "kinds": t.kinds },
     }).into())
 }
 
@@ -325,7 +321,7 @@ fn preview(from: From, read: impl FnOnce() -> Option<Vec<u8>>, look: &str, stren
 }
 
 /// As wide as this at most, and no more than three times as high, in its own shape.
-fn fit(p: DynamicImage, wide: u32) -> DynamicImage {
+pub(crate) fn fit(p: DynamicImage, wide: u32) -> DynamicImage {
     let (w, h, wide) = (p.width() as f64, p.height() as f64, wide as f64);
     let (high, shape) = (wide * 3.0, w / h);
     if wide >= w && high >= h { return p }
@@ -359,7 +355,7 @@ pub async fn on_none(look: String, strength: f64, w: i64) -> Result<Vec<u8>, No>
 // ── Putting it on ──
 
 fn kept(p: &Paths) -> PathBuf { p.config("pictures_originals") }
-fn original(p: &Paths, file: &str) -> Option<PathBuf> { Some(kept(p).join(file)).filter(|f| gallery::plain(file) && f.is_file()) }
+pub(crate) fn original(p: &Paths, file: &str) -> Option<PathBuf> { Some(kept(p).join(file)).filter(|f| gallery::plain(file) && f.is_file()) }
 
 /// What a look is made from is kept, by what is in it: the same picture twice is one file.
 fn keep(p: &Paths, data: &[u8], ending: &str) -> Result<String, String> {
@@ -439,7 +435,7 @@ pub async fn put_on_these(p: Paths, logs: Arc<Logs>, who: String, b: Value) -> A
 // ── Asking which ──
 
 /// A look a model named, by its id or by the name the page shows.
-fn meant(said: &str) -> Option<&'static str> {
+pub(crate) fn meant(said: &str) -> Option<&'static str> {
     let said = said.trim().to_lowercase();
     let said = match &said[..] { "black and white" | "bw" => "mono", "golden_hour" => "golden", "soft_glow" => "soft", s => s };
     LOOKS.iter().find(|l| l.0 == said || l.1.to_lowercase() == said).map(|l| l.0)

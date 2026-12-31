@@ -135,6 +135,9 @@ STORIES = {
     "seeds": ({}, {}, [tell("transcript", chat=SAM, name="Sam", messages=TALK[:2]), ask("mood_get"), come(1, "say:we go on")]),
     "pictures": ({"bot": {"groq_image_model": "talk-eyes"}}, {}, [ask("image_analyse", name="IMG_7.png", b64=B64, ext=".png"), ask("image_analyse", name="gone.png"), ask("image_setdesc", name="1", description=" me at the beach "), ask("image_setdesc", name="99", description="x"),
                            ask("image_setdesc", name="1", description=" "), ask("image_delete", name="99"), ask("image_delete", name="1"), ask("image_delete_multi", names=["1", "44"]), ask("image_delete_all"), ask("image_delete_all")]),
+    "touches": ({"bot": {"models": {"small": [{"provider": "mistral", "model": "talk-a"}]}, "pictures": {"enabled": True, "touches": {"accounts": ["whatsapp_1"], "chance": 1, "kinds": ["caption", "time", "emoji"]}}}}, {"luck": [0.0]}, [ask("image_setdesc", name="1", description="me at the beach"), come(1, "send me a pic of you say:here"), come(2, "say:hm")]),
+    "touches-not-here": ({"bot": {"models": {"small": [{"provider": "mistral", "model": "talk-a"}]}, "pictures": {"enabled": True, "touches": {"accounts": ["whatsapp_2", "snapchat_1"], "chance": 1}}}}, {"luck": [0.0]}, [come(1, "send me a pic of you say:here")]),
+    "touches-none": ({"bot": {"models": {"small": [{"provider": "mistral", "model": "talk-a"}]}, "pictures": {"enabled": True, "touches": {"accounts": ["whatsapp_1"], "chance": 1, "kinds": ["look"]}}}}, {"luck": [0.0]}, [come(1, "send me a pic of you say:here")]),
     "sends-one": ({"bot": {"pictures": {"enabled": True}}}, {"luck": [0.0]}, [ask("image_setdesc", name="1", description="me at the beach"), come(1, "send me a pic of you say:here"), come(2, "say:hm")]),
     "nudges": ({"bot": {"nudge": {"enabled": True, "threshold_days": 0.0001, "send_during_hours": [0, 24], "check_interval_hours": 1}}}, {"slow": 0.001}, [come(1, "say:hi"), ["wait", "outgoing", 1], ask("reply_check")]),
     "night": ({"whatsapp": {"quiet_hours": "0-23"}}, {}, [ask("get_status"), come(1, "say:in the morning")]),
@@ -893,6 +896,10 @@ class Account:
             more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
             more["aloud"] = sorted([re.sub(r"[0-9a-f]{32}", "ID", p.name), p.stat().st_size] for p in self.folder.glob("cache/live_audio/*"))
             more["sent them"] = [self.config(f"../cache/{self.on}_people/{n}.json") for n in ("shared", "told_1")]
+        touched = sorted(self.folder.glob("config/temp/touched/*"))
+        if touched:
+            from PIL import Image
+            more = {**more, "touched": [[re.sub(r"_[0-9a-f]{10}\.", "_ID.", p.name), *Image.open(p).size] for p in touched]}
         if self.how.get("shows"):
             more = {"started with": self.config("../shown.json")}
         return {"code": code, **more, "answers": self.answers, "events": self.events, "runner": self.heard, "sent": self.sent(), "log": self.log(), **self.kept(),
@@ -949,6 +956,7 @@ def tidy(v, folder):
         v = re.sub(r"(?<=imsg_1_)(photo|voice|video)_[0-9a-f]+", r"\1_ID", v)
         v = re.sub(r"\btg_[0-9a-f]{12}\b|(?<=_voice_)[0-9a-f]{10}", "ID", v).replace("ID.oga", "ID.ogg")
         v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\b(tg|r)?[0-9a-f]{32}\b|\br[0-9a-f]{16}\b|panel_[0-9a-f]{10}|(err|info)_1[78]\d{8}\.?\d*", "ID", v)
+        v = re.sub(r"(?<=/touched/)(.*)_[0-9a-f]{10}(?=\.)", r"\1_ID", v)
         v = re.sub(r"(?<=^1_)[0-9a-f]{32}(?=_\d\.wav$)", "ID", v)
         v = re.sub(r"(?<=^Watched )(.*?) \(\d+s\)(?=: )", r"\1", v)
         v = re.sub(r"(?<=feed dropped )\(.*\)(?=;)", "N", v)

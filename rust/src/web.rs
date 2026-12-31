@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -293,6 +293,10 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             let (who, b) = (asked(&r, "persona"), match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) });
             // Spawned: a page that is closed meanwhile leaves none of them half done.
             ask.finish(if which == "look" { tokio::spawn(looks::put_on_these(app.paths.clone(), logs, who, b)).await } else { tokio::spawn(looks::suggested(app.paths.clone(), own.ai.clone(), who, b)).await }).await
+        }
+        ["pictures", "touch-preview"] if post => {
+            let (who, b) = (asked(&r, "persona"), match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) });
+            ask.finish(Ok(touches::preview(app.paths.clone(), own.ai.clone(), who, b).await)).await
         }
         // The others by these names are no pictures.
         ["pictures", name] if get && !matches!(name, "status" | "looks" | "sample-preview") => gallery::show_named(app.paths.clone(), asked(&r, "persona"), named(name), Part::of(r.headers())).await,

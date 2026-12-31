@@ -1,6 +1,6 @@
 //! What came in, one after the other, and what is said to it.
 use super::{Bridge, LOOK};
-use crate::{ai::For, clock, config, engine::{Message, Reply, With}, gallery::{ending, lock}, health::program, manner::touched_up, pictures, py, sound::Sound, speech, videos, watching};
+use crate::{ai::For, clock, config, db, engine::{Message, Reply, With}, gallery::{ending, lock}, health::program, manner::touched_up, pictures, py, sound::Sound, speech, touches, videos, watching};
 use serde_json::{Map, Value, json};
 use std::{ffi::OsStr, fs, path::{Path, PathBuf}, sync::Arc, time::{Duration, SystemTime}};
 use tokio::time::timeout;
@@ -220,9 +220,25 @@ impl Bridge {
 
     pub(super) async fn send_picture(self: &Arc<Self>, chat: &str, reply: &Reply) {
         let Some(f) = &reply.picture else { return };
+        let f = &self.touched(chat, reply, f).await;
         self.send_on_its_own(chat, "", Some(f)).await;
         let name = Some(self.name_now(chat)).filter(|n| !n.is_empty()).unwrap_or(chat.into());
         self.say(&format!("Queued picture send to {name}: {}", f.display()));
+    }
+
+    /// The picture with what the AI chooses to put on it, on the accounts that may (bot.pictures.touches).
+    async fn touched(self: &Arc<Self>, chat: &str, reply: &Reply, picture: &Path) -> PathBuf {
+        let (persona, cfg) = self.cfg().await;
+        let set = touches::set(&cfg);
+        if !set.accounts.contains(&self.id) || set.kinds.is_empty() || self.roll() >= set.chance { return picture.into() }
+        let (file, who) = (picture.file_name().unwrap_or_default().to_string_lossy().into_owned(), persona.clone());
+        let shows = self.aside(move |b| db::pictures(&db::open(&b.paths), &who).remove(&file).unwrap_or_default().description).await;
+        let talk = self.engine.talk(chat, chat);
+        let recent: Vec<String> = talk[talk.len().saturating_sub(8)..].iter().filter_map(|t| Some(format!("{}: {}", if t["role"] == "user" { "them" } else { "me" }, t["content"].as_str().filter(|c| !c.is_empty())?))).collect();
+        let (name, language) = (self.name_now(chat), self.engine.speaks(chat).unwrap_or("en".into()));
+        let f = For { job: "small", persona: &persona, account: &self.id, chat, hurry: false, first: None, turn: 0 };
+        let about = touches::About { shows: &shows, recent: &recent, reply: &reply.text, language: &language, name: &name, on: self.on.name };
+        touches::copy(&self.engine.ai, &cfg, &f, picture, &about, |line| self.say(line)).await
     }
 
     /// What was said before it began to listen, the first time somebody writes.

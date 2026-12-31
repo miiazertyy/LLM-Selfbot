@@ -73,6 +73,7 @@ pub mod system;
 pub mod tasks;
 pub mod telegram;
 pub mod ui;
+pub mod touches;
 pub mod usage;
 pub mod videos;
 #[cfg(feature = "voice")]
