@@ -16,8 +16,8 @@ const IN_ALL: u64 = 1 << 30;
 const AT_ONCE: usize = 4;
 
 /// What was sent: a picture in the memory, and anything that can be big on the disk.
-pub struct Sent { name: String, file: File }
-enum File { Here(Vec<u8>), There(Aside, Vec<u8>), TooBig }
+pub struct Sent { pub name: String, pub file: File }
+pub enum File { Here(Vec<u8>), There(Aside, Vec<u8>), TooBig }
 
 /// Without the folders before it, whichever way they are written.
 fn plain(name: &str) -> &str { name.rsplit(['/', '\\']).next().unwrap_or("") }

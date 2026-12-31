@@ -1,4 +1,4 @@
-use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, db, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, db, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, practice::Practice, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
 use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
 use tokio::sync::Notify;
 
@@ -58,10 +58,11 @@ fn main() -> ExitCode {
             let online = Arc::new(Online::new(ai.clone()));
             let _ = workers.online.set(online.clone());
             tokio::spawn(online.clone().free_time(workers.clone()));
+            let practice = Arc::new(Practice::new(online.clone()));
             let chats = Arc::new(Page { paths: paths.clone(), chats, workers: workers.clone(), local: local.clone() });
             // Not in the tests, which count what an account is asked.
             if std::env::var_os("LLMSELFBOT_PATIENCE").is_none() { tokio::spawn(chats.clone().warm()); }
-            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, telegram: Arc::default(), health: Default::default() }
+            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, telegram: Arc::default(), health: Default::default(), practice }
         });
         let workers = own.as_ref().map(|o| o.workers.clone());
         let app = App { paths, backend, port: a.port, began, own };

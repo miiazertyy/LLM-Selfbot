@@ -18,7 +18,7 @@ fn picture(p: &Paths, on: &Platform, n: u32, key: &str) -> Option<(PathBuf, u64)
 }
 
 /// Its name and its face, as its runner found them once signed in: from a file, so a stopped account has them too.
-fn identity(p: &Paths, on: &Platform, n: u32) -> Map<String, Value> {
+pub fn identity(p: &Paths, on: &Platform, n: u32) -> Map<String, Value> {
     let kept = written(&p.config(&format!("{}_{n}.json", on.stem())));
     let Some(who) = kept.as_object() else { return Map::new() };
     let or_empty = |k: &str| who.get(k).cloned().unwrap_or("".into());

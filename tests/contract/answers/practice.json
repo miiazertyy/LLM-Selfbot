@@ -1,0 +1,2073 @@
+[
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.tts.enabled",
+   "value": false,
+   "persona": "zoe"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": false,
+   "scope": "persona"
+  }
+ },
+ {
+  "ask": "POST /api/config/field",
+  "send": {
+   "key": "bot.models",
+   "value": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "tts": [
+     {
+      "provider": "groq",
+      "model": "canopylabs/orpheus-v1-english"
+     }
+    ]
+   },
+   "persona": "max"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true,
+   "value": {
+    "replies": [
+     {
+      "provider": "mistral",
+      "model": "talk-a"
+     }
+    ],
+    "tts": [
+     {
+      "provider": "groq",
+      "model": "canopylabs/orpheus-v1-english"
+     }
+    ]
+   },
+   "scope": "persona"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "zoe",
+    "name": "Zoé"
+   },
+   "host": {
+    "name": "made.up.tt",
+    "handle": "made.up.tt",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 3,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "hype",
+    "topic": "tea time",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": false,
+   "account": "tiktok_1",
+   "not_ready": ""
+  }
+ },
+ {
+  "ask": "GET /api/live-demo?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "zoe",
+    "name": "Zoé"
+   },
+   "host": {
+    "name": "made.up.tt",
+    "handle": "made.up.tt",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 3,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "hype",
+    "topic": "tea time",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": false,
+   "account": "tiktok_1",
+   "not_ready": ""
+  }
+ },
+ {
+  "ask": "GET /api/live-demo?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "max",
+    "name": "Max"
+   },
+   "host": {
+    "name": "Max",
+    "handle": "",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 3,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "hype",
+    "topic": "tea time",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": true,
+   "account": "tiktok_1",
+   "not_ready": ""
+  }
+ },
+ {
+  "ask": "GET /api/live-demo?persona=default",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "default",
+    "name": "Default"
+   },
+   "host": {
+    "name": "Default",
+    "handle": "",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 3,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "hype",
+    "topic": "tea time",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": true,
+   "account": "tiktok_1",
+   "not_ready": ""
+  }
+ },
+ {
+  "ask": "GET /api/live-demo?persona=nobody",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "zoe",
+    "name": "Zoé"
+   },
+   "host": {
+    "name": "made.up.tt",
+    "handle": "made.up.tt",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 3,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "hype",
+    "topic": "tea time",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": false,
+   "account": "tiktok_1",
+   "not_ready": ""
+  }
+ },
+ {
+  "ask": "GET /api/live-demo?persona=../x",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "zoe",
+    "name": "Zoé"
+   },
+   "host": {
+    "name": "made.up.tt",
+    "handle": "made.up.tt",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 3,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "hype",
+    "topic": "tea time",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": false,
+   "account": "tiktok_1",
+   "not_ready": ""
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/start",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam é",
+   "text": "where are you from? say:from Paris",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "from Paris"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": " ",
+   "text": "hi say:hello you",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "hello you"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "gift",
+   "name": "Kim",
+   "text": "Galaxy say:thank you",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "thank you"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "follow",
+   "name": "Kim",
+   "text": "",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "parrot says hi"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "  ",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Nothing to answer"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "❤️ 1",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Only emoji"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "join",
+   "name": "Kim",
+   "text": "",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Greeting people who join is off"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "share",
+   "name": "Kim",
+   "text": "say:thanks for the share",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "thanks for the share"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "like",
+   "name": "Kim",
+   "text": "",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Thanking hearts is off"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "quiet",
+   "name": "",
+   "text": "",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Talking when it is quiet is off"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "nothing",
+   "name": "Sam",
+   "text": "hi",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Nothing to answer"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "",
+   "name": "",
+   "text": "",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Nothing to answer"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "quiet",
+   "name": "",
+   "text": "",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "fill_silence": true
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "parrot says hi"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "join",
+   "name": "Kim",
+   "text": "say:hey",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "greet_joins": 1,
+    "tone": "chill"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "hey"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "gift",
+   "name": "Kim",
+   "text": "Rose",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "gift_min_coins": 10
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "A smaller gift than it thanks"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "gift",
+   "name": "Kim",
+   "text": "Rose",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "thank_gifts": false
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Thanking gifts is off"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "a bad word say:x",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "blocked_words": "word, other"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "It has a word on the list"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "@Sam",
+   "text": "hi say:x",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "ignore_viewers": [
+     "sam"
+    ]
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "x"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "nice hat say:x",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "questions"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Not a question"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hey zoé say:it is me",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "named"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "it is me"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "made.up.tt say:it is me",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "named"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "it is me"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hey max say:it is me",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "named"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "It was not named"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hey max say:it is me",
+   "persona": "max",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "named"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "a says hi"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "made.up.tt say:it is me",
+   "persona": "max",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "named"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "It was not named"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hi all say:it is me",
+   "persona": "zoe",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "answer_mode": "named"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "It was not named"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+   "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééésay:cut off",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "parrot says hi"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "long say:word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31 word32 word33 word34 word35 word36 word37 word38 word39",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "max_words": 5
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10..."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "lines say:one\ntwo",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "one"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "bonjour say:salut",
+   "persona": "max",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "language": "persona",
+    "topic": "é",
+    "emoji": false,
+    "use_names": false,
+    "tone": "sweet"
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "a says hi"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/start",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "text": "hi say:nobody set anything"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "nobody set anything"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {},
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Nothing to answer"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/start",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hi say:yes",
+   "persona": "",
+   "live": {
+    "per_minute": 2,
+    "viewer_cooldown": 600,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "yes"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "sam",
+   "text": "hi say:yes",
+   "persona": "",
+   "live": {
+    "per_minute": 2,
+    "viewer_cooldown": 600,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Answered them a moment ago"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Kim",
+   "text": "hi say:yes",
+   "persona": "",
+   "live": {
+    "per_minute": 2,
+    "viewer_cooldown": 600,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "yes"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Bea",
+   "text": "hi say:yes",
+   "persona": "",
+   "live": {
+    "per_minute": 2,
+    "viewer_cooldown": 600,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Already 2 this minute"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/start",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hi say:yes",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 1,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "yes"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hi say:yes",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 1,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Answered them enough this LIVE"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/start",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hi say:for zoe voices are off",
+   "persona": "zoe",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "for zoe voices are off"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {
+   "id": "<line>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "audio": [],
+   "why": "No voice is set up"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Kim",
+   "text": "hi say:a line of its own",
+   "persona": "default",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0,
+    "read_comment": true
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": true,
+   "id": "*",
+   "text": "a line of its own"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {
+   "id": "<line>"
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "audio": [
+    "*",
+    "*"
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/audio/<first>",
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "sound": [
+   24000,
+   234,
+   "f893c5ff76bd40ef"
+  ]
+ },
+ {
+  "ask": "GET /api/live-demo/audio/<second>",
+  "status": 200,
+  "type": "audio/wav",
+  "heads": {
+   "cache-control": "private, max-age=3600"
+  },
+  "sound": [
+   24000,
+   200,
+   "b239347de9aafa07"
+  ]
+ },
+ {
+  "ask": "GET /api/live-demo/audio/demo_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a_0.wav",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/audio/1_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a_0.wav",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/audio/demo_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a_123.wav",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/audio/demo_x_0.wav",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/audio/..%5Cconfig.yaml",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such audio"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {
+   "id": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such line"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {
+   "id": ""
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such line"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {
+   "id": null
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such line"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {},
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such line"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/start",
+  "send": null,
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "ok": true
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/voice",
+  "send": {
+   "id": "<line>"
+  },
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "no such line"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=default",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=..%2Fzoe",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 403,
+  "type": "application/json",
+  "json": {
+   "detail": "Refused."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 403,
+  "type": "application/json",
+  "json": {
+   "detail": "Refused."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 403,
+  "type": "application/json",
+  "json": {
+   "detail": "Refused."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "One é.PNG"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "image/png",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe&still=1",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "x.HEIC"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "image/jpeg",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "picture": {
+   "kind": "JPEG",
+   "size": [
+    240,
+    320
+   ],
+   "quarters": [
+    [
+     32,
+     32,
+     223
+    ],
+    [
+     224,
+     31,
+     32
+    ],
+    [
+     224,
+     224,
+     33
+    ],
+    [
+     32,
+     192,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe&still=1",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "moves.gif"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "image/gif",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "picture": {
+   "kind": "GIF",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe&still=1",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "bmp"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "image/png",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "picture": {
+   "kind": "PNG",
+   "size": [
+    320,
+    240
+   ],
+   "quarters": [
+    [
+     224,
+     32,
+     32
+    ],
+    [
+     32,
+     192,
+     32
+    ],
+    [
+     32,
+     32,
+     224
+    ],
+    [
+     224,
+     224,
+     32
+    ]
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe&still=1",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=max",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=default",
+  "send": [
+   "file",
+   "jpg"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": 2491,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=default",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": 2491,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "a.jpg"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That isn't a picture or a video."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "a.png"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That file is empty."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "half.png"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That isn't a picture or a video."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "a.zip"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That isn't a picture or a video."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=nobody",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=",
+  "send": [
+   "file",
+   "png"
+  ],
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "other",
+   "png"
+  ],
+  "status": 422,
+  "type": "application/json",
+  "json": {
+   "detail": [
+    {
+     "type": "missing",
+     "loc": [
+      "body",
+      "file"
+     ],
+     "msg": "Field required",
+     "input": null
+    }
+   ]
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": "*",
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe&still=perhaps",
+  "status": 422,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": [
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "query",
+      "still"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": "perhaps"
+    }
+   ]
+  }
+ },
+ {
+  "ask": "DELETE /api/live-demo/screen?persona=zoe",
+  "status": 403,
+  "type": "application/json",
+  "json": {
+   "detail": "Refused."
+  }
+ },
+ {
+  "ask": "DELETE /api/live-demo/screen?persona=nobody",
+  "status": 404,
+  "type": "application/json",
+  "json": {
+   "detail": "There's no such profile."
+  }
+ },
+ {
+  "ask": "DELETE /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "DELETE /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": false
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=default",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "image",
+   "size": 2491,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "config/tiktok_people*": []
+  }
+ }
+]

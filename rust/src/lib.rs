@@ -54,6 +54,7 @@ pub mod own;
 pub mod pace;
 pub mod paths;
 pub mod people;
+pub mod practice;
 pub mod prefs;
 pub mod personas;
 pub mod pictures;

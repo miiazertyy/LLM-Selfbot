@@ -310,7 +310,7 @@ WATCHED = {
     "tt-live-off": on_tiktok([ON, live("comment", text="say:hi"), dm(1, "say:hi", ZOE, "Zoé")], tiktok={"live": {"enabled": False}}),
     "tt-live-quiet": on_tiktok([ON, ["said", 1, 60], tell("live_state", live=False)], {"mixed": True}, tiktok={"live": {**LIVE, "fill_silence": True, "silence_seconds": 15}}),
     "tt-live-no-words": on_tiktok([ON, live("comment", text="say:hi"), ["logged", 1], tell("visit_state", on=True, host="kim.live"), there("arrive"), ["logged", 2]], {"mixed": True}, tiktok={"live": LIVE}, bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
-    "tt-visits": on_tiktok([there("comment", "Ash", "zoe say:not there yet"), ["logged", 1], tell("visit_state", on=True, host="kim.live", name="Kim", why="shared"), there("arrive"), ["wait", "responses", 1], there("arrive"), there("comment", "Ash", "nice stream"), there("join", "Lou"), there("comment", "Ash", "zoe say:hi back"), ["wait", "responses", 2], there("comment", "Lou", "@zoe.tt say:hello"), ["wait", "responses", 3],
+    "tt-visits": on_tiktok([there("comment", "Ash", "zoe say:not there yet"), ["logged", 1], tell("visit_state", on=True, host="kim.live", name="Kim", why="shared"), there("arrive"), ["said", 1], there("arrive"), there("comment", "Ash", "nice stream"), there("join", "Lou"), there("comment", "Ash", "zoe say:hi back"), ["said", 2], there("comment", "Lou", "@zoe.tt say:hello"), ["said", 3],
                             there("comment", "Lou", "zoe say:enough"), there("comment", "Lou", "zoe say:elsewhere", host="max.live"), ["logged", 1], tell("visit_said", host="kim.live", text="hi back"), tell("visit_state", on=False, host="kim.live"), dm(1, "say:hi", ZOE, "Zoé")], {"mixed": True}),
     "tt-starts": on_tiktok([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "TIKTOK_SPAWN_NODE": "true", "TIKTOK_PROXY_1": "http://one.example:1"}}, tiktok={"poll_interval_ms": 20000, "headless": True, "accept_message_requests": True, "follow_back": True, "night_activity_status": "off", "comments": {"enabled": True, "per_hour": 4, "videos": 2},
                              "live": {**LIVE, "chat": False}, "watch": {"enabled": True, "their_posts": True}, "engage": {"like_sent": True, "comment_theirs": True, "mentions": True, "likes_per_day": 9}, "visits": {"enabled": True, "chats": True, "shared": False, "following": True, "stay_minutes": "3-9", "lines_per_5min": 2, "per_day": 3, "follow_host": True}, "foryou": {"enabled": True, "sessions_per_day": 2, "minutes": 5, "like_percent": 10}, "posting": {"enabled": True, "per_day": 1}}),
@@ -852,7 +852,7 @@ class Account:
             self.until(lambda: len(list(self.folder.glob("cache/*_watched/*.json"))) >= a[0], f"{a[0]} watched")
             time.sleep(0.1)
         elif what == "said":        # so many lines on a LIVE. It is ready for another a moment after that
-            self.until(lambda: sum(e["t"] == "live_say" for e in self.events) >= a[0], f"{a[0]} said", *a[1:])
+            self.until(lambda: sum(e["t"] in ("live_say", "visit_say") for e in self.events) >= a[0], f"{a[0]} said", *a[1:])
             time.sleep(0.1)
         elif what == "logged":        # the Rust one's log is only there at the end
             time.sleep(1)

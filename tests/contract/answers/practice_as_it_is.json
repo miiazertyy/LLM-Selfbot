@@ -1,0 +1,202 @@
+[
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "a.mp4"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "video/mp4",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "text": "{\"streams\": [{\"codec_type\": \"video\", \"codec_name\": \"hevc\", \"width\": 1920, \"height\": 1080, \"avg_frame_rate\": \"30/1\"}, {\"codec_type\": \"audio\", \"codec_name\": \"aac\"}], \"format\": {\"duration\": \"8.5\"}, \"makes\": 100}"
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "b.M4V"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "video/mp4",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "text": "{\"streams\": [{\"codec_type\": \"video\", \"codec_name\": \"hevc\", \"width\": 1920, \"height\": 1080, \"avg_frame_rate\": \"30/1\"}, {\"codec_type\": \"audio\", \"codec_name\": \"aac\"}], \"format\": {\"duration\": \"8.5\"}, \"makes\": 100}"
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "c.webm"
+  ],
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "video/webm",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "text": "{\"streams\": [{\"codec_type\": \"video\", \"codec_name\": \"hevc\", \"width\": 1920, \"height\": 1080, \"avg_frame_rate\": \"30/1\"}, {\"codec_type\": \"audio\", \"codec_name\": \"aac\"}], \"format\": {\"duration\": \"8.5\"}, \"makes\": 100}"
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "d.mov"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "Videos need ffmpeg: get it on the System page, or use an MP4."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "video/webm",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "text": "{\"streams\": [{\"codec_type\": \"video\", \"codec_name\": \"hevc\", \"width\": 1920, \"height\": 1080, \"avg_frame_rate\": \"30/1\"}, {\"codec_type\": \"audio\", \"codec_name\": \"aac\"}], \"format\": {\"duration\": \"8.5\"}, \"makes\": 100}"
+ },
+ {
+  "ask": "POST /api/live-demo/screen?persona=zoe",
+  "send": [
+   "file",
+   "e"
+  ],
+  "status": 400,
+  "type": "application/json",
+  "json": {
+   "detail": "That isn't a picture or a video."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "present": true,
+   "kind": "video",
+   "size": 208,
+   "still": false,
+   "version": "*"
+  }
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe",
+  "status": 200,
+  "type": "video/webm",
+  "heads": {
+   "cache-control": "private, max-age=31536000, immutable",
+   "x-content-type-options": "nosniff"
+  },
+  "text": "{\"streams\": [{\"codec_type\": \"video\", \"codec_name\": \"hevc\", \"width\": 1920, \"height\": 1080, \"avg_frame_rate\": \"30/1\"}, {\"codec_type\": \"audio\", \"codec_name\": \"aac\"}], \"format\": {\"duration\": \"8.5\"}, \"makes\": 100}"
+ },
+ {
+  "ask": "GET /api/live-demo/screen/file?persona=zoe&still=true",
+  "status": 404,
+  "type": "application/json",
+  "heads": {
+   "cache-control": null,
+   "x-content-type-options": null
+  },
+  "json": {
+   "detail": "It has no screen of its own."
+  }
+ },
+ {
+  "ask": "files",
+  "files": {
+   "cache/convert/*": []
+  }
+ }
+]

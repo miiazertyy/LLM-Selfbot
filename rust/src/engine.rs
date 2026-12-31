@@ -35,6 +35,8 @@ pub type Looking = Arc<dyn Fn(&str) + Send + Sync>;
 pub struct With {
     /// The persona in other words than its own text, and what this is when it is more than a message.
     pub persona: Option<String>, pub context: String,
+    /// The persona that answers, when that isn't the account's.
+    pub by: Option<String>,
     /// The language to answer in, whatever they write in.
     pub language: String,
     /// iMessage: the tapbacks there are, and its effects.
@@ -148,9 +150,9 @@ impl Engine {
     fn say(&self, text: &str) { self.ai.logs().add(&self.account, text, None) }
     fn one<T: Clone>(&self, of: &[T]) -> Option<T> { lock(&self.dice).one(of).cloned() }
 
-    fn known(&self, who: &str, said: &str, own: bool, pictures: bool) -> Option<Known> {
+    fn known(&self, by: Option<String>, who: &str, said: &str, own: bool, pictures: bool) -> Option<Known> {
         let p = &self.paths;
-        let persona = personas::assigned(p).remove(&self.account).unwrap_or(DEFAULT.into());
+        let persona = by.or_else(|| personas::assigned(p).remove(&self.account)).unwrap_or(DEFAULT.into());
         let cfg = crate::config::scoped(p, &persona).ok()?.1;
         let d = db::open(p);
         let picture = if pictures && get(&cfg, "bot.pictures.enabled").is_none_or(py::truthy) { self.picture(&d, &persona, who, said) } else { None };
@@ -186,8 +188,8 @@ impl Engine {
     }
 
     async fn think(self: &Arc<Self>, m: &Message, why: &mut Option<String>) -> Option<Reply> {
-        let (me, who, said, own, pictures) = (self.clone(), m.who.clone(), m.text.clone(), m.with.persona.is_some(), !m.with.no_pictures);
-        let k = spawn_blocking(move || me.known(&who, &said, own, pictures)).await.ok()??;
+        let (me, by, who, said, own, pictures) = (self.clone(), m.with.by.clone(), m.who.clone(), m.text.clone(), m.with.persona.is_some(), !m.with.no_pictures);
+        let k = spawn_blocking(move || me.known(by, &who, &said, own, pictures)).await.ok()??;
         let (cfg, bot) = (&*k.cfg, &k.cfg["bot"]);
         let f = For { job: "replies", persona: &k.persona, account: &self.account, chat: &m.who, hurry: m.with.hurry, first: None, turn: 0 };
         let key = format!("{}-{}", m.who, m.channel);
@@ -311,7 +313,7 @@ impl Engine {
     /// What to write somebody whose call isn't taken.
     pub async fn excuse(self: &Arc<Self>, who: &str, name: &str, on: &str) -> Option<String> {
         let (me, id) = (self.clone(), who.to_string());
-        let k = spawn_blocking(move || me.known(&id, "", false, false)).await.ok()??;
+        let k = spawn_blocking(move || me.known(None, &id, "", false, false)).await.ok()??;
         let mut how = k.text.clone();
         if let Some(tone) = k.facts.get(memory::TONE).filter(|t| py::truthy(t)) { how += &format!("\n\n[PERSONA OVERRIDE FOR THIS USER: {}]", py::text(tone)) }
         let speaks = lock(&self.speaks).get(who).map_or("en".into(), |s| s.0.clone());

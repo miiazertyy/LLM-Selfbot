@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, config, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub health: health::Last }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub health: health::Last, pub practice: Arc<Practice> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -306,6 +306,20 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         }
         ["media", "chat", name] if get => gallery::from_chat(&app.paths, &named(name), Part::of(r.headers())).await,
         ["media", "sticker", id] if get && id.ends_with(".json") => gallery::sticker(&app.paths, id.trim_end_matches(".json"), Part::of(r.headers())).await,
+        ["live-demo"] if get => ask.finish(Ok(own.practice.clone().about(asked(&r, "persona")).await)).await,
+        ["live-demo", "start"] if post => ask.done(own.practice.start()),
+        ["live-demo", what @ ("answer" | "voice")] if post => {
+            let (on, line, b) = (own.practice.clone(), what == "answer", match sent(r).await { Ok(b) => b, Err(e) => return reply::answer(Err(e), false) });
+            // Spawned: a page that is closed meanwhile leaves it no busier than it was.
+            ask.finish(tokio::spawn(async move { if line { on.answer(b).await } else { on.voice(b).await } }).await).await
+        }
+        ["live-demo", "audio", name] if get => practice::audio(&app.paths, &named(name), Part::of(r.headers())).await,
+        ["live-demo", "screen"] if get => { let who = asked(&r, "persona"); ask.run(move |a| practice::has(&a.paths, &who)).await }
+        ["live-demo", "screen", "file"] if get => match flag(&r, "still") { Ok(still) => practice::show(app.paths.clone(), asked(&r, "persona"), still, Part::of(r.headers())).await, Err(e) => reply::answer(Err(e), false) },
+        // A form on any page there is can send a file here.
+        ["live-demo", "screen"] if (post || r.method() == Method::DELETE) && !from_here(&r) => reply::answer(no(403, "Refused."), false),
+        ["live-demo", "screen"] if post => { let (who, got) = (asked(&r, "persona"), adding::receive(&app.paths, r).await); ask.finish(tokio::spawn(own.practice.clone().put_up(who, got)).await).await }
+        ["live-demo", "screen"] if r.method() == Method::DELETE => { let (who, on) = (asked(&r, "persona"), own.practice.clone()); ask.run(move |_| on.take_down(&who)).await }
         ["web", "journal"] if get => ask.finish(Ok(own.online.journal(asked(&r, "persona")).await)).await,
         ["web", "now"] if get => ask.finish(Ok(own.online.now())).await,
         ["web", "browse-now"] if post => { let online = own.online.clone(); ask.body(r, move |_, b| online.browse_now(b)).await }
@@ -491,6 +505,11 @@ fn fraction(r: &Request, name: &str, none: f64) -> Result<f64, No> {
 }
 
 /// A yes or a no after the ? of an address: no when it isn't there.
+/// Whether it is the panel that asks, and no other site's page.
+fn from_here(r: &Request) -> bool {
+    let h = |n: &str| r.headers().get(n).and_then(|v| v.to_str().ok());
+    h("x-llmselfbot") == Some("1") && h("origin").is_none_or(|o| o.is_empty() || o.split_once("://").is_some_and(|(_, at)| Some(at.split('/').next().unwrap_or("")) == h("host")))
+}
 fn flag(r: &Request, name: &str) -> Result<bool, No> {
     if !r.uri().query().unwrap_or("").split('&').any(|p| p.split('=').next() == Some(name)) { return Ok(false) }
     let v = asked(r, name);

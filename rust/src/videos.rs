@@ -163,9 +163,10 @@ pub fn frame(p: &Paths, path: &Path, at: f64, wide: u32) -> Result<Vec<u8>, Stri
 }
 
 /// The still a video shows before it plays: a moment in, past a first frame that is often black.
-pub fn poster(p: &Paths, path: &Path, to: &Path) -> Result<(), String> {
+pub fn poster(p: &Paths, path: &Path, to: &Path) -> Result<(), String> { still(p, path, to, 640) }
+pub fn still(p: &Paths, path: &Path, to: &Path, wide: u32) -> Result<(), String> {
     let at = (probe(p, path)?.duration * 0.15).min(1.0);
-    write_whole(to, frame(p, path, at, 640)?).map_err(|e| e.to_string())
+    write_whole(to, frame(p, path, at, wide)?).map_err(|e| e.to_string())
 }
 
 /// The frames on one picture, the sound, and how many seconds it lasts.

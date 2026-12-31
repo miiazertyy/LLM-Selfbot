@@ -1,0 +1,154 @@
+[
+ {
+  "ask": "GET /api/live-demo",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "default",
+    "name": "Default"
+   },
+   "host": {
+    "name": "Default",
+    "handle": "",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 4,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "persona",
+    "topic": "",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": false,
+   "account": "",
+   "not_ready": "No model is set up to write replies. Add one under Settings, Models."
+  }
+ },
+ {
+  "ask": "GET /api/live-demo?persona=zoe",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "persona": {
+    "id": "zoe",
+    "name": "Zoé"
+   },
+   "host": {
+    "name": "Zoé",
+    "handle": "",
+    "avatar": "*"
+   },
+   "live": {
+    "enabled": false,
+    "chat": true,
+    "voice": true,
+    "per_minute": 4,
+    "reply_delay": 2,
+    "max_words": 15,
+    "use_names": true,
+    "language": "viewer",
+    "answer_comments": true,
+    "answer_mode": "all",
+    "thank_gifts": true,
+    "gift_min_coins": 1,
+    "welcome_follows": true,
+    "greet_joins": false,
+    "thank_shares": true,
+    "thank_likes": false,
+    "viewer_cooldown": 30,
+    "max_per_viewer": 10,
+    "skip_emoji_only": true,
+    "blocked_words": [],
+    "ignore_viewers": [],
+    "tone": "persona",
+    "topic": "",
+    "emoji": true,
+    "read_comment": false,
+    "fill_silence": false,
+    "silence_seconds": 60,
+    "overlay_seconds": 8,
+    "overlay_position": "bottom",
+    "overlay_comment": true,
+    "overlay_size": "medium",
+    "overlay_theme": "dark"
+   },
+   "voice": false,
+   "account": "",
+   "not_ready": "No model is set up to write replies. Add one under Settings, Models."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": "hi",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "No model is set up to write replies. Add one under Settings, Models."
+  }
+ },
+ {
+  "ask": "POST /api/live-demo/answer",
+  "send": {
+   "event": "comment",
+   "name": "Sam",
+   "text": " ",
+   "persona": "",
+   "live": {
+    "per_minute": 30,
+    "viewer_cooldown": 0,
+    "max_per_viewer": 50,
+    "reply_delay": 0
+   }
+  },
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "answered": false,
+   "why": "Nothing to answer"
+  }
+ },
+ {
+  "ask": "files",
+  "files": {}
+ }
+]

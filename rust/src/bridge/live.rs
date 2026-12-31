@@ -76,7 +76,7 @@ impl Bridge {
     }
 
     async fn says_live(self: &Arc<Self>, persona: &str, cfg: &Value, set: &Value, [kind, name, text]: [&str; 3], who: &str) -> Result<(), String> {
-        let (on, began) = (Cohost { engine: &self.engine, cfg, dice: &self.dice, account: Some(self.n.into()) }, Instant::now());
+        let (on, began) = (Cohost { engine: &self.engine, cfg, dice: &self.dice, account: Some(self.n.into()), by: None }, Instant::now());
         let everyone = live::viewer("everyone", "");
         let line = { let _one = self.slots.acquire().await; on.says(set, [kind, name, text], if who.is_empty() { &everyone } else { who }).await? };
         if line.is_empty() { return Ok(()) }
@@ -150,7 +150,7 @@ impl Bridge {
         };
         let me = self.clone();
         self.meanwhile(async move {
-            let on = Cohost { engine: &me.engine, cfg: &cfg, dice: &me.dice, account: Some(me.n.into()) };
+            let on = Cohost { engine: &me.engine, cfg: &cfg, dice: &me.dice, account: Some(me.n.into()), by: None };
             let line = { let _one = me.slots.acquire().await; on.says_there(&host, [kind, &name, &text], &chat).await };
             match line {
                 Ok(line) if !line.is_empty() => {

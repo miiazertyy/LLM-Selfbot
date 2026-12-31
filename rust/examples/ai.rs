@@ -17,7 +17,7 @@ async fn message(e: &Arc<Engine>, a: &Value) -> Value {
     let (who, channel) = (s("who"), s("channel"));
     let looked = Arc::new(Mutex::new(Vec::<String>::new()));
     let hears = looked.clone();
-    let with = With {
+    let with = With { by: None,
         persona: x["instructions"].as_str().map(String::from), context: t("context"), language: t("language"), tapbacks: providers::strings(&x["tapbacks"]), effects: on("effects"), acts: on("can_act"),
         no_pictures: on("no_pictures"), no_memory: on("no_memory"), no_stats: on("no_stats"), hurry: on("hurry"), cover: on("cover"), no_web: x["no_web"] != false, looking: Some(Arc::new(move |t: &str| hears.lock().unwrap().push(t.to_string()))), account: x["account"].as_i64(),
     };

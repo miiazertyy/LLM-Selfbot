@@ -184,7 +184,8 @@ pub fn viewer(name: &str, handle: &str) -> String {
 }
 
 /// Whoever is on a LIVE: the engine that speaks, as which account, and with what settings.
-pub struct Cohost<'a> { pub engine: &'a Arc<Engine>, pub cfg: &'a Value, pub dice: &'a Mutex<Dice>, pub account: Option<i64> }
+/// `by`: the persona it is, when that isn't the account's.
+pub struct Cohost<'a> { pub engine: &'a Arc<Engine>, pub cfg: &'a Value, pub dice: &'a Mutex<Dice>, pub account: Option<i64>, pub by: Option<&'a str> }
 
 impl Cohost<'_> {
     /// Its line to somebody who watches, or to all of them when it is `quiet`. "" when the model said nothing.
@@ -203,7 +204,7 @@ impl Cohost<'_> {
 
     /// Written now or not at all, remembered nowhere, and without looking anything up. The first line of it, and short.
     async fn line(&self, [who, name, channel, text]: [&str; 4], with: With, most: usize) -> Result<String, String> {
-        let with = With { account: self.account, no_pictures: true, no_stats: true, no_memory: true, no_web: true, hurry: true, ..with };
+        let with = With { account: self.account, by: self.by.map(String::from), no_pictures: true, no_stats: true, no_memory: true, no_web: true, hurry: true, ..with };
         let m = Message { on: platform("tiktok").expect("a platform"), who: who.into(), name: name.into(), channel: channel.into(), text: text.into(), picture: None, private: false, waited: 0.0, with };
         let Some(reply) = self.engine.reply(&m).await? else { return Ok(String::new()) };
         let said = touched_up(&reply.text, get(self.cfg, "bot.typo_chance").and_then(py::float).unwrap_or(0.03), &mut lock(self.dice));

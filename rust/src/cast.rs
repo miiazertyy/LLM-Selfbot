@@ -21,7 +21,7 @@ fn shown(p: &Paths) -> Vec<(String, String)> {
 }
 
 /// Where its face is, with the file's time in it, so it can be kept for long.
-fn face_at(p: &Paths, id: &str) -> String {
+pub fn face_at(p: &Paths, id: &str) -> String {
     let Ok(m) = fs::metadata(personas::avatar(p, id)) else { return String::new() };
     if !m.is_file() { return String::new() }
     format!("/api/personas/{id}/avatar?v={}", m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis()))

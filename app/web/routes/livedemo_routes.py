@@ -62,8 +62,8 @@ def _host(pid: str) -> dict:
     account = _tiktok_account()
     if account and personas.persona_of(account) == pid:
         try:
-            from app.web.routes.status_routes import _tiktok_identity
-            me = _tiktok_identity(int(account.split("_")[1]))
+            from app.web.routes.status_routes import _identity
+            me = _identity("tiktok", int(account.split("_")[1]))
             if me.get("username"):
                 return {"name": me.get("display_name") or me["username"], "handle": me["username"],
                         "avatar": me.get("avatar") or ""}
