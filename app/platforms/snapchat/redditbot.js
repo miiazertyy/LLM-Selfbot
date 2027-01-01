@@ -245,6 +245,8 @@ export const SAY = {
   accept: /^(accept|join chat|accept invite)$/i,
   ignore: /^(ignore|decline|ignore invite)$/i,
   cookies: /^(accept all|accept|agree|got it|i agree)$/i,
+  // In its chat "Accept" is the button on an invitation, so there it is not for a notice about cookies.
+  chatCookies: /^(accept all|agree|got it|i agree)$/i,
   notNow: /^(not now|maybe later|skip|no thanks|dismiss|close)$/i,
   reply: /^(reply|add a comment|comment)$/i,
   post: /^(post|submit|create post)$/i,
@@ -294,7 +296,8 @@ export function clickDeepInPage(hostSelector, id, selectors) {
   const host = hosts.find((h) => (h.getAttribute("id") || h.getAttribute("thingid") || "") === id)
     || hosts.find((h) => (h.getAttribute("permalink") || "").includes(id));
   if (!host) return { ok: false, reason: "gone from the page" };
-  const roots = [host.shadowRoot || host];
+  // What is drawn in it, then what was put in it: Reddit has its buttons in both.
+  const roots = host.shadowRoot ? [host.shadowRoot, host] : [host];
   for (let i = 0; i < roots.length && roots.length < 500; i++) {
     const root = roots[i];
     for (const sel of selectors) {
@@ -309,9 +312,27 @@ export function clickDeepInPage(hostSelector, id, selectors) {
     let all = [];
     try { all = Array.from(root.querySelectorAll("*")); } catch { all = []; }
     for (const el of all) if (el.shadowRoot) roots.push(el.shadowRoot);
-    if (root === host && host.shadowRoot) roots.push(host);
   }
   return { ok: false, reason: "nothing to press" };
+}
+
+/** Where to write under one comment: the box it opened, or the one that is being written in. Never another one's. */
+export function boxUnderInPage(hostSelector, id, selectors) {
+  const host = Array.from(document.querySelectorAll(hostSelector)).find((h) => (h.getAttribute("thingid") || h.getAttribute("id") || "") === id);
+  const roots = host ? [host, ...(host.shadowRoot ? [host.shadowRoot] : [])] : [];
+  for (let i = 0; i < roots.length && roots.length < 500; i++) {
+    for (const sel of selectors) {
+      let found = [];
+      try { found = Array.from(roots[i].querySelectorAll(sel)); } catch { found = []; }
+      // A comment has the answers to it inside it, and one of those may have a box open as well.
+      const own = found.find((e) => !e.closest(hostSelector) || e.closest(hostSelector) === host);
+      if (own) return own;
+    }
+    for (const el of roots[i].querySelectorAll("*")) if (el.shadowRoot) roots.push(el.shadowRoot);
+  }
+  let on = document.activeElement;
+  while (on && on.shadowRoot && on.shadowRoot.activeElement) on = on.shadowRoot.activeElement;
+  return on && (on.isContentEditable || /^(textarea|input)$/i.test(on.tagName)) ? on : null;
 }
 
 /**
@@ -485,7 +506,17 @@ export function readRoomsInPage(sel) {
     }
     return null;
   };
-  const textOf = (host) => ((host.innerText || "").trim() || (host.shadowRoot ? host.shadowRoot.textContent || "" : ""))
+  // Its words. Where all of it is drawn in shadow roots that is what can be seen there, without what its buttons say.
+  const drawn = (n) => {
+    if (n.nodeType === 3) return n.data;
+    if (n.nodeType !== 1 || /^(style|script|template|button|svg)$/i.test(n.tagName)) return "";
+    const how = getComputedStyle(n);
+    if (how.display === "none" || how.visibility === "hidden") return "";
+    const inside = n.tagName === "SLOT" ? n.assignedNodes({ flatten: true }) : (n.shadowRoot || n).childNodes;
+    const words = Array.from(inside, drawn).join("");
+    return /^(inline|contents)/.test(how.display) ? words : `\n${words}\n`;
+  };
+  const textOf = (host) => ((host.innerText || "").trim() || (host.shadowRoot ? drawn(host) : ""))
     .replace(/[ \t]+/g, " ").trim();
   const out = [];
   const seen = new Set();
@@ -551,7 +582,17 @@ export function readChatInPage(sel, me) {
     }
     return null;
   };
-  const textOf = (host) => ((host.innerText || "").trim() || (host.shadowRoot ? host.shadowRoot.textContent || "" : ""))
+  // Its words. Where all of it is drawn in shadow roots that is what can be seen there, without what its buttons say.
+  const drawn = (n) => {
+    if (n.nodeType === 3) return n.data;
+    if (n.nodeType !== 1 || /^(style|script|template|button|svg)$/i.test(n.tagName)) return "";
+    const how = getComputedStyle(n);
+    if (how.display === "none" || how.visibility === "hidden") return "";
+    const inside = n.tagName === "SLOT" ? n.assignedNodes({ flatten: true }) : (n.shadowRoot || n).childNodes;
+    const words = Array.from(inside, drawn).join("");
+    return /^(inline|contents)/.test(how.display) ? words : `\n${words}\n`;
+  };
+  const textOf = (host) => ((host.innerText || "").trim() || (host.shadowRoot ? drawn(host) : ""))
     .replace(/[ \t]+/g, " ").trim();
   const rows = [];
   for (const s of sel.chatMessage) {
@@ -697,12 +738,27 @@ export default class RedditBot {
   }
 
   async dress(page) {
+    if (this.browser?.__proxyAuth) {
+      try { await page.authenticate(this.browser.__proxyAuth); } catch { /* none needed */ }
+    }
     await persona(page, { locale: this.locale, timezone: this.timezone }).catch(() => {});
+  }
+
+  /** A tab behind the first one, made to behave as one in front: Chrome draws nothing behind. */
+  async awake(page) {
+    try {
+      const s = await page.target().createCDPSession();
+      await s.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    } catch { /* an older Chrome: DOM clicks still work */ }
   }
 
   async newTab() {
     const page = await this.browser.newPage();
     await this.dress(page);
+    await this.awake(page);
+    // The chats stay in front. Behind another tab nothing is drawn, and a click there waited for that for ever: after
+    // its first look at the inbox an account never sent another message.
+    try { await this.page.bringToFront(); } catch { /* fine */ }
     return page;
   }
 
@@ -741,7 +797,8 @@ export default class RedditBot {
   }
 
   async dismissDialogs(page) {
-    await page.evaluate(clickSaidInPage, SAY.cookies.source, SAY.cookies.flags, null).catch(() => {});
+    const cookies = CHAT_URL.test(page.url() || "") ? SAY.chatCookies : SAY.cookies;
+    await page.evaluate(clickSaidInPage, cookies.source, cookies.flags, null).catch(() => {});
     // The toast reorders what is on the page when it is pressed, so it is only ever got rid of.
     await page.evaluate((list) => {
       for (const q of list) for (const el of document.querySelectorAll(q)) el.remove();
@@ -919,6 +976,13 @@ export default class RedditBot {
     return box ? { ok: true } : { ok: false, reason: "the chat would not open" };
   }
 
+  /** What is in the room that is open, if it is this one, without going anywhere. */
+  async readOpen(room) {
+    const at = (() => { try { return decodeURIComponent(this.page.url()); } catch { return ""; } })();
+    if (!room || !at.includes(`/room/${room}`)) return [];
+    return await this.page.evaluate(readChatInPage, SEL, this.username).catch(() => []) || [];
+  }
+
   async readChat(chatId, { scrollUps = 2 } = {}) {
     const open = await this.openChat(chatId);
     if (!open.ok) return open;
@@ -1037,13 +1101,23 @@ export default class RedditBot {
     await this.goto(url, page);
     const said = await this.warning(page);
     if (said) return { ok: false, reason: said };
-    // The reply button on the thing itself, then the box it opens.
-    const reply = await this.firstDeep(page, SEL.commentReply);
-    if (reply) {
-      await reply.click().catch(() => {});
+    // Under a comment: the reply button of that one, then the box it opens. Under a post its own box is there already:
+    // the first reply button on the page is the top comment's, and what was written for the post went under that.
+    const comment = commentIdFromHref(url);
+    if (comment) {
+      const got = await page.evaluate(clickDeepInPage, SEL.comment[0], `t1_${comment}`, SEL.commentReply).catch(() => null);
+      if (!got || !got.ok) return { ok: false, reason: "that comment can't be answered any more" };
       await delay(600 + Math.random() * 600);
     }
-    const box = await this.first(page, SEL.composer, 10000);
+    const under = async () => {
+      for (let i = 0; i < 20; i++) {
+        const box = (await page.evaluateHandle(boxUnderInPage, SEL.comment[0], `t1_${comment}`, SEL.composer).catch(() => null))?.asElement();
+        if (box) return box;
+        await delay(250);
+      }
+      return null;
+    };
+    const box = comment ? await under() : await this.first(page, SEL.composer, 10000);
     if (!box) return { ok: false, reason: "no box to write in" };
     await this.typeInto(page, box, text);
     await delay(400 + Math.random() * 600);

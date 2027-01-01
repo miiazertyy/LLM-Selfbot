@@ -20,6 +20,7 @@ WORDS = {
     "code": "{name} sent a code to the account's email or phone. Type it on the Accounts page.",
     "code_mail": "{name} sent a code by email. Looking for it in your mailboxes.",
     "verify": "Snapchat wants its email check done. Finish it in its window.",
+    "shadowbanned": "{name} is hiding this account: nobody else sees what it says. Everything public has stopped.",
 }
 
 
@@ -36,7 +37,7 @@ def text_for(platform: str, what: str) -> str:
 
 def raised(web_id: str, what: str, now: float | None = None) -> bool:
     """An account asked for a person. Returns whether it was said (not when the same was said just now)."""
-    if what not in ("captcha", "code", "code_mail", "verify"):
+    if what not in ("captcha", "code", "code_mail", "verify", "shadowbanned"):
         return False
     now = time.time() if now is None else now
     if now - _last.get((web_id, what), 0.0) < QUIET_S:

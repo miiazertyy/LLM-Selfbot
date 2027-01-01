@@ -451,7 +451,8 @@ def _store_transcript(chat_id: str, name: str, messages: list) -> list:
             prev = ts
             body = _body_of(m)
             rows.append((key, bool(m.get("mine")), ts, body))
-            if tracked and later is None:
+            # Somebody who never wrote before has: that is no past.
+            if (tracked or now - sent_at < 300) and later is None:
                 fresh.append({"mid": key, "mine": bool(m.get("mine")), "ts": ts, **body})
             continue
         if later is not None:
@@ -1477,6 +1478,10 @@ def _attention(what: str) -> None:
         _emit_chat({"t": "attention", "what": "verify"})
         _notify_telegram_error("Needs you", f"{PLATFORM_NAME} wants its email check done. "
                                             f"Finish it in the {PLATFORM_NAME} window.")
+    elif what == "shadowbanned":
+        _emit_chat({"t": "attention", "what": "shadowbanned"})
+        _notify_telegram_error("Hidden", f"{PLATFORM_NAME} is hiding this account: nobody else sees what it says. "
+                                         "Everything public has stopped.")
 
 
 def _ask_for_code() -> None:

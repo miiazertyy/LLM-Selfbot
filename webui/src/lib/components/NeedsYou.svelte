@@ -79,7 +79,7 @@
       const detail = String(r.web?.detail || "");
       // Only what a person can do: a code, a check, an email check. Telegram asking it to wait is not one.
       if (r.platform === "telegram" || r.platform === "whatsapp" || r.platform === "minecraft") continue;
-      const what = st === "awaiting-verification" ? "verify" : /code/i.test(detail) ? "code" : /check|captcha|puzzle/i.test(detail) ? "captcha" : "";
+      const what = st === "awaiting-verification" ? "verify" : /code/i.test(detail) ? "code" : /check|captcha|puzzle/i.test(detail) ? "captcha" : /is hiding this account/i.test(detail) ? "shadowbanned" : "";
       if (!what || dismissed.has(keyOf({ id: r.id, what }))) continue;
       add({ id: r.id, platform: r.platform, what, text: detail, at: now });
     }

@@ -500,6 +500,13 @@ check("a check counts only when a person can see it: not the invisible kind, not
 check("Reddit, X and Instagram all ask it that way", "return checkShown(page, SEL.captcha);" in bot_js
       and "return checkShown(page, SEL.captcha);" in read("app/platforms/snapchat/xbot.js")
       and "if (await checkShown(page, SEL.captcha)) return true;" in read("app/platforms/snapchat/instagrambot.js"))
+tab = bot_js.split("  async newTab() {", 1)[1].split("\n  }\n", 1)[0]
+check("its chats stay in front of the tab for everything else, and that one draws as well: a click behind another tab never ends",
+      "await this.awake(page);" in tab and "await this.page.bringToFront();" in tab
+      and 'send("Emulation.setFocusEmulationEnabled", { enabled: true })' in bot_js)
+check("a proxy's password is given to its tabs", "await page.authenticate(this.browser.__proxyAuth);" in bot_js)
+check("the chat that is open is read where it is: Reddit never marks that one as unread",
+      "await readOpen(rows);" in read("app/platforms/snapchat/reddit_runner.js") and "async readOpen(room)" in bot_js)
 check("chat is at www.reddit.com/chat/ now", 'export const CHAT_HOME = "https://www.reddit.com/chat/";' in bot_js
       and "if (CHAT_URL.test(url)) want.push(\"chatRoomList\");" in bot_js
       and '"https://chat.reddit.com/"' not in read("app/platforms/snapchat/reddit_runner.js"))

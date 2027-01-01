@@ -259,6 +259,7 @@ check("looking in the mail: said in the panel", attention.raised("x_1", "code_ma
 check("  but it is the app's own work: no Windows notice for it", len(notified) == n)
 check("Discord's own words for its captcha", "Discord app" in attention.text_for("discord", "captcha"))
 check("Snapchat's email check", "Snapchat" in attention.text_for("snapchat", "verify"))
+check("an account its site hides: said", attention.raised("reddit_1", "shadowbanned") and "hiding this account" in told[-1][1]["text"])
 check("anything else is not a person's job", attention.raised("x_1", "nonsense") is False)
 logbus.bus.event, logbus.bus.append = real_event, real_append
 tray.notify = real_notify

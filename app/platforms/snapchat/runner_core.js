@@ -176,7 +176,8 @@ export function keyed(chatId, raw, { monthFirst = true, prefix = "t" } = {}) {
       key: prefix + createHash("sha1").update(`${base}|${n}`).digest("hex").slice(0, 24),
       mine: !!m.mine, text: m.text || "", kind: m.kind || "", day,
       at: m.at || 0, links: Array.isArray(m.links) ? m.links : [],
-      reactions: Array.isArray(m.reactions) ? m.reactions : [],
+      // Left out where the page doesn't say: none is something else, and would take away the ones that are known.
+      ...(Array.isArray(m.reactions) ? { reactions: m.reactions } : {}),
       ...(m.media ? { media: m.media } : {}),
       // Where it sits on the page (to react to it), who sent it (in a group), what it shares or answers.
       ...(Number.isInteger(m.idx) ? { idx: m.idx } : {}),

@@ -152,7 +152,8 @@ fn there(p: Option<PathBuf>) -> (bool, String) { p.map_or((false, "not found".in
 fn programs_there(p: &Paths, cfg: &Value, rows: &mut Rows) {
     let (d, on) = (Device::here(), config::on(cfg));
     let named = |of: &[&str]| -> Vec<&str> { PLATFORMS.iter().filter(|x| of.contains(&x.id) && on.contains(&x.id)).map(|x| x.name).collect() };
-    let sites = named(&["snapchat", "tiktok", "instagram", "x", "reddit"]);
+    let (sites, alone): (Vec<_>, Vec<_>) = ["snapchat", "tiktok", "instagram", "x", "reddit"].into_iter().partition(|id| bridge::on_node(id));
+    let (sites, alone) = (named(&sites), named(&alone));
     let on_node = named(&["snapchat", "tiktok", "instagram", "x", "reddit", "whatsapp", "minecraft", "imessage"].into_iter().filter(|id| bridge::on_node(id)).collect::<Vec<_>>());
     let whatsapp = on.contains(&"whatsapp") && bridge::on_node("whatsapp");
     let get_node = json!({ "kind": "link", "label": "Get Node.js", "url": "https://nodejs.org/en/download" });
@@ -171,6 +172,10 @@ fn programs_there(p: &Paths, cfg: &Value, rows: &mut Rows) {
         if whatsapp { why = if why.is_empty() { "Baileys, which is how WhatsApp is spoken to.".into() } else { format!("{why} Baileys too, which is how WhatsApp is spoken to.") } }
         rows.add("snap", &if packages.len() == 1 { format!("{first} packages") } else { "Browser packages".into() }, ok, if ok { "installed" } else { "not installed" }, &why, (&format!("Install them from Settings, under {first}. Skip this if you only use Discord."),
             json!({ "kind": "goto", "label": format!("Open {first} setup"), "route": "settings", "section": format!("{first} setup") })));
+    }
+    if !alone.is_empty() {
+        let (ok, at) = there(programs::installed_browser().map(|b| b.1));
+        rows.add("browser", "Chrome or Edge", ok, at, &format!("{} {} in a window of its own.", health::list(&alone), if alone.len() == 1 { "runs" } else { "run" }), ("Install Chrome or Edge, then start the account again.", json!({ "kind": "link", "label": "Get Chrome", "url": "https://www.google.com/chrome/" })));
     }
     let windows = d.family == "windows";
     // One click is a build for Windows; anywhere else the system itself has it.

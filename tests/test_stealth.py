@@ -71,6 +71,8 @@ out = stealth.tone_down_env(dict(env), cfg({}))
 check("polls are jittered even without careful mode",
       8800 <= int(out["TIKTOK_POLL_INTERVAL_MS"]) <= 11200
       and 17600 <= int(out["TIKTOK_RELOAD_INTERVAL_MS"]) <= 22400)
+check("a page that is never to be reloaded isn't",
+      stealth.tone_down_env({"X_RELOAD_INTERVAL_MS": "0"}, cfg({})) == {"X_RELOAD_INTERVAL_MS": "0"})
 check("and nothing else is touched", out["TIKTOK_MAX_SENDS_PER_HOUR"] == "20"
       and out["TIKTOK_COMMENTS"] == "true")
 

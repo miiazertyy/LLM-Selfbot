@@ -14,10 +14,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BOTS = path.join(ROOT, "app", "platforms", "snapchat");
 const SITES = { reddit: "redditbot.js" };
 
+/** What browser.js asks a page with: whether a check is on the screen. */
+async function shared() {
+  const { checkShown } = await load("browser.js", /^import[\s\S]*?;$|^puppeteer\.use\(.*$/gm);
+  return { checkShown: small(await checkShown({ evaluate: async (f) => f }, [])) };
+}
+
 /** A bot without what it imports: none of that is needed to read its functions, and Puppeteer may not be installed. */
-async function load(file) {
-  const code = fs.readFileSync(path.join(BOTS, file), "utf-8").replace(/\r\n/g, "\n")
-    .replace(/^import[\s\S]*?from "\.\/[a-z_]+\.js";$/gm, "");
+async function load(file, without = /^import[\s\S]*?from "\.\/[a-z_]+\.js";$/gm) {
+  const code = fs.readFileSync(path.join(BOTS, file), "utf-8").replace(/\r\n/g, "\n").replace(without, "");
   return import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
 }
 
@@ -43,9 +48,9 @@ async function table(file) {
 }
 
 let old = 0;
-for (const [id, file] of Object.entries(SITES)) {
+for (const [id, file] of [["shared", "browser.js"], ...Object.entries(SITES)]) {
   const to = path.join(ROOT, "rust", "src", "sites", `${id}.json`);
-  const now = JSON.stringify(await table(file), null, 1) + "\n";
+  const now = JSON.stringify(id === "shared" ? await shared() : await table(file), null, 1) + "\n";
   const was = fs.existsSync(to) ? fs.readFileSync(to, "utf-8").replace(/\r\n/g, "\n") : "";
   if (was === now) continue;
   old += 1;

@@ -114,9 +114,6 @@ fn key(chat: &str, id: &str, mine: bool, by: Option<String>) -> wa::MessageKey {
 fn words(text: &str) -> wa::Message { let mut m = wa::Message::default(); m.conversation = Some(text.into()); m }
 
 impl Bridge {
-    /// Whether WhatsApp's line is held in here. With WHATSAPP_SPAWN_NODE=false somebody runs a runner of their own.
-    pub(super) fn by_itself(&self) -> bool { self.on.id == "whatsapp" && !self.var("WHATSAPP_SPAWN_NODE").is_some_and(|v| v.eq_ignore_ascii_case("false")) }
-
     fn whatsapp_set(&self, cfg: &Value) -> Result<(There, Way), (&'static str, String)> {
         let careful = Careful::of(cfg);
         let all = self.environment(cfg, &careful);

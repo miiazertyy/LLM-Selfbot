@@ -462,6 +462,7 @@ impl Bridge {
             "captcha" => ("Needs you", format!("{name} put up a check (a puzzle). Solve it in the {name} window.")),
             "code" => ("Needs a code", format!("{name} sent a code to the account's email or phone. Type it on the Accounts page.")),
             "verify" => ("Needs you", format!("{name} wants its email check done. Finish it in the {name} window.")),
+            "shadowbanned" => ("Hidden", format!("{name} is hiding this account: nobody else sees what it says. Everything public has stopped.")),
             _ => return,
         };
         self.tell(json!({ "t": "attention", "what": what }));

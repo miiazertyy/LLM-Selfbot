@@ -1,0 +1,3 @@
+{
+ "checkShown": "(list) => {\nconst shown = (e) => {\nif (/[?&]size=invisible/.test(e.getAttribute(\"src\") || \"\")) return false;\nconst r = e.getBoundingClientRect();\nif (r.width < 60 || r.height < 40) return false;\nfor (let p = e; p && p !== document.documentElement; p = p.parentElement) {\nconst s = getComputedStyle(p);\nif (s.display === \"none\" || s.visibility === \"hidden\" || Number(s.opacity) === 0) return false;\n}\nreturn true;\n};\nfor (const q of list) {\ntry {\nif ([...document.querySelectorAll(q)].some(shown)) return true;\n} catch { /* a selector this build of the page can't read */ }\n}\nreturn false;\n}"
+}

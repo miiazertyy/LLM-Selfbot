@@ -92,7 +92,8 @@ def tone_down_env(env: dict, cfg: dict = None) -> dict:
         except (TypeError, ValueError):
             value = None
         if upper.endswith(("_POLL_INTERVAL_MS", "_RELOAD_INTERVAL_MS")):
-            if value is not None:
+            # Never reloading is a 0, and has to stay one: as half a second it was reloaded without end.
+            if value is not None and (value > 0 or "_RELOAD_" not in upper):
                 env[key] = str(jitter(value))
             continue
         if not careful["on"]:

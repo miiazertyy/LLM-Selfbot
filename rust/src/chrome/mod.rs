@@ -145,6 +145,11 @@ fn arguments(s: &Start, sandbox: bool, proxy: Option<String>) -> Vec<String> {
     all
 }
 
+/// A window with nobody signed in, which is gone with everything it was told when this is.
+pub struct Stranger { w: Arc<Wire>, who: Value, tab: Tab }
+impl std::ops::Deref for Stranger { type Target = Tab; fn deref(&self) -> &Tab { &self.tab } }
+impl Drop for Stranger { fn drop(&mut self) { self.w.tell("", "Target.disposeBrowserContext", json!({ "browserContextId": self.who })) } }
+
 impl Chrome {
     /// Up to three times: what still holds the profile is this account's Chrome from before, and is closed first.
     pub async fn launch(s: &Start, warn: impl Fn(&str)) -> Got<Chrome> {
@@ -222,12 +227,13 @@ impl Chrome {
     pub async fn new_tab(&self) -> Got<Tab> { self.opens(json!({ "url": "about:blank" })).await }
     async fn opens(&self, with: Value) -> Got<Tab> { let t = self.w.ask("", "Target.createTarget", with).await?; Tab::on(&self.w, t["targetId"].as_str().unwrap_or(""), &self.dress).await }
 
-    /// Done in a window that is nobody's: none of this browser's cookies, and none of its own are left after.
-    pub async fn as_a_stranger<T>(&self, f: impl AsyncFnOnce(&Tab) -> Got<T>) -> Got<T> {
+    /// A window that is nobody's: none of this browser's cookies, and none of its own are left once it is let go of.
+    pub async fn stranger(&self) -> Got<Stranger> {
         let who = self.w.ask("", "Target.createBrowserContext", json!({})).await?["browserContextId"].take();
-        let got = async { f(&self.opens(json!({ "url": "about:blank", "browserContextId": who })).await?).await }.await;
-        self.w.tell("", "Target.disposeBrowserContext", json!({ "browserContextId": who }));
-        got
+        match self.opens(json!({ "url": "about:blank", "browserContextId": who })).await {
+            Ok(tab) => Ok(Stranger { w: self.w.clone(), who, tab }),
+            Err(why) => { self.w.tell("", "Target.disposeBrowserContext", json!({ "browserContextId": who })); Err(why) }
+        }
     }
 
     async fn moves(&self, t: &Tab, at: (i32, i32)) -> Got<()> {

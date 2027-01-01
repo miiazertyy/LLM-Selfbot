@@ -191,8 +191,8 @@ refused, and expects the same answers.
 
 A Snapchat, X, Reddit, WhatsApp, iMessage or Telegram account is no program of its own any more there, but a task
 (`rust/src/bridge/`): what comes in, who gets an answer and when, the commands of the panel and of the control bot, nudges, moods and
-what the pages hear. The ones that have Snapchat's, X's or Reddit's page open are still the Node
-runners, started by it and talked to the same way as before, until the libraries below take over. Linux, one account, a pretended runner, the model's own time left out:
+what the pages hear. The ones that have Snapchat's or X's page open are still the Node runners, started by it and talked to the same
+way as before; Reddit's is Rust too (below). Linux, one account, a pretended runner, the model's own time left out:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -202,8 +202,8 @@ runners, started by it and talked to the same way as before, until the libraries
 | Processor, nothing going on | 0.03% of one core | 0.00% |
 | Processor for one message, with what is remembered of it | 22 ms | 9 ms |
 
-That is the same for Snapchat, X and Reddit, and without the browser the page is open in, which stays
-the biggest part of it until its runner is Rust too.
+That is the same for Snapchat, X and Reddit, and without the browser the page is open in, which is
+the biggest part of it, and the Node runner that drives it.
 
 On X and Reddit there is more than chats (`src/feeds.rs`, `src/bridge/feeds.rs`): the posts of people it writes with are looked at before
 it answers them, and what is said under a post is answered under it. The code X or Reddit emails at a sign-in is read from the owner's
@@ -259,7 +259,39 @@ code: the handshake, the linking, the encryption of every message, files, groups
 own for each link. What it can't tell is whether the real one minds something. Its certificate is checked, and only a test that
 names a made-up one leaves that out.
 
-`tests/contract/bridge_check.py` plays 131 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
+A Reddit account is all Rust as well (`src/bridge/reddit.rs`), in a real Chrome of its own that is driven by `src/chrome/`. It is the
+Chrome or Edge the computer has, in a window of its own, with the folder that is its login; the one that was made by the Node runner goes on. One
+account, a made-up Reddit on the same computer:
+
+| | Python and Node | Rust |
+| --- | --- | --- |
+| Memory of the account, nothing going on | 52 MB and Node's 24 MB | 15 MB |
+| Its Chrome, nothing going on | 166 MB | 148 MB |
+| Processor, nothing going on | 0.07% of one core, and Chrome 0.8% | 0.00%, and Chrome 0.3% |
+| Processor for one message | 203 ms and Node's 83 ms, Chrome 490 ms | 17 ms, Chrome 140 ms |
+| Memory after three messages | 114 MB, and Chrome 161 MB | 21 MB, and Chrome 106 MB |
+| From a message to its answer, typed at a person's pace | 28 s | 13 s |
+
+What the page does inside is the same JavaScript as before: `scripts/page_tables.mjs` takes it, and the lists of what to look for,
+out of `redditbot.js`, so there is one of each while both are there. Different on purpose:
+
+- **Nothing pretends to be another browser.** The Node runner had a plugin (`puppeteer-extra-plugin-stealth`) that changes what a
+  page can read of the browser. That isn't carried over: it is the computer's own Chrome, as it is.
+- It waits for the list of chats to change instead of looking through it every 25 s, and the second tab is closed after use.
+- The inbox is looked at every 2 to 4 minutes, comments are 20 to 60 minutes apart, and a subreddit that refuses it is left alone for a week.
+- A Chrome that was closed or crashed is opened again. The Node runner took that for a login that was gone.
+- When Reddit hides an account (only it can see what it says), everything public stops, and its owner is told. The Node runner only wrote it in the log.
+
+What Node did wrong and does right now too, as both use the same code: an answer to a post went under its first comment, an
+invitation could be accepted by the button for cookies, a button inside a post wasn't found, the words on buttons were read as part of a
+message, and a code from an email never got to the sign-in. Worse, its first look at the inbox was its last message: that opened a second
+tab, and Chrome draws nothing in the one behind, so a click in the chats waited for ever. A chat that was open on the page was never
+read again either, as Reddit doesn't mark that one as unread, and a proxy with a password didn't work.
+
+**Not tried: the real reddit.com with an account.** The made-up one (`tests/contract/reddit_there.py`) is drawn in the same shadow
+roots and is what the 20 stories are played on.
+
+`tests/contract/bridge_check.py` plays 130 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
 voice notes, pictures and videos, calls that aren't taken, what a runner is started with, groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
 what WhatsApp's own runner would say among them. For Telegram both talk to the same made-up one
 (`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
@@ -273,7 +305,7 @@ same lock around it (`held()` in `app/utils/atomic.py`, `hold()` in `src/ipc.rs`
 The Node runners now try again when Windows won't replace a file something is reading (`putInPlace()` in `runner_core.js`): an account
 whose "ready" was lost that way stayed "starting" on the page.
 
-Another 31 are about what only the Rust one does, on WhatsApp's own connection most of all. On Telegram several messages in a row get one answer, a connection that breaks
+Another 51 are about what only the Rust one does, on WhatsApp's own connection and in Reddit's Chrome most of all. On Telegram several messages in a row get one answer, a connection that breaks
 is made again without losing what came meanwhile, and with a proxy everything goes through it. If the proxy is wrong or gone, it
 does not connect at all, rather than showing Telegram the computer's own address. On iMessage a line the Mac refused is tried
 again without sending the ones before it twice, and an account without a server or a password waits for one, where the runner
@@ -377,7 +409,7 @@ own when the rest is done.
 | Telegram accounts | `grammers-client` 0.12 | November 2026 | MIT or Apache-2.0 |
 | WhatsApp | `whatsapp-rust` 0.9 | December 2026 | MIT |
 | Discord's voice and DAVE | `songbird` 0.6.1, `davey` 0.2 | October, December 2026 | ISC, MIT |
-| Driving Chrome | `chromiumoxide` 0.9.1 (`chromey` 3.0 if it stops) | February, November 2026 | MIT or Apache-2.0 |
+| Driving Chrome | our own (`src/chrome/`), on `tokio-tungstenite` which is there already. `chromiumoxide` 0.9.1 does the same, but adds 3.8 MB and 67 packages to the program, and 85 s to every build | | |
 | Requests that look like Chrome's, as `curl_cffi` does now | `wreq` 0.16 | November 2026 | Apache-2.0 |
 | Web server | `axum` 0.8 | April 2026 | MIT |
 | Database | `rusqlite` 0.44 | December 2026 | MIT |
@@ -468,12 +500,12 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | bridge | a task for each account: `src/bridge/`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for all of them. |
-| chrome | `chromiumoxide` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | reading codes from the mailbox, and the mailboxes in Settings: same answers. The rest: not started |
+| chrome | `src/chrome/`, `src/way.rs`, `src/sites/mod.rs`, `src/bridge/web.rs` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | reading codes from the mailbox, and the mailboxes in Settings: same answers. Opening a Chrome, its pages, keys, mouse and files: done, for Reddit. The window to sign in, and reading a web page with it: not started |
 | snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | the runner is still Node's, behind the Rust bridge |
 | instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | its accounts, watching what is there, its pages (`src/socials.rs`) and the card of a link: same answers, the runner still Node's |
 | tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | its accounts, LIVEs included, watching what is there, its pages (`src/socials.rs`), the card of a link and the LIVE to practise on (`src/practice.rs`): same answers, the runner still Node's. A Groq voice picked under Models is used on the practice LIVE and in voice notes; Python only knows the one in Settings |
 | x | chrome | `platforms/snapchat/xbot.js`, `platforms/snapchat/x_runner.js`, `platforms/snapchat/x_login.js`, `platforms/snapchat/x_probe.js`, `utils/x_signin.py`, `utils/xsocial.py`, `utils/xwatch.py`, `web/routes/x_routes.py` | its accounts, its pages (`src/socials.rs`) and the card of a link (`src/feeds.rs`): same answers, the runner still Node's |
-| reddit | chrome | `platforms/snapchat/redditbot.js`, `platforms/snapchat/reddit_runner.js`, `platforms/snapchat/reddit_login.js`, `platforms/snapchat/reddit_probe.js`, `utils/reddit_signin.py`, `utils/redditsocial.py`, `utils/redditwatch.py`, `web/routes/reddit_routes.py` | its accounts, its pages (`src/socials.rs`) and the card of a link (`src/feeds.rs`): same answers, the runner still Node's |
+| reddit | chrome | `platforms/snapchat/redditbot.js`, `platforms/snapchat/reddit_runner.js`, `platforms/snapchat/reddit_login.js`, `platforms/snapchat/reddit_probe.js`, `utils/reddit_signin.py`, `utils/redditsocial.py`, `utils/redditwatch.py`, `web/routes/reddit_routes.py` | all of it in Rust, without Node: the account (`src/bridge/reddit.rs`), what it does on the site (`src/sites/reddit.rs`), its pages (`src/socials.rs`) and the card of a link (`src/feeds.rs`). The window to sign in is still Node's |
 
 ### 7. iMessage and Minecraft
 

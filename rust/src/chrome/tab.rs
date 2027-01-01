@@ -1,6 +1,7 @@
 //! A tab: what a page says, and what a person does on it.
 use super::{Dress, Got, SLOW, Seen, Wire, keys};
 use crate::gallery::lock;
+use futures_util::FutureExt;
 use serde_json::{Value, json};
 use std::{path::Path, sync::{Arc, atomic::{AtomicU32, Ordering::Relaxed}}, time::Duration};
 use tokio::time::{Instant, sleep, timeout};
@@ -80,7 +81,12 @@ impl Tab {
 
     /// The first of these that is on the page. `top`: in the page itself, `deep`: under it in shadow roots, or in both.
     async fn looks(&self, all: &Value, deep: bool, top: bool) -> Option<Element> {
-        let v = self.runs(&format!("({FIND})({all},{deep},{top})"), false).await.ok()?;
+        self.one(FIND, &[all, &deep.into(), &top.into()]).await
+    }
+    /// What a function of JavaScript finds on the page, if it finds something.
+    pub async fn one(&self, f: &str, with: &[&Value]) -> Option<Element> {
+        let with = with.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+        let v = self.runs(&format!("({f})({with})"), false).await.ok()?;
         Some(Element { tab: self.clone(), id: v["objectId"].as_str()?.into() })
     }
     /// The first of these, wherever it is, and again until then.
@@ -98,6 +104,8 @@ impl Tab {
     pub async fn can_call(&self, name: &str) -> Got<()> { self.ask("Runtime.addBinding", json!({ "name": name })).await.map(drop) }
     /// Until it does, or the tab is gone.
     pub async fn happens(&self) { if !self.closed() { self.seen.happened.notified().await } }
+    /// What happened until now is known.
+    pub fn calm(&self) { let _ = self.seen.happened.notified().now_or_never(); }
 
     /// What is on it, as a picture.
     pub async fn picture(&self, how: Value) -> Got<String> { self.ask("Page.captureScreenshot", how).await.map(|v| v["data"].as_str().unwrap_or("").into()) }
@@ -150,6 +158,11 @@ impl Element {
     }
     /// What a function of JavaScript gives for it, and for these.
     pub async fn eval(&self, f: &str, with: &[&Value]) -> Got<Value> { self.call(f, with, true).await.map(|mut v| v["value"].take()) }
+    /// Something else on the page, found from it.
+    pub async fn one(&self, f: &str, with: &[&Value]) -> Option<Element> { Some(Element { tab: self.tab.clone(), id: self.call(f, with, false).await.ok()?["objectId"].as_str()?.into() }) }
+
+    /// What is written in it, taken out again. Something else may have been clicked since.
+    pub async fn empties(&self) -> Got<()> { self.eval("(e) => e.focus()", &[]).await?; self.tab.empties().await }
 
     /// The middle of what can be seen of it. It is brought into view when it isn't all there.
     pub async fn place(&self) -> Got<(f64, f64)> {

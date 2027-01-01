@@ -62,7 +62,8 @@ impl Bridge {
             };
             prev = ts;
             let mine = py::truthy(&m["mine"]);
-            if tracked && later.is_none() {
+            // Somebody who never wrote before has: that is no past.
+            if (tracked || sent > 0.0 && now - sent < 300.0) && later.is_none() {
                 let mut one = Map::from_iter([("mid".into(), key.clone().into()), ("mine".into(), mine.into()), ("ts".into(), ts.into())]);
                 one.extend(b.clone());
                 fresh.push(one.into());

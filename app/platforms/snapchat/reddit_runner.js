@@ -252,8 +252,19 @@ async function readChat(row) {
   const chatId = idOfRow(row);
   if (!chatId) return;
   const got = await bot.readChat(chatId, { scrollUps: 2 });
-  if (!got.ok) return;
-  const messages = got.messages || [];
+  if (got.ok) await takeIn(row, chatId, got.messages || []);
+}
+
+/** The chat that is open is never marked as unread: what is said in it meanwhile is on the page already. */
+async function readOpen(rows) {
+  for (const row of rows) {
+    if (row.unread || !idOfRow(row)) continue;
+    const messages = await bot.readOpen(row.room);
+    if (messages.length && !messages[messages.length - 1].mine) await takeIn(row, idOfRow(row), messages);
+  }
+}
+
+async function takeIn(row, chatId, messages) {
   share(chatId, row.name, messages);
   const theirs = messages.filter((m) => !m.mine);
   const last = theirs[theirs.length - 1];
@@ -712,6 +723,12 @@ async function askForCode() {
   core.setState("needs-code", "Reddit sent a code to the account.");
   core.tellPython({ kind: "attention", what: "code" });
   for (let i = 0; i < 300; i++) {
+    // The code itself comes as a request from the page, and nothing else reads those until the sign-in is over.
+    for (const req of core.panelQueue.splice(0)) {
+      const mine = req.op === "code" && req.code;
+      if (mine) codeWaiting.push(String(req.code));
+      core.tellPython({ kind: "panel_result", id: req.id, ...(mine ? { ok: true } : { ok: false, reason: "it is signing in" }) });
+    }
     if (codeWaiting.length) return codeWaiting.shift();
     await core.sleepOrPoke(2000);
   }
@@ -853,6 +870,7 @@ async function main() {
           hiddenSince = Date.now();
           console.error(`${TAG} Reddit is hiding this account: ${got.why} Everything public stays off.`);
           core.setState("needs-you", `Reddit is hiding this account. ${got.why}`);
+          core.tellPython({ kind: "attention", what: "shadowbanned" });
         }
       }
       await bot.openChatHome();
@@ -921,6 +939,7 @@ async function main() {
       const targets = rows
         .filter((r) => r.unread && !SYSTEM_CHATS.includes(String(r.name || "").toLowerCase().trim()))
         .slice(0, MAX_RECIPIENTS);
+      await readOpen(rows);
       if (targets.length) await delay(500 + Math.random() * 2500);
       for (const row of targets) {
         await readChat(row);

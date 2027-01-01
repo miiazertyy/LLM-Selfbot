@@ -4,7 +4,7 @@
 use super::{Pipe, Store, Told, folder, line, what};
 use crate::{address, clock, gallery::lock, http::Way, paths::Paths, py, reply::{Answer, Done, no}, slots, system, workers::Workers};
 use serde_json::{Value, json};
-use std::{fs, path::{Path, PathBuf}, sync::{Arc, Mutex}, time::Duration};
+use std::{fs, io, path::{Path, PathBuf}, sync::{Arc, Mutex}, time::Duration};
 use tokio::{task::{JoinHandle, spawn_blocking}, time::{Instant, sleep, timeout, timeout_at}};
 use whatsapp_rust::{Client, types::events::Event};
 
@@ -68,7 +68,7 @@ impl Linking {
             let went = timeout(Duration::from_secs_f64(GIVES_UP), me.goes(&p, &w, &scratch, (way == "code").then_some(&*n), &proxy)).await;
             me.closes().await;
             match went { Ok(Ok(())) => {} Ok(Err(why)) => me.failed(why), Err(_) => me.failed("It took too long, so WhatsApp's code has expired. Start again.") }
-            let _ = spawn_blocking(move || fs::remove_dir_all(scratch)).await;
+            let _ = spawn_blocking(move || patiently(|| gone(&scratch))).await;
         }));
         Ok(self.status().into())
     }
@@ -154,6 +154,13 @@ fn sweeps(p: &Paths) {
     }
 }
 
+/// Windows holds on to a file a moment longer than the one who had it open, so what it won't do is tried again for three seconds.
+fn patiently(mut does: impl FnMut() -> io::Result<()>) -> io::Result<()> {
+    for _ in 0..10 { if does().is_ok() { return Ok(()) } std::thread::sleep(Duration::from_millis(300)); }
+    does()
+}
+fn gone(dir: &Path) -> io::Result<()> { match fs::remove_dir_all(dir) { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
+
 /// Files it under the number it belongs to. Linking one again replaces what was there, and an account that runs on that starts over.
 async fn files(p: &Paths, w: &Arc<Workers>, from: &Path, number: &str) -> Result<(), String> {
     let id = { let (p, number) = (p.clone(), number.to_string()); spawn_blocking(move || slots::whose(&p, "whatsapp", "username", &number)).await.ok().flatten() }.map(|n| format!("whatsapp_{n}"));
@@ -164,12 +171,7 @@ async fn files(p: &Paths, w: &Arc<Workers>, from: &Path, number: &str) -> Result
         let new = from.with_file_name("new");
         fs::create_dir_all(&new).map_err(|e| e.to_string())?;
         Store::copy(&from, &new.join("keys.db"))?;
-        // Windows holds on to a file a moment longer than the one who had it open.
-        for tries in 0.. {
-            let went = match fs::remove_dir_all(&to) { Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e), _ => fs::rename(&new, &to) };
-            match went { Ok(()) => break, Err(e) if tries == 10 => return Err(e.to_string()), Err(_) => std::thread::sleep(Duration::from_millis(300)) }
-        }
-        Ok(())
+        patiently(|| gone(&to).and_then(|()| fs::rename(&new, &to))).map_err(|e| e.to_string())
     }).await.map_err(|e| e.to_string()).and_then(|r| r);
     if let Some(id) = runs { w.start(id).await; }
     done

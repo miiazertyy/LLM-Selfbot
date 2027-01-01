@@ -8,7 +8,7 @@ use tokio::{sync::mpsc, time::{Instant, sleep, sleep_until, timeout}};
 
 /// How it is with Telegram, as the account's card shows it, and the account while it is signed in.
 #[derive(Default)]
-pub(super) struct Line { state: String, there: Option<Arc<There>> }
+pub(super) struct Line { state: String, there: Option<Arc<There>>, more: serde_json::Map<String, Value> }
 pub(super) struct There { tg: Telegram, set: Set }
 
 /// Its settings: telegram:, and what .env says over them.
@@ -112,8 +112,11 @@ impl Bridge {
         let who = { let mut line = lock(&self.line); line.state = state.into(); line.there.as_ref().map(|t| t.tg.who()) };
         let mut all = json!({ "state": state, "detail": detail, "at": clock::now(), "account": self.n });
         if let Some(Value::Object(who)) = who { all.as_object_mut().expect("one").extend(who) }
+        all.as_object_mut().expect("one").extend(lock(&self.line).more.clone());
         self.aside(move |b| b.write("state", &all)).await;
     }
+    /// Said with its state from now on, until it isn't so any more.
+    pub(super) fn says_more(&self, what: &str, v: Option<Value>) { let more = &mut lock(&self.line).more; match v { Some(v) => { more.insert(what.into(), v); } None => { more.shift_remove(what); } } }
     fn is_at(&self, state: &str) -> bool { lock(&self.line).state == state }
     pub(super) fn there(&self) -> Option<Arc<There>> { lock(&self.line).there.clone() }
     pub(super) fn leaves(&self) { lock(&self.line).there = None }

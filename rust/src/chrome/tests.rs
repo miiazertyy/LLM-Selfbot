@@ -105,7 +105,7 @@ async fn a_real_one() {
     // A stranger has none of its cookies, and it has none of theirs.
     t.goto(&format!("{at}/two"), Duration::from_secs(30)).await.unwrap();
     assert!(lock(&seen).last().unwrap().ends_with("| me=1"));
-    c.as_a_stranger(async |t| t.goto(&format!("{at}/stranger"), Duration::from_secs(30)).await).await.unwrap();
+    c.stranger().await.unwrap().goto(&format!("{at}/stranger"), Duration::from_secs(30)).await.unwrap();
     assert_eq!(lock(&seen).iter().rfind(|l| l.starts_with("/stranger")).unwrap(), "/stranger | fr-fr,fr;q=0.9 | ");
 
     c.shows(&t).await;

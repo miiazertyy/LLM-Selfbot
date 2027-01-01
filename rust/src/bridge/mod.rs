@@ -7,11 +7,13 @@ mod imessage;
 mod live;
 mod nudges;
 mod phone;
+mod reddit;
 mod replies;
 mod runner;
 mod said;
 mod telegram;
 mod wake;
+mod web;
 mod whatsapp;
 
 use crate::{accounts::{self, Platform}, chats::{keep, log}, clock, config, db, dice::Dice, engine::Engine, gallery::lock, hours, ipc, logs::Logs, online::Online, paths::{Paths, write_whole}, people, personas, py};
@@ -59,7 +61,9 @@ pub fn ours(id: &str) -> Option<&'static Kind> { KINDS.iter().find(|k| k.id == i
 pub fn here(id: &str) -> bool { std::env::var("LLMSELFBOT_OURS").map_or(true, |set| set.split(',').any(|s| s.trim() == id)) }
 
 /// Whether that platform still goes through Node: a browser is driven by it, and so is what isn't in here yet.
-pub fn on_node(id: &str) -> bool { ours(id).is_none_or(|k| k.browser) }
+pub fn on_node(id: &str) -> bool { ours(id).is_none_or(|k| k.browser && !WITHOUT_NODE.contains(&id)) }
+/// These had a runner, and do without now.
+const WITHOUT_NODE: [&str; 2] = ["whatsapp", "reddit"];
 
 /// How it ends: its login was refused (started again it would only log in again and again, which gets accounts locked), its
 /// runner stopped, or it was asked to start again.
@@ -97,6 +101,8 @@ pub struct Bridge {
     phone: Option<phone::Phone>, mac: OnceLock<Arc<imessage::There>>,
     /// WhatsApp's line.
     wa: OnceLock<Arc<whatsapp::There>>,
+    /// The Chrome of one that is a website.
+    web: OnceLock<Arc<web::Web>>,
     /// Held while something said goes into the chat log.
     keeps: Mutex<()>,
     /// The waits in a test are shorter.
@@ -118,7 +124,7 @@ impl Bridge {
         let pace = crate::clock::waits();
         let phone = (on.id == "imessage" && crate::env::read(&online.ai.paths).get(&format!("IMESSAGE_SERVER_{n}")).cloned().or_else(|| std::env::var(format!("IMESSAGE_SERVER_{n}")).ok()).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))).then(phone::Phone::default);
         Arc::new(Bridge {
-            phone, mac: OnceLock::new(), wa: OnceLock::new(), keeps: Mutex::default(), on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
+            phone, mac: OnceLock::new(), wa: OnceLock::new(), web: OnceLock::new(), keeps: Mutex::default(), on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
             now: Mutex::default(), dice: Mutex::default(), live: Mutex::default(), visit: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
             files: Mutex::default(), jobs: Mutex::default(), leave, left: Mutex::new(Some(left)),
         })
@@ -148,7 +154,7 @@ impl Bridge {
         } else if self.on.id == "imessage" {
             parts.spawn(self.clone().imessage());
         } else if self.by_itself() {
-            parts.spawn(self.clone().whatsapp());
+            if self.on.id == "whatsapp" { parts.spawn(self.clone().whatsapp()); } else { parts.spawn(self.clone().reddit()); }
         } else {
             parts.spawn(self.clone().wake());
             runner = self.clone().start_runner().await;
@@ -180,6 +186,7 @@ impl Bridge {
         self.leaves();
         lock(&self.jobs).abort_all();
         if let Some(wa) = self.wa.get() { wa.ends().await }
+        if let Some(web) = self.web.get() { web.ends().await }
         let _ = fs::remove_file(self.file("port"));
         // What it was still writing down about someone.
         let _ = timeout(Duration::from_secs(2), self.engine.settle()).await;

@@ -116,7 +116,8 @@ fn toned_down(all: &mut IndexMap<String, String>, careful: &Careful, dice: &mut 
     for (name, v) in all.iter_mut() {
         let (key, n) = (name.to_uppercase(), v.trim().parse::<i64>().ok());
         let ends = |with: &[&str]| with.iter().any(|w| key.ends_with(w));
-        if ends(&["_POLL_INTERVAL_MS", "_RELOAD_INTERVAL_MS"]) { if let Some(n) = n { *v = varied(n, dice).to_string() } continue }
+        // Never reloading is a 0, and stays one.
+        if ends(&["_POLL_INTERVAL_MS", "_RELOAD_INTERVAL_MS"]) { if let Some(n) = n && (n > 0 || !key.contains("_RELOAD_")) { *v = varied(n, dice).to_string() } continue }
         if !careful.on { continue }
         if ends(&["_MAX_SENDS_PER_HOUR"]) { if let Some(n) = n { *v = careful.rate(n).to_string() } }
         else if ends(&["_MIN_SEND_GAP_MS", "_MAX_SEND_GAP_MS", "_VERIFY_WAIT_MS"]) { if let Some(n) = n { *v = careful.longer(n).to_string() } }
@@ -230,5 +231,8 @@ mod tests {
         assert_eq!(was, [("WHATSAPP_POLL_INTERVAL_MS", "10000"), ("WHATSAPP_ACCEPT_UNKNOWN", "true"), ("WHATSAPP_MIN_SEND_GAP_MS", "500"), ("WHATSAPP_MAX_SENDS_PER_HOUR", "20"), ("WHATSAPP_STATUS_POST", "true"), ("WHATSAPP_LOCALE", "fr-FR"), ("WHATSAPP_NIGHT_HOURS", "1-7")]);
         toned_down(&mut all, &Careful::of(&json!({ "bot": { "conservative": { "enabled": true } } })), &mut Dice::told(vec![0.5]));
         assert_eq!(["POLL_INTERVAL_MS", "MIN_SEND_GAP_MS", "MAX_SENDS_PER_HOUR", "STATUS_POST", "ACCEPT_UNKNOWN"].map(|k| &*all[&format!("WHATSAPP_{k}")]), ["10000", "1000", "8", "false", "true"]);
+        let mut never = IndexMap::from([("X_RELOAD_INTERVAL_MS".to_string(), "0".to_string())]);
+        toned_down(&mut never, &Careful::of(&json!({})), &mut Dice::told(vec![0.9]));
+        assert_eq!(never["X_RELOAD_INTERVAL_MS"], "0");
     }
 }

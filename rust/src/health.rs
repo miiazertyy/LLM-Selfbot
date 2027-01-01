@@ -251,12 +251,15 @@ async fn all(app: &App, own: &Own, s: &Seen, w: &mut Wrong) {
     let count = |id: &str| s.count.get(id).copied().unwrap_or(0);
     let snap = count("snapchat") > 0;
     // The rest drive the same browser with the same packages: said once, and not when Snapchat says it already.
-    let browser = ["tiktok", "instagram", "x", "reddit"].into_iter().find(|id| !snap && count(id) > 0).and_then(accounts::platform);
+    let browser = ["tiktok", "instagram", "x", "reddit"].into_iter().find(|id| !snap && count(id) > 0 && bridge::on_node(id)).and_then(accounts::platform);
+    // One that this program drives itself only needs the Chrome.
+    let alone = ["tiktok", "instagram", "x", "reddit"].into_iter().find(|id| count(id) > 0 && !bridge::on_node(id)).and_then(accounts::platform);
     let who = s.k.get("groq");
-    let (newer, listed, brain, chrome) = tokio::join!(newer(),
+    let (newer, listed, brain, chrome, own_chrome) = tokio::join!(newer(),
         async { match who { Some(g) => models::list(&app.paths, &s.k, g, false).await, None => Listed::default() } },
         brain(&s.k, &own.local),
-        async { match (&s.node, &s.packages) { (Some(_), Some(_)) if snap || browser.is_some() => programs::browser(&app.paths, false).await.is_some(), _ => true } });
+        async { match (&s.node, &s.packages) { (Some(_), Some(_)) if snap || browser.is_some() => programs::browser(&app.paths, false).await.is_some(), _ => true } },
+        async { alone.is_none() || programs::installed_browser().is_some() || programs::browser(&app.paths, false).await.is_some() });
 
     // ── What the providers have been saying ──
     let said = recent(300.0);
@@ -290,6 +293,7 @@ async fn all(app: &App, own: &Own, s: &Seen, w: &mut Wrong) {
         else if s.packages.is_none() { missing("The browser packages are not installed", &format!("{name} needs them before it can run."), &format!("{name}, Install"), &section) }
         else if !chrome { missing("The browser is missing", "Its download did not finish. Repairing fetches it again.", &format!("{name}, Install, Repair install"), &section) }
     }
+    if let Some(on) = alone && !own_chrome { missing("There is no Chrome or Edge", &format!("{} runs in a browser window of its own. Install Chrome or Edge, and start the account again.", on.name), "google.com/chrome", "") }
     if count("minecraft") > 0 {
         if s.node.is_none() { missing(NODE, "Minecraft plays through mindcraft, which runs on Node. Install version 22 or newer from nodejs.org.", "Minecraft, Install", "Minecraft setup") }
         else if !s.mindcraft { missing("Minecraft support is not installed", "Its accounts cannot join a world until it is.", "Minecraft, Install", "Minecraft setup") }

@@ -39,6 +39,7 @@ from internet import Internet, alike  # noqa: E402
 import clips  # noqa: E402
 import mac_there  # noqa: E402
 import mail_there  # noqa: E402
+import reddit_there  # noqa: E402
 import whatsapp_there  # noqa: E402
 from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
 from telethon.tl import types as t  # noqa: E402
@@ -243,8 +244,6 @@ FEED = {
                                           under(3, "", MAX, kind="post_comment", video=f"{R_AT}2cd/", why="theirs"), ["wait", "responses", 3], under(4, "", MAX, kind="post_comment", video=f"{R_AT}404/"), under(5, "", MAX, kind="post_comment"), under(6, "", MAX, kind="video_comment", video=f"{R_AT}2cd/"), ["wait", "responses", 4], dm(9, "say:in between", MAX, "Max")], {"mixed": True}),
     "reddit-asks": on_a_feed("reddit", [ask("reddit_posts", user_id=MAX), ask("reddit_action", url=f"{R_AT}1ab/", action="upvote"), ask("reddit_thread", url=f"{R_AT}1ab/"), ask("reddit_inbox"), ask("reddit_subs", more=1), ask("reddit_out"), ask("reddit_comment", url=f"{R_AT}1ab/", text="same", dry_run=1), ask("reddit_code", code="1"), ask("reddit_follow", username="max_m"),
                                         ask("reddit_post", title="Soup " * 90, text="so", link="https://soup.example", images=["a.png", "b.png"], where="r/cooking", flair="Help " * 20), ask("reddit_post", title="t", dry_run=True), ask("x_post", text="t")]),
-    "reddit-starts": on_a_feed("reddit", [["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "REDDIT_SPAWN_NODE": "true"}}, reddit={"subreddits": "cooking, soup", "check_shadowban": True, "accept_chat_invites": True, "inbox": {"enabled": True, "mentions": True, "scrolls": 2}, "comments": {"enabled": True, "min_score": 3, "fresh_only": True, "skip_locked": True, "max_chars": 900},
-                                          "posting": {"enabled": True, "where": "profile", "flair": "Help", "from": {"saw_online": False}}, "engage": {"upvote_sent": True, "save": True, "join_subs": False, "follow_users": True, "joins_per_day": 1}, "watch": {"enabled": True, "links": True}}, bot={"locale": "fr-FR"}),
 }
 if os.name != "nt":     # the certificate of the made-up mailbox can't be trusted there without changing the computer
     m = mail_there.mail
@@ -295,7 +294,7 @@ WATCHED = {
     "tt-shares": on_tiktok([dm(1, "got any good tiktoks? say:here", ZOE, "Zoé"), ["wait", "outgoing", 1], dm(2, "send me a tiktok say:another", ZOE, "Zoé"), ["wait", "outgoing", 2], dm(3, "send me a tiktok say:none left", ZOE, "Zoé"), dm(4, "send me a tiktok say:all of you", ROOM, "Us", group=True), dm(5, "envoie moi un tik tok say:tiens", KIM_T, "Kim"), ["wait", "outgoing", 3], dm(6, "say:hm", KIM_T, "Kim")], tiktok={"share": {"enabled": True}}),
     "tt-pictures": on_tiktok([ask("image_setdesc", name="1", description="me at the beach"), dm(1, "send me a pic of you say:no", ZOE, "Zoé"), dm(2, "send me a pic of you say:here", ZOE, "Zoé", photo=True), dm(3, "look say:nice", ZOE, "Zoé", image_url="file://{here}/two.png", cover=True)], {"luck": [0.0]}, bot={"pictures": {"enabled": True}}),
     "tt-live": on_tiktok([live("comment", text="say:not on yet"), ["wait", "responses", 1], ON, live("comment", text="say:hi all", handle="Sam.R"), ["said", 2], live("comment", text="say:" + "word " * 40), ["said", 3], live("gift", "Kim", "sent a Rosa x3"), ["said", 4], live("follow", ""), ["said", 5], live("share", "Lou"), ["said", 6],
-                          live("join", "Ash"), live("like", "Ash"), live("dance", "Ash"), live("comment", "Ash", "😀 !"), live("comment", "Troll", "say:no"), live("comment", "Ash", "this is spam"), live("comment", "Ash", ""), ask("pause"), live("comment", text="say:paused"), ["logged", 1], ask("pause"), live("comment", "Ash", "say:last"), ["said", 7], tell("live_state", live=False), dm(1, "say:hi", ZOE, "Zoé")],
+                          live("join", "Ash"), live("like", "Ash"), live("dance", "Ash"), live("comment", "Ash", "😀 !"), live("comment", "Troll", "say:no"), live("comment", "Ash", "this is spam"), live("comment", "Ash", ""), ["on the page", "this is spam"], ask("pause"), live("comment", text="say:paused"), ["logged", 1], ask("pause"), live("comment", "Ash", "say:last"), ["said", 7], tell("live_state", live=False), dm(1, "say:hi", ZOE, "Zoé")],
                          {"mixed": True}, tiktok={"live": {**LIVE, "ignore_viewers": ["@troll"], "blocked_words": "spam, eggs"}}),
     "tt-live-named": on_tiktok([ON, live("comment", text="say:nobody in particular"), live("comment", text="hey Zoe say:yes"), ["said", 1], live("comment", "Ash", "zoey say:no"), live("gift", "Ash", "Rose"), live("gift", "Ash", "Galaxy"), ["said", 2], live("join", "Lou"), ["said", 3], live("like", "Kim"), ["said", 4], live("comment", "Max", "yo zoe say:one too many")],
                                {"mixed": True}, tiktok={"live": {**LIVE, "per_minute": 4, "answer_mode": "named", "gift_min_coins": 10, "greet_joins": True, "thank_likes": True, "language": "persona", "tone": "hype", "topic": "soup", "use_names": False, "emoji": False, "max_words": 5}}, bot={"default_language": "fr"}),
@@ -647,6 +646,110 @@ WHATS = {
                and a["chats"][0][4]["reactions"] == [{"name": "👍", "count": 1, "mine": False}] and says_so(a, "Not answering 447733333333")),
 }
 ALONE.update(WHATS)
+
+
+# ── Reddit in a Chrome of its own ─────────────────────────────────────────────
+# Rust has no runner for it: it drives Chrome itself. That is a real one here, on a Reddit that is made up (reddit_there.py).
+
+ALICE, BEA_R, LOU_R = "aliciamwwoff", "rd_bea_b", "rd_lou_l"
+
+
+def in_chrome(steps, how=None, **settings):
+    how = {**(how or {}), "env": {"REDDIT_SPAWN_NODE": "true", "REDDIT_USERNAME_1": f"u/{ALICE}", **(how or {}).get("env", {})}}
+    return {"reddit": {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop("reddit", {})}, **settings}, {"on": "reddit", "site": True, **how}, [*steps, ["done", 0]]
+
+
+def chats(text, by="bea_b", **more):
+    return ["site", {"say": [{"by": by, "text": text, **more}]}]
+
+
+def there(what, n=1):
+    return ["on there", what, n]
+
+
+def went(a, what, *of):
+    return [tuple(d.get(k) for k in of) for d in a["did"] if d["did"] == what]
+
+
+RESTS = ["there", lambda a: time.sleep(1.5)]
+
+
+def presses_on(who, words, emoji):
+    def there(a):
+        m = next(m for m in a.answer(a.leave("chat_history", {"user_id": who}))["messages"] if m["text"] == words)
+        a.answers.append(["react", a.answer(a.leave("react", {"user_id": who, "mid": m["mid"], "emoji": emoji}))])
+    return ["there", there]
+
+
+def all_it_was_asked(a):
+    did = [{k: v for k, v in d.items() if k != "file"} for d in a["did"]]
+    got = {(w, i): r for i, (w, r) in enumerate(a["answers"])}
+    ok = [r["ok"] for _, r in a["answers"]]
+    of = lambda what: [r for (w, _), r in got.items() if w == what]
+    return (did == [{"did": "send", "room": "!lou", "text": ""}, {"did": "send", "room": "!lou", "text": "me myself"}, {"did": "send", "room": "new:eve", "text": "hello eve"}, {"did": "react", "id": "e1", "emoji": "👍"}, {"did": "invite", "room": "!ida", "yes": True}, {"did": "follow", "who": "max_m"},
+                    {"did": "upvote", "id": "1ab"}, {"did": "save", "id": "1ab"}, {"did": "comment", "post": "1ab", "under": "", "text": "so good"}, {"did": "comment", "post": "1ab", "under": "kk1", "text": "you too"}, {"did": "post", "to": "soup", "title": "My day", "text": "was\n\nfine"}]
+            and a["did"][0]["file"].endswith(".png") and ok == [True] * 16 + [False, False, True] and [p["id"] for p in of("reddit_posts")[0]["posts"]] == ["1ab", "1ac"] and of("reddit_thread")[0]["comments"][0]["text"] == "nice" and [r["id"] for r in of("reddit_inbox")[0]["inbox"]] == ["kk1"]
+            and [s["name"] for s in of("reddit_subs")[0]["subreddits"]] == ["soup", "cooking"] and of("reddit_out")[0]["used"] == {"upvotes": 1, "joins": 0, "follows": 0, "replies": 0, "comments": 2, "posts": 1} and a["chats"][1][4].get("reactions") == [{"name": "👍", "count": 1, "mine": True}])
+
+
+def kills_its_chrome(a):
+    """As when somebody closes the window, or it crashes."""
+    port, at = (a.folder / "config" / f"reddit-{ALICE}-profile" / "DevToolsActivePort").read_text().split()
+    with socket.create_connection(("127.0.0.1", int(port))) as s:
+        s.sendall(f"GET {at} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: bWFkZSB1cCBieSBtZSE9PQ==\r\n\r\n".encode())
+        s.recv(4096)
+        word = b'{"id":1,"method":"Browser.close"}'
+        s.sendall(bytes([0x81, 0x80 | len(word)]) + bytes(4) + word)
+        s.recv(4096)
+
+
+CHROME = {
+    # Two in a row, one while its chat is open and nothing marks it as new, and one with a picture.
+    "rd-talk": (in_chrome([chats("say:hi there"), there("send"), chats("say:one more\nwith two lines"), there("send", 2), chats("", image="https://i.redd.it/cat.png"), there("send", 3)]),
+                lambda a: went(a, "send", "room", "text")[:2] == [("!bea", "hi there"), ("!bea", "one more with two lines")] and shown(a) == 1 and [e["text"] for e in tells(a, "msg") if e["uid"] == BEA_R] == ["say:hi there", "say:one more with two lines", "[photo]"]
+                and len(tells(a, "sent")) == 3 and a["who"]["karma"] == 1234 and a["who"]["picture"] and a["contacts"][BEA_R]["file"] and sorted(a["contacts"]) == ["rd_bea_b", "rd_lou_l", "rd_reddit", "rdg_grp"]),
+    # A few at once from two people and in a group. Reddit's own is never answered, and what was there before it started neither.
+    "rd-many": (in_chrome([["site", {"say": [{"by": "lou_l", "text": "first"}, {"by": "lou_l", "text": "say:for lou"}, {"by": "bea_b", "room": "!grp", "text": f"u/{ALICE} say:for all"}, {"by": "reddit", "text": "say:no"}]}], there("send", 2), chats("say:for bea"), there("send", 3)]),
+                lambda a: sorted(went(a, "send", "room", "text")) == [("!bea", "for bea"), ("!grp", "for all"), ("!lou", "for lou")]),
+    # Its inbox: each answer goes under what it answers, a stranger sees it, and nothing is answered twice or after two days.
+    "rd-inbox": (in_chrome([["site", {"posts": [{"id": "1ab", "sub": "soup", "author": ALICE, "title": "My soup", "text": "is good"}], "comments": [{"id": "kk1", "post": "1ab", "author": "max_m", "text": "say:thanks max"}, {"id": "kk2", "post": "1ab", "author": "eve", "text": f"u/{ALICE} say:hi eve"}],
+                                      "inbox": [{"id": "kk1", "post": "1ab", "by": "max_m", "text": "say:thanks max"}, {"id": "kk2", "post": "1ab", "by": "eve", "kind": "username mention", "text": f"u/{ALICE} say:hi eve"}, {"id": "kk0", "post": "1ab", "by": "old_one", "text": "say:no", "ago": 400000}]}], there("comment", 2), RESTS]),
+                 lambda a: sorted(went(a, "comment", "post", "under", "text")) == [("1ab", "kk1", "thanks max"), ("1ab", "kk2", "hi eve")] and a["state"]["state"] == "ready"),
+    # Only it can see what it says: everything public stops, its chats go on.
+    "rd-hidden": (in_chrome([["site", {"hidden": "said", "posts": [{"id": "1ab", "sub": "soup", "author": "max_m", "title": "Soup", "text": "yes"}], "comments": [{"id": "kk1", "post": "1ab", "author": "max_m", "text": "say:one"}], "inbox": [{"id": "kk1", "post": "1ab", "by": "max_m", "text": "say:one"}]}], there("comment"),
+                              ["because", "Reddit is hiding this account. What it just said is not there when signed out."], ["site", {"inbox": [{"id": "kk3", "post": "1ab", "by": "max_m", "text": "say:two"}]}], chats("say:still here"), there("send"), RESTS, ask("reddit_out")]),
+                  lambda a: len(went(a, "comment")) == 1 and [e["what"] for e in tells(a, "attention")] == ["shadowbanned"] and a["answers"][0][1]["hidden"] is True),
+    "rd-hidden-before": (in_chrome([["because", "Its profile is not there when signed out."]], {"state": "needs-you", "before": lambda s: s.tell(hidden=True)}), lambda a: says_so(a, "Everything public stays off.")),
+    # Signed out, with a password for that: by itself, with the six digits of its key, or with a code out of its mail.
+    "rd-sign-in": (in_chrome([chats("say:back"), there("send")], {"before": lambda s: s.tell(signed_in=False), "env": {"REDDIT_PASSWORD_1": reddit_there.PASSWORD}}), lambda a: went(a, "login", "name", "right") == [(ALICE, True)] and went(a, "send", "text") == [("back",)] and says_so(a, "Signed itself back in.")),
+    "rd-digits": (in_chrome([], {"before": lambda s: s.tell(signed_in=False, asks_digits=True), "env": {"REDDIT_PASSWORD_1": reddit_there.PASSWORD, "REDDIT_TOTP_1": "JBSW Y3DP EHPK 3PXP"}}), lambda a: [len(d or "") for d, in went(a, "login", "digits")] == [0, 6]),
+    "rd-code": (in_chrome([ask("reddit_code", code="424242"), ["is", "ready"]], {"state": "needs-code", "before": lambda s: s.tell(signed_in=False, asks_digits=reddit_there.DIGITS), "env": {"REDDIT_PASSWORD_1": reddit_there.PASSWORD}}), lambda a: went(a, "login", "digits")[1:] == [("424242",)] and [e["what"] for e in tells(a, "attention")] == ["code"]),
+    "rd-wrong-password": (in_chrome([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False), "env": {"REDDIT_PASSWORD_1": "no"}}), lambda a: a["code"] == 4 and a["state"]["detail"] == "Invalid username or password." and len(went(a, "login")) == 1),
+    "rd-no-password": (in_chrome([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False)}), lambda a: a["code"] == 4 and "no password was saved" in a["state"]["detail"]),
+    "rd-never-signed-in": (in_chrome([["gone"]], {"state": "needs-you", "profile": False}), lambda a: a["code"] == 4 and "It has not been signed in yet" in a["state"]["detail"] and not a["site"].asked),
+    "rd-bad-proxy": (in_chrome([["gone"]], {"state": "needs-you", "env": {"REDDIT_PROXY_1": "what is this"}}), lambda a: a["code"] == 4 and "proxy" in a["state"]["detail"] and not a["site"].asked),
+    # A check that only a person can pass, and that one does.
+    "rd-check": (in_chrome([["site", {"captcha": True}], ["is", "needs-you"], ["site", {"captcha": False}], ["is", "ready"]]), lambda a: [e["what"] for e in tells(a, "attention")] == ["captcha"]),
+    # Told to slow down it waits and sends it later; told no, it leaves it.
+    "rd-slower": (in_chrome([["site", {"says": [["send", "You're doing that too much. Try again in 5 minutes."]]}], chats("say:later"), there("refused"), there("send")]), lambda a: went(a, "send", "text") == [("later",)] and says_so(a, "minutes.") and not any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "rd-refused": (in_chrome([["site", {"says": [["send", "This account has been suspended"]]}], chats("say:no"), there("refused"), RESTS, chats("say:yes", by="lou_l"), there("send")]), lambda a: went(a, "send", "text") == [("yes",)] and any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "rd-dry": (in_chrome([chats("say:hi"), ["dried"], ask("send_message", user_id=BEA_R, text="me"), ask("reddit_post", title="T", text="x")], {"env": {"REDDIT_DRY_RUN": "true"}}), lambda a: not [d for d in a["did"] if d["did"] != "open"] and says_so(a, "DRY RUN, not sent to bea_b: hi") and [r["ok"] for _, r in a["answers"]] == [False, True]),
+    # What the page asks for.
+    "rd-page": (in_chrome([ask("chat_history", user_id="rd_lou_l"), ask("send_message", user_id="rd_lou_l", text="me myself", files=[{"name": "d.png", "data": B64}]), ask("send_message", user_id="rd_eve", text="hello eve"), presses_on("rd_lou_l", "See you then", "👍"),
+                           ask("friends_pending"), ask("friend_accept", user_id="ida"), ask("friend_add", username="u/Max_M"), ask("reddit_posts", user_id="rd_max_m", n=2), ask("reddit_thread", url="https://www.reddit.com/r/soup/comments/1ab/x/"), ask("reddit_inbox"), ask("reddit_subs"),
+                           ask("reddit_action", url="https://www.reddit.com/r/soup/comments/1ab/x/", action="upvote"), ask("reddit_action", url="https://www.reddit.com/r/soup/comments/1ab/x/", action="save"), ask("reddit_comment", url="https://www.reddit.com/r/soup/comments/1ab/x/", text="so good"), ask("reddit_comment", url="https://www.reddit.com/r/soup/comments/1ab/x/kk1/", text="you too"),
+                           ask("reddit_post", title="My day", text="was\n\nfine", where="soup"), ask("reddit_post", title="No", text="x", where="elsewhere"), ask("reddit_action", url="https://evil.example/r/soup/comments/1ab/x/"), ask("reddit_out")],
+                          {"before": lambda s: (s.rooms.update({"!ida": {**s.room("ida", "can we talk?", time.time()), "invite": True}}), s.tell(posts=[{"id": "1ab", "sub": "soup", "author": "max_m", "title": "Soup", "text": "yes"}, {"id": "1ac", "sub": "soup", "author": "max_m", "title": "More", "text": ""}], comments=[{"id": "kk1", "post": "1ab", "author": "eve", "text": "nice"}], inbox=[{"id": "kk1", "post": "1ab", "by": "eve", "text": "nice"}]))},
+                          reddit={"subreddits": "r/Soup, cooking", "inbox": {"enabled": False}}), all_it_was_asked),
+    # What it does by itself once it is switched on: an invitation, a comment where it takes part, joining, following, an upvote.
+    "rd-by-itself": (in_chrome([there("invite"), there("comment"), there("join"), there("follow"), there("upvote")],
+                               {"luck": [0.1], "before": lambda s: (s.rooms.update({"!ida": {**s.room("ida", "hi", time.time() - 99), "invite": True}}), s.tell(posts=[{"id": "1ab", "sub": "soup", "author": "max_m", "title": "say:good soup", "text": ""}, {"id": "1ad", "sub": "soup", "author": "shop", "title": "say:no", "text": "", "promoted": True}, {"id": "1ae", "sub": "soup", "author": "eve", "title": "say:no", "text": "", "score": 1}, {"id": "1af", "sub": "soup", "author": "eve", "title": "say:no", "text": "", "locked": True}, {"id": "1ag", "sub": "u_lou_l", "author": "lou_l", "title": "My cat", "text": ""}]))},
+                               reddit={"subreddits": "soup", "accept_chat_invites": True, "comments": {"enabled": True}, "engage": {"join_subs": True, "follow_users": True, "upvote_theirs": True}}), lambda a: went(a, "invite", "room", "yes") == [("!ida", True)] and went(a, "comment", "post", "under")[0] == ("1ab", "") and went(a, "join", "who") == [("soup",)] and went(a, "upvote", "id") == [("1ag",)] and went(a, "follow", "who")[0][0] != "reddit"),
+    # What it looks for isn't where it was: its card says what, until it is there again.
+    "rd-moved": (in_chrome([["site", {"odd": "chats"}], then(lambda a: a.until(lambda: (a.file("reddit_state.json") or {}).get("site"), "what is missing", 60), "looks"), ["site", {"odd": ""}], then(lambda a: a.until(lambda: not (a.file("reddit_state.json") or {}).get("site"), "that it is back", 60), "looks")], {"slow": 0.003}, reddit={"reload_interval_ms": 0}), lambda a: a["state"] == {**a["state"], "state": "ready"}),
+    "rd-closed": (in_chrome([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
+}
+ALONE.update(CHROME)
 STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
 
 
@@ -682,7 +785,7 @@ def runs(op, a):
 class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(sites=clips.there(picture(), picture((200, 9, 9))) if how.get("clips") else None), folder, folder / "ipc", [], how, {}, None
-        self.wa = None
+        self.wa = self.site = None
         self.on = how.get("on", "whatsapp")
         self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "x": ("x", 7001, None), "reddit": ("reddit", 8001, None), "tiktok": ("tiktok", 2001, None), "instagram": ("insta", 3001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
@@ -706,7 +809,15 @@ class Account:
         if how.get("wa"):
             self.wa = whatsapp_there.There(Path(EXE).with_name("whatsapp_there" + Path(EXE).suffix), PEOPLE, GROUPS)
             env["LLMSELFBOT_WHATSAPP"] = self.wa.at
-        if self.mac or self.wa:     # Node has the real time, and so has WhatsApp
+        if how.get("site"):
+            self.site = reddit_there.Site(folder.parent / f"{folder.name} site", ALICE, PNG, how["at"])
+            how.get("before", lambda _: None)(self.site)
+            env["LLMSELFBOT_CHROME_ARGS"] = self.site.chrome
+            if "PUPPETEER_EXECUTABLE_PATH" in os.environ:
+                env["PUPPETEER_EXECUTABLE_PATH"] = os.environ["PUPPETEER_EXECUTABLE_PATH"]
+            if how.get("profile", True):
+                (folder / "config" / f"reddit-{ALICE}-profile").mkdir(parents=True)
+        if self.mac or self.wa or self.site:     # Node has the real time, and so has WhatsApp
             env["LLMSELFBOT_NOW"] = env["LLMSELFBOT_SINCE"] = str(how["at"])
         if how.get("shows"):
             (folder / "snapchat" / "node_modules").mkdir(parents=True)
@@ -764,7 +875,7 @@ class Account:
             if "state" not in how:
                 self.step("hears")
             return
-        if self.wa:
+        if self.wa or self.site:
             self.step("is", how.get("state", "ready"))
             return
         port = self.ipc / f"{self.key}_port"
@@ -933,9 +1044,13 @@ class Account:
             self.until(lambda: next((not e["state"] for e in reversed(self.events) if e["t"] == "state"), False) and not self.queued(), "end of it")
         elif what == "whats":       # something happens on WhatsApp
             self.wa.tell(**json.loads(json.dumps(a[0]).replace("{here}", self.folder.as_posix())))
+        elif what == "site":        # something happens on Reddit
+            self.site.tell(**json.loads(json.dumps(a[0])))
+        elif what == "on there":    # so many of them, on Reddit
+            self.until(lambda: len([1 for d in self.site.did if d["did"] == a[0]]) >= a[1], lambda: f"{a[1]} of {a[0]}, only {self.site.did}; asked for {self.site.asked[-30:]}")
         elif what == "seen":        # so many times, by WhatsApp
             self.until(lambda: len([1 for s in self.wa.said if all(s.get(k) == v for k, v in a[1].items())]) >= a[0], lambda: f"{a[0]} of {a[1]}, only {self.wa.said}")
-        elif what == "done" and (self.tg or self.mac or self.wa):
+        elif what == "done" and (self.tg or self.mac or self.wa or self.site):
             self.until(lambda: not self.queued(), "end")
         elif what == "done":
             self.done(a[0])
@@ -954,7 +1069,7 @@ class Account:
             before = told()
             self.say(a[0])
             # Its owner is told through the file commands are left in: one left at that moment would be gone.
-            if a[0]["kind"] == "attention" and a[0]["what"] in ("captcha", "code", "verify") and not self.how.get("mail"):
+            if a[0]["kind"] == "attention" and a[0]["what"] in ("captcha", "code", "verify", "shadowbanned") and not self.how.get("mail"):
                 self.until(lambda: told() > before, "what its owner is told")
         elif what == "raw":
             self.say(a[0])
@@ -970,6 +1085,8 @@ class Account:
         elif what == "said":        # so many lines on a LIVE. It is ready for another a moment after that
             self.until(lambda: sum(e["t"] in ("live_say", "visit_say") for e in self.events) >= a[0], f"{a[0]} said", *a[1:])
             time.sleep(0.1)
+        elif what == "on the page":  # something with these words
+            self.until(lambda: any(a[0] in json.dumps(e, ensure_ascii=False) for e in self.events), a[0])
         elif what == "logged":        # the Rust one's log is only there at the end
             time.sleep(1)
         elif what == "hunted":      # through with the mailboxes, one way or the other
@@ -1000,14 +1117,14 @@ class Account:
         code = self.p.wait(20)
         self.reads.join(5)
         self.web.stop()
-        for far in (self.tg, self.mac, self.wa):
+        for far in (self.tg, self.mac, self.wa, self.site):
             if far:
                 far.stop()
         people = "cache/imessage_people"
         more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {"did": self.wa.said, "state": self.file("wa_state.json"), "who": self.config("identity_whatsapp_1.json"), "contacts": self.config("../cache/whatsapp_people/contacts_1.json")} if self.wa else {}
         if self.on in KNOWN:
             more = {"mail": self.mail and [json.loads(a) for a in dict.fromkeys(json.dumps(a) for a in self.mail.asked)], "gave": self.config("../cache/mail_codes.json")} | {n: self.config(f"../cache/{self.on}_people/{n}.json") for n in ("watched", "told_1")} | {"left": (self.folder / "saved.png").exists(), "started with": self.config("../shown.json")}
-        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa}
+        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa, "site": self.site, **({"did": self.site.did, "state": self.file("reddit_state.json"), "who": self.config("identity_reddit_1.json"), "contacts": self.config("../cache/reddit_people/contacts_1.json")} if self.site else {})}
         if self.how.get("clips"):
             more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
             more["aloud"] = sorted([re.sub(r"[0-9a-f]{32}", "ID", p.name), p.stat().st_size] for p in self.folder.glob("cache/live_audio/*"))
