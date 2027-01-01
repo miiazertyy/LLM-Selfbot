@@ -113,6 +113,7 @@ def tables() -> dict:
             "words": onboard._WORDS}),
         "tools.json": one_a_line({
             "tools": apptools.TOOLS,
+            "mcp": {"instructions": apptools.INSTRUCTIONS},
             "why": {name: getattr(apptools, name) for name in ("SECRET", "WHERE", "SERVICE", "CAREFUL", "PUBLIC", "REACH", "DRY_RUN")},
             "like": {"public": apptools._PUBLIC_KEYS.pattern, "where": apptools._WHERE_KEYS.pattern, "narrowing": apptools._NARROWING.pattern},
             "public_parts": list(stealth.PUBLIC_PARTS),

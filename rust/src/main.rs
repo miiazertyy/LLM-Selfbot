@@ -1,4 +1,4 @@
-use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, community::Community, db, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, online::Online, paths::Paths, practice::Practice, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
+use llmselfbot::{adding::Adding, ai::Ai, chats::{Chats, page::Page}, clock, community::Community, db, from_chats::FromChats, link, local::{Here, machine}, logs::Logs, mcp, online::Online, paths::Paths, practice::Practice, proxy::Backend, web::{App, Own, serve}, workers::{How, Workers}};
 use std::{io::Write, net::IpAddr, process::ExitCode, sync::Arc};
 use tokio::sync::Notify;
 
@@ -7,7 +7,9 @@ const HELP: &str = "llmselfbot --backend http://127.0.0.1:PORT [--port 8787] [--
 The Rust part of LLM-Selfbot, in front of the Python app at --backend. The data folder is the Python app's:
 LLMSELFBOT_DATA_DIR, a folder called portable beside the program, or LLMSelfbot in AppData.
 --with-parent: started by the app, which it talks to over its input and output (link.rs), and which it never outlives. The
-accounts and the log are then its to look after.";
+accounts and the log are then its to look after.
+
+llmselfbot --mcp: lets an AI app use the app's tools, over its input and output. The app has to be open.";
 
 struct Args { port: u16, bind: IpAddr, backend: String, with_parent: bool }
 
@@ -33,6 +35,8 @@ fn main() -> ExitCode {
     // Started by itself, to hear or to speak.
     #[cfg(feature = "voice")]
     if std::env::args().nth(1).as_deref() == Some("--voice") { return llmselfbot::voice::run() }
+    // Started by an AI app, which talks to it over its input and output.
+    if std::env::args().skip(1).any(|a| a == "--mcp") { return mcp::run() }
     machine::keep_our_pipes();
     let a = match args() { Ok(a) => a, Err(e) => { eprintln!("{e}"); return ExitCode::FAILURE } };
     // What the two halves know each other by, in the environment: a command line is there for every program to read.

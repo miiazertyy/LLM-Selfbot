@@ -11,6 +11,9 @@
   {"name": "edit_persona", "title": "Edit a persona", "description": "Replace pieces of a persona's text and leave the rest. Use this to fill in its blanks or change a line, every piece in one call. It can be undone.", "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "description": "The persona's id."}, "edits": {"type": "array", "minItems": 1, "description": "Each piece to change.", "items": {"type": "object", "properties": {"find": {"type": "string", "description": "The exact text to replace. It has to be there once."}, "replace": {"type": "string", "description": "What goes there instead."}}, "required": ["find", "replace"], "additionalProperties": false}}}, "required": ["id", "edits"], "additionalProperties": false}, "annotations": {"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false}},
   {"name": "create_persona", "title": "Make a persona", "description": "Make a new persona from the app's template. The answer has its text: fill in the blanks with edit_persona, all in one call. No account uses it until the person gives it to one in the panel.", "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "description": "Its name."}}, "required": ["name"], "additionalProperties": false}, "annotations": {"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false}}
 ],
+"mcp": {
+  "instructions": "Tools for setting up LLMSelfbot, an app that runs AI replies on the person's own accounts. Search before you change anything, change one thing at a time, and say what you changed. Every change can be undone. A setting marked locked can only be changed by the person, in the app's Settings page."
+},
 "why": {
   "SECRET": "Keys and logins stay in the panel.",
   "WHERE": "Where things are sent stays in the panel.",

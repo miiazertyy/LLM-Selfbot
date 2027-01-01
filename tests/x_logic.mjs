@@ -10,11 +10,11 @@
  * Chrome is driven over its own debugging port rather than through Puppeteer: the runner's packages live in the
  * data directory, not in the checkout, and this has to run wherever the rest of the tests do.
  */
-import { spawn } from "child_process";
 import fs from "fs";
-import os from "os";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
+
+import { startChrome } from "./chrome.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -76,60 +76,18 @@ check("and the ones that matter go through X's own hooks, not its words",
 
 // ── The readers, against saved pages ─────────────────────────────────────────
 
-const PORT = 9348;
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), "x-logic-"));
-const chromePaths = [
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-  "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-];
-const chromeExe = chromePaths.find((p) => fs.existsSync(p));
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const chrome = await startChrome(FIXTURES);
 
-if (!chromeExe) {
+if (!chrome) {
   console.log("\n== the readers ==\n  SKIP  no Chrome on this machine to read a page with");
 } else {
-  const chrome = spawn(chromeExe, ["--headless=new", `--remote-debugging-port=${PORT}`,
-                                   `--user-data-dir=${profile}`, "--no-first-run", "--window-size=1000,700",
-                                   "--allow-file-access-from-files", "about:blank"], { stdio: "ignore" });
-  let ws = null;
-  for (let i = 0; i < 60 && !ws; i++) {
-    await sleep(250);
-    try {
-      const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      const page = list.find((t) => t.type === "page");
-      if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
-    } catch { /* not up yet */ }
-  }
-  await new Promise((r) => ws.addEventListener("open", r));
-  let id = 0;
-  const waiting = new Map();
-  ws.addEventListener("message", (m) => {
-    const msg = JSON.parse(m.data);
-    if (msg.id && waiting.has(msg.id)) { waiting.get(msg.id)(msg); waiting.delete(msg.id); }
-  });
-  const send = (method, params = {}) =>
-    new Promise((r) => { const n = ++id; waiting.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
-  const run = async (expression) => {
-    const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || "threw");
-    return r.result?.result?.value;
-  };
+  const { run, open } = chrome;
   /** One of xbot.js's readers, run inside the page exactly as the bot runs it. */
   const reader = async (name, ...args) => {
     const fn = mod[name];
     const call = `(${fn.toString().replace(/^export\s+/, "")})(${args.map((a) => JSON.stringify(a)).join(", ")})`;
     return run(call);
   };
-  const open = async (file) => {
-    await send("Page.enable");
-    await send("Page.navigate", { url: pathToFileURL(path.join(FIXTURES, file)).href });
-    // Until it is all there, not a set time: a busy Windows runner took longer than 900 ms (2026-12-28).
-    const there = `location.href.endsWith(${JSON.stringify(file)}) && document.readyState === "complete"`;
-    for (let i = 0; i < 150 && !(await run(there).catch(() => false)); i++) await sleep(100);
-    await sleep(200);
-  };
-
   console.log("\n== the conversation list ==");
   await open("x_messages.html");
   const rows = await reader("readConversationsInPage", mod.SEL);
@@ -200,10 +158,7 @@ if (!chromeExe) {
   }).toString()})(${JSON.stringify(mod.SEL)})`);
   check("a page with the rail on it reads as signed in", signedIn === true);
 
-  ws.close();
-  chrome.kill();
-  await sleep(400);
-  try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome may hold it a moment */ }
+  await chrome.stop();
 }
 
 console.log(`\n${pass} passed, ${failed.length} failed`);

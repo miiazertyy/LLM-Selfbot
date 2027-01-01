@@ -47,6 +47,7 @@ pub mod looks;
 pub mod mail;
 pub mod mailboxes;
 pub mod manner;
+pub mod mcp;
 pub mod memory;
 pub mod minecraft;
 pub mod models;
