@@ -1,7 +1,5 @@
-"""The made-up internet's pages, its searches, its Chrome, and the models that look around in it (internet.py)."""
-import base64
+"""The made-up internet's pages, its searches, and the models that look around in it (internet.py)."""
 import gzip
-import io
 import re
 from urllib.parse import parse_qs
 
@@ -128,29 +126,3 @@ def asker(sent):
     if "[You cannot check" in told and ("[WHAT YOU FOUND" in told or "[You tried" in told or told.count("[You cannot check") > 1):
         return parts.get("last") or "fine"
     return parts.get("then") or "ok"
-
-
-def chrome(cmd, a):
-    """app/platforms/snapchat/webbrowser.js, as programs.py's `node` runs it."""
-    from PIL import Image
-    ok = lambda **more: {"ok": True, **more}
-    shown = lambda url, **more: ok(page={"url": url, "title": "Shown: " + url.rpartition("/")[2], "description": "By the browser", "text": "The pot is round, says the browser. " * 9, "links": [{"text": "More " * 30, "url": "https://tea.web.example/pot"}, {"text": "x", "url": "javascript:x"}], **more})
-    if cmd in ("start", "close"):
-        return ok()
-    if cmd == "tab":
-        return ok(tab=4)
-    if cmd == "open":
-        if "down" in a["url"]:
-            return {"ok": False, "error": "net::ERR_CONNECTION_RESET"}
-        return {"ok": False} if "shut" in a["url"] else shown(a["url"])
-    if cmd == "google":
-        if "robot" in a["q"]:
-            return {"ok": False, "error": "captcha"}
-        return ok(results=[] if "nothing" in a["q"] else [{"title": "Googled " + a["q"], "url": "https://tea.web.example/", "snippet": "a\n b"}, {"title": "x", "url": "/x"}, {"url": "https://down.web.example/x"}])
-    if cmd == "find":
-        return shown("https://tea.web.example/find") if a["q"] == "pot" else {"ok": False, "error": "no search box on this page"}
-    if cmd == "shot":
-        out = io.BytesIO()
-        Image.new("RGB", (64, 36), (9, 160, 90)).save(out, "JPEG")
-        return ok(jpeg=base64.b64encode(out.getvalue()).decode())
-    return {"ok": False, "error": "?"}

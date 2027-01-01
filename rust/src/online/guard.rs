@@ -9,6 +9,12 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 /// Names that only ever mean a machine nearby.
 const NEAR: [&str; 8] = [".localhost", ".local", ".internal", ".lan", ".home", ".home.arpa", ".corp", ".intranet"];
 
+/// What is near, for a browser that is to find none of it, in its sockets and workers neither.
+pub fn near() -> Vec<String> {
+    let of = |before: &'static str, some: std::ops::Range<u8>| some.map(move |n| format!("{before}{n}.*"));
+    NEAR.iter().map(|n| format!("*{n}")).chain(["localhost", "0.*", "10.*", "127.*", "169.254.*", "192.168.*", "[::1]"].map(String::from)).chain(of("172.", 16..32)).chain(of("100.", 64..128)).collect()
+}
+
 /// An address on the public internet, by the lists of who has which.
 pub fn public(ip: IpAddr) -> bool {
     match ip {

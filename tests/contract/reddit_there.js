@@ -1,38 +1,5 @@
-// How the made-up Reddit looks (reddit_there.py): drawn anew out of its state whenever that changes, in shadow roots where the real
-// one has them. What somebody is writing stays where it is.
-let state = first;
-const path = () => location.pathname;
-const el = (name, with_ = {}, ...inside) => {
-  const e = document.createElement(name);
-  for (const [k, v] of Object.entries(with_)) {
-    if (k === "on") for (const [what, f] of Object.entries(v)) e.addEventListener(what, f);
-    else if (v === true) e.setAttribute(k, "");
-    else if (v !== false && v != null) e.setAttribute(k, v);
-  }
-  e.append(...inside.flat().filter((x) => x != null));
-  return e;
-};
-const shaded = (name, with_, ...inside) => { const e = el(name, with_); e.attachShadow({ mode: "open" }).append(...inside.flat().filter((x) => x != null)); return e; };
-const at = (t) => el("time", { datetime: t }, new Date(t).toTimeString().slice(0, 5));
-
-const toast = (words) => { const t = el("faceplate-toast", { style: "position:fixed;bottom:0;left:0;display:block" }, words); document.body.append(t); setTimeout(() => t.remove(), 4000); };
-async function does(what, with_) {
-  const r = await (await fetch("/there/do", { method: "POST", body: JSON.stringify({ do: what, ...with_ }) })).json();
-  if (r.says) toast(r.says);
-  return r;
-}
-
-// Somewhere to write, whose button wakes up when there is something to send. `sends` says whether it went.
-function writes(name, button, sends, more = []) {
-  const box = el("div", { contenteditable: "true", role: "textbox", style: "min-height:20px;width:300px;border:1px solid" });
-  const go = async () => { if (button.disabled) return; button.disabled = true; if (await sends(box.innerText.trim())) box.innerText = ""; wakes(); };
-  const wakes = () => { button.disabled = !box.innerText.trim() && !more.some((m) => m.files?.length); };
-  box.addEventListener("input", () => setTimeout(wakes, 30));
-  for (const m of more) m.addEventListener("change", wakes);
-  button.addEventListener("click", go);
-  wakes();
-  return { box, go };
-}
+// How the made-up Reddit looks (reddit_there.py), in shadow roots where the real one has them.
+const tells = (words) => { const t = el("faceplate-toast", { style: "position:fixed;bottom:0;left:0;display:block" }, words); document.body.append(t); setTimeout(() => t.remove(), 4000); };
 
 // ── Chat ──
 
@@ -80,13 +47,13 @@ function opens(open) {
   }
   parts.line = shaded("rs-timeline", { style: "display:block;width:680px" }, (r?.messages || []).map(said));
   const file = el("input", { type: "file", accept: "image/*" }), send = el("button", { "aria-label": "Send message" }, "send");
-  const { box, go } = writes("rs", send, async (text) => {
+  const { box, go } = writes(send, async (text) => {
     const got = await does("send", { room: open, text, file: file.files[0]?.name });
     if (got.says) return false;
     file.value = "";
     if (got.room !== open) { history.pushState({}, "", `/chat/room/${got.room}`); setTimeout(chat, 50); }
     return true;
-  }, [file]);
+  }, { files: [file] });
   box.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } });
   parts.pane.replaceChildren(parts.line, shaded("rs-message-composer", {}, box, file, send));
 }
@@ -102,7 +69,7 @@ const post = (p) => {
 };
 const field = (under, post_) => {
   const send = el("button", { slot: "submit-button", type: "button" }, "Comment");
-  const { box } = writes("c", send, async (text) => { const got = await does("comment", { post: post_, under, text }); return !got.says; });
+  const { box } = writes(send, async (text) => { const got = await does("comment", { post: post_, under, text }); return !got.says; });
   return el("shreddit-composer", { style: "display:block" }, box, send);
 };
 const comment = (c) => {
@@ -157,11 +124,3 @@ function draws() {
   document.querySelector("shreddit-app")?.remove();
   document.body.append(el("shreddit-app", { "user-logged-in": state.me ? "true" : "false" }, state.me ? el("button", { id: "expand-user-drawer-button" }, "me") : el("a", { href: "/login/" }, "Log In"), el("shreddit-feed", { style: "display:block" }, page())));
 }
-
-draws();
-addEventListener("popstate", draws);
-(async () => {
-  for (;;) {
-    try { state = await (await fetch(`/there/wait?n=${state.version}`)).json(); draws(); } catch { await new Promise((r) => setTimeout(r, 300)); }
-  }
-})();

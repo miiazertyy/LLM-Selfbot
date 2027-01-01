@@ -2,9 +2,9 @@
 //! for its camera, and the phone does the rest. One at a time. What it is linked with is only filed under its number once the phone
 //! agreed, so a link nobody finishes leaves nothing behind.
 use super::{Pipe, Store, Told, folder, line, what};
-use crate::{address, clock, gallery::lock, http::Way, paths::Paths, py, reply::{Answer, Done, no}, slots, system, workers::Workers};
+use crate::{address, clock, gallery::lock, http::Way, paths::{Paths, gone, patiently}, py, reply::{Answer, Done, no}, slots, system, workers::Workers};
 use serde_json::{Value, json};
-use std::{fs, io, path::{Path, PathBuf}, sync::{Arc, Mutex}, time::Duration};
+use std::{fs, path::{Path, PathBuf}, sync::{Arc, Mutex}, time::Duration};
 use tokio::{task::{JoinHandle, spawn_blocking}, time::{Instant, sleep, timeout, timeout_at}};
 use whatsapp_rust::{Client, types::events::Event};
 
@@ -154,27 +154,16 @@ fn sweeps(p: &Paths) {
     }
 }
 
-/// Windows holds on to a file a moment longer than the one who had it open, so what it won't do is tried again for three seconds.
-fn patiently(mut does: impl FnMut() -> io::Result<()>) -> io::Result<()> {
-    for _ in 0..10 { if does().is_ok() { return Ok(()) } std::thread::sleep(Duration::from_millis(300)); }
-    does()
-}
-fn gone(dir: &Path) -> io::Result<()> { match fs::remove_dir_all(dir) { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
-
 /// Files it under the number it belongs to. Linking one again replaces what was there, and an account that runs on that starts over.
 async fn files(p: &Paths, w: &Arc<Workers>, from: &Path, number: &str) -> Result<(), String> {
-    let id = { let (p, number) = (p.clone(), number.to_string()); spawn_blocking(move || slots::whose(&p, "whatsapp", "username", &number)).await.ok().flatten() }.map(|n| format!("whatsapp_{n}"));
-    let runs = id.filter(|id| w.running().as_array().is_some_and(|all| all.iter().any(|x| x == id.as_str())));
-    if let Some(id) = &runs { w.stop(id).await; }
     let (from, to): (PathBuf, PathBuf) = (from.into(), folder(p, number));
-    let done = spawn_blocking(move || -> Result<(), String> {
+    let moves = move || -> Result<(), String> {
         let new = from.with_file_name("new");
         fs::create_dir_all(&new).map_err(|e| e.to_string())?;
         Store::copy(&from, &new.join("keys.db"))?;
         patiently(|| gone(&to).and_then(|()| fs::rename(&new, &to))).map_err(|e| e.to_string())
-    }).await.map_err(|e| e.to_string()).and_then(|r| r);
-    if let Some(id) = runs { w.start(id).await; }
-    done
+    };
+    slots::at_rest(p, w, "whatsapp", number, async { spawn_blocking(moves).await.map_err(|e| e.to_string()).and_then(|r| r) }).await
 }
 
 #[cfg(test)]

@@ -11,7 +11,7 @@
    "next_at": null,
    "browser": {
     "ready": false,
-    "why": "the browser packages are not installed (Settings, Snapchat, Install)",
+    "why": "*",
     "running": false,
     "resting": false
    },
@@ -52,7 +52,7 @@
    "next_at": null,
    "browser": {
     "ready": false,
-    "why": "the browser packages are not installed (Settings, Snapchat, Install)",
+    "why": "*",
     "running": false,
     "resting": false
    },
@@ -71,7 +71,7 @@
    "next_at": null,
    "browser": {
     "ready": false,
-    "why": "the browser packages are not installed (Settings, Snapchat, Install)",
+    "why": "*",
     "running": false,
     "resting": false
    },
@@ -214,7 +214,7 @@
    "next_at": null,
    "browser": {
     "ready": false,
-    "why": "the browser packages are not installed (Settings, Snapchat, Install)",
+    "why": "*",
     "running": false,
     "resting": false
    },
@@ -316,7 +316,7 @@
    "next_at": null,
    "browser": {
     "ready": false,
-    "why": "the browser packages are not installed (Settings, Snapchat, Install)",
+    "why": "*",
     "running": false,
     "resting": false
    },
@@ -363,7 +363,7 @@
    "next_at": null,
    "browser": {
     "ready": false,
-    "why": "the browser packages are not installed (Settings, Snapchat, Install)",
+    "why": "*",
     "running": false,
     "resting": false
    },

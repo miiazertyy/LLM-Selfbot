@@ -1,5 +1,5 @@
 //! A tab: what a page says, and what a person does on it.
-use super::{Dress, Got, SLOW, Seen, Wire, keys};
+use super::{Dress, Got, Life, SLOW, Seen, Wire, keys};
 use crate::gallery::lock;
 use futures_util::FutureExt;
 use serde_json::{Value, json};
@@ -36,7 +36,7 @@ fn thrown(v: &Value) -> Option<String> {
 impl Tab {
     pub(super) async fn on(w: &Arc<Wire>, target: &str, d: &Dress) -> Got<Tab> {
         let session = w.ask("", "Target.attachToTarget", json!({ "targetId": target, "flatten": true })).await?["sessionId"].as_str().unwrap_or("").to_string();
-        let t = Tab { w: w.clone(), target: target.into(), session: session.clone(), seen: Arc::default(), held: Arc::default() };
+        let t = Tab { w: w.clone(), target: target.into(), session: session.clone(), seen: Arc::new(Seen { target: target.into(), ..Seen::default() }), held: Arc::default() };
         lock(&w.tabs).insert(session, t.seen.clone());
         // For its questions (Wire::hears); there is little else that this tells of.
         t.ask("Page.enable", json!({})).await?;
@@ -50,6 +50,8 @@ impl Tab {
     pub fn closed(&self) -> bool { self.seen.closed.load(Relaxed) }
     pub async fn ask(&self, method: &str, with: Value) -> Got<Value> { self.w.ask(&self.session, method, with).await }
     pub async fn close(&self) { let _ = self.w.ask("", "Target.closeTarget", json!({ "targetId": self.target })).await; }
+    /// The same for whoever can't wait for it.
+    pub fn leave(&self) { if !self.closed() { self.w.tell("", "Target.closeTarget", json!({ "targetId": self.target })) } }
 
     // ── What the page says ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -69,6 +71,7 @@ impl Tab {
         let go = async {
             let v = self.ask("Page.navigate", json!({ "url": url })).await?;
             if let Some(why) = v["errorText"].as_str().filter(|w| !w.is_empty()) { return Err(why.into()) }
+            if let Some(page) = v["loaderId"].as_str() { let mut l = lock(&self.seen.life); if l.page != page { *l = Life { page: page.into(), ..Life::default() } } }
             // It is there, as far as it has come. One that sends on to another has to be asked again.
             while self.runs("new Promise((r) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => r(1), { once: true }) : r(1))", true).await.is_err() {
                 if self.closed() { return Err("the page was closed".into()) }
@@ -77,6 +80,25 @@ impl Tab {
             Ok(())
         };
         timeout(wait, go).await.unwrap_or_else(|_| Err("the page took too long".into()))
+    }
+
+    /// Has the browser tell how far its pages have come, for the next three.
+    pub async fn watches(&self) -> Got<()> { self.ask("Page.setLifecycleEventsEnabled", json!({ "enabled": true })).await.map(drop) }
+    /// Where it is. Another page is another one of these, and so is one that only calls itself another.
+    pub fn at(&self) -> (String, u32) { let l = lock(&self.seen.life); (l.page.clone(), l.within) }
+    /// Until nothing more was loaded on it for half a second, or `most`.
+    pub async fn still(&self, most: Duration) -> bool { self.comes(|l| l.still, most).await }
+    /// Until it is somewhere else and that is read in, or `most`.
+    pub async fn leaves(&self, was: &(String, u32), most: Duration) -> bool { self.comes(|l| l.read && (l.page != was.0 || l.within != was.1), most).await }
+    async fn comes(&self, so: impl Fn(&Life) -> bool, most: Duration) -> bool {
+        timeout(most, async {
+            loop {
+                let more = self.seen.lives.notified();
+                if so(&lock(&self.seen.life)) { return true }
+                if self.closed() { return false }
+                more.await;
+            }
+        }).await.unwrap_or(false)
     }
 
     /// The first of these that is on the page. `top`: in the page itself, `deep`: under it in shadow roots, or in both.
@@ -181,6 +203,8 @@ impl Element {
     pub async fn hover(&self) -> Got<()> { let at = self.place().await?; self.tab.mouse("mouseMoved", at, "none").await }
     /// The files a person picks where a page asks for some.
     pub async fn picks(&self, files: &[&Path]) -> Got<()> {
+        // Chrome takes one that isn't there without a word, and nothing is picked.
+        if files.iter().any(|f| !f.is_file()) { return Err("that file is not there any more".into()) }
         let files: Vec<_> = files.iter().map(|f| std::path::absolute(f).unwrap_or_else(|_| f.to_path_buf()).to_string_lossy().into_owned()).collect();
         self.tab.ask("DOM.setFileInputFiles", json!({ "objectId": self.id, "files": files })).await.map(drop)
     }

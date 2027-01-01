@@ -57,12 +57,9 @@ async function whoAmI(page) {
         if (ok(name)) return { handle: ok(name) };
       } catch { /* the page's own links, below */ }
       const nav = document.querySelector('a[href^="/"][role="link"] img[alt*="profile picture"]')?.closest("a");
-      const links = nav ? [nav, ...document.querySelectorAll('a[href^="/"]')]
-                        : [...document.querySelectorAll('a[href^="/"]')];
-      for (const a of links) {
-        const m = (a.getAttribute("href") || "").match(/^\/([A-Za-z0-9._]{1,30})\/$/);
-        if (m && ok(m[1]) && !taken.has(m[1].toLowerCase())) return { handle: ok(m[1]) };
-      }
+      // Not any other link: that is somebody else.
+      const m = (nav?.getAttribute("href") || "").match(/^\/([A-Za-z0-9._]{1,30})\/$/);
+      if (m && ok(m[1]) && !taken.has(m[1].toLowerCase())) return { handle: ok(m[1]) };
       return null;
     });
   } catch {

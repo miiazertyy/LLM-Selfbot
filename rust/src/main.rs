@@ -67,9 +67,9 @@ fn main() -> ExitCode {
             let chats = Arc::new(Page { paths: paths.clone(), chats, workers: workers.clone(), local: local.clone() });
             // Not in the tests, which count what an account is asked.
             if std::env::var_os("LLMSELFBOT_PATIENCE").is_none() { tokio::spawn(chats.clone().warm()); }
-            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, telegram: Arc::default(), whatsapp: Arc::default(), health: Default::default(), practice, community, control: Default::default() }
+            Own { logs, workers, chats, ai, adding, from_chats, asked: Arc::default(), local, online, telegram: Arc::default(), whatsapp: Arc::default(), sign_ins: Arc::default(), health: Default::default(), practice, community, control: Default::default() }
         });
-        let workers = own.as_ref().map(|o| o.workers.clone());
+        let ours = own.as_ref().map(|o| (o.workers.clone(), o.online.clone()));
         let app = App { paths, backend, port: a.port, began, own };
         let served = tokio::select! {
             r = serve(app, a.bind, a.port, || { let mut out = std::io::stdout().lock(); let _ = writeln!(out, "ready").and_then(|_| out.flush()); }) => r,
@@ -78,7 +78,7 @@ fn main() -> ExitCode {
         };
         // Whoever starts next may have a backup to put back.
         db::let_go();
-        if let Some(w) = workers { w.stop_all().await }
+        if let Some((workers, online)) = ours { tokio::join!(workers.stop_all(), online.ends()); }
         match served { Ok(()) => ExitCode::SUCCESS, Err(e) => { eprintln!("{e}"); ExitCode::FAILURE } }
     })
 }

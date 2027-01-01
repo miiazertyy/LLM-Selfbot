@@ -116,7 +116,8 @@ if (!chrome) {
         JSON.stringify(msgs[3].links));
   check("the real moment, off X's own <time>, not guessed from \"2h\"",
         msgs.every((m) => m.at > 0) && msgs[0].at < msgs[2].at, JSON.stringify(msgs.map((m) => m.at)));
-  check("a reaction on one is read", (msgs[2].reactions || []).includes("❤️"),
+  check("its emoji are read too, and nothing that only stands beside it", msgs[2].text === "xxxx xxxx😂", JSON.stringify(msgs[2].text));
+  check("a reaction on one is read", (msgs[2].reactions || []).some((r) => r.name === "❤️" && r.count === 2),
         JSON.stringify(msgs[2].reactions));
   check("and each knows where it sits, so it can be reacted to",
         msgs.map((m) => m.idx).join(",") === "0,1,2,3");
@@ -140,6 +141,7 @@ if (!chrome) {
         && posts[0].url === "https://x.com/someone/status/1234567890123456789", JSON.stringify(posts[0].url));
   check("whose it is", posts[0].handle === "someone" && !posts[0].mine && posts[1].mine);
   check("its words", posts[0].text.includes("@aliciamwwoff"));
+  check("with their emoji and lines", posts[1].text === "xxxxxx 🎧 xxx\nxxxx", JSON.stringify(posts[1].text));
   check("the real moment, again off X's own <time>", posts[0].at === Date.parse("2026-11-01T08:00:00.000Z"));
   check("what it already did to it: the hooks say unlike and unretweet when it has",
         posts[1].liked === true && posts[1].reposted === true

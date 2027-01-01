@@ -32,6 +32,7 @@ impl Set {
     }
     pub(super) fn on(&self, k: &str, or: bool) -> bool { self.said(k).map_or(or, |v| matches!(&*v.to_lowercase(), "1" | "true" | "yes" | "on")) }
     pub(super) fn n(&self, k: &str, or: f64) -> f64 { self.said(k).and_then(|v| v.parse::<f64>().ok()).filter(|n| n.is_finite()).unwrap_or(or) }
+    pub(super) fn count(&self, k: &str, or: f64) -> usize { self.n(k, or).clamp(0.0, 1e6) as usize }
     /// Of this account alone: its name, its password, its proxy.
     pub(super) fn own(&self, k: &str) -> Option<String> { real(&self.own, &format!("{}_{k}_{}", self.env, self.n)).or_else(|| (self.n == 1).then(|| real(&self.own, &format!("{}_{k}", self.env))).flatten()) }
     /// How fast it may send, and that in words.
@@ -50,8 +51,8 @@ pub(super) enum Then { Waits, Never, Again }
 pub(super) fn then(why: &str) -> Then {
     let w = why.to_lowercase();
     let says = |all: &[&str]| all.iter().any(|x| w.contains(x));
-    if says(&["wait", "rate limit", "ratelimit", "too much", "too fast", "try again"]) { Then::Waits }
-    else if says(&["banned", "suspended", "not allowed", "locked", "archived", "removed", "no more comments", "more karma", "a new account", "verified first", "can't be answered", "not a chat id", "no such chat", "is not on "]) { Then::Never }
+    if says(&["wait", "rate limit", "ratelimit", "too much", "too fast", "try again", "may today", "as automated"]) { Then::Waits }
+    else if says(&["banned", "suspended", "not allowed", "locked", "archived", "removed", "no more comments", "more karma", "a new account", "verified first", "can't be answered", "not a chat id", "no such chat", "is not on ", "not on x any more", "does not let"]) { Then::Never }
     else { Then::Again }
 }
 
@@ -93,7 +94,7 @@ impl Bridge {
             None => (programs::browser(&self.paths, true).await.ok_or_else(|| person("There is no Chrome or Edge on this computer. Install one of them, and start the account again."))?, "the one that came with it"),
         };
         self.say(&format!("{} browser: {what} ({})", self.on.name, exe.display()));
-        let s = Start { exe, profile, hidden: set.on("HEADLESS", false), locale: set.said("LOCALE").unwrap_or("en-US".into()), timezone: set.said("TIMEZONE").unwrap_or_default(), proxy };
+        let s = Start { exe, profile, hidden: set.on("HEADLESS", false), locale: set.said("LOCALE").unwrap_or("en-US".into()), timezone: set.said("TIMEZONE").unwrap_or_default(), proxy, never: vec![] };
         let chrome = Arc::new(Chrome::launch(&s, |w| self.warn(w)).await.map_err(|why| (false, why))?);
         let (asks, from) = mpsc::unbounded_channel();
         let web = Arc::new(Web { ready: false.into(), asks, code: Mutex::default(), coded: Notify::new(), chrome: Mutex::new(Some(chrome.clone())) });
@@ -179,7 +180,7 @@ mod tests {
     use super::*;
     #[test]
     fn what_comes_of_a_no() {
-        for why in ["Reddit says it is doing that too much. It waits.", "Reddit asked it to wait before trying again.", "Reddit is rate limiting it."] { assert_eq!(then(why), Then::Waits, "{why}") }
+        for why in ["Reddit says it is doing that too much. It waits.", "Reddit asked it to wait before trying again.", "Reddit is rate limiting it.", "X says this account has posted as much as it may today", "X asked it to wait before doing that again", "X has flagged this account as automated"] { assert_eq!(then(why), Then::Waits, "{why}") }
         for why in ["It is not allowed to post there.", "That thread takes no more comments.", "That subreddit wants more karma than it has.", "Reddit has suspended the account. A person has to sort that out.", "not a chat id"] { assert_eq!(then(why), Then::Never, "{why}") }
         for why in ["the chat would not open", "no box to write in", "Reddit said something went wrong."] { assert_eq!(then(why), Then::Again, "{why}") }
         let mut t = Turns::new(1.0);

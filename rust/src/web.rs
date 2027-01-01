@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, bridge, calls, cards, cast, chats::page::Page, clock, community::{self, Community}, config, control::page as control, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, whatsapp::link::Linking, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, bridge, calls, cards, cast, chats::page::Page, clock, community::{self, Community}, config, control::page as control, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, signin::{self, SignIns}, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, whatsapp::link::Linking, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub whatsapp: Arc<Linking>, pub health: health::Last, pub practice: Arc<Practice>, pub community: Arc<Community>, pub control: Arc<control::Whose> }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub whatsapp: Arc<Linking>, pub sign_ins: Arc<SignIns>, pub health: health::Last, pub practice: Arc<Practice>, pub community: Arc<Community>, pub control: Arc<control::Whose> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -172,6 +172,16 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
         ["accounts", "whatsapp", "link", "status"] if get && app.backend.can_tell() && bridge::ours("whatsapp").is_some() => { let l = own.whatsapp.clone(); ask.run(move |a| l.how(&a.paths)).await }
         ["accounts", "whatsapp", "link", "cancel"] if post && bridge::ours("whatsapp").is_some() => ask.done(own.whatsapp.cancel(&app.paths).await),
         ["accounts", "whatsapp", "link", "start"] if post && app.backend.can_tell() && bridge::ours("whatsapp").is_some() => match sent(r).await { Ok(b) => ask.finish(Ok(own.whatsapp.start(&app.paths, &own.workers, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
+        ["accounts", on, "sign-in" | "browser-login", step @ ("start" | "status" | "cancel")] if signin::there(on) && bridge::ours(on).is_some() && app.backend.can_tell() && if step == "status" { get } else { post } => {
+            let (s, app, on, step) = (own.sign_ins.clone(), app.clone(), on.to_string(), step.to_string());
+            if step == "status" { return ask.run(move |a| s.how(&a.paths, &on)).await }
+            let b = if step == "start" { sent(r).await.unwrap_or_default() } else { Value::Null };
+            ask.finish(tokio::spawn(async move { if step == "start" { s.start(&app.paths, &w, &on, &b).await } else { s.cancel(&app.paths, &on).await } }).await).await
+        }
+        ["accounts", on @ ("x" | "instagram" | "reddit"), "sign-in", "code"] if post && bridge::ours(on).is_some() => match sent(r).await {
+            Ok(b) => { let (app, here, on) = (app.clone(), own.sign_ins.running(on), on.to_string()); ask.finish(tokio::spawn(async move { code(&app, &on, here, &b).await }).await).await }
+            Err(e) => reply::answer(Err(e), false),
+        },
         ["accounts", id, kind @ ("picture" | "banner")] if get && account(id).is_some() => {
             let (app, id, kind) = (app.clone(), id.to_string(), kind.to_string());
             spawn_blocking(move || cards::file(&app.paths, &id, &kind)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
@@ -469,6 +479,18 @@ async fn targets(app: &Arc<App>) -> Vec<String> {
 }
 async fn target(app: &Arc<App>, id: &str) -> Option<String> { let t = account(id).map(|(p, n)| p.target(n))?; targets(app).await.contains(&t).then_some(t) }
 fn told(got: Option<Value>) -> Value { got.filter(|v| v.as_object().is_none_or(|m| !m.is_empty()) && !v.is_null()).unwrap_or_else(|| json!({ "ok": false, "reason": "no response (runner not running?)" })) }
+
+/// A code that was sent to an account's owner, for the account that waits for it. A window is signed in to in the window.
+async fn code(app: &Arc<App>, on: &str, window: bool, b: &Value) -> Answer {
+    let typed = py::text_or_empty(&b["code"]);
+    // X's can be letters and digits.
+    let code: String = typed.chars().filter(|c| if on == "x" { c.is_alphanumeric() } else { c.is_ascii_digit() }).take(12).collect();
+    if code.is_empty() { return reply::no(400, "That is not a code.") }
+    if window { return Ok(json!({ "ok": false, "reason": "Nothing is waiting for a code." }).into()) }
+    let Some((p, n)) = py::int(&b["index"]).filter(|n| *n > 0).and_then(|n| account(&format!("{on}_{n}"))) else { return reply::no(400, "Nothing is waiting for a code.") };
+    let (cmd, wait) = (match on { "instagram" => "insta", _ => on }, Duration::from_secs(25));
+    Ok(ipc::ask(&app.paths, &p.target(n), &format!("{cmd}_code"), json!({ "code": code }), wait).await.filter(py::truthy).unwrap_or_else(|| json!({ "ok": false, "reason": "That account did not answer." })).into())
+}
 
 impl Own {
     async fn act(&self, id: &str, what: &str) -> Value {

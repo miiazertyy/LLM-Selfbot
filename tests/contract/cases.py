@@ -365,6 +365,9 @@ def config(key, value):
 
 IN_ALBUM = {n: f"pictures.{i}.id" for i, n in enumerate(("photo", "png", "webp", "side", "gif", "still", "moves", "grey", "black", "white", "clear", "tiny", "cmyk", "video"))}
 
+#: Without a browser of its own, each half says what it is that it misses.
+WHY = ["browser.why"]
+
 GROUPS = {
     # Signing in to a made-up Telegram (telegram_there.py): the code is 12345, and what a number ends with is what comes of it.
     "telegram_sign_in": {"telegram": True, "has": {"config/.env": "telegram_env"}, "files": ["config/.env"], "cases": [
@@ -688,15 +691,15 @@ GROUPS = {
     # What it saw online in its free time, and some more of that now (pages.py says what the model wants to see).
     "online": {"web": True, "near": {"programs": ["node"], "there": []}, "has": {"config/.env": "voices", "config/personas/zoe/web_journal.json": "journal", "config/personas/max/web_journal.json": "words"},
                "set": {"bot.models": {"web": [{"provider": "mistral", "model": "talk-scout-free"}]}, "bot.web": {"free_time": True, "sessions_per_day": 99}}, "files": ["config/personas/zoe/web_journal.json"], "cases": [
-        *[get(f"/api/web/journal{q}") for q in ("", "?persona=zoe", "?persona=+max%20", "?persona=gone", "?persona=../x")], get("/api/web/now"),
-        *[delete(f"/api/web/journal/{at}") for at in ("zoe/1799990000.5", "zoe/1799990000.5", "zoe/1799980000", "zoe/x", "gone/1", "default/1")], get("/api/web/journal?persona=zoe"),
+        *[get(f"/api/web/journal{q}", changes=WHY) for q in ("", "?persona=zoe", "?persona=+max%20", "?persona=gone", "?persona=../x")], get("/api/web/now"),
+        *[delete(f"/api/web/journal/{at}") for at in ("zoe/1799990000.5", "zoe/1799990000.5", "zoe/1799980000", "zoe/x", "gone/1", "default/1")], get("/api/web/journal?persona=zoe", changes=WHY),
         *[post("/api/web/browse-now", b) for b in ({"persona": "gone"}, {"persona": "zoe"})],
-        get("/api/web/now", changes=["since", "last.at", "last.seconds", "shot_at"], until=lambda v: v["last"] and not v["busy"]), get("/api/web/journal?persona=zoe", changes=["entries.*.ts"]),
+        get("/api/web/now", changes=["since", "last.at", "last.seconds", "shot_at"], until=lambda v: v["last"] and not v["busy"]), get("/api/web/journal?persona=zoe", changes=["entries.*.ts", *WHY]),
         # The first of them went: the file keeps when, which is never the same.
-        post("/api/config/field", {"key": "bot.web.sessions_per_day", "value": 0}), post("/api/config/field", {"key": "bot.web.free_time", "value": False}), get("/api/web/journal"),
+        post("/api/config/field", {"key": "bot.web.sessions_per_day", "value": 0}), post("/api/config/field", {"key": "bot.web.free_time", "value": False}), get("/api/web/journal", changes=WHY),
     ]},
-    # The same where its own browser can run.
-    "online_sees": {"web": True, "near": {"programs": ["node"], "there": []}, "has": {"snapchat/node_modules/puppeteer-extra/index.js": "words"}, "cases": [get("/api/web/journal")]},
+    # The same where its own browser can run: through Node for the one, and by itself for the other.
+    "online_sees": {"web": True, "near": {"programs": ["node", "google-chrome-stable"], "there": []}, "has": {"snapchat/node_modules/puppeteer-extra/index.js": "words"}, "cases": [get("/api/web/journal")]},
     # A persona from someone's own chats (chats.py). What the model is sent says how they were counted and picked.
     "from_chats": {"web": True, "has": {"config/.env": "voices", "config/identity_telegram_1.json": "me"}, "set": {"bot.models": {"small": [{"provider": "mistral", "model": "talk-a"}]}}, "files": ["cache/from_chats/*/*", "config/personas/*", *[f"config/personas/{p}/{f}" for p in ("sam-lee", "sammy") for f in ("persona.yaml", "settings.yaml", "instructions.txt")], "config/personas.json"], "cases": [
         get("/api/from-chats/status"), *[post(f"/api/from-chats/{w}", {}) for w in ("upload", "remove", "write", "create", "reset")], get("/api/from-chats/nothing", headers=PANEL),

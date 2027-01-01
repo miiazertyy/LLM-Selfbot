@@ -9,8 +9,13 @@ macro_rules! soon {
     }};
 }
 
+/// Patterns, each made once.
+macro_rules! re { ($($name:ident = $re:literal;)*) => { $(static $name: LazyLock<Regex> = LazyLock::new(|| Regex::new($re).expect("a pattern"));)* } }
+
 pub mod reddit;
+pub mod seat;
 pub mod when;
+pub mod x;
 
 use crate::{chrome::{Element, Got, Tab}, clock, dice::Dice, gallery::lock, paths::{Paths, write_whole}, py};
 use base64::{Engine, prelude::BASE64_STANDARD};
@@ -104,7 +109,7 @@ impl Site {
         let mut all: IndexMap<String, Value> = IndexMap::new();
         for step in 0..=steps {
             let before = all.len();
-            if let Value::Array(rows) = self.reads(t, what, me).await { for r in rows { let id = py::text_or_empty(&r["id"]); if !id.is_empty() { all.entry(id).or_insert(r); } } }
+            if let Value::Array(rows) = self.reads(t, what, me).await { for r in rows { let id = ["id", "conversation", "handle", "name"].iter().map(|k| py::text_or_empty(&r[k])).find(|v| !v.is_empty()).unwrap_or_default(); if !id.is_empty() { all.entry(id).or_insert(r); } } }
             if step > 0 && all.len() == before || step == steps || all.len() >= most { break }
             let _ = t.eval("() => { const e = document.scrollingElement || document.documentElement; e.scrollBy(0, e.clientHeight * 0.8); }", &[]).await;
             hand.rest(700.0, 1300.0).await;
@@ -146,17 +151,20 @@ impl Site {
 
     /// A file, and what kind it is.
     pub async fn fetches(&self, t: &Tab, url: &str) -> Got<(Vec<u8>, String)> {
-        if !url.starts_with("https://") { return Err("it has no address".into()) }
+        if !url.starts_with("https://") && !url.starts_with("blob:https://") { return Err("it has no address".into()) }
         let v = t.eval(FETCH, &[&url.into()]).await?;
         let data = BASE64_STANDARD.decode(v[1].as_str().unwrap_or("")).map_err(|_| "nothing came back")?;
         if data.is_empty() { Err("nothing came back".into()) } else { Ok((data, py::text_or_empty(&v[0]))) }
     }
 }
 
+/// One part of something that matches.
+fn part(re: &LazyLock<Regex>, s: &str) -> Option<String> { re.captures(s).and_then(|c| c.get(1)).map(|m| m.as_str().to_string()) }
+
 fn regex(source: &Value, flags: &Value) -> Option<Regex> { RegexBuilder::new(source.as_str()?).case_insensitive(flags.as_str()?.contains('i')).build().ok() }
 
 /// How a person does it: with pauses, and a letter at a time.
-pub struct Hand { pace: f64, dice: Mutex<Dice> }
+pub struct Hand { pub pace: f64, dice: Mutex<Dice> }
 impl Default for Hand { fn default() -> Self { Hand { pace: clock::waits(), dice: Mutex::default() } } }
 
 impl Hand {

@@ -55,7 +55,14 @@ pub fn edited(p: &Paths, account: i64, mid: &str, new: &Map<String, Value>) -> O
 
 /// The reactions on it, as they are now.
 pub fn reactions(p: &Paths, account: i64, mid: &str, now: &Value) -> Option<String> {
-    change(p, account, mid, |_, m| { m.insert("reactions".into(), now.clone()); true }).map(|(with, _)| with)
+    change(p, account, mid, |_, m| { let now = as_known(now, m.get("reactions").unwrap_or(&Value::Null)); m.insert("reactions".into(), now); true }).map(|(with, _)| with)
+}
+
+/// The reactions a page shows, where it doesn't say which are its own (`mine`: null): those that were before still are.
+pub fn as_known(now: &Value, before: &Value) -> Value {
+    let mut now = now.clone();
+    for r in now.as_array_mut().into_iter().flatten().filter(|r| r["mine"].is_null()) { r["mine"] = before.as_array().into_iter().flatten().any(|b| b["name"] == r["name"] && b["mine"] == true).into(); }
+    now
 }
 
 /// The same of many, by their numbers. Those that did change.
@@ -67,10 +74,12 @@ pub fn reactions_of(p: &Paths, account: i64, seen: &[(String, Value)]) -> Vec<(S
         for (mid, now) in seen {
             let Some(old) = d.rows("SELECT body FROM chat_log WHERE account = ? AND mid = ?", (account, mid), |r| db::text(r, 0)).pop() else { continue };
             let mut m: Map<String, Value> = serde_json::from_str(&old).unwrap_or_default();
-            if m.get("reactions").unwrap_or(&Value::Array(vec![])) == now { continue }
+            let before = m.get("reactions").cloned().unwrap_or(Value::Array(vec![]));
+            let now = as_known(now, &before);
+            if before == now { continue }
             m.insert("reactions".into(), now.clone());
             d.try_run("UPDATE chat_log SET body = ? WHERE account = ? AND mid = ?", (body(&m), account, mid))?;
-            out.push((mid.clone(), now.clone()));
+            out.push((mid.clone(), now));
         }
         Ok(out)
     }).unwrap_or_default()

@@ -2,6 +2,7 @@
 //! platform open, and the engine, which knows what to say. The runner leaves what came in in a file and says so over a socket,
 //! and what goes out goes the same way. A task in this program, where it was a program of its own for every account.
 mod commands;
+mod desk;
 mod feeds;
 mod imessage;
 mod live;
@@ -15,6 +16,7 @@ mod telegram;
 mod wake;
 mod web;
 mod whatsapp;
+mod x;
 
 use crate::{accounts::{self, Platform}, chats::{keep, log}, clock, config, db, dice::Dice, engine::Engine, gallery::lock, hours, ipc, logs::Logs, online::Online, paths::{Paths, write_whole}, people, personas, py};
 use indexmap::IndexMap;
@@ -63,7 +65,7 @@ pub fn here(id: &str) -> bool { std::env::var("LLMSELFBOT_OURS").map_or(true, |s
 /// Whether that platform still goes through Node: a browser is driven by it, and so is what isn't in here yet.
 pub fn on_node(id: &str) -> bool { ours(id).is_none_or(|k| k.browser && !WITHOUT_NODE.contains(&id)) }
 /// These had a runner, and do without now.
-const WITHOUT_NODE: [&str; 2] = ["whatsapp", "reddit"];
+const WITHOUT_NODE: [&str; 3] = ["whatsapp", "reddit", "x"];
 
 /// How it ends: its login was refused (started again it would only log in again and again, which gets accounts locked), its
 /// runner stopped, or it was asked to start again.
@@ -154,7 +156,7 @@ impl Bridge {
         } else if self.on.id == "imessage" {
             parts.spawn(self.clone().imessage());
         } else if self.by_itself() {
-            if self.on.id == "whatsapp" { parts.spawn(self.clone().whatsapp()); } else { parts.spawn(self.clone().reddit()); }
+            match self.on.id { "whatsapp" => { parts.spawn(self.clone().whatsapp()); } "x" => { parts.spawn(self.clone().x()); } _ => { parts.spawn(self.clone().reddit()); } }
         } else {
             parts.spawn(self.clone().wake());
             runner = self.clone().start_runner().await;
@@ -324,7 +326,8 @@ fn reactions(raw: &Value) -> Value {
         let mut one = Map::from_iter([("name".into(), name.clone().into())]);
         if let Some(u) = url { one.insert("url".into(), u.into()); }
         one.insert("count".into(), py::int(&r["count"]).filter(|n| *n != 0).unwrap_or(1).clamp(1, 99).into());
-        one.insert("mine".into(), py::truthy(&r["mine"]).into());
+        // Not every page says which are its own.
+        one.insert("mine".into(), if r.get("mine").is_some_and(Value::is_null) { Value::Null } else { py::truthy(&r["mine"]).into() });
         Some(Value::from(one))
     }).take(8).collect()
 }

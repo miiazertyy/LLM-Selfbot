@@ -4,7 +4,7 @@
 use crate::{accounts, address, config, db, env::{self, Env}, keys, paths::{Paths, write_whole}, personas, py, reply::{Answer, Done, No, no}, workers::Workers};
 use serde_json::{Map, Value, json};
 use std::{fs, sync::Arc, time::Duration};
-use tokio::runtime::Handle;
+use tokio::{runtime::Handle, task::spawn_blocking};
 
 const MOST: usize = 50;
 
@@ -67,7 +67,7 @@ fn in_link<'a>(s: &'a str, site: &str, most: usize, ok: impl Fn(u8) -> bool) -> 
 
 /// An account's name the way it is kept, or nothing when that platform could not have given it. It names the folder its
 /// sign-in is kept in, so nothing else may ever get there.
-fn clean(platform: &str, name: &str) -> String {
+pub fn clean(platform: &str, name: &str) -> String {
     let name = name.trim();
     let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
     let (name, ok) = match platform {
@@ -211,6 +211,16 @@ pub fn stored(p: &Paths, platform: &str, i: i64) -> Result<Map<String, Value>, N
 /// Which account has this in that field.
 pub fn whose(p: &Paths, platform: &str, field: &str, is: &str) -> Option<usize> { let (k, v) = (Kind::named(platform).ok()?, read(p)); (1..=k.count(&v)).find(|n| k.get(&v, field, *n) == is) }
 
+/// Something that is done to what an account keeps its sign-in in. One that runs is stopped for that, and starts over.
+pub async fn at_rest<T>(p: &Paths, w: &Arc<Workers>, platform: &'static str, name: &str, does: impl Future<Output = T>) -> T {
+    let id = { let (p, name) = (p.clone(), name.to_string()); spawn_blocking(move || whose(&p, platform, "username", &name)).await.ok().flatten() }.map(|n| format!("{platform}_{n}"));
+    let runs = id.filter(|id| w.running().as_array().is_some_and(|all| all.iter().any(|x| x == id.as_str())));
+    if let Some(id) = &runs { w.stop(id).await; }
+    let done = does.await;
+    if let Some(id) = runs { w.start(id).await; }
+    done
+}
+
 /// An account that just signed in, and the proxy it did that through: the next one, or the same one again, which is told by `by`.
 pub fn signed_in(p: &Paths, platform: &str, by: &str, all: &[(&str, String)], proxy: &str) -> Result<(usize, Value), No> {
     let k = Kind::named(platform)?;
@@ -269,7 +279,7 @@ pub fn change(p: &Paths, w: &Arc<Workers>, platform: &str, i: i64, body: &Value)
     done
 }
 
-fn profile(p: &Paths, platform: &str, name: &str) -> std::path::PathBuf { p.config(&format!("{platform}-{name}-{}", if platform == "whatsapp" { "auth" } else { "profile" })) }
+pub fn profile(p: &Paths, platform: &str, name: &str) -> std::path::PathBuf { p.config(&format!("{platform}-{name}-{}", if platform == "whatsapp" { "auth" } else { "profile" })) }
 
 /// Nothing to move is fine. Chrome can hold on to its folder a few seconds longer than its account runs.
 fn move_profile(p: &Paths, platform: &str, old: &str, new: &str) -> Result<(), No> {

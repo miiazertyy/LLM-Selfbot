@@ -68,6 +68,7 @@ pub mod proxy;
 pub mod py;
 pub mod reply;
 pub mod settings_io;
+pub mod signin;
 pub mod sites;
 pub mod slots;
 pub mod socials;

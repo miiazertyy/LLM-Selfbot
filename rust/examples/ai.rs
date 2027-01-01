@@ -58,6 +58,25 @@ async fn look(o: &Arc<Online>, what: &str, a: &Value) -> Result<Option<Value>, F
             let said = o.reply(&F, &set, lookup::Whom { name: s("who"), talk: s("talk"), about: s("about"), looking: &looking }, &ask).await?;
             json!([said, *looked.lock().unwrap()])
         }
+        // One tab of its own browser, and all that is done in it.
+        "browse" => {
+            let Some(tab) = o.browser_tab().await else { return Ok(Some(json!("no browser"))) };
+            let shown = |p: page::Page| json!({ "url": p.url, "title": p.title, "about": p.about, "text": p.text, "links": p.links.iter().map(|l| json!([l.text, l.url])).collect::<Value>(), "error": p.error, "blocked": p.blocked });
+            let mut all = vec![];
+            for d in a["do"].as_array().unwrap() {
+                let to = d[1].as_str().unwrap_or("");
+                all.push(match d[0].as_str().unwrap() {
+                    "open" => shown(tab.open(to).await),
+                    "find" => shown(tab.find(to).await),
+                    "google" => match tab.google(to, 6).await { Ok(all) => all.iter().map(|r| json!([r.title, r.url, r.about])).collect(), Err(robot) => json!({ "robot": robot }) },
+                    "shot" => tab.shot().await.into(),
+                    _ => { tokio::time::sleep(std::time::Duration::from_secs_f64(d[1].as_f64().unwrap())).await; Value::Null }
+                });
+            }
+            tab.close().await;
+            all.into()
+        }
+        "status" => o.journal(String::new()).await.map_or(Value::Null, |d| d.0["browser"].clone()),
         "search" | "research" | "wander" => {
             let tab = o.browser_tab().await;
             let out = match what {

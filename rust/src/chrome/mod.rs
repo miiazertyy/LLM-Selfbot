@@ -10,9 +10,9 @@ mod window;
 pub use tab::{Element, Tab};
 
 use crate::{address::Proxy, gallery::lock, local::machine};
-use futures_util::{SinkExt, StreamExt};
+use futures_util::{SinkExt, StreamExt, future::BoxFuture};
 use serde_json::{Value, json};
-use std::{collections::HashMap, fs, path::{Path, PathBuf}, process::Stdio, sync::{Arc, Mutex, atomic::{AtomicBool, AtomicU64, Ordering::Relaxed}}, time::Duration};
+use std::{collections::HashMap, fs, path::{Path, PathBuf}, process::Stdio, sync::{Arc, Mutex, OnceLock, atomic::{AtomicBool, AtomicU64, Ordering::Relaxed}}, time::Duration};
 use tokio::{net::TcpStream, process::Child, sync::{Notify, mpsc, oneshot}, time::{Instant, sleep, timeout}};
 use tokio_tungstenite::{WebSocketStream, client_async_with_config, tungstenite::{Message, protocol::WebSocketConfig}};
 
@@ -23,8 +23,8 @@ pub type Got<T> = Result<T, String>;
 const SLOW: Duration = Duration::from_secs(60);
 
 /// What it is started with. `hidden`: a real window, off the screen and out of the taskbar. These sites draw nothing in a browser without
-/// one, and a check a person has to pass brings it back.
-pub struct Start { pub exe: PathBuf, pub profile: PathBuf, pub hidden: bool, pub locale: String, pub timezone: String, pub proxy: Option<Proxy> }
+/// one, and a check a person has to pass brings it back. `never`: names and addresses there are none of, for anything in it (`*.lan`).
+pub struct Start { pub exe: PathBuf, pub profile: PathBuf, pub hidden: bool, pub locale: String, pub timezone: String, pub proxy: Option<Proxy>, pub never: Vec<String> }
 
 /// A browser, and the line to it.
 pub struct Chrome { w: Arc<Wire>, child: Mutex<Option<Child>>, hidden: bool, dress: Arc<Dress>, pid: u32, _door: Option<relay::Door> }
@@ -35,16 +35,24 @@ pub(super) struct Dress { languages: String, timezone: String }
 type Waits = HashMap<u64, (String, oneshot::Sender<Got<Value>>)>;
 
 /// The one line to a browser: what goes out, who waits for an answer, and what its tabs say by themselves.
-pub(super) struct Wire { to: mpsc::UnboundedSender<String>, n: AtomicU64, asked: Mutex<Waits>, tabs: Mutex<HashMap<String, Arc<Seen>>>, over: AtomicBool, ended: Notify }
+pub(super) struct Wire { to: mpsc::UnboundedSender<String>, n: AtomicU64, asked: Mutex<Waits>, tabs: Mutex<HashMap<String, Arc<Seen>>>, may: OnceLock<May>, over: AtomicBool, ended: Notify }
+
+/// Whether something may be loaded, by its address.
+pub type May = Box<dyn Fn(String) -> BoxFuture<'static, bool> + Send + Sync>;
 
 /// What a tab said without being asked: that it is gone, and that something the program waits for happened in it.
 #[derive(Default)]
-pub(super) struct Seen { closed: AtomicBool, happened: Notify }
+pub(super) struct Seen { closed: AtomicBool, happened: Notify, target: String, life: Mutex<Life>, lives: Notify }
+
+/// Which page a tab is on, how often that one called itself another since, and how far it has come: read in, and with nothing more
+/// loaded for half a second.
+#[derive(Default)]
+pub(super) struct Life { page: String, within: u32, read: bool, still: bool }
 
 impl Wire {
     fn on(line: WebSocketStream<TcpStream>) -> Arc<Self> {
         let (to, mut from) = mpsc::unbounded_channel::<String>();
-        let w = Arc::new(Wire { to, n: AtomicU64::new(1), asked: Mutex::default(), tabs: Mutex::default(), over: false.into(), ended: Notify::new() });
+        let w = Arc::new(Wire { to, n: AtomicU64::new(1), asked: Mutex::default(), tabs: Mutex::default(), may: OnceLock::new(), over: false.into(), ended: Notify::new() });
         let (me, (mut out, mut said)) = (Arc::downgrade(&w), line.split());
         tokio::spawn(async move {
             loop {
@@ -69,7 +77,7 @@ impl Wire {
         self.ended.notify_waiters();
     }
 
-    fn hears(&self, mut v: Value) {
+    fn hears(self: &Arc<Self>, mut v: Value) {
         let whose = v["sessionId"].as_str().unwrap_or("").to_string();
         if let Some(id) = v["id"].as_u64() {
             let Some((_, to)) = lock(&self.asked).remove(&id) else { return };
@@ -80,6 +88,16 @@ impl Wire {
             // A question of the page's own would stop it until somebody answers. Leaving is fine, and everything else is no.
             "Page.javascriptDialogOpening" => self.tell(&whose, "Page.handleJavaScriptDialog", json!({ "accept": v["params"]["type"] == "beforeunload" })),
             "Runtime.bindingCalled" => if let Some(t) = lock(&self.tabs).get(&whose) { t.happened.notify_one() },
+            "Page.lifecycleEvent" | "Page.navigatedWithinDocument" => if let Some(t) = lock(&self.tabs).get(&whose) { t.came(&v["params"]) },
+            // Nothing is loaded before it was asked whether it may be: see `only`.
+            "Fetch.requestPaused" => if let Some(may) = self.may.get() {
+                let (me, id, may) = (self.clone(), v["params"]["requestId"].take(), may(v["params"]["request"]["url"].as_str().unwrap_or("").into()));
+                tokio::spawn(async move { if may.await { me.tell(&whose, "Fetch.continueRequest", json!({ "requestId": id })) } else { me.tell(&whose, "Fetch.failRequest", json!({ "requestId": id, "errorReason": "BlockedByClient" })) } });
+            },
+            "Target.targetCreated" => {
+                let t = &v["params"]["targetInfo"];
+                if self.may.get().is_some() && t["type"] == "page" && (t["openerId"].is_string() || t["openerFrameId"].is_string() || !["", "about:blank"].contains(&t["url"].as_str().unwrap_or(""))) { self.tell("", "Target.closeTarget", json!({ "targetId": t["targetId"] })) }
+            }
             "Target.detachedFromTarget" => {
                 let gone = v["params"]["sessionId"].as_str().unwrap_or("").to_string();
                 if let Some(t) = lock(&self.tabs).remove(&gone) { t.gone() }
@@ -109,7 +127,18 @@ impl Wire {
     }
 }
 
-impl Seen { fn gone(&self) { self.closed.store(true, Relaxed); self.happened.notify_one() } }
+impl Seen {
+    fn gone(&self) { self.closed.store(true, Relaxed); self.happened.notify_one(); self.lives.notify_waiters() }
+    fn came(&self, p: &Value) {
+        // What is in a frame of it is not the page.
+        if p["frameId"] != self.target.as_str() { return }
+        let mut l = lock(&self.life);
+        if p.get("loaderId").is_some_and(|id| id != l.page.as_str()) { *l = Life { page: p["loaderId"].as_str().unwrap_or("").into(), ..Life::default() } }
+        match p["name"].as_str() { Some("DOMContentLoaded") => l.read = true, Some("networkIdle") => l.still = true, None => l.within += 1, _ => return }
+        drop(l);
+        self.lives.notify_waiters();
+    }
+}
 
 /// Ordinary laptops and desktops. One is picked for each profile and kept: the same account has the same screen.
 const SIZES: [(u32, u32); 8] = [(1920, 1080), (1536, 864), (1600, 900), (1440, 900), (1366, 768), (1680, 1050), (1280, 800), (2560, 1440)];
@@ -127,7 +156,8 @@ fn arguments(s: &Start, sandbox: bool, proxy: Option<String>) -> Vec<String> {
         "--remote-debugging-port=0", "--disable-blink-features=AutomationControlled", "--autoplay-policy=no-user-gesture-required",
         // A page out of sight is still one in use.
         "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
-        "--disable-features=CalculateNativeWinOcclusion,Translate,MediaRouter,OptimizationHints",
+        // Nor is there a process kept ready for a page that may come, or one for what Chrome adds by itself: 49 MB less.
+        "--disable-features=CalculateNativeWinOcclusion,Translate,MediaRouter,OptimizationHints,SpareRendererForSitePerProcess", "--disable-component-extensions-with-background-pages",
         // Nothing to click away, and nothing that it does for itself.
         "--no-first-run", "--no-default-browser-check", "--disable-search-engine-choice-screen", "--disable-popup-blocking", "--disable-prompt-on-repost", "--disable-hang-monitor", "--disable-infobars",
         "--disable-background-networking", "--disable-client-side-phishing-detection", "--disable-breakpad", "--disable-sync", "--metrics-recording-only",
@@ -140,7 +170,11 @@ fn arguments(s: &Start, sandbox: bool, proxy: Option<String>) -> Vec<String> {
     all.extend(proxy.map(|p| format!("--proxy-server={p}")));
     if cfg!(target_os = "linux") { all.push("--disable-dev-shm-usage".into()); if !sandbox { all.push("--no-sandbox".into()) } }
     // The tests', whose sites are made up.
-    all.extend(std::env::var("LLMSELFBOT_CHROME_ARGS").unwrap_or_else(|_| if cfg!(test) { "--headless=new".into() } else { String::new() }).lines().map(String::from));
+    let more = std::env::var("LLMSELFBOT_CHROME_ARGS").unwrap_or_else(|_| if cfg!(test) { "--headless=new".into() } else { String::new() });
+    const WHERE: &str = "--host-resolver-rules=";
+    let rules: Vec<String> = s.never.iter().map(|n| format!("MAP {n} ~NOTFOUND")).chain(more.lines().filter_map(|l| l.strip_prefix(WHERE)).map(String::from)).collect();
+    if !rules.is_empty() { all.push(format!("{WHERE}{}", rules.join(","))) }
+    all.extend(more.lines().filter(|l| !l.starts_with(WHERE)).map(String::from));
     all.push("about:blank".into());
     all
 }
@@ -234,6 +268,15 @@ impl Chrome {
             Ok(tab) => Ok(Stranger { w: self.w.clone(), who, tab }),
             Err(why) => { self.w.tell("", "Target.disposeBrowserContext", json!({ "browserContextId": who })); Err(why) }
         }
+    }
+
+    /// For a browser that reads what strangers wrote: from now on nothing is loaded in it, in any tab and whatever is in there, that
+    /// `may` doesn't allow. Nothing is downloaded, and a window that a page opens is closed.
+    pub async fn only(&self, may: May) -> Got<()> {
+        let _ = self.w.may.set(may);
+        self.w.ask("", "Browser.setDownloadBehavior", json!({ "behavior": "deny" })).await?;
+        self.w.ask("", "Target.setDiscoverTargets", json!({ "discover": true })).await?;
+        self.w.ask("", "Fetch.enable", json!({ "patterns": [{ "urlPattern": "*" }] })).await.map(drop)
     }
 
     async fn moves(&self, t: &Tab, at: (i32, i32)) -> Got<()> {

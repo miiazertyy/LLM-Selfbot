@@ -240,8 +240,6 @@ class Internet:
             # One that is right, not one, too big, and no answer.
             return {"stickers/1.json": (200, {"v": "5.5", "layers": []}, {}), "stickers/3.json": (200, "<html>", {}),
                     "stickers/4.json": (200, "[" + " " * 2_000_000 + "]", {}), "stickers/5.json": None}.get(path, (404, "", {}))
-        if host == "chrome.example":
-            return 200, pages.chrome(path, sent or {}), {}
         if host in ("cdn.jsdelivr.net", "raw.githubusercontent.com"):
             # Apple's emoji. One of them is only at the second place, and one is no picture.
             name = path.rpartition("/")[2][:-4]

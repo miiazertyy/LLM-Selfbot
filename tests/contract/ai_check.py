@@ -12,7 +12,6 @@ import io
 import json
 import random
 import re
-import shutil
 import sqlite3
 import struct
 import subprocess
@@ -23,11 +22,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from contract import environment, programs  # noqa: E402
+from contract import environment  # noqa: E402
 from internet import HONEST, Internet, alike, tune, wav  # noqa: E402
 
 show = "--show" in sys.argv
-WINDOWS = sys.platform == "win32"
 EXE, *only = [a for a in sys.argv[1:] if a != "--show"]
 
 
@@ -211,13 +209,6 @@ WEBS = {
     "talks-web": (web(), KEYS, [speak(), to("ask:hey", **ON), to("ask:LOOKUP: tea then:a drink", **ON), to("read https://tea.web.example/pot ask:round", **ON), to("ask:LOOKUP: it then:a picture", picture=picture(), **ON), to("ask:LOOKUP: tea then:x")]),
     "talks-web-free": (web(looks="talk-scout-free"), KEYS, [["free", {"persona": "zoe"}], speak("tiktok_1"), to("ask:hey", "tiktok", "tt_two-x", **ON), to("ask:hey", "tiktok", "tt_two-x")]),
     "talks-web-free-off": (web(looks="talk-scout-free", share_links=False, free_time=False), KEYS, [["free", {"persona": "zoe"}], speak("tiktok_1"), to("ask:hey", "tiktok", "tt_two-x", **ON)]),
-    "sees-searches": ({}, KEYS, [["search", {"q": q}] for q in ("tea", "nothing", "robot", "tea")]),
-    "sees-looks": (web(looks="talk-scout-sees"), KEYS, [["research", {"task": "what is a pot"}], SAID]),
-    "sees-tools": (web(looks="talk-scout-tools"), KEYS, [["research", {"task": "what is a pot"}]]),
-    "sees-blocked": (web(looks="talk-scout-blocked"), KEYS, [["research", {"task": "what is a pot"}]]),
-    "sees-blind": ({**web(looks="talk-scout-sees"), "groq_image_model": "missing"}, KEYS, [["research", {"task": "what is a pot"}], SAID]),
-    "sees-links": (web(), KEYS, [["enrich", {"text": t}] for t in ("https://text.web.example/thin", "https://down.web.example/", "https://shut.web.example/never", "https://tea.web.example/", "https://inside.site.example/")]),
-    "sees-free": (web(looks="talk-scout-free"), KEYS, [["free", {"persona": "zoe"}], SAID]),
 }
 
 
@@ -305,18 +296,12 @@ class Half:
         self.web = Internet()
         self.folder = folder
         env = environment(folder, self.web.at)
-        if not WINDOWS:
-            # The web's own Chrome, where a story has one: only what its Node says of it.
-            (folder.parent / folder.name[0]).mkdir()
-            programs(folder.parent / folder.name[0], ["node"])
-            env["PATH"] = f"{folder.parent / folder.name[0] / 'programs'}:{env['PATH']}"
         subprocess.run([sys.executable, "-c", f"import sys; sys.path[:0] = [{str(HERE)!r}, {str(HERE.parent.parent)!r}]; import cases; cases.make_data()"], env=env, check=True, stdout=subprocess.DEVNULL)
         self.log = open(folder.parent / f"{folder.name}.log", "w+b")
         self.p = subprocess.Popen(cmd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, cwd=HERE.parent.parent)
 
     def ask(self, what, a):
         self.web.asked.clear()
-        self.free = what == "free"
         self.web.hold = a.get("n", 0) if what == "together" else 0
         self.p.stdin.write((json.dumps([what, a]) + "\n").encode())
         self.p.stdin.flush()
@@ -330,9 +315,6 @@ class Half:
         asked = []
         for a in self.web.told() if together else self.web.asked[:]:
             a = alike(a)
-            # A picture of the page while nobody watches is taken by one of them only.
-            if a["ask"].endswith("chrome.example/shot") and self.free:
-                continue
             if together or not asked or asked[-1] != a:
                 asked.append(a)
         # How long it looked around is up to the computer.
@@ -356,10 +338,7 @@ class Half:
         finally:
             c.close()
 
-    def forget(self, sees):
-        """`sees`: there is a browser in this one."""
-        packages = self.folder / "snapchat" / "node_modules" / "puppeteer-extra"
-        packages.mkdir(parents=True, exist_ok=True) if sees else shutil.rmtree(packages, ignore_errors=True)
+    def forget(self):
         for f in (self.folder / "web" / "google.json", *(self.folder / "config" / "personas").glob("*/web_journal.json")):
             f.unlink(missing_ok=True)
         c = sqlite3.connect(self.folder / "config" / "bot_data.db", timeout=15)
@@ -388,7 +367,7 @@ def tell(stories) -> int:
         for name, (bot, env, steps) in stories.items():
             bad = 0
             for h in halves:
-                h.forget(name.startswith("sees-"))
+                h.forget()
                 h.ask("new", {"config": {"bot": {k: v for k, v in bot.items() if k != "+"}, "notifications": {"error_webhook": ""}, **bot.get("+", {})}, "env": env})
             for h in halves:
                 h.told(False)
@@ -444,8 +423,7 @@ def honest() -> int:
 
 
 def main():
-    # The made-up programs are scripts, which only the others can start.
-    stories = [(k, v) for k, v in STORIES.items() if (not only or k in only) and not (WINDOWS and k.startswith("sees-"))]
+    stories = [(k, v) for k, v in STORIES.items() if not only or k in only]
     lanes = min(4, len(stories))
     with ThreadPoolExecutor(lanes) as pool:
         wrong = sum(pool.map(tell, (dict(stories[i::lanes]) for i in range(lanes))))

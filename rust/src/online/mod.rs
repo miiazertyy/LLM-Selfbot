@@ -36,6 +36,9 @@ impl Online {
     /// A tab of its own browser, where there can be one.
     pub async fn browser_tab(&self) -> Option<browser::Tab> { self.browser.tab().await }
 
+    /// The app is closing.
+    pub async fn ends(&self) { self.browser.ends().await }
+
     /// What it saw online, for the Persona page, with how often it has free time and whether it has a real browser for it.
     pub async fn journal(&self, persona: String) -> Answer {
         let p = self.ai.paths.clone();

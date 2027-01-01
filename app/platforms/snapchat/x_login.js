@@ -39,7 +39,7 @@ function finish(result) {
 }
 
 /**
- * Who the window is signed in as. X's own hooks first, since those outlived the rename, then any profile link:
+ * Who the window is signed in as. X's own hooks, since those outlived the rename:
  *   - the Profile tab in the nav rail, whose href is /<handle>
  *   - the account switcher at the bottom of it, which has the @handle in its words
  */
@@ -56,10 +56,7 @@ async function whoAmI(page) {
       const sw = document.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]');
       const at = (sw?.innerText || "").match(/@([A-Za-z0-9_]{1,15})/);
       if (at && ok(at[1])) return { handle: ok(at[1]) };
-      for (const a of document.querySelectorAll('a[role="link"][href^="/"]')) {
-        const h = (a.getAttribute("href") || "").match(/^\/([A-Za-z0-9_]{1,15})\/?$/);
-        if (h && ok(h[1]) && !taken.has(h[1].toLowerCase())) return { handle: ok(h[1]) };
-      }
+      // Not any other link: that is somebody else.
       return null;
     });
   } catch {

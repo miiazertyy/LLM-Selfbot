@@ -95,6 +95,9 @@ pub async fn page(url: &str, headers: &[(String, String)], four: bool, wait: Dur
 /// Where tests/contract/internet.py stands in for the internet: on this computer only.
 static WEB_AT: LazyLock<Option<String>> = LazyLock::new(|| std::env::var("LLMSELFBOT_WEB_AT").ok().filter(|a| a.starts_with("http://127.0.0.1:")));
 
+/// Whether the internet is a made-up one, in the tests.
+pub fn made_up() -> bool { WEB_AT.is_some() }
+
 /// Where a question really goes: a made-up computer's own servers are in the made-up internet too.
 fn place(url: &str) -> String {
     let Some(at) = &*WEB_AT else { return url.into() };

@@ -1,0 +1,331 @@
+{
+ "run": {
+  "buttonOf": "function buttonOfInPage(posts, id, marks) {\nfor (const q of posts) {\nfor (const art of document.querySelectorAll(q)) {\nconst links = [...art.querySelectorAll('a[href*=\"/status/\"]')];\nconst own = links.find((a) => a.querySelector(\"time[datetime]\")) || links[0];\nif (!own || (own.getAttribute(\"href\").match(/\\/status\\/(\\d+)/) || [])[1] !== id) continue;\nfor (const m of marks) { const b = art.querySelector(m); if (b) return b; }\n}\n}\nreturn null;\n}",
+  "clickSaid": "function clickSaidInPage(source, flags, within) {\nconst re = new RegExp(source, flags);\nconst all = [...document.querySelectorAll(within || 'div[role=\"button\"], button, a[role=\"link\"], [role=\"menuitem\"]')];\nfor (const el of all) {\nconst said = (el.innerText || el.getAttribute(\"aria-label\") || \"\").trim();\nif (said && said.length <= 40 && re.test(said) && el.offsetParent !== null) {\nel.click();\nreturn said;\n}\n}\nreturn \"\";\n}",
+  "followOf": "function followOfInPage(column, marks, handle) {\nfor (const q of column) {\nfor (const root of document.querySelectorAll(q)) {\nfor (const m of marks) {\nfor (const b of root.querySelectorAll(m)) {\nconst at = (b.getAttribute(\"aria-label\") || \"\").match(/@([A-Za-z0-9_]+)/);\nif (!at || at[1].toLowerCase() === handle) return b;\n}\n}\n}\n}\nreturn null;\n}",
+  "profile": "function profileInPage(sel) {\nconst num = (href) => {\nconst a = document.querySelector(`a[href$=\"${href}\"]`);\nif (!a) return 0;\nconst said = (a.innerText || \"\").replace(/\\s/g, \"\");\nconst m = said.match(/([\\d.,]+)\\s*([KMB])?/i);\nif (!m) return 0;\nconst base = parseFloat(m[1].replace(/,/g, \"\"));\nconst mult = { k: 1e3, m: 1e6, b: 1e9 }[(m[2] || \"\").toLowerCase()] || 1;\nreturn Math.round(base * mult);\n};\nconst here = location.pathname.split(\"/\").filter(Boolean)[0] || \"\";\nconst bioEl = document.querySelector('[data-testid=\"UserDescription\"]');\nconst nameEl = document.querySelector('[data-testid=\"UserName\"]');\nconst avatar = document.querySelector(`[data-testid^=\"UserAvatar-Container-\"] img[src]`);\nconst body = document.body.innerText || \"\";\nreturn {\nhandle: here.toLowerCase(),\nname: nameEl ? (nameEl.innerText || \"\").split(\"\\n\")[0].trim() : \"\",\nbio: bioEl ? (bioEl.innerText || \"\").trim() : \"\",\navatar: avatar ? avatar.src : \"\",\nfollowers: num(\"/verified_followers\") || num(\"/followers\"),\nfollowing: num(\"/following\"),\nverified: !!document.querySelector('[data-testid=\"icon-verified\"]'),\nprotected: /these posts are protected|account.s posts are protected/i.test(body),\nexists: !/this account doesn.t exist|account doesn.t exist/i.test(body),\n};\n}",
+  "readConversations": "function readConversationsInPage(sel) {\nconst pick = (sels, where = document) => {\nfor (const s of sels) {\nconst el = where.querySelector(s);\nif (el) return el;\n}\nreturn null;\n};\nconst pickAll = (sels, where = document) => {\nfor (const s of sels) {\nconst all = where.querySelectorAll(s);\nif (all.length) return [...all];\n}\nreturn [];\n};\nreturn pickAll(sel.conversation).map((row) => {\nconst link = (row.matches('a[href*=\"/messages/\"]') && row)\n|| row.querySelector('a[href*=\"/messages/\"]')\n|| row.closest('a[href*=\"/messages/\"]');\nconst href = link ? link.getAttribute(\"href\") || \"\" : \"\";\nconst who = [...row.querySelectorAll('a[href^=\"/\"]')]\n.map((a) => a.getAttribute(\"href\") || \"\")\n.filter((h) => /^\\/[A-Za-z0-9_]{1,15}$/.test(h))\n.map((h) => h.slice(1));\nconst img = row.querySelector(\"img[src]\");\nconst text = (row.innerText || \"\").split(\"\\n\").map((s) => s.trim()).filter(Boolean);\nconst label = (row.getAttribute(\"aria-label\") || \"\").toLowerCase();\nconst unread = !!row.querySelector('[data-testid=\"cellInnerDiv\"] [aria-label*=\"nread\" i]')\n|| /unread/.test(label)\n|| !!row.querySelector('div[style*=\"background-color: rgb(29, 155, 240)\"]');\nreturn {\nconversation: (href.match(/\\/messages\\/([0-9-]{4,45})/) || [, \"\"])[1],\nhandles: [...new Set(who)],\nname: text[0] || \"\",\npreview: text.length > 2 ? text[text.length - 1] : \"\",\navatar: img ? img.src : \"\",\ngroup: new Set(who).size > 1,\nunread,\ntyping: !!pick(sel.dmTyping, row),\n};\n});\n}",
+  "readDm": "function readDmInPage(sel, ownHandle) {\nconst pickAll = (sels, where = document) => {\nfor (const s of sels) {\nconst all = where.querySelectorAll(s);\nif (all.length) return [...all];\n}\nreturn [];\n};\nconst pane = (() => {\nfor (const s of sel.dmScroller) {\nconst el = document.querySelector(s);\nif (el) return el;\n}\nreturn document.querySelector('[data-testid=\"primaryColumn\"]') || document.body;\n})();\nconst words = (n, skip = \"\") => {\nif (n.nodeType === 3) return /\\S/.test(n.data) ? n.data : \" \";\nif (n.nodeType !== 1 || (skip && n.matches(skip))) return \"\";\nif (n.tagName === \"BR\") return \"\\n\";\nif (n.tagName === \"IMG\") return /\\p{Extended_Pictographic}|\\p{Regional_Indicator}|\\u20e3/u.test(n.alt || \"\") && n.alt.length <= 16 ? n.alt : \"\";\nconst inside = [...n.childNodes].map((c) => words(c, skip)).join(\"\");\nreturn getComputedStyle(n).display.startsWith(\"inline\") ? inside : `\\n${inside}\\n`;\n};\nconst beside = ['[data-testid=\"messageEntryReactions\"]', ...sel.dmReact, \"time\"].join(\",\");\nconst mid = pane.getBoundingClientRect().left + pane.getBoundingClientRect().width / 2;\nconst rows = pickAll(sel.messageEntry, pane);\nconst out = [];\nrows.forEach((row, i) => {\nconst box = row.getBoundingClientRect();\nif (!box.width) return;\nconst mine = box.left + box.width / 2 > mid;\nconst bits = words(row, beside).split(\"\\n\").map((s) => s.trim()).filter(Boolean);\nconst timeEl = row.querySelector(\"time[datetime]\")\n|| (row.nextElementSibling && row.nextElementSibling.querySelector(\"time[datetime]\"));\nconst at = timeEl ? Date.parse(timeEl.getAttribute(\"datetime\") || \"\") || 0 : 0;\nconst links = [...row.querySelectorAll(\"a[href]\")].map((a) => a.href)\n.filter((h) => /^https?:/.test(h) && !/\\/i\\/status\\//.test(h));\nconst img = row.querySelector('img[src*=\"media\"], img[alt=\"Image\"]');\nconst video = row.querySelector(\"video\");\nconst card = row.querySelector('[data-testid=\"card.wrapper\"]');\nconst text = bits\n.filter((b) => !/^\\d{1,2}:\\d{2}(\\s?[AP]M)?$/i.test(b) && b !== \"Seen\")\n.join(\" \")\n.replace(/\\s*\\d{1,2}:\\d{2}(\\s?[AP]M)?\\s*$/i, \"\")\n.replace(/\\s*Seen\\s*$/, \"\")\n.trim();\nlet kind = \"\";\nif (video) kind = \"video\";\nelse if (img) kind = \"photo\";\nelse if (card && !text) kind = \"link\";\nconst author = (() => {\nconst a = row.querySelector('[data-testid^=\"UserAvatar-Container-\"]');\nconst id = a ? (a.getAttribute(\"data-testid\") || \"\").replace(\"UserAvatar-Container-\", \"\") : \"\";\nreturn id && id.toLowerCase() !== String(ownHandle || \"\").toLowerCase() ? id : \"\";\n})();\nconst reactions = [];\nfor (const e of row.querySelectorAll('[data-testid=\"messageEntryReactions\"] img[alt], '\n+ '[data-testid=\"messageEntryReactions\"] span')) {\nconst said = (e.getAttribute(\"alt\") || e.textContent || \"\").trim();\nif (/^\\d+$/.test(said)) { if (reactions.length) reactions[reactions.length - 1].count = Number(said); }\nelse if (/\\p{Extended_Pictographic}/u.test(said) && said.length <= 16 && !reactions.some((r) => r.name === said)) {\nreactions.push({ name: said, count: 1, mine: null });\n}\n}\nconst media = img && !video ? [{ kind: \"photo\", url: img.src }] : [];\nout.push({ mine, text, kind, at, links, media, reactions, idx: i, author, day: \"\" });\n});\nreturn out;\n}",
+  "readTweets": "function readTweetsInPage(sel, ownHandle) {\nconst pickAll = (sels, where = document) => {\nfor (const s of sels) {\nconst all = where.querySelectorAll(s);\nif (all.length) return [...all];\n}\nreturn [];\n};\nconst words = (n, skip = \"\") => {\nif (n.nodeType === 3) return /\\S/.test(n.data) ? n.data : \" \";\nif (n.nodeType !== 1 || (skip && n.matches(skip))) return \"\";\nif (n.tagName === \"BR\") return \"\\n\";\nif (n.tagName === \"IMG\") return /\\p{Extended_Pictographic}|\\p{Regional_Indicator}|\\u20e3/u.test(n.alt || \"\") && n.alt.length <= 16 ? n.alt : \"\";\nconst inside = [...n.childNodes].map((c) => words(c, skip)).join(\"\");\nreturn getComputedStyle(n).display.startsWith(\"inline\") ? inside : `\\n${inside}\\n`;\n};\nconst me = String(ownHandle || \"\").toLowerCase();\nreturn pickAll(sel.tweet).map((art) => {\nconst box = art.getBoundingClientRect();\nconst links = [...art.querySelectorAll('a[href*=\"/status/\"]')];\nconst permalink = links.find((a) => a.querySelector(\"time[datetime]\")) || links[0] || null;\nconst href = permalink ? permalink.getAttribute(\"href\") || \"\" : \"\";\nconst id = (href.match(/\\/status\\/(\\d{5,25})/) || [, \"\"])[1];\nconst handle = (href.match(/^\\/([A-Za-z0-9_]{1,15})\\//) || [, \"\"])[1].toLowerCase();\nconst timeEl = permalink ? permalink.querySelector(\"time[datetime]\") : art.querySelector(\"time[datetime]\");\nconst at = timeEl ? Date.parse(timeEl.getAttribute(\"datetime\") || \"\") || 0 : 0;\nconst nameBlock = art.querySelector('[data-testid=\"User-Name\"]');\nconst name = nameBlock ? (nameBlock.innerText || \"\").split(\"\\n\")[0].trim() : \"\";\nconst textEl = art.querySelector('[data-testid=\"tweetText\"]');\nconst text = textEl ? words(textEl).split(\"\\n\").map((s) => s.trim()).join(\"\\n\").trim() : \"\";\nconst avatarImg = art.querySelector('[data-testid^=\"UserAvatar-Container-\"] img[src]');\nconst media = [];\nfor (const p of art.querySelectorAll('[data-testid=\"tweetPhoto\"] img[src]')) media.push({ kind: \"photo\", url: p.src });\nif (art.querySelector('[data-testid=\"videoPlayer\"], [data-testid=\"videoComponent\"]')) media.push({ kind: \"video\", url: \"\" });\nconst ctx = art.querySelector('[data-testid=\"socialContext\"]');\nconst ctxText = ctx ? (ctx.innerText || \"\").trim() : \"\";\nconst count = (which) => {\nconst b = art.querySelector(`[data-testid=\"${which}\"]`);\nif (!b) return 0;\nconst said = (b.getAttribute(\"aria-label\") || \"\").match(/([\\d,.]+)/);\nreturn said ? parseInt(said[1].replace(/[,.]/g, \"\"), 10) || 0 : 0;\n};\nconst replyTo = [...art.querySelectorAll('a[href^=\"/\"]')]\n.map((a) => a.getAttribute(\"href\") || \"\")\n.filter((h) => /^\\/[A-Za-z0-9_]{1,15}$/.test(h) && h.slice(1).toLowerCase() !== handle)\n.map((h) => h.slice(1));\nreturn {\nid, url: id ? `https://x.com/${handle || \"i\"}/status/${id}` : \"\", handle, name, at, text,\navatar: avatarImg ? avatarImg.src : \"\",\nmine: !!handle && handle === me,\nreply: replyTo.length > 0,\nreplyTo: replyTo.slice(0, 4),\nrepostOf: /reposted|retweeted/i.test(ctxText) ? ctxText : \"\",\nmedia,\nliked: !!art.querySelector('[data-testid=\"unlike\"]'),\nreposted: !!art.querySelector('[data-testid=\"unretweet\"]'),\ncounts: { replies: count(\"reply\"), reposts: count(\"retweet\"), likes: count(\"like\") },\ntop: Math.round(box.top + window.scrollY), height: Math.round(box.height),\n};\n}).filter((t) => t.id);\n}",
+  "readUserCells": "function readUserCellsInPage(sel) {\nconst pickAll = (sels, where = document) => {\nfor (const s of sels) {\nconst all = where.querySelectorAll(s);\nif (all.length) return [...all];\n}\nreturn [];\n};\nreturn pickAll(sel.userCell, document.querySelector(sel.primary[0]) || document).map((cell) => {\nconst links = [...cell.querySelectorAll('a[href^=\"/\"]')]\n.map((a) => a.getAttribute(\"href\") || \"\")\n.filter((h) => /^\\/[A-Za-z0-9_]{1,15}$/.test(h));\nconst handle = links.length ? links[0].slice(1).toLowerCase() : \"\";\nconst img = cell.querySelector(\"img[src]\");\nconst bioEl = cell.querySelector('[data-testid=\"UserDescription\"]');\nconst followBtn = cell.querySelector('[data-testid$=\"-follow\"]');\nconst unfollowBtn = cell.querySelector('[data-testid$=\"-unfollow\"]');\nconst lines = (cell.innerText || \"\").split(\"\\n\").map((s) => s.trim()).filter(Boolean);\nreturn {\nhandle,\nname: lines[0] || handle,\navatar: img ? img.src : \"\",\nbio: bioEl ? (bioEl.innerText || \"\").trim() : \"\",\nfollowing: !!unfollowBtn,\nfollowId: (followBtn || unfollowBtn || {}).getAttribute\n? (followBtn || unfollowBtn).getAttribute(\"data-testid\") : \"\",\n};\n}).filter((p) => p.handle);\n}",
+  "scrollState": "function scrollStateInPage(sel) {\nlet pane = null;\nfor (const s of sel.dmScroller) {\nconst el = document.querySelector(s);\nif (el && el.scrollHeight > el.clientHeight) { pane = el; break; }\n}\nif (!pane) {\nreturn { y: Math.round(window.scrollY), height: Math.round(document.body.scrollHeight),\nview: window.innerHeight, atBottom: window.scrollY + window.innerHeight >= document.body.scrollHeight - 50,\natTop: window.scrollY <= 5, own: false };\n}\nreturn { y: Math.round(pane.scrollTop), height: Math.round(pane.scrollHeight), view: pane.clientHeight,\natBottom: pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 50, atTop: pane.scrollTop <= 5,\nown: true };\n}"
+ },
+ "sel": {
+  "loginUser": [
+   "input[autocomplete=\"username\"]",
+   "input[name=\"text\"]",
+   "[data-testid=\"ocfEnterTextTextInput\"]"
+  ],
+  "loginPassword": [
+   "input[name=\"password\"]",
+   "input[autocomplete=\"current-password\"]",
+   "input[type=\"password\"]"
+  ],
+  "loginNext": [
+   "[data-testid=\"ocfEnterTextNextButton\"]",
+   "[data-testid=\"LoginForm_Login_Button\"]"
+  ],
+  "loginSubmit": [
+   "[data-testid=\"LoginForm_Login_Button\"]"
+  ],
+  "challengeInput": [
+   "[data-testid=\"ocfEnterTextTextInput\"]",
+   "input[name=\"text\"]",
+   "input[autocomplete=\"one-time-code\"]",
+   "input[inputmode=\"numeric\"]"
+  ],
+  "loginError": [
+   "[data-testid=\"error-detail\"]",
+   "div[role=\"alert\"]"
+  ],
+  "loggedOut": [
+   "[data-testid=\"loginButton\"]",
+   "[data-testid=\"signupButton\"]",
+   "[data-testid=\"login\"]",
+   "a[href=\"/i/flow/login\"]"
+  ],
+  "ssoButtons": [
+   "[data-testid=\"google_sign_in_container\"]",
+   "[data-testid=\"apple_sign_in_button\"]"
+  ],
+  "loggedIn": [
+   "[data-testid=\"SideNav_AccountSwitcher_Button\"]",
+   "[data-testid=\"AppTabBar_Home_Link\"]",
+   "[data-testid=\"SideNav_NewTweet_Button\"]"
+  ],
+  "primary": [
+   "[data-testid=\"primaryColumn\"]"
+  ],
+  "accountSwitcher": [
+   "[data-testid=\"SideNav_AccountSwitcher_Button\"]"
+  ],
+  "cell": [
+   "[data-testid=\"cellInnerDiv\"]"
+  ],
+  "pill": [
+   "[data-testid=\"pillLabel\"]"
+  ],
+  "toast": [
+   "[data-testid=\"toast\"]"
+  ],
+  "emptyState": [
+   "[data-testid=\"emptyState\"]",
+   "[data-testid=\"empty_state_header_text\"]"
+  ],
+  "errorDetail": [
+   "[data-testid=\"error-detail\"]"
+  ],
+  "confirm": [
+   "[data-testid=\"confirmationSheetConfirm\"]"
+  ],
+  "sheetDialog": [
+   "div[role=\"dialog\"]"
+  ],
+  "tweet": [
+   "article[data-testid=\"tweet\"]",
+   "[data-testid=\"tweet\"]"
+  ],
+  "tweetText": [
+   "[data-testid=\"tweetText\"]"
+  ],
+  "userName": [
+   "[data-testid=\"User-Name\"]"
+  ],
+  "statusLink": [
+   "a[href*=\"/status/\"]"
+  ],
+  "socialContext": [
+   "[data-testid=\"socialContext\"]"
+  ],
+  "tweetPhoto": [
+   "[data-testid=\"tweetPhoto\"]"
+  ],
+  "tweetVideo": [
+   "[data-testid=\"videoPlayer\"]",
+   "[data-testid=\"videoComponent\"]"
+  ],
+  "card": [
+   "[data-testid=\"card.wrapper\"]"
+  ],
+  "like": [
+   "[data-testid=\"like\"]"
+  ],
+  "unlike": [
+   "[data-testid=\"unlike\"]"
+  ],
+  "repost": [
+   "[data-testid=\"retweet\"]"
+  ],
+  "unrepost": [
+   "[data-testid=\"unretweet\"]"
+  ],
+  "repostConfirm": [
+   "[data-testid=\"retweetConfirm\"]"
+  ],
+  "unrepostConfirm": [
+   "[data-testid=\"unretweetConfirm\"]"
+  ],
+  "reply": [
+   "[data-testid=\"reply\"]"
+  ],
+  "caret": [
+   "[data-testid=\"caret\"]"
+  ],
+  "menuItem": [
+   "div[role=\"menuitem\"]"
+  ],
+  "composer": [
+   "[data-testid=\"tweetTextarea_0\"]",
+   "div[contenteditable=\"true\"][data-testid^=\"tweetTextarea_\"]"
+  ],
+  "postButton": [
+   "[data-testid=\"tweetButton\"]",
+   "[data-testid=\"tweetButtonInline\"]"
+  ],
+  "addToThread": [
+   "[data-testid=\"addButton\"]"
+  ],
+  "composerFile": [
+   "[data-testid=\"fileInput\"]",
+   "input[type=\"file\"]"
+  ],
+  "composerOpen": [
+   "[data-testid=\"SideNav_NewTweet_Button\"]",
+   "a[href=\"/compose/post\"]",
+   "a[href=\"/compose/tweet\"]"
+  ],
+  "conversation": [
+   "[data-testid=\"conversation\"]"
+  ],
+  "dmScroller": [
+   "[data-testid=\"DmScrollerContainer\"]",
+   "div[data-viewportview=\"true\"]"
+  ],
+  "messageEntry": [
+   "[data-testid=\"messageEntry\"]"
+  ],
+  "dmComposer": [
+   "[data-testid=\"dmComposerTextInput\"]",
+   "[data-testid=\"dmComposerTextInputContainer\"] div[contenteditable=\"true\"]"
+  ],
+  "dmSend": [
+   "[data-testid=\"dmComposerSendButton\"]"
+  ],
+  "dmFile": [
+   "[data-testid=\"dmComposerFileInput\"]",
+   "input[type=\"file\"]"
+  ],
+  "dmTyping": [
+   "[data-testid=\"DmActivity\"]",
+   "[data-testid=\"typingIndicator\"]"
+  ],
+  "dmRequests": [
+   "a[href=\"/messages/requests\"]",
+   "a[href*=\"/messages/requests\"]"
+  ],
+  "dmReact": [
+   "[data-testid=\"messageEntryReaction\"]",
+   "[role=\"button\"][aria-label*=\"React\" i]"
+  ],
+  "emojiSearch": [
+   "input[placeholder*=\"Search emojis\" i]",
+   "input[type=\"text\"][role=\"combobox\"]"
+  ],
+  "emojiOption": [
+   "[data-testid=\"emoji\"]",
+   "[role=\"option\"]"
+  ],
+  "userCell": [
+   "[data-testid=\"UserCell\"]"
+  ],
+  "follow": [
+   "[data-testid$=\"-follow\"]"
+  ],
+  "unfollow": [
+   "[data-testid$=\"-unfollow\"]"
+  ],
+  "userDescription": [
+   "[data-testid=\"UserDescription\"]"
+  ],
+  "followersLink": [
+   "a[href$=\"/verified_followers\"]",
+   "a[href$=\"/followers\"]"
+  ],
+  "followingLink": [
+   "a[href$=\"/following\"]"
+  ],
+  "userAvatar": [
+   "[data-testid^=\"UserAvatar-Container-\"]"
+  ],
+  "dmFromProfile": [
+   "[data-testid=\"sendDMFromProfile\"]"
+  ],
+  "notification": [
+   "[data-testid=\"notification\"]"
+  ],
+  "captcha": [
+   "iframe[src*=\"arkoselabs\"]",
+   "iframe[id^=\"arkose\"]",
+   "#arkose",
+   "iframe[src*=\"funcaptcha\"]",
+   "iframe[title*=\"challenge\" i]"
+  ],
+  "emptyHeader": [
+   "[data-testid=\"empty_state_header_text\"]"
+  ]
+ },
+ "say": {
+  "next": [
+   "^next$",
+   "i"
+  ],
+  "logIn": [
+   "^(log in|sign in)$",
+   "i"
+  ],
+  "post": [
+   "^(post|tweet|reply)$",
+   "i"
+  ],
+  "repost": [
+   "^(repost|retweet)$",
+   "i"
+  ],
+  "undoRepost": [
+   "^(undo repost|undo retweet)$",
+   "i"
+  ],
+  "follow": [
+   "^(follow|follow back)$",
+   "i"
+  ],
+  "accept": [
+   "^accept$",
+   "i"
+  ],
+  "leave": [
+   "^(delete|leave conversation)$",
+   "i"
+  ],
+  "notNow": [
+   "^(not now|maybe later|skip for now|dismiss|close|got it)$",
+   "i"
+  ],
+  "cookies": [
+   "^(accept all cookies|refuse non-essential cookies|accept all)$",
+   "i"
+  ]
+ },
+ "warnings": [
+  [
+   "over the daily limit for sending (posts|tweets)",
+   "i",
+   "X says this account has posted as much as it may today"
+  ],
+  [
+   "you are over the daily limit for sending messages",
+   "i",
+   "X says this account has sent as many messages as it may today"
+  ],
+  [
+   "you are unable to follow more people",
+   "i",
+   "X will not let this account follow anyone else for now"
+  ],
+  [
+   "caught in our automated systems|flagged as automated|looks like it might be automated",
+   "i",
+   "X has flagged this account as automated"
+  ],
+  [
+   "rate limit|too many requests",
+   "i",
+   "X asked it to wait before doing that again"
+  ],
+  [
+   "you cannot send messages to|does not allow|not accepting messages",
+   "i",
+   "X does not let this account message them"
+  ],
+  [
+   "your account has been locked",
+   "i",
+   "X has locked this account: a person has to unlock it"
+  ],
+  [
+   "your account is suspended|account suspended",
+   "i",
+   "X has suspended this account"
+  ],
+  [
+   "this post is unavailable|post not found|hasn.t sent any posts",
+   "i",
+   "That post is not on X any more"
+  ],
+  [
+   "something went wrong|try again",
+   "i",
+   "X did not take it and asked for another go"
+  ]
+ ]
+}

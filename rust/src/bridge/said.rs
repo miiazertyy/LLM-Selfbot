@@ -17,7 +17,7 @@ fn body(m: &Value) -> Map<String, Value> {
     if !links.is_empty() { out.insert("embeds".into(), links.into()); }
     if py::truthy(&m["quote"]) { out.insert("reply_to".into(), json!({ "text": py::cut(&py::text(&m["quote"]), 200) })); }
     if let Some(by) = m["author"]["name"].as_str() { out.insert("author".into(), json!({ "name": by })); }
-    if py::truthy(&m["reactions"]) { out.insert("reactions".into(), reactions(&m["reactions"])); }
+    if py::truthy(&m["reactions"]) { out.insert("reactions".into(), keep::as_known(&reactions(&m["reactions"]), &Value::Null)); }
     out
 }
 

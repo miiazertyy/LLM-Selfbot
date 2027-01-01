@@ -40,6 +40,14 @@ pub fn write_whole(path: &Path, text: impl AsRef<[u8]>) -> io::Result<()> {
     }
 }
 
+/// Windows holds on to a file a moment longer than the one who had it open, so what it won't do is tried again for three seconds.
+pub fn patiently(mut does: impl FnMut() -> io::Result<()>) -> io::Result<()> {
+    for _ in 0..10 { if does().is_ok() { return Ok(()) } std::thread::sleep(std::time::Duration::from_millis(300)); }
+    does()
+}
+/// A folder, with all that is in it. One that isn't there is fine.
+pub fn gone(dir: &Path) -> io::Result<()> { match fs::remove_dir_all(dir) { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
+
 #[cfg(test)]
 mod tests {
     use super::*;

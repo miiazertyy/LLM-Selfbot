@@ -116,10 +116,10 @@ jobs:
         run: python tests/contract/yaml_check.py rust/target/release/examples/yaml && python tests/contract/exports_check.py rust/target/release/examples/exports && python tests/contract/manner_check.py rust/target/release/examples/manner && python tests/contract/start_check.py rust/target/release/examples/start && python tests/contract/mcp_check.py rust/target/release/llmselfbot
 
       - name: The same answers
-        run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai && python tests/contract/looks_check.py rust/target/release/examples/ai && python tests/contract/rules_check.py rust/target/release/examples/ai
+        run: python tests/contract/contract.py check --rust rust/target/release/llmselfbot && python tests/contract/ai_check.py rust/target/release/examples/ai && python tests/contract/web_check.py rust/target/release/examples/ai && python tests/contract/looks_check.py rust/target/release/examples/ai && python tests/contract/rules_check.py rust/target/release/examples/ai
 
       - name: The same accounts
-        run: python tests/contract/bridge_check.py rust/target/release/examples/bridge && python tests/contract/control_check.py rust/target/release/examples/control
+        run: python tests/contract/bridge_check.py rust/target/release/examples/bridge && python tests/contract/control_check.py rust/target/release/examples/control && python tests/contract/signin_check.py rust/target/release/llmselfbot
 
       # The programs that are fetched when they are needed, once from where they really are.
       - name: ffmpeg and Opus

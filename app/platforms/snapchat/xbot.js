@@ -133,6 +133,8 @@ export const SEL = {
   followersLink: ['a[href$="/verified_followers"]', 'a[href$="/followers"]'],
   followingLink: ['a[href$="/following"]'],
   userAvatar: ['[data-testid^="UserAvatar-Container-"]'],
+  // The envelope on a profile, which is not there when they take no messages from this account.
+  dmFromProfile: ['[data-testid="sendDMFromProfile"]'],
 
   // ── What is said to it in public ──
   notification: ['[data-testid="notification"]'],
@@ -145,7 +147,7 @@ export const SEL = {
 };
 
 /** Words matched where there is no hook. Both the word X uses now and the one it used before. */
-const SAY = {
+export const SAY = {
   next: /^next$/i,
   logIn: /^(log in|sign in)$/i,
   post: /^(post|tweet|reply)$/i,
@@ -153,6 +155,7 @@ const SAY = {
   undoRepost: /^(undo repost|undo retweet)$/i,
   follow: /^(follow|follow back)$/i,
   accept: /^accept$/i,
+  leave: /^(delete|leave conversation)$/i,
   notNow: /^(not now|maybe later|skip for now|dismiss|close|got it)$/i,
   cookies: /^(accept all cookies|refuse non-essential cookies|accept all)$/i,
 };
@@ -286,7 +289,8 @@ export function readConversationsInPage(sel) {
       name: text[0] || "",
       preview: text.length > 2 ? text[text.length - 1] : "",
       avatar: img ? img.src : "",
-      group: who.length > 1,
+      // The picture, the name and the @handle may each be a link to the same person.
+      group: new Set(who).size > 1,
       unread,
       typing: !!pick(sel.dmTyping, row),
     };
@@ -309,6 +313,17 @@ export function readDmInPage(sel, ownHandle) {
     }
     return document.querySelector('[data-testid="primaryColumn"]') || document.body;
   })();
+  // What somebody wrote, line by line. X draws emoji as pictures, which the words of a page leave out.
+  const words = (n, skip = "") => {
+    if (n.nodeType === 3) return /\S/.test(n.data) ? n.data : " ";
+    if (n.nodeType !== 1 || (skip && n.matches(skip))) return "";
+    if (n.tagName === "BR") return "\n";
+    if (n.tagName === "IMG") return /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(n.alt || "") && n.alt.length <= 16 ? n.alt : "";
+    const inside = [...n.childNodes].map((c) => words(c, skip)).join("");
+    return getComputedStyle(n).display.startsWith("inline") ? inside : `\n${inside}\n`;
+  };
+  // What else is on a message: who reacted to it and how, the button for that, and when it was.
+  const beside = ['[data-testid="messageEntryReactions"]', ...sel.dmReact, "time"].join(",");
   const mid = pane.getBoundingClientRect().left + pane.getBoundingClientRect().width / 2;
   const rows = pickAll(sel.messageEntry, pane);
   const out = [];
@@ -318,7 +333,7 @@ export function readDmInPage(sel, ownHandle) {
     // X draws its own messages to the right of the pane's middle and theirs to the left. In a group, the avatar
     // inside the row says whose it is, which is the cross-check.
     const mine = box.left + box.width / 2 > mid;
-    const bits = (row.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
+    const bits = words(row, beside).split("\n").map((s) => s.trim()).filter(Boolean);
     const timeEl = row.querySelector("time[datetime]")
       || (row.nextElementSibling && row.nextElementSibling.querySelector("time[datetime]"));
     const at = timeEl ? Date.parse(timeEl.getAttribute("datetime") || "") || 0 : 0;
@@ -344,11 +359,18 @@ export function readDmInPage(sel, ownHandle) {
       const id = a ? (a.getAttribute("data-testid") || "").replace("UserAvatar-Container-", "") : "";
       return id && id.toLowerCase() !== String(ownHandle || "").toLowerCase() ? id : "";
     })();
-    const reactions = [...row.querySelectorAll('[data-testid="messageEntryReactions"] img[alt], '
-                                               + '[data-testid="messageEntryReactions"] span')]
-      .map((e) => (e.getAttribute("alt") || e.textContent || "").trim())
-      .filter((s) => s && s.length <= 4);
-    out.push({ mine, text, kind, at, links, reactions, idx: i, author, day: "" });
+    // Each emoji once, and the number beside it where more than one person used it. Whether one is its own isn't said.
+    const reactions = [];
+    for (const e of row.querySelectorAll('[data-testid="messageEntryReactions"] img[alt], '
+                                         + '[data-testid="messageEntryReactions"] span')) {
+      const said = (e.getAttribute("alt") || e.textContent || "").trim();
+      if (/^\d+$/.test(said)) { if (reactions.length) reactions[reactions.length - 1].count = Number(said); }
+      else if (/\p{Extended_Pictographic}/u.test(said) && said.length <= 16 && !reactions.some((r) => r.name === said)) {
+        reactions.push({ name: said, count: 1, mine: null });
+      }
+    }
+    const media = img && !video ? [{ kind: "photo", url: img.src }] : [];
+    out.push({ mine, text, kind, at, links, media, reactions, idx: i, author, day: "" });
   });
   return out;
 }
@@ -361,6 +383,15 @@ export function readTweetsInPage(sel, ownHandle) {
       if (all.length) return [...all];
     }
     return [];
+  };
+  // What somebody wrote, line by line. X draws emoji as pictures, which the words of a page leave out.
+  const words = (n, skip = "") => {
+    if (n.nodeType === 3) return /\S/.test(n.data) ? n.data : " ";
+    if (n.nodeType !== 1 || (skip && n.matches(skip))) return "";
+    if (n.tagName === "BR") return "\n";
+    if (n.tagName === "IMG") return /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(n.alt || "") && n.alt.length <= 16 ? n.alt : "";
+    const inside = [...n.childNodes].map((c) => words(c, skip)).join("");
+    return getComputedStyle(n).display.startsWith("inline") ? inside : `\n${inside}\n`;
   };
   const me = String(ownHandle || "").toLowerCase();
   return pickAll(sel.tweet).map((art) => {
@@ -375,7 +406,7 @@ export function readTweetsInPage(sel, ownHandle) {
     const nameBlock = art.querySelector('[data-testid="User-Name"]');
     const name = nameBlock ? (nameBlock.innerText || "").split("\n")[0].trim() : "";
     const textEl = art.querySelector('[data-testid="tweetText"]');
-    const text = textEl ? (textEl.innerText || "").trim() : "";
+    const text = textEl ? words(textEl).split("\n").map((s) => s.trim()).join("\n").trim() : "";
     const avatarImg = art.querySelector('[data-testid^="UserAvatar-Container-"] img[src]');
     const media = [];
     for (const p of art.querySelectorAll('[data-testid="tweetPhoto"] img[src]')) media.push({ kind: "photo", url: p.src });
@@ -419,7 +450,8 @@ export function readUserCellsInPage(sel) {
     }
     return [];
   };
-  return pickAll(sel.userCell).map((cell) => {
+  // Only the list itself: beside it stand people X would like it to follow.
+  return pickAll(sel.userCell, document.querySelector(sel.primary[0]) || document).map((cell) => {
     const links = [...cell.querySelectorAll('a[href^="/"]')]
       .map((a) => a.getAttribute("href") || "")
       .filter((h) => /^\/[A-Za-z0-9_]{1,15}$/.test(h));
@@ -488,10 +520,41 @@ export function scrollStateInPage(sel) {
            own: true };
 }
 
-/** A button named by what it says, pressed. */
-export function clickSaidInPage(source, flags) {
+/**
+ * A button of one post, found by the post's number. What a post answers is drawn above it on its own page, so the
+ * first button there is often somebody else's.
+ */
+export function buttonOfInPage(posts, id, marks) {
+  for (const q of posts) {
+    for (const art of document.querySelectorAll(q)) {
+      const links = [...art.querySelectorAll('a[href*="/status/"]')];
+      const own = links.find((a) => a.querySelector("time[datetime]")) || links[0];
+      if (!own || (own.getAttribute("href").match(/\/status\/(\d+)/) || [])[1] !== id) continue;
+      for (const m of marks) { const b = art.querySelector(m); if (b) return b; }
+    }
+  }
+  return null;
+}
+
+/** The Follow or Following button of the person whose page this is, and of nobody X suggests beside them. */
+export function followOfInPage(column, marks, handle) {
+  for (const q of column) {
+    for (const root of document.querySelectorAll(q)) {
+      for (const m of marks) {
+        for (const b of root.querySelectorAll(m)) {
+          const at = (b.getAttribute("aria-label") || "").match(/@([A-Za-z0-9_]+)/);
+          if (!at || at[1].toLowerCase() === handle) return b;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** A button named by what it says, pressed. `within`: which ones to look at. */
+export function clickSaidInPage(source, flags, within) {
   const re = new RegExp(source, flags);
-  const all = [...document.querySelectorAll('div[role="button"], button, a[role="link"], [role="menuitem"]')];
+  const all = [...document.querySelectorAll(within || 'div[role="button"], button, a[role="link"], [role="menuitem"]')];
   for (const el of all) {
     const said = (el.innerText || el.getAttribute("aria-label") || "").trim();
     if (said && said.length <= 40 && re.test(said) && el.offsetParent !== null) {
@@ -761,6 +824,18 @@ export default class XBot {
     await delay(120);
   }
 
+  /** A button of the post at this address (buttonOfInPage), or null. */
+  async buttonOf(page, url, marks) {
+    const h = await page.evaluateHandle(buttonOfInPage, SEL.tweet, statusIdFromHref(url), marks).catch(() => null);
+    return h?.asElement() || null;
+  }
+
+  /** The Follow (or Following) button of whoever's page is open (followOfInPage), or null. */
+  async followOf(page, handle, marks) {
+    const h = await page.evaluateHandle(followOfInPage, SEL.primary, marks, handle).catch(() => null);
+    return h?.asElement() || null;
+  }
+
   /** The first of a list of markers that is on the page, as a handle. */
   async first(page, sels) {
     for (const s of sels) {
@@ -1018,11 +1093,11 @@ export default class XBot {
   async replyTo(url, text, { dryRun = false, page = null } = {}) {
     const p = page || (await this.sidePage());
     await this.goto(url, p);
-    const btn = await this.first(p, SEL.reply);
+    const btn = await this.buttonOf(p, url, SEL.reply);
     if (!btn) return { ok: false, reason: "that post is not there any more" };
     await btn.click().catch(() => {});
     await delay(800 + Math.random() * 600);
-    const box = await p.waitForSelector(SEL.composer.join(","), { timeout: 10000 }).catch(() => null);
+    const box = await this.writeBox(p);
     if (!box) return { ok: false, reason: "X did not open a box to answer in" };
     await this.typeInto(p, box, text);
     return this.pressPost(p, { dryRun });
@@ -1030,15 +1105,31 @@ export default class XBot {
 
   // ── Posting ────────────────────────────────────────────────────────────────
 
-  /** Press the button that puts a post up, once the words are in. Enter never posts here, so it is the button. */
-  async pressPost(page, { dryRun = false } = {}) {
-    const ready = await page.evaluate((sel) => {
-      for (const s of sel.postButton) {
-        const b = document.querySelector(s);
-        if (b) return b.getAttribute("aria-disabled") !== "true";
-      }
-      return false;
-    }, SEL).catch(() => false);
+  /** These, in what came up over the page. The page behind it has a box, a picture's input and a button of its own. */
+  over(sels) {
+    return sels.map((s) => `div[role="dialog"] ${s}`);
+  }
+
+  /** The box to write a post in: the one over the page, or the page's own where nothing came up. */
+  async writeBox(page) {
+    return (await page.waitForSelector(this.over(SEL.composer).join(","), { timeout: 5000 }).catch(() => null))
+      || (await page.waitForSelector(SEL.composer.join(","), { timeout: 5000 }).catch(() => null));
+  }
+
+  /** Press the button that puts a post up, once the words are in. Enter never posts here, so it is the button.
+   *  It sleeps until the pictures are up too, which may take a while. */
+  async pressPost(page, { dryRun = false, pictures = false } = {}) {
+    let ready = false;
+    for (let i = 0; i < (pictures ? 120 : 6) && !ready; i++) {
+      if (i) await delay(500);
+      ready = await page.evaluate((sel) => {
+        for (const s of sel.postButton) {
+          const b = document.querySelector(s);
+          if (b) return b.getAttribute("aria-disabled") !== "true" && !b.disabled;
+        }
+        return false;
+      }, SEL).catch(() => false);
+    }
     if (!ready) {
       await this.clearTyped(page);
       return { ok: false, reason: "what was typed did not reach X's box" };
@@ -1062,18 +1153,18 @@ export default class XBot {
   async post(text, { images = [], dryRun = false, thread = [] } = {}) {
     const page = await this.outPage();
     await this.goto("https://x.com/compose/post", page);
-    let box = await page.waitForSelector(SEL.composer.join(","), { timeout: 12000 }).catch(() => null);
+    let box = await this.writeBox(page);
     if (!box) {
       await this.goto("https://x.com/home", page);
       const opener = await this.first(page, SEL.composerOpen);
       if (opener) await opener.click().catch(() => {});
-      box = await page.waitForSelector(SEL.composer.join(","), { timeout: 10000 }).catch(() => null);
+      box = await this.writeBox(page);
     }
     if (!box) return { ok: false, reason: "X did not open a box to write in" };
     await this.typeInto(page, box, text);
     for (const file of (images || []).slice(0, 4)) {
       if (!fs.existsSync(file)) continue;
-      const input = await this.first(page, SEL.composerFile);
+      const input = await this.first(page, [...this.over(SEL.composerFile), ...SEL.composerFile]);
       if (!input) break;
       await input.uploadFile(file);
       await delay(2000 + Math.random() * 1500);
@@ -1088,7 +1179,7 @@ export default class XBot {
       if (!el) break;
       await this.typeInto(page, el, more);
     }
-    const out = await this.pressPost(page, { dryRun });
+    const out = await this.pressPost(page, { dryRun, pictures: !!images?.length });
     if (!out.ok || out.dry) return out;
     // Its address, from its own profile: the composer does not say where it went.
     const mine = await this.ownPosts(1).catch(() => []);
@@ -1130,10 +1221,8 @@ export default class XBot {
   async press(url, which, { dryRun = false, readMs = 0 } = {}) {
     const page = await this.outPage();
     await this.goto(url, page);
-    const already = await page.evaluate((sel) => ({
-      liked: !!document.querySelector(sel.unlike[0]),
-      reposted: !!document.querySelector(sel.unrepost[0]),
-    }), SEL).catch(() => ({}));
+    const already = { liked: !!(await this.buttonOf(page, url, SEL.unlike)),
+                      reposted: !!(await this.buttonOf(page, url, SEL.unrepost)) };
     if ((which === "like" && already.liked) || (which === "unlike" && !already.liked)
         || (which === "repost" && already.reposted) || (which === "unrepost" && !already.reposted)) {
       return { ok: true, already: true };
@@ -1142,7 +1231,7 @@ export default class XBot {
     if (dryRun) return { ok: true, dry: true };
     const marks = { like: SEL.like, unlike: SEL.unlike, repost: SEL.repost, unrepost: SEL.unrepost }[which];
     if (!marks) return { ok: false, reason: `nothing on X called ${which}` };
-    const btn = await this.first(page, marks);
+    const btn = await this.buttonOf(page, url, marks);
     if (!btn) return { ok: false, reason: "that post is not there any more" };
     await btn.click().catch(() => {});
     await delay(500 + Math.random() * 500);
@@ -1191,12 +1280,11 @@ export default class XBot {
     if (!h) return { ok: false, reason: "that is not an X handle" };
     const page = await this.outPage();
     await this.goto(`https://x.com/${h}`, page);
-    if (await page.evaluate((sel) => !!document.querySelector(sel.unfollow[0]), SEL).catch(() => false)) {
-      return { ok: true, already: true };
-    }
-    const btn = await this.first(page, SEL.follow);
+    if (await this.followOf(page, h, SEL.unfollow)) return { ok: true, already: true };
+    const btn = await this.followOf(page, h, SEL.follow);
     if (!btn) {
-      const said = await page.evaluate(clickSaidInPage, SAY.follow.source, SAY.follow.flags);
+      const said = await page.evaluate(clickSaidInPage, SAY.follow.source, SAY.follow.flags,
+                                       SEL.primary.map((s) => `${s} div[role="button"], ${s} button`).join(", "));
       if (!said) return { ok: false, reason: "X offered no way to follow them" };
     } else {
       await btn.click().catch(() => {});
@@ -1212,7 +1300,7 @@ export default class XBot {
     const h = cleanHandle(handle);
     const page = await this.outPage();
     await this.goto(`https://x.com/${h}`, page);
-    const btn = await this.first(page, SEL.unfollow);
+    const btn = await this.followOf(page, h, SEL.unfollow);
     if (!btn) return { ok: true, already: true };
     await btn.click().catch(() => {});
     await delay(400);

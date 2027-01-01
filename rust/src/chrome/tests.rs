@@ -41,7 +41,7 @@ async fn site() -> (u16, Arc<Mutex<Vec<String>>>) {
 
 fn start(profile: &Path, to: Option<Proxy>) -> Option<Start> {
     let Some((_, exe)) = installed_browser() else { eprintln!("there is no browser here: not tried"); return None };
-    Some(Start { exe, profile: profile.into(), hidden: true, locale: "fr-FR".into(), timezone: "Asia/Tokyo".into(), proxy: to })
+    Some(Start { exe, profile: profile.into(), hidden: true, locale: "fr-FR".into(), timezone: "Asia/Tokyo".into(), proxy: to, never: vec![] })
 }
 fn folder(name: &str) -> PathBuf { let d = std::env::temp_dir().join(format!("llm-chrome-{name}-{}", std::process::id())); let _ = fs::remove_dir_all(&d); fs::create_dir_all(&d).unwrap(); d }
 const NOW: Duration = Duration::from_millis(1);
@@ -168,7 +168,7 @@ async fn through_a_proxy_with_a_password() {
 
 #[test]
 fn how_it_is_started() {
-    let s = |hidden| Start { exe: "x".into(), profile: "/data/config/reddit-me-profile".into(), hidden, locale: "de-DE".into(), timezone: String::new(), proxy: None };
+    let s = |hidden| Start { exe: "x".into(), profile: "/data/config/reddit-me-profile".into(), hidden, locale: "de-DE".into(), timezone: String::new(), proxy: None, never: vec!["*.lan".into()] };
     let has = |all: &[String], a: &str| all.iter().any(|b| b == a);
     let (off, on) = (arguments(&s(true), true, Some("socks5://h:1".into())), arguments(&s(false), true, None));
     assert!(has(&off, "--window-position=-2400,60") && has(&off, "--mute-audio") && has(&off, "--proxy-server=socks5://h:1") && has(&off, "--lang=de-DE") && !has(&off, "--start-maximized"));

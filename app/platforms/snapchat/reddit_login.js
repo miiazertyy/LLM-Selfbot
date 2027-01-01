@@ -12,7 +12,7 @@
  * Talks to Python in JSON lines on stdout, one object per line.
  *
  * Nothing here has been seen against the real reddit.com - there was no account
- * to try it on - so whoAmI asks four different ways and takes the first that
+ * to try it on - so whoAmI asks a few different ways and takes the first that
  * answers. reddit_probe.js says which of them work.
  */
 import { launchBrowser, delay } from "./browser.js";
@@ -27,6 +27,7 @@ function say(obj) {
 
 let browser = null;
 let settled = false;
+let looks = 0;
 
 function finish(result) {
   if (settled) return;
@@ -40,11 +41,10 @@ function finish(result) {
 }
 
 /**
- * Who the window is signed in as. Four ways, first one that answers:
+ * Who the window is signed in as. Three ways, first one that answers:
  *   - Reddit's own /api/me.json, on the session's cookies. Still the cleanest, and still there until Reddit
  *     closes the public API in March 2027, which is why it is not the only way.
  *   - the user drawer at the top right, whose link is /user/<name>/
- *   - any /user/<name>/ link on the page that is not somebody else's post
  *   - <shreddit-app>, which carries the account on the element itself
  */
 async function whoAmI(page) {
@@ -61,8 +61,8 @@ async function whoAmI(page) {
         if (ok(app?.getAttribute(attr))) return { handle: ok(app.getAttribute(attr)) };
       }
       const drawer = document.querySelector("#expand-user-drawer-button, [aria-label*='ccount'], #USER_DROPDOWN_ID");
-      const near = drawer?.closest("*")?.querySelectorAll?.('a[href*="/user/"]') || [];
-      for (const a of [...near, ...document.querySelectorAll('a[href^="/user/"], a[href*="reddit.com/user/"]')]) {
+      // Only its own: any other link to somebody is whoever wrote the post it is on.
+      for (const a of drawer?.querySelectorAll('a[href*="/user/"]') || []) {
         const m = (a.getAttribute("href") || "").match(/\/user\/([A-Za-z0-9_-]{3,20})/);
         if (m && ok(m[1])) return { handle: ok(m[1]) };
       }
@@ -97,8 +97,10 @@ try {
     await delay(2000);
     let cookies = [];
     try { cookies = await page.cookies("https://www.reddit.com"); } catch { continue; }
-    // reddit_session is the one a signed-in window gets; token_v2 rides along with it.
-    if (!cookies.some((c) => (c.name === "reddit_session" || c.name === "token_v2") && c.value)) continue;
+    const has = (name) => cookies.some((c) => c.name === name && c.value);
+    // reddit_session is the one a signed-in window gets. token_v2 rides along with it, but a visitor may have one as
+    // well: with only that one, the page has to say who it is.
+    if (!has("reddit_session") && !(has("token_v2") && ++looks % 5 === 0 && await whoAmI(page))) continue;
     say({ state: "checking", detail: "Signed in, finding out which account it is" });
     let me = null;
     for (let i = 0; i < 8 && !me; i++) {

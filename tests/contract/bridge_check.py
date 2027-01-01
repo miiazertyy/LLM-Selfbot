@@ -40,6 +40,7 @@ import clips  # noqa: E402
 import mac_there  # noqa: E402
 import mail_there  # noqa: E402
 import reddit_there  # noqa: E402
+import x_there  # noqa: E402
 import whatsapp_there  # noqa: E402
 from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
 from telethon.tl import types as t  # noqa: E402
@@ -234,10 +235,6 @@ FEED = {
     "x-unread": on_a_feed("x", [tell("posts", chat=BEA, newest=f"{X_AT}11", fresh=True), dm(1, "say:hi"), dm(2, "say:hi")], x={"watch": {"enabled": False}}),
     "x-alone": on_a_feed("x", [tell("posts", chat=BEA, newest=f"{X_AT}11", fresh=True), ["read", 1], dm(1, "say:hi")], x={"watch": {"threads": False}}),
     "x-no-words": on_a_feed("x", [under(1, "say:hm", video=f"{X_AT}20"), dm(1, "say:hi")], {"mixed": True}, bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
-    "x-starts": on_a_feed("x", [["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "X_SPAWN_NODE": "true", "X_PROXY_1": "http://one.example:1"}}, x={"poll_interval_ms": 20000, "headless": True, "proxy": "http://two.example:2", "accept_message_requests": True, "mentions": {"enabled": True, "per_hour": 3, "skip_strangers": False},
-                                "engage": {"like_sent": True, "likes_per_day": 9, "follow_back": ""}, "posting": {"enabled": True, "per_day": 2, "max_chars": 270, "from": {"saw_online": True, "on_its_mind": False}}, "watch": {"threads": False, "their_posts": True}, "locale": "de-DE"}, bot={"trigger": "zoé", "night_invisible": {"hours": "1-7"}, "timezone": "Europe/Paris", "friend_requests": {"accept_delay_min": 60, "accept_delay_max": 900.0}}),
-    "x-careful": on_a_feed("x", [["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "X_SPAWN_NODE": "true"}, "luck": [0.2]}, x={"poll_interval_ms": 20000, "reload_interval_ms": 600000, "accept_message_requests": True, "mentions": {"enabled": True, "per_hour": 3}, "engage": {"like_sent": True, "repost_sent": True, "follow_back": True},
-                                 "posting": {"enabled": True, "per_day": 2}, "max_sends_per_hour": 20, "min_send_gap_ms": 3000}, bot={"conservative": {"enabled": True}}),
     "reddit-hello": on_a_feed("reddit", [tell("posts", chat=MAX, newest=f"{R_AT}1ab/soup/", fresh=True), ["read", 1], dm(1, "say:hi", MAX, "Max"), dm(2, "say:again", MAX, "Max"), dm(3, "say:hey", EVE, "u/eve"), dm(4, "hi", "rd_automoderator", "AutoModerator"), dm(5, "hi", "rd_reddit", "u/Reddit"), ask("get_status"), ask("chat_history", user_id=MAX),
                                          ask("send_message", user_id=MAX, text="from me"), tell("attention", what="code"), tell("attention", what="shadowbanned"), ask("friends_pending"), ask("friend_accept", user_id="Kim")]),
     "reddit-public": on_a_feed("reddit", [under(1, "say:u/max_m /u/eve  that is fair", MAX, "u/max_m", video=f"{R_AT}1ab/soup/c9/", comment={"id": "t1_c9"}, mention=True), ["wait", "responses", 1], under(2, "say:hm", EVE, "eve", video="https://redd.it/1ab"), ["wait", "responses", 2],
@@ -648,15 +645,19 @@ WHATS = {
 ALONE.update(WHATS)
 
 
-# ── Reddit in a Chrome of its own ─────────────────────────────────────────────
-# Rust has no runner for it: it drives Chrome itself. That is a real one here, on a Reddit that is made up (reddit_there.py).
+# ── In a Chrome of its own ────────────────────────────────────────────────────
+# Rust has no runner for these: it drives Chrome itself. That is a real one here, on a site that is made up (reddit_there.py, x_there.py).
 
 ALICE, BEA_R, LOU_R = "aliciamwwoff", "rd_bea_b", "rd_lou_l"
 
 
-def in_chrome(steps, how=None, **settings):
-    how = {**(how or {}), "env": {"REDDIT_SPAWN_NODE": "true", "REDDIT_USERNAME_1": f"u/{ALICE}", **(how or {}).get("env", {})}}
-    return {"reddit": {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop("reddit", {})}, **settings}, {"on": "reddit", "site": True, **how}, [*steps, ["done", 0]]
+def in_chrome(steps, how=None, on="reddit", at="u/", **settings):
+    how = {**(how or {}), "env": {f"{on.upper()}_SPAWN_NODE": "true", f"{on.upper()}_USERNAME_1": f"{at}{ALICE}", **(how or {}).get("env", {})}}
+    return {on: {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop(on, {})}, **settings}, {"on": on, "site": {"reddit": reddit_there, "x": x_there}[on], **how}, [*steps, ["done", 0]]
+
+
+def on_x(steps, how=None, **settings):
+    return in_chrome(steps, how, "x", "@", **settings)
 
 
 def chats(text, by="bea_b", **more):
@@ -694,7 +695,7 @@ def all_it_was_asked(a):
 
 def kills_its_chrome(a):
     """As when somebody closes the window, or it crashes."""
-    port, at = (a.folder / "config" / f"reddit-{ALICE}-profile" / "DevToolsActivePort").read_text().split()
+    port, at = next(a.folder.glob(f"config/*-{ALICE}-profile/DevToolsActivePort")).read_text().split()
     with socket.create_connection(("127.0.0.1", int(port))) as s:
         s.sendall(f"GET {at} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: bWFkZSB1cCBieSBtZSE9PQ==\r\n\r\n".encode())
         s.recv(4096)
@@ -749,6 +750,74 @@ CHROME = {
     "rd-moved": (in_chrome([["site", {"odd": "chats"}], then(lambda a: a.until(lambda: (a.file("reddit_state.json") or {}).get("site"), "what is missing", 60), "looks"), ["site", {"odd": ""}], then(lambda a: a.until(lambda: not (a.file("reddit_state.json") or {}).get("site"), "that it is back", 60), "looks")], {"slow": 0.003}, reddit={"reload_interval_ms": 0}), lambda a: a["state"] == {**a["state"], "state": "ready"}),
     "rd-closed": (in_chrome([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
 }
+
+
+def all_x_was_asked(a):
+    did = [{k: v for k, v in d.items() if k != "file"} for d in a["did"]]
+    of = lambda what: [r for w, r in a["answers"] if w == what]
+    at = lambda n: str(x_there.FIRST + n)
+    right = [{"did": "send", "room": "500-601", "text": ""}, {"did": "send", "room": "500-601", "text": "me myself"}, {"did": "send", "room": "eve", "text": "hello eve"}, {"did": "react", "id": "e1", "emoji": "👍"}, {"did": "request", "room": "500-650", "yes": True}, {"did": "follow", "id": "max_m"},
+             {"did": "like", "id": at(2)}, {"did": "repost", "id": at(2)}, {"did": "post", "texts": [f"look\n{x_there.link(2, 'max_m')}"], "files": 0}, {"did": "post", "texts": ["my day"], "files": 1}]
+    bad = {"did": [d for d in did if d not in right], "missing": [d for d in right if d not in did], "ok": [r.get("ok") for _, r in a["answers"]], "posts": [p["id"] for p in of("x_posts")[0]["posts"]], "thread": [p["text"] for p in of("x_thread")[0]["posts"]], "mentions": [m["id"] for m in of("x_mentions")[0]["mentions"]], "out": of("x_out")[0].get("used")}
+    fine = {"did": [], "missing": [], "ok": [True] * 17 + [False] * 3 + [True], "posts": [at(2), at(1)], "thread": ["yes", "and more"], "mentions": [at(5)], "out": {"likes": 1, "reposts": 1, "follows": 1, "replies": 0, "posts": 2}}
+    if bad != fine:
+        print("   ", bad)
+    return bad == fine and of("x_follow")[1].get("already") is True and a["chats"][1][4].get("reactions") == [{"name": "👍", "count": 1, "mine": True}]
+
+
+def far_up(a):
+    """All that was said, in its order, though the page only ever has a part of it."""
+    got = [m["text"] for m in a["answers"][0][1]["messages"]]
+    return got == [f"line {i}" for i in range(40 - len(got), 40)] and len(got) > 15
+
+
+X_POSTS = [x_there.post(1, "max_m", "Soup", ago=300, pinned=True), x_there.post(2, "max_m", "yes", ago=200), x_there.post(3, "max_m", "and more", under=x_there.post(2, "", "")["id"], to=["eve"]), x_there.post(4, "eve", "nice", under=x_there.post(2, "", "")["id"], to=["max_m"]), x_there.post(5, "eve", f"hey @{ALICE} hi")]
+
+ON_X = {
+    "x-talk": (on_x([chats("say:hi 😂 there"), there("send"), chats("say:one more\nwith two lines"), there("send", 2), chats("", image="https://pbs.twimg.com/media/cat.png"), there("send", 3)]),
+               lambda a: went(a, "send", "text")[:2] == [("hi 😂 there",), ("one more with two lines",)] and shown(a) == 1 and [e["text"] for e in tells(a, "msg") if e["uid"] == "x_bea_b"] == ["say:hi 😂 there", "say:one more with two lines", "[photo]"]
+               and len(tells(a, "sent")) == 3 and a["who"]["followers"] == 1200 and a["who"]["picture"] and a["contacts"]["x_bea_b"]["file"] and sorted(a["contacts"]) == ["x_bea_b", "x_grok", "x_lou_l", "xg_1700000000000000077"]),
+    # A few at once from two people and in a group. X's own is never answered, and what was there before it started neither.
+    "x-many": (on_x([["site", {"say": [{"by": "lou_l", "text": "first"}, {"by": "lou_l", "text": "say:for lou"}, {"by": "bea_b", "room": "1700000000000000077", "text": f"@{ALICE} say:for all"}, {"by": "grok", "text": "say:no"}]}], there("send", 2), chats("say:for bea"), there("send", 3)]),
+               lambda a: sorted(went(a, "send", "text")) == [("for all",), ("for bea",), ("for lou",)] and {r for r, in went(a, "send", "room")} >= {"1700000000000000077", "500-601"}),
+    # More was said than is on the page at once.
+    "x-far": (on_x([ask("chat_history", user_id="x_lou_l", limit=100)], {"before": lambda s: s.rooms["500-601"].update(messages=[s.message("lou_l" if i % 3 else ALICE, f"line {i}", time.time() - 9000 + i * 60) for i in range(40)])}), far_up),
+    # What is said to it in public: what was there already is only noted, a stranger who doesn't name it is left alone, and each answer
+    # goes under the one it answers, though the one that answers stands above it.
+    "x-mentions": (on_x([then(lambda a: a.until(lambda: a.config("../cache/x_people/mentions_1.json"), "that it noted them"), "looks"), ["site", {"posts": [x_there.post(21, "max_m", f"@{ALICE} say:thanks max", under=x_there.post(20, "", "")["id"], to=[ALICE]), x_there.post(22, "eve", "say:no", under=x_there.post(20, "", "")["id"])]}], there("reply"), RESTS],
+                        {"before": lambda s: s.tell(posts=[x_there.post(19, "old_one", f"@{ALICE} say:no"), x_there.post(20, ALICE, "My soup")])}, x={"mentions": {"enabled": True, "per_hour": 9}}),
+                   lambda a: went(a, "reply", "id", "text") == [(str(x_there.FIRST + 21), "thanks max")] and a["state"]["state"] == "ready"),
+    # Signed out, with a password for that: a step at a time, and never twice.
+    "x-sign-in": (on_x([chats("say:back"), there("send")], {"before": lambda s: s.tell(signed_in=False), "env": {"X_PASSWORD_1": x_there.PASSWORD}}), lambda a: went(a, "login", "step", "right") == [("name", True), ("password", True)] and went(a, "send", "text") == [("back",)] and says_so(a, "Signed itself back in.")),
+    "x-digits": (on_x([], {"before": lambda s: s.tell(signed_in=False, asks_digits=True), "env": {"X_PASSWORD_1": x_there.PASSWORD, "X_TOTP_1": "JBSW Y3DP EHPK 3PXP"}}), lambda a: [s for s, in went(a, "login", "step")] == ["name", "password", "digits"] and len(went(a, "login", "says")[2][0]) == 6),
+    "x-email": (on_x([], {"before": lambda s: s.tell(signed_in=False, asks_email="a@b.example"), "env": {"X_PASSWORD_1": x_there.PASSWORD, "X_EMAIL_1": "a@b.example"}}), lambda a: went(a, "login", "step", "right") == [("name", True), ("email", True), ("password", True)]),
+    "x-code": (on_x([ask("x_code", code="424242"), ["is", "ready"]], {"state": "needs-code", "before": lambda s: s.tell(signed_in=False, asks_digits=x_there.DIGITS), "env": {"X_PASSWORD_1": x_there.PASSWORD}}), lambda a: went(a, "login", "step", "says")[2:] == [("digits", "424242")] and [e["what"] for e in tells(a, "attention")] == ["code"]),
+    "x-wrong-password": (on_x([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False), "env": {"X_PASSWORD_1": "no"}}), lambda a: a["code"] == 4 and "Wrong password!" in a["state"]["detail"] and len(went(a, "login")) == 2),
+    "x-no-password": (on_x([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False)}), lambda a: a["code"] == 4 and "no password was saved" in a["state"]["detail"]),
+    "x-locked": (on_x([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False, locked=True), "env": {"X_PASSWORD_1": x_there.PASSWORD}}), lambda a: a["code"] == 4 and "X has locked this account" in a["state"]["detail"] and not went(a, "login")),
+    "x-never-signed-in": (on_x([["gone"]], {"state": "needs-you", "profile": False}), lambda a: a["code"] == 4 and "It has not been signed in yet" in a["state"]["detail"] and not a["site"].asked),
+    "x-check": (on_x([["site", {"captcha": True}], ["is", "needs-you"], ["site", {"captcha": False}], ["is", "ready"]]), lambda a: [e["what"] for e in tells(a, "attention")] == ["captcha"]),
+    "x-slower": (on_x([["site", {"says": [["send", "Rate limit exceeded."]]}], chats("say:later"), there("refused"), there("send")]), lambda a: went(a, "send", "text") == [("later",)] and says_so(a, "minutes.") and not any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "x-refused": (on_x([["site", {"says": [["send", "You cannot send messages to this user."]]}], chats("say:no"), there("refused"), RESTS, chats("say:yes", by="lou_l"), there("send")]), lambda a: went(a, "send", "text") == [("yes",)] and any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "x-dry": (on_x([chats("say:hi"), ["dried"], ask("send_message", user_id="x_bea_b", text="me"), ask("x_post", text="x"), ask("x_action", url=x_there.link(2), action="like")], {"env": {"X_DRY_RUN": "true"}}), lambda a: not [d for d in a["did"] if d["did"] != "open"] and says_so(a, "DRY RUN, not sent to bea_b: hi") and [r["ok"] for _, r in a["answers"]] == [False, True, True]),
+    # What the page asks for.
+    "x-page": (on_x([ask("chat_history", user_id="x_lou_l"), ask("send_message", user_id="x_lou_l", text="me myself", files=[{"name": "d.png", "data": B64}]), ask("send_message", user_id="x_eve", text="hello eve"), presses_on("x_lou_l", "See you then", "👍"),
+                     ask("friends_pending"), ask("friend_accept", user_id="ida"), ask("friend_add", username="@Max_M"), ask("x_follow", username="eve"), ask("x_follow", username="eve"), ask("x_posts", user_id="x_max_m"), ask("x_thread", url=x_there.link(3, "max_m")), ask("x_mentions"),
+                     ask("x_action", url=x_there.link(2, "max_m"), action="like"), ask("x_action", url=x_there.link(2, "max_m"), action="like"), ask("x_action", url=x_there.link(2, "max_m"), action="repost"), ask("x_action", url=x_there.link(2, "max_m"), action="quote", text="look"), ask("x_post", text="my day", images=["{here}/two.png"]), ask("x_post", text="no", images=["{here}/gone.png"]),
+                     ask("x_action", url="https://evil.example/a/status/12345678", action="like"), ask("x_follow", username="shut_one"), ask("x_out")],
+                    {"before": lambda s: (s.rooms.update({"500-650": s.room(["ida"], "can we talk?", time.time(), invite=True)}), s.tell(posts=X_POSTS, shut=["shut_one"], follows=["eve"]))}), all_x_was_asked),
+    # What it does by itself once it is switched on.
+    "x-by-itself": (on_x([there("request"), there("follow"), there("like", 2), there("repost")], {"luck": [0.1], "before": lambda s: (s.rooms.update({"500-650": s.room(["ida"], "hi", time.time() - 99, invite=True)}), s.tell(followers=["new_one", "eve"], follows=["eve"], posts=[x_there.post(31, "lou_l", "My cat"), x_there.post(2, "max_m", "yes")]), s.tell(say=[{"by": "bea_b", "text": "look", "link": x_there.link(2, "max_m")}]))},
+                         x={"accept_message_requests": True, "engage": {"like_sent": True, "follow_back": True, "like_theirs": True, "repost_theirs": True}}),
+                    lambda a: went(a, "request", "room", "yes") == [("500-650", True)] and went(a, "follow", "id") == [("new_one",)] and sorted(went(a, "like", "id")) == [(str(x_there.FIRST + n),) for n in (2, 31)] and went(a, "repost", "id") == [(str(x_there.FIRST + 31),)]),
+    # Careful: it still answers, and does nothing in public, whatever is switched on.
+    "x-careful": (on_x([chats("say:hi", link=x_there.link(2, "max_m")), there("send"), RESTS, ask("x_out")], {"luck": [0.1], "before": lambda s: s.tell(followers=["new_one"], posts=[x_there.post(2, "max_m", "yes"), x_there.post(19, "old_one", f"@{ALICE} say:no")])},
+                       x={"accept_message_requests": True, "mentions": {"enabled": True}, "engage": {"like_sent": True, "follow_back": True, "like_theirs": True, "repost_theirs": True}}, bot={"conservative": {"enabled": True}}),
+                  lambda a: {d["did"] for d in a["did"]} == {"send"} and says_so(a, "Careful mode is on")),
+    "x-moved": (on_x([["site", {"odd": "chats"}], then(lambda a: a.until(lambda: (a.file("x_state.json") or {}).get("site"), "what is missing", 60), "looks"), ["site", {"odd": ""}], then(lambda a: a.until(lambda: not (a.file("x_state.json") or {}).get("site"), "that it is back", 60), "looks")], {"slow": 0.003}, x={"reload_interval_ms": 0}), lambda a: a["state"] == {**a["state"], "state": "ready"}),
+    "x-closed": (on_x([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
+}
+CHROME.update(ON_X)
 ALONE.update(CHROME)
 STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
 
@@ -810,13 +879,13 @@ class Account:
             self.wa = whatsapp_there.There(Path(EXE).with_name("whatsapp_there" + Path(EXE).suffix), PEOPLE, GROUPS)
             env["LLMSELFBOT_WHATSAPP"] = self.wa.at
         if how.get("site"):
-            self.site = reddit_there.Site(folder.parent / f"{folder.name} site", ALICE, PNG, how["at"])
+            self.site = how["site"].Site(folder.parent / f"{folder.name} site", ALICE, PNG, how["at"])
             how.get("before", lambda _: None)(self.site)
             env["LLMSELFBOT_CHROME_ARGS"] = self.site.chrome
             if "PUPPETEER_EXECUTABLE_PATH" in os.environ:
                 env["PUPPETEER_EXECUTABLE_PATH"] = os.environ["PUPPETEER_EXECUTABLE_PATH"]
             if how.get("profile", True):
-                (folder / "config" / f"reddit-{ALICE}-profile").mkdir(parents=True)
+                (folder / "config" / f"{self.on}-{ALICE}-profile").mkdir(parents=True)
         if self.mac or self.wa or self.site:     # Node has the real time, and so has WhatsApp
             env["LLMSELFBOT_NOW"] = env["LLMSELFBOT_SINCE"] = str(how["at"])
         if how.get("shows"):
@@ -927,7 +996,7 @@ class Account:
                 self.p.stdin.close()        # the Rust one says its log at the end
                 time.sleep(1)
                 self.err.seek(0)
-                raise RuntimeError(f"no {what() if callable(what) else what}: {left}\n" + "\n".join(line for line in self.lines[-40:] if "WORK {" not in line and "MODEL {" not in line) + self.err.read().decode(errors="replace")[-3000:])
+                raise RuntimeError(f"no {what() if callable(what) else what}: {left}\nlast {self.events[-3:]}\n" + "\n".join(line for line in self.lines[-40:] if "WORK {" not in line and "MODEL {" not in line) + self.err.read().decode(errors="replace")[-3000:])
             time.sleep(0.01)
         return got
 
@@ -1044,9 +1113,9 @@ class Account:
             self.until(lambda: next((not e["state"] for e in reversed(self.events) if e["t"] == "state"), False) and not self.queued(), "end of it")
         elif what == "whats":       # something happens on WhatsApp
             self.wa.tell(**json.loads(json.dumps(a[0]).replace("{here}", self.folder.as_posix())))
-        elif what == "site":        # something happens on Reddit
+        elif what == "site":        # something happens there
             self.site.tell(**json.loads(json.dumps(a[0])))
-        elif what == "on there":    # so many of them, on Reddit
+        elif what == "on there":    # so many of them
             self.until(lambda: len([1 for d in self.site.did if d["did"] == a[0]]) >= a[1], lambda: f"{a[1]} of {a[0]}, only {self.site.did}; asked for {self.site.asked[-30:]}")
         elif what == "seen":        # so many times, by WhatsApp
             self.until(lambda: len([1 for s in self.wa.said if all(s.get(k) == v for k, v in a[1].items())]) >= a[0], lambda: f"{a[0]} of {a[1]}, only {self.wa.said}")
@@ -1124,7 +1193,7 @@ class Account:
         more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {"did": self.wa.said, "state": self.file("wa_state.json"), "who": self.config("identity_whatsapp_1.json"), "contacts": self.config("../cache/whatsapp_people/contacts_1.json")} if self.wa else {}
         if self.on in KNOWN:
             more = {"mail": self.mail and [json.loads(a) for a in dict.fromkeys(json.dumps(a) for a in self.mail.asked)], "gave": self.config("../cache/mail_codes.json")} | {n: self.config(f"../cache/{self.on}_people/{n}.json") for n in ("watched", "told_1")} | {"left": (self.folder / "saved.png").exists(), "started with": self.config("../shown.json")}
-        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa, "site": self.site, **({"did": self.site.did, "state": self.file("reddit_state.json"), "who": self.config("identity_reddit_1.json"), "contacts": self.config("../cache/reddit_people/contacts_1.json")} if self.site else {})}
+        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa, "site": self.site, **({"did": self.site.did, "state": self.file(f"{self.key}_state.json"), "who": self.config(f"identity_{self.on}_1.json"), "contacts": self.config(f"../cache/{self.on}_people/contacts_1.json")} if self.site else {})}
         if self.how.get("clips"):
             more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
             more["aloud"] = sorted([re.sub(r"[0-9a-f]{32}", "ID", p.name), p.stat().st_size] for p in self.folder.glob("cache/live_audio/*"))
