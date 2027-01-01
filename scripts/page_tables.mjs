@@ -12,7 +12,7 @@ import { fileURLToPath } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BOTS = path.join(ROOT, "app", "platforms", "snapchat");
-const SITES = { reddit: "redditbot.js", x: "xbot.js" };
+const SITES = { reddit: "redditbot.js", x: "xbot.js", instagram: "instagrambot.js" };
 
 /** What browser.js asks a page with: whether a check is on the screen. */
 async function shared() {

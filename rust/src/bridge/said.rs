@@ -46,7 +46,8 @@ impl Bridge {
                 continue
             }
             let later = all[i + 1..].iter().find_map(|(k, _)| known.get(k).copied());
-            let mut b = body(m);
+            // Somebody who never wrote before has, which the page that read it knows.
+            let (mut b, tracked) = (body(m), tracked || py::truthy(&m["new"]));
             let sent = py::float(&m["at"]).unwrap_or(0.0) / 1000.0;
             let ts = if sent > 0.0 { sent.max(prev + 0.001) } else {
                 let newer = all[i + 1..].iter().filter(|(k, _)| !known.contains_key(k)).count() as f64;
@@ -62,7 +63,6 @@ impl Bridge {
             };
             prev = ts;
             let mine = py::truthy(&m["mine"]);
-            // Somebody who never wrote before has: that is no past.
             if (tracked || sent > 0.0 && now - sent < 300.0) && later.is_none() {
                 let mut one = Map::from_iter([("mid".into(), key.clone().into()), ("mine".into(), mine.into()), ("ts".into(), ts.into())]);
                 one.extend(b.clone());

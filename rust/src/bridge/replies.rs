@@ -133,6 +133,7 @@ impl Bridge {
         if reply.text.is_empty() {
             let Some(react) = &reply.react else { return };
             self.rest(self.between(2.0, 6.0)).await;
+            self.hands_over(&chat, &cfg).await;
             self.answer(id, &chat, &name, ["", ""], &reply, e).await;
             self.quote(&format!("Responding to {name}"), &format!("[tapback only] {react}"));
         } else {
@@ -149,6 +150,7 @@ impl Bridge {
             self.state(&chat, "cooldown", Some(clock::now() + think * self.pace), "");
             self.rest(think).await;
             if self.held_back(&chat, &name, began) { return }
+            self.hands_over(&chat, &cfg).await;
             match self.spoken(&chat, &words, &text, e).await {
                 Some((file, secs)) => {
                     self.leave(&chat, "", json!({ "voice": file.to_string_lossy(), "seconds": secs })).await;
@@ -159,9 +161,9 @@ impl Bridge {
             self.send_picture(&chat, &reply).await;
             if let Some((one, _)) = &send { self.sends_a_clip(&chat, &name, one).await }
         }
-        let me = self.clone();
-        self.aside(move |_| me.handed_over(&chat, &cfg)).await;
     }
+    /// Said before it is left to be sent: where that is done at once, it would come after the end of it, and stay there.
+    async fn hands_over(self: &Arc<Self>, chat: &str, cfg: &Arc<Value>) { let (with, cfg) = (chat.to_string(), cfg.clone()); self.aside(move |b| b.handed_over(&with, &cfg)).await }
 
     /// Its turn with this chat, when there is one of the three free.
     pub(super) async fn turn(&self, chat: &str) -> (tokio::sync::OwnedMutexGuard<()>, tokio::sync::SemaphorePermit<'_>) {
@@ -345,10 +347,9 @@ impl Bridge {
             Ok(_) => { self.state(chat, "failed", None, "no reply was generated, see the log"); return Err("couldn't generate response".into()) }
             Err(why) => { self.state(chat, "failed", None, &why); return Err(why) }
         };
+        self.hands_over(chat, &cfg).await;
         self.send_on_its_own(chat, &self.touched_up(&reply.text, &cfg), None).await;
         self.send_picture(chat, &reply).await;
-        let (me, with) = (self.clone(), chat.to_string());
-        self.aside(move |_| me.handed_over(&with, &cfg)).await;
         self.say(&format!("Queued /reply to {name}"));
         Ok(())
     }

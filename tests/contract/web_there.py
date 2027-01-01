@@ -105,8 +105,8 @@ class Site:
 
     # ── The site ──
 
-    def file(self, path, mine):
-        """What isn't a page: what it is, its kind and its headers."""
+    def file(self, path, mine, query):
+        """What isn't a page: what it is, its kind and its headers, or only what it is when that is JSON."""
 
     def answers(self, door, body):
         u = urlsplit(door.path)
@@ -124,8 +124,8 @@ class Site:
             out, kind, more = self.picture, "image/png", [("Access-Control-Allow-Origin", "*")]
         elif u.path == "/favicon.ico":
             out, kind = b"", "image/x-icon"
-        elif file := self.file(u.path, mine):
-            out = file
+        elif file := self.file(u.path, mine, parse_qs(u.query)):
+            out, kind, more = file if isinstance(file, tuple) else (file, kind, more)
         else:
             self.asked.append(u.path)
             with self.moved:

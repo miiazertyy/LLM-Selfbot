@@ -56,7 +56,7 @@ impl Bridge {
         let cfg = self.cfg().await.1;
         let (start, w) = self.aside(move |b| {
             let set = b.web_set(&cfg);
-            let (want, pace) = super::desk::Want::of(&set, 25.0);
+            let (want, pace) = super::desk::Want::of(&set, 25.0, 8.0, (30.0, 90.0, 12.0));
             let limit = |k: &str, or: f64| set.n(k, or) as i64;
             let limits = vec![("upvotes", limit("UPVOTES_PER_DAY", 15.0)), ("joins", limit("JOINS_PER_DAY", 2.0)), ("follows", limit("FOLLOWS_PER_DAY", 3.0)), ("replies", limit("REPLIES_PER_DAY", 10.0)), ("comments", limit("COMMENTS_PER_DAY", 6.0)), ("posts", limit("POSTS_PER_DAY", 1.0))];
             let (me, w) = (reddit::user(&set.own("USERNAME").unwrap_or_default()), Want::of(&set));
@@ -96,7 +96,7 @@ impl Place for OnReddit {
     }
 
     /// The posts among them, which it likes when it was told to.
-    async fn was_sent(d: &mut Here, links: Vec<String>) {
+    async fn was_sent(d: &mut Here, _: &str, links: Vec<String>) {
         for url in links.iter().filter(|l| !reddit::post_in(l).is_empty()) {
             if d.p.hidden.is_some() { return }
             if d.p.w.upvotes_sent && d.budget.allows("upvotes") && d.r.presses(url, "upvote").await.is_ok() { d.budget.spends("upvotes") }
@@ -107,7 +107,7 @@ impl Place for OnReddit {
     fn may(d: &mut Here, kind: &str) -> bool {
         match kind { "comment" => d.may_answer(), "post_comment" => d.p.hidden.is_none() && d.budget.allows("comments") && !d.turns.waits("public"), _ => d.p.w.posts && d.p.hidden.is_none() && d.budget.allows("posts") && clock::now() - d.posted >= d.p.w.gap }
     }
-    async fn answers(d: &mut Here, _: &str, url: &str, text: &str) -> Result<(), String> { let most = d.p.w.comment_chars; d.r.replies(url, py::cut(text, most)).await }
+    async fn answers(d: &mut Here, _: &str, url: &str, text: &str, _: &Value) -> Result<(), String> { let most = d.p.w.comment_chars; d.r.replies(url, py::cut(text, most)).await }
     async fn answered(d: &mut Here, kind: &str, url: &str, why: Option<&str>) {
         if let Some(why) = why { if kind == "post_comment" { d.refuses(&sub_in(url), why) } return }
         d.budget.spends(if kind == "post_comment" { "comments" } else { "replies" });

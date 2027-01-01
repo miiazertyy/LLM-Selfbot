@@ -30,7 +30,7 @@ class Site(web_there.Site):
         return {"me": self.me if mine else "", "version": self.version, "rooms": self.rooms, "posts": [p for p in self.posts if not (hide and p["author"] == self.me)], "comments": [c for c in self.comments if not (hide and c["author"] == self.me)],
                 "inbox": self.inbox, "follows": self.follows, "captcha": self.captcha, "odd": self.odd}
 
-    def file(self, path, mine):
+    def file(self, path, mine, _):
         if path.endswith("/about.json"):
             return {"message": "Not Found", "error": 404} if self.hidden is True and not mine else {"kind": "t2", "data": {"name": self.me}}
 

@@ -1,0 +1,458 @@
+{
+ "run": {
+  "clickSaid": "function clickSaidInPage(source, flags, within) {\nconst re = new RegExp(source, flags || \"i\");\nfor (const b of document.querySelectorAll('div[role=\"button\"], button, [role=\"menuitem\"], a[role=\"link\"]')) {\nif (!b.getClientRects().length || b.getAttribute(\"aria-disabled\") === \"true\" || b.disabled) continue;\nif (within && !b.closest(within)) continue;\nconst words = (b.innerText || b.getAttribute(\"aria-label\") || \"\").trim();\nif (re.test(words) && !b.querySelector('div[role=\"button\"], button')) {\nb.click();\nreturn words.slice(0, 60) || true;\n}\n}\nreturn \"\";\n}",
+  "comments": "function commentsInPage(sel, ownName, replyTo) {\nconst own = String(ownName || \"\").toLowerCase();\nconst rows = [];\nconst lists = [...document.querySelectorAll(\"ul\")].sort((a, b) => b.querySelectorAll(\"li\").length - a.querySelectorAll(\"li\").length);\nconst list = lists[0];\nif (!list) return replyTo ? null : rows;\nlet button = null;\nconst items = [...list.querySelectorAll(\"li\")].filter((li) => !li.querySelector(\"li\"));\nitems.forEach((li) => {\nconst link = li.querySelector('a[href^=\"/\"]');\nconst who = link ? (link.getAttribute(\"href\").match(/^\\/([A-Za-z0-9._]{1,30})\\/?$/) || [])[1] || \"\" : \"\";\nif (!who) return;\nconst spans = [...li.querySelectorAll('span[dir=\"auto\"]')].filter((e) => !e.children.length);\nconst text = spans.map((e) => (e.innerText || \"\").trim()).filter((t) => t && t.toLowerCase() !== who).join(\" \")\n.replace(/\\s+/g, \" \").trim();\nif (!text) return;\nif (replyTo && !button && who.toLowerCase() === replyTo.username && text.slice(0, 400) === replyTo.text) {\nbutton = [...li.querySelectorAll('div[role=\"button\"], button, span')].find((x) => /^reply$/i.test((x.innerText || \"\").trim()));\n}\nrows.push({ index: rows.length, username: who.toLowerCase(), text: text.slice(0, 400), mine: who.toLowerCase() === own });\n});\nreturn replyTo ? button || null : rows.slice(0, 40);\n}",
+  "followers": "function followersInPage() {\nconst over = [...document.querySelectorAll('div[role=\"dialog\"]')].pop();\nif (!over) return [];\nconst suggested = [...over.querySelectorAll(\"span, h1, h2, h3, h4, div\")]\n.find((e) => !e.children.length && /^(suggested for you|suggestions for you)$/i.test((e.innerText || \"\").trim()));\nconst out = [];\nconst seen = new Set();\nfor (const a of over.querySelectorAll('a[href^=\"/\"]')) {\nif (suggested && suggested.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) break;\nconst who = ((a.getAttribute(\"href\") || \"\").match(/^\\/([A-Za-z0-9._]{1,30})\\/?$/) || [])[1]?.toLowerCase() || \"\";\nif (!who || seen.has(who)) continue;\nseen.add(who);\nlet row = a;\nfor (let k = 0; k < 8 && row.parentElement && row.parentElement !== over; k++) {\nconst others = [...row.parentElement.querySelectorAll('a[href^=\"/\"]')].some((x) => x.getAttribute(\"href\") !== a.getAttribute(\"href\"));\nif (others) break;\nrow = row.parentElement;\n}\nconst not = [...row.querySelectorAll('div[role=\"button\"], button')].some((b) => /^(follow|follow back)$/i.test((b.innerText || \"\").trim()));\nout.push({ handle: who, follows: !not });\nif (out.length >= 30) break;\n}\nreturn out;\n}",
+  "mark": "function markInPage(which, button) {\nconst [off, on] = which === \"save\" ? [\"Save\", \"Remove\"] : [\"Like\", \"Unlike\"];\nconst big = [...document.querySelectorAll(`svg[aria-label=\"${off}\"], svg[aria-label=\"${on}\"]`)]\n.filter((e) => e.getClientRects().length)\n.sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];\nif (button) return big && big.getAttribute(\"aria-label\") === off ? big.closest('div[role=\"button\"], button') || big.parentElement : null;\nreturn big ? { on: big.getAttribute(\"aria-label\") === on } : null;\n}",
+  "media": "function mediaInPage(ownName) {\nconst nameOf = (href) => (String(href || \"\").match(/^\\/([A-Za-z0-9._]{1,30})\\/?$/) || [])[1] || \"\";\nconst own = String(ownName || \"\").toLowerCase();\nconst root = document.querySelector(\"article\") || document.querySelector(\"main\");\nconst all = [...(root || document).querySelectorAll('a[href^=\"/\"]')].filter((a) => !a.closest('nav, [role=\"navigation\"]'))\n.map((a) => nameOf(a.getAttribute(\"href\")).toLowerCase())\n.filter((u) => u && !/^(p|reel|reels|explore|direct|stories|accounts|about|legal)$/.test(u));\nconst who = (root ? all[0] : all.find((u) => u !== own) || all[0]) || \"\";\nconst cap = document.querySelector(\"h1\") || [...(root || document).querySelectorAll('span[dir=\"auto\"]')]\n.find((e) => (e.innerText || \"\").trim().length > 8);\nconst v = [...document.querySelectorAll(\"video\")].find((x) => x.currentSrc || x.src);\nconst img = [...document.querySelectorAll(\"article img, main img, img\")]\n.filter((x) => x.getBoundingClientRect().width > 200)\n.sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];\nreturn {\nsrc: v ? v.currentSrc || v.src : img ? img.currentSrc || img.src : \"\", video: !!v, author: who,\ncaption: (cap ? cap.innerText : \"\").replace(/\\s+/g, \" \").trim().slice(0, 400),\n};\n}",
+  "posts": "function postsInPage(sel, n) {\nconst out = [];\nconst seen = new Set();\nfor (const a of document.querySelectorAll('a[href*=\"/p/\"], a[href*=\"/reel/\"]')) {\nconst href = a.getAttribute(\"href\") || \"\";\nconst m = href.match(/\\/(p|reel|reels)\\/([A-Za-z0-9_-]{5,24})/);\nif (!m || seen.has(m[2])) continue;\nseen.add(m[2]);\nconst img = a.querySelector(\"img\");\nconst label = (a.innerText || \"\") + \" \" + [...a.querySelectorAll(\"[aria-label]\")].map((e) => e.getAttribute(\"aria-label\")).join(\" \");\nout.push({\nid: m[2], kind: m[1] === \"p\" ? \"post\" : \"reel\",\nurl: `https://www.instagram.com/${m[1] === \"p\" ? \"p\" : \"reel\"}/${m[2]}/`,\ncover: img ? (img.currentSrc || img.src || \"\") : \"\",\ncaption: (img?.getAttribute(\"alt\") || \"\").replace(/^Photo (by|shared by)[^:]*:?\\s*/i, \"\").replace(/\\s+/g, \" \").trim().slice(0, 300),\npinned: /\\bpinned\\b/i.test(label),\nvideo: !!a.querySelector('svg[aria-label*=\"Clip\" i], video') || m[1] !== \"p\",\n});\nif (out.length >= n) break;\n}\nreturn out;\n}",
+  "profileFrom": "async function profileFromInPage(name) {\nconst num = (v) => {\nconst t = String(v || \"\").trim().toUpperCase().replace(/,/g, \"\");\nconst m = t.match(/^([\\d.]+)\\s*([KMB])?$/);\nif (!m) return 0;\nreturn Math.round(parseFloat(m[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2]] || 1));\n};\ntry {\nconst r = await fetch(`/${name}/`, { credentials: \"include\" });\nif (!r.ok) return null;\nconst html = await r.text();\nconst unescape = (t) => {\nconst box = document.createElement(\"textarea\");\nbox.innerHTML = String(t || \"\");\nreturn box.value;\n};\nconst meta = (prop) => {\nconst m = html.match(new RegExp(`<meta[^>]+property=\"og:${prop}\"[^>]+content=\"([^\"]*)\"`))\n|| html.match(new RegExp(`<meta[^>]+content=\"([^\"]*)\"[^>]+property=\"og:${prop}\"`));\nreturn m ? unescape(m[1]) : \"\";\n};\nconst about = meta(\"description\");\nif (!about && !/\"username\":\"/.test(html)) return null;\nconst counts = about.match(/([\\d.,KMB]+)\\s+Followers?,\\s*([\\d.,KMB]+)\\s+Following,\\s*([\\d.,KMB]+)\\s+Posts?/i);\nconst who = about.match(/from\\s+(.+?)\\s*\\(@/i);\nconst flag = (key) => new RegExp(`\"${key}\":true`).test(html);\nconst id = (html.match(/\"profile_id\":\"(\\d+)\"/) || html.match(/\"id\":\"(\\d+)\"/) || [])[1] || \"\";\nconst bio = (html.match(/\"biography\":\"((?:[^\"\\\\]|\\\\.)*)\"/) || [])[1] || \"\";\nreturn {\nusername: name,\nname: who ? who[1] : (meta(\"title\").split(\"(\")[0] || \"\").trim(),\nbio: bio ? JSON.parse(`\"${bio}\"`) : \"\",\navatar: meta(\"image\"),\nverified: flag(\"is_verified\") || /\"is_verified\":true/.test(html),\nprivate: flag(\"is_private\"),\nfollowers: counts ? num(counts[1]) : 0,\nfollowing: counts ? num(counts[2]) : 0,\nposts: counts ? num(counts[3]) : 0,\nfollows_me: false,\ni_follow: flag(\"followed_by_viewer\"),\nrequested: flag(\"requested_by_viewer\"),\nhas_story: flag(\"has_story\") || flag(\"show_story_unseen_state\"),\nid,\nfrompage: true,\n};\n} catch {\nreturn null;\n}\n}",
+  "profile": "async function profileInPage(name, appId) {\ntry {\nconst r = await fetch(`/api/v1/users/web_profile_info/?username=${encodeURIComponent(name)}`,\n{ credentials: \"include\", headers: { \"x-ig-app-id\": appId } });\nif (!r.ok) return null;\nconst user = (await r.json())?.data?.user;\nif (!user || !user.username) return null;\nconst n = (v) => Number(v) || 0;\nreturn {\nusername: String(user.username).toLowerCase(),\nname: user.full_name || \"\",\nbio: user.biography || \"\",\navatar: user.profile_pic_url_hd || user.profile_pic_url || \"\",\nverified: !!user.is_verified,\nprivate: !!user.is_private,\nfollowers: n(user.edge_followed_by?.count),\nfollowing: n(user.edge_follow?.count),\nposts: n(user.edge_owner_to_timeline_media?.count),\nfollows_me: !!user.follows_viewer,\ni_follow: !!user.followed_by_viewer,\nrequested: !!user.requested_by_viewer,\nhas_story: !!user.has_story || !!user.reel,\nid: String(user.id || \"\"),\n};\n} catch {\nreturn null;\n}\n}",
+  "readChat": "function readChatInPage(sel, ownName, nth) {\nconst pick = (root, sels) => { for (const s of sels) { try { const e = root.querySelector(s); if (e) return e; } catch { /* bad */ } } return null; };\nconst pickAll = (root, sels) => { for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };\nconst visible = (el) => !!el && el.getClientRects().length > 0;\nconst composer = pick(document, sel.composer);\nconst thread = (location.pathname.match(/\\/direct\\/t\\/(\\d{5,40})/) || [])[1] || \"\";\nlet box = pick(document, sel.messageList);\nconst long = (e) => e.scrollHeight > e.clientHeight + 20;\nconst rolls = (e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY);\nconst longest = (root) => [...root.querySelectorAll(\"div\")].filter((e) => long(e) && rolls(e)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0];\nif (!box) {\nconst marked = pickAll(document, sel.pane).filter(visible);\nconst pane = marked.find((p) => longest(p) || p.querySelector('div[role=\"article\"]')\n|| p.getBoundingClientRect().height > window.innerHeight * 0.4);\nif (pane) box = longest(pane) || pane;\nelse for (let p = marked[0] && marked[0].parentElement; p && p !== document.body && !box; p = p.parentElement) if (rolls(p)) box = p;\n}\nif (!box && composer) {\nbox = composer;\nfor (let i = 0; i < 10 && box.parentElement; i++) {\nbox = box.parentElement;\nif (box.getBoundingClientRect().height > window.innerHeight * 0.5) break;\n}\n}\nif (!box && (!thread || nth != null)) return null;\nif (!box) box = document.body;\nconst own = String(ownName || \"\").toLowerCase();\nconst nameOf = (href) => {\nconst m = String(href || \"\").match(/^\\/([A-Za-z0-9._]{1,30})\\/?$/);\nif (!m) return \"\";\nconst u = m[1].toLowerCase();\nreturn /^(direct|explore|reels|reel|p|stories|accounts|about|legal|developer|emails|challenge|session|web|api|tv|igtv|lite|privacy|terms|create)$/.test(u) ? \"\" : u;\n};\nconst top = box.getBoundingClientRect().top;\nconst header = [...document.querySelectorAll('a[href^=\"/\"]')]\n.filter((a) => nameOf(a.getAttribute(\"href\")) && nameOf(a.getAttribute(\"href\")) !== own\n&& a.getBoundingClientRect().top < top + 140 && a.getBoundingClientRect().top > -40);\nconst people = [...new Set(header.map((a) => nameOf(a.getAttribute(\"href\"))))];\nconst username = people[0] || \"\";\nconst titleEl = [...document.querySelectorAll('span[dir=\"auto\"], h1, h2')]\n.find((e) => !e.children.length && (e.innerText || \"\").trim() && e.getBoundingClientRect().top < top + 120);\nconst name = (titleEl ? (titleEl.innerText || \"\").trim() : \"\") || username;\nconst photoButton = !!pick(document, sel.mediaButton);\nconst voiceButton = !!pick(document, sel.voiceButton)\n|| [...document.querySelectorAll('input[type=\"file\"]')].some((i) => /audio/i.test(i.getAttribute(\"accept\") || \"\"));\nconst B = box.getBoundingClientRect();\nconst mid = B.left + B.width / 2;\nconst bubbles = [...box.querySelectorAll('div[role=\"article\"]')].filter((e) => visible(e) && !e.querySelector('div[role=\"article\"]'));\nconst isRow = (e) => bubbles.some((one) => (one.parentElement || one) === e || one === e);\nlet items = pickAll(box, sel.message).filter(visible);\nif (!items.length) {\nconst lists = [...box.querySelectorAll(\"*\")].filter((e) => {\nconst s = getComputedStyle(e);\nreturn /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 20;\n}).sort((a, b) => b.scrollHeight - a.scrollHeight);\nlet list = lists[0] || box;\nitems = [...list.children];\nwhile (items.length === 1 && items[0].children.length > 1 && !isRow(items[0])) items = [...items[0].children];\nitems = items.filter(visible);\nconst sameWords = (a, b) => (a.innerText || \"\").trim() === (b.innerText || \"\").trim();\nfor (let depth = 0; depth < 6; depth++) {\nconst wordy = items.filter((e) => (e.innerText || \"\").trim());\nif (wordy.length > 1 || !wordy.length) break;\nconst only = wordy[0];\nif (isRow(only)) break;\nconst kids = [...only.children].filter(visible);\nif (kids.length < 2 || !kids.some((k) => !sameWords(k, only))) break;\nitems = kids;\n}\n}\nif (nth === \"box\") return [box, longest(box)].find((e) => e && long(e) && rolls(e)) || null;\nif (nth != null) {\nconst one = items[nth] && bubbles.find((b) => items[nth].contains(b));\nconst row = one ? one.parentElement || one : null;\nreturn row && items[nth].contains(row) ? row : items[nth] || null;\n}\nconst srcOf = (e) => (e ? e.currentSrc || e.src || e.querySelector(\"source\")?.src || \"\" : \"\");\nconst out = [];\nlet day = \"\";\nitems.forEach((el, idx) => {\nconst text = (el.innerText || \"\").trim();\nconst r = el.getBoundingClientRect();\nif (r.height < 6) return;\nconst label = (el.getAttribute(\"aria-label\") || \"\")\n+ \" \" + [...el.querySelectorAll(\"[aria-label]\")].map((e) => e.getAttribute(\"aria-label\")).join(\" \");\nconst leafs = [...el.querySelectorAll(\"*\")].filter((e) => !e.children.length && (e.innerText || \"\").trim());\nconst seen = [...el.querySelectorAll(\"img, video\")].filter((e) => e.getBoundingClientRect().width > 24);\nconst content = leafs.length ? leafs : seen.length ? seen : [el];\nconst xs = content.map((e) => e.getBoundingClientRect()).filter((x) => x.width > 0);\nif (!xs.length) return;\nconst left = Math.min(...xs.map((x) => x.left));\nconst right = Math.max(...xs.map((x) => x.right));\nconst centred = Math.abs((left + right) / 2 - mid) < B.width * 0.1 && right - left < B.width * 0.6;\nif (centred && text.length < 44\n&& /(\\d{1,2}:\\d{2}|today|yesterday|\\b\\d{4}\\b|mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(text)) {\nday = text;\nreturn;\n}\nconst saidMine = /\\byou (sent|replied|liked|unsent)\\b/i.test(label) || /^you sent\\b/i.test(text);\nconst mine = saidMine || (left + right) / 2 > mid + B.width * 0.05;\nlet author = \"\";\nfor (const a of el.querySelectorAll('a[href^=\"/\"]')) {\nconst u = nameOf(a.getAttribute(\"href\"));\nif (u && u !== own) { author = u; break; }\n}\nconst links = [...el.querySelectorAll('a[href^=\"http\"], a[href^=\"/\"]')]\n.map((a) => ({ url: new URL(a.getAttribute(\"href\"), location.href).href, title: (a.innerText || \"\").trim().slice(0, 140) }))\n.filter((l) => /instagram\\.com\\/(p|reel|reels|tv|stories)\\//.test(l.url) || !/instagram\\.com/.test(l.url));\nconst imgs = [...el.querySelectorAll(\"img\")].filter((i) => !i.closest(\"a[href^='/']\") || i.getBoundingClientRect().width > 60);\nconst big = imgs.find((i) => i.getBoundingClientRect().width > 90);\nconst small = !big && imgs.find((i) => i.getBoundingClientRect().width > 24);\nconst video = el.querySelector(\"video\");\nconst audio = el.querySelector(\"audio\") || /voice message|audio message/i.test(label);\nconst media = {};\nlet kind = \"\";\nlet title = \"\";\nconst shown = pick(el, sel.reactionShown);\nconst quoteEl = pick(el, sel.quoted);\nconst less = (t, e, last) => {\nconst x = ((e && e.innerText) || \"\").trim();\nconst i = !x ? -1 : last ? t.lastIndexOf(x) : t.indexOf(x);\nreturn i < 0 ? t : `${t.slice(0, i)}${t.slice(i + x.length)}`.trim();\n};\nlet words = less(less(text, shown, true), quoteEl, false);\nconst shared = links.find((l) => /instagram\\.com\\/(p|reel|reels|tv|stories)\\//.test(l.url));\nif (shared) {\nkind = /\\/stories\\//.test(shared.url) ? \"story\" : /\\/(reel|reels)\\//.test(shared.url) ? \"reel\" : \"post\";\nmedia.url = shared.url.split(\"?\")[0];\ntitle = (shared.title || \"\").slice(0, 200);\nif (big) media.cover = big.currentSrc || big.src || \"\";\nif (words === title) words = \"\";\n} else if (audio) {\nkind = \"voice\";\nmedia.audio = true;\nmedia.src = srcOf(el.querySelector(\"audio\"));\n} else if (video) {\nkind = \"clip\";\nmedia.video = true;\nmedia.src = srcOf(video);\n} else if (/\\bphoto\\b/i.test(label) && /view once|viewed once|disappear/i.test(label + text)) {\nkind = \"viewonce\";\n} else if (big) {\nkind = /giphy|gif/i.test(big.currentSrc || big.src || \"\") ? \"gif\" : \"photo\";\nmedia.img = true;\nmedia.src = srcOf(big);\nif (kind === \"gif\") media.cover = media.src;\n} else if (small && !words) {\nkind = \"sticker\";\n}\nif (!kind && /^(?:❤️?|♥️?|🤍|🖤|💙|💚|💛|🧡|💜|🤎|💖|💗|💓|💕){1,3}$/\n.test(words.trim())) kind = \"heart\";\nif (!kind && /replied to (your|their) story|mentioned you in (their|a) story/i.test(label + text)) {\nkind = \"storyreply\";\ntitle = (label.match(/replied to [^.]*story/i) || [\"\"])[0];\n}\nif (/\\bunsent a message\\b|removed a message/i.test(label + text)) {\nkind = \"unsent\";\nwords = \"\";\n}\nif (!words && !kind) return;\nconst reactions = [];\nif (shown) {\nconst t = (shown.getAttribute(\"aria-label\") || shown.innerText || \"\").trim();\nfor (const e of (t.match(/\\p{Extended_Pictographic}/gu) || []).slice(0, 6)) {\nreactions.push({ name: e, count: parseInt((t.match(/\\d+/) || [1])[0], 10) || 1, mine: /you reacted/i.test(t) });\n}\n}\nout.push({\nidx, mine, author: mine ? \"\" : author, text: words.replace(/\\n{2,}/g, \"\\n\"), kind, day, title,\nlinks: links.slice(0, 3), reactions,\nedited: /\\bedited\\b/i.test(label),\nquote: quoteEl ? (quoteEl.innerText || quoteEl.getAttribute(\"aria-label\") || \"\").trim().slice(0, 200) : \"\",\nmedia: Object.keys(media).length ? media : undefined,\n});\n});\nreturn {\nthread, username, name, people, photoButton, voiceButton, own: ownName,\nmessages: out.slice(-150),\ncalling: !!pick(document, sel.calling),\n};\n}",
+  "readList": "function readListInPage(sel, want) {\nconst pick = (root, sels) => { for (const s of sels) { try { const e = root.querySelector(s); if (e) return e; } catch { /* bad */ } } return null; };\nconst visible = (el) => !!el && el.getClientRects().length > 0;\nconst weight = (el) => parseInt(getComputedStyle(el).fontWeight, 10) || 400;\nconst isRow = (el) => {\nconst r = el.getBoundingClientRect();\nreturn r.width > 200 && r.height > 40 && r.height < 130;\n};\nlet box = pick(document, sel.threadList);\nif (!box) {\nconst counts = new Map();\nfor (const b of document.querySelectorAll('div[role=\"button\"]')) {\nif (!visible(b) || !isRow(b)) continue;\nfor (let p = b.parentElement, i = 0; p && i < 5; p = p.parentElement, i++) {\ncounts.set(p, (counts.get(p) || 0) + 1);\n}\n}\nbox = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;\n}\nif (!box) return want ? null : [];\nlet items = [];\nfor (const s of sel.threadRow) {\ntry { items = [...box.querySelectorAll(s)].filter((e) => visible(e) && isRow(e)); } catch { items = []; }\nif (items.length) break;\n}\nitems = items.filter((e, i, all) => !all.some((o, j) => j !== i && o !== e && o.contains(e)));\nif (want) {\nconst named = want.name ? items.filter((e) => (e.innerText || \"\").split(\"\\n\").map((t) => t.trim()).find(Boolean) === want.name) : [];\nreturn named.find((e) => e === items[want.index]) || named[0] || (want.name ? null : items[want.index]) || null;\n}\nconst out = [];\nfor (const row of items) {\nconst lines = (row.innerText || \"\").split(\"\\n\").map((t) => t.trim()).filter(Boolean);\nif (!lines.length) continue;\nconst label = (row.getAttribute(\"aria-label\") || \"\") + \" \"\n+ [...row.querySelectorAll(\"[aria-label]\")].map((e) => e.getAttribute(\"aria-label\")).join(\" \");\nconst words = lines.join(\" \");\nconst timeAt = lines.findIndex((t) => /^(now|\\d+\\s*[smhdwy])$/i.test(t));\nconst unread = /\\bunread\\b/i.test(words) || /\\bunread\\b/i.test(label);\nconst name = lines[0] || \"\";\nconst skip = new Set([\"·\", \"Unread\", \"Active now\"]);\nconst preview = lines.slice(1).find((t, i) => i + 1 !== timeAt && !skip.has(t)\n&& !/^(now|\\d+\\s*[smhdwy])$/i.test(t) && !/^active\\b/i.test(t)) || \"\";\nconst link = row.querySelector('a[href*=\"/direct/t/\"]') || row.closest('a[href*=\"/direct/t/\"]');\nconst href = link ? link.getAttribute(\"href\") || \"\" : \"\";\nconst img = row.querySelector(\"img\");\nconst imgs = [...row.querySelectorAll(\"img\")].filter((i) => i.getBoundingClientRect().width > 20);\nconst nameEl = [...row.querySelectorAll(\"span, div\")].find((e) => !e.children.length\n&& (e.innerText || \"\").trim() === name);\nout.push({\nindex: out.length,\nid: (href.match(/\\/direct\\/t\\/(\\d{5,40})/) || [])[1] || \"\",\nhref, name,\npreview: preview.replace(/\\s*·\\s*(now|\\d+\\s*[smhdwy])\\s*$/i, \"\").trim(),\ntime: timeAt > 0 ? lines[timeAt] : \"\",\navatar: img ? (img.currentSrc || img.src || \"\") : \"\",\nunread,\ngroup: imgs.length > 1 || /,/.test(name),\ntyping: /\\btyping\\b|is typing/i.test(words) || /\\btyping\\b/i.test(label),\ncalling: /\\bcalling\\b|incoming (video )?call|ringing/i.test(words + \" \" + label),\nbold: nameEl ? weight(nameEl) >= 600 : false,\nrequest: /\\bmessage request\\b/i.test(words),\n});\nif (out.length >= 60) break;\n}\nconst open = (location.pathname.match(/\\/direct\\/t\\/(\\d{5,40})/) || [])[1] || \"\";\nfor (const r of out) {\nr.active = !!open && r.id === open;\nr.unread = r.unread || (r.bold && !r.active);\n}\nreturn out;\n}",
+  "reels": "function reelsInPage(sel, likeOf) {\nconst out = [];\nconst videos = [...document.querySelectorAll(\"video\")];\nconst middle = (v) => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };\nconst inView = videos.slice().sort((a, b) => middle(a) - middle(b))[0];\nconst here = (location.pathname.match(/^\\/reels?\\/([A-Za-z0-9_-]{5,24})\\/?$/) || [])[1] || \"\";\nfor (const v of videos) {\nlet box = v;\nfor (let i = 0; i < 12 && box.parentElement && box.parentElement !== document.body; i++) {\nif (box.parentElement.querySelectorAll(\"video\").length > 1) break;\nbox = box.parentElement;\n}\nif (likeOf != null) {\nif (out.push(0) <= likeOf) continue;\nconst svg = box.querySelector('svg[aria-label=\"Like\"]');\nreturn svg ? svg.closest('div[role=\"button\"], button') || svg.parentElement : null;\n}\nconst link = box.querySelector('a[href*=\"/reel/\"], a[href*=\"/p/\"]');\nconst said = link ? (link.getAttribute(\"href\").match(/\\/(?:p|reel)\\/([A-Za-z0-9_-]{5,24})/) || [])[1] || \"\" : \"\";\nconst code = /^(audio|explore|direct|stories|accounts)$/i.test(said) ? \"\" : said || (v === inView ? here : \"\");\nconst who = [...box.querySelectorAll('a[href^=\"/\"]')]\n.map((a) => (a.getAttribute(\"href\").match(/^\\/([A-Za-z0-9._]{1,30})\\/?$/) || [])[1] || \"\")\n.find((u) => u && !/^(p|reel|reels|explore|direct|stories|accounts)$/.test(u)) || \"\";\nconst liked = !!box.querySelector('svg[aria-label=\"Unlike\"]');\nconst likeThere = liked || !!box.querySelector('svg[aria-label=\"Like\"]');\nconst capEl = [...box.querySelectorAll('span[dir=\"auto\"], h1')].find((e) => (e.innerText || \"\").trim().length > 3);\nconst r = v.getBoundingClientRect();\nout.push({\nid: code, handle: who,\ncaption: (capEl ? capEl.innerText : \"\").replace(/\\s+/g, \" \").trim().slice(0, 300),\nliked: likeThere ? liked : null,\ntop: Math.round(r.top), height: Math.round(r.height), playing: !v.paused,\nurl: code ? `https://www.instagram.com/reel/${code}/` : \"\",\n});\nif (out.length >= 8) break;\n}\nreturn likeOf != null ? null : out;\n}",
+  "said": "function saidInPage(source, flags, within) {\nconst re = new RegExp(source, flags || \"i\");\nfor (const b of document.querySelectorAll('div[role=\"button\"], button, [role=\"menuitem\"], a[role=\"link\"]')) {\nif (!b.getClientRects().length || b.getAttribute(\"aria-disabled\") === \"true\" || b.disabled) continue;\nif (within && !b.closest(within)) continue;\nconst words = (b.innerText || b.getAttribute(\"aria-label\") || \"\").trim();\nif (re.test(words) && !b.querySelector('div[role=\"button\"], button')) return b;\n}\nreturn null;\n}",
+  "storyNow": "function storyNowInPage(sel) {\nconst m = location.pathname.match(/\\/stories\\/([A-Za-z0-9._]{1,30})\\/(\\d{6,25})/);\nconst v = document.querySelector(\"video\");\nconst img = [...document.querySelectorAll(\"img\")].sort((a, b) =>\nb.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];\nconst words = [...document.querySelectorAll('span[dir=\"auto\"], div[dir=\"auto\"]')]\n.filter((e) => !e.children.length && (e.innerText || \"\").trim().length > 2)\n.map((e) => (e.innerText || \"\").trim());\nlet reply = false;\nfor (const s of sel.storyReply) { try { if (document.querySelector(s)) { reply = true; break; } } catch { /* bad */ } }\nreturn {\nusername: m ? m[1].toLowerCase() : \"\",\nid: m ? m[2] : \"\",\nurl: m ? `https://www.instagram.com/stories/${m[1]}/${m[2]}/` : \"\",\nvideo: !!v, image: img ? (img.currentSrc || img.src || \"\") : \"\",\nwords: words.slice(0, 6).join(\" · \").slice(0, 300),\nreply,\nended: /story (has )?ended|no (more )?stories/i.test(document.body?.innerText || \"\").valueOf(),\n};\n}"
+ },
+ "sel": {
+  "loginUser": [
+   "input[name=\"username\"]",
+   "input[name=\"email\"]",
+   "input[autocomplete=\"username\"]",
+   "input[aria-label*=\"username\" i]",
+   "input[aria-label*=\"mobile\" i]"
+  ],
+  "loginPassword": [
+   "input[name=\"password\"]",
+   "input[name=\"pass\"]",
+   "input[type=\"password\"]"
+  ],
+  "loginSubmit": [
+   "button[type=\"submit\"]",
+   "div[role=\"button\"][aria-label*=\"log in\" i]"
+  ],
+  "twoFactor": [
+   "input[name=\"verificationCode\"]",
+   "input[aria-label*=\"security code\" i]",
+   "input[name=\"approvals_code\"]",
+   "input[autocomplete=\"one-time-code\"]"
+  ],
+  "challengeCode": [
+   "input[name=\"security_code\"]",
+   "input[name=\"code\"]",
+   "input[aria-label*=\"code\" i]",
+   "input[autocomplete=\"one-time-code\"]",
+   "input[inputmode=\"numeric\"]"
+  ],
+  "trustDevice": [
+   "input[type=\"checkbox\"][name=\"checkbox\"]",
+   "input[type=\"checkbox\"]"
+  ],
+  "loginError": [
+   "#slfErrorAlert",
+   "div[role=\"alert\"]",
+   "p[aria-atomic=\"true\"]",
+   "[data-testid=\"login-error-message\"]"
+  ],
+  "threadLink": [
+   "a[href^=\"/direct/t/\"]",
+   "a[href*=\"/direct/t/\"]"
+  ],
+  "threadList": [
+   "[aria-label=\"Thread list\"]",
+   "[aria-label*=\"thread list\" i]",
+   "[aria-label*=\"Chats\" i]",
+   "div[role=\"list\"]:has(a[href^=\"/direct/t/\"])"
+  ],
+  "threadRow": [
+   "div[role=\"button\"]",
+   "[role=\"listitem\"]",
+   "li"
+  ],
+  "threadUnread": [
+   "[aria-label*=\"unread\" i]",
+   "span[aria-label*=\"Unread\" i]"
+  ],
+  "pane": [
+   "div[role=\"article\"]",
+   "[role=\"article\"]"
+  ],
+  "messageList": [
+   "div[role=\"grid\"]",
+   "div[aria-label*=\"Messages\" i]",
+   "div[role=\"log\"]"
+  ],
+  "message": [
+   "div[role=\"row\"]",
+   "div[role=\"listitem\"]",
+   "div[data-scope=\"messages_table\"] > div"
+  ],
+  "messageText": [
+   "div[dir=\"auto\"]",
+   "span[dir=\"auto\"]"
+  ],
+  "composer": [
+   "div[role=\"textbox\"][data-lexical-editor=\"true\"]",
+   "div[role=\"textbox\"][contenteditable=\"true\"]",
+   "div[aria-label*=\"Message\" i][contenteditable=\"true\"]",
+   "textarea[placeholder*=\"Message\" i]",
+   "p[contenteditable=\"true\"]"
+  ],
+  "sendButton": [
+   "div[role=\"button\"]:has(> div > svg[aria-label=\"Send\" i])",
+   "button[type=\"submit\"]"
+  ],
+  "mediaButton": [
+   "input[type=\"file\"][accept*=\"image\"]",
+   "input[type=\"file\"][accept*=\".jpg\"]",
+   "input[type=\"file\"]",
+   "div[role=\"button\"]:has(svg[aria-label*=\"Add Photo\" i])",
+   "div[role=\"button\"][aria-label*=\"Add Photo\" i]",
+   "div[role=\"button\"][aria-label*=\"photo\" i]"
+  ],
+  "audioInput": [
+   "input[type=\"file\"][accept*=\"audio\"]"
+  ],
+  "voiceButton": [
+   "div[role=\"button\"]:has(svg[aria-label*=\"Voice\" i])",
+   "div[role=\"button\"][aria-label*=\"voice\" i]",
+   "div[role=\"button\"][aria-label*=\"Record\" i]",
+   "button[aria-label*=\"voice\" i]"
+  ],
+  "likeButton": [
+   "div[role=\"button\"][aria-label=\"Like\" i]",
+   "svg[aria-label=\"Like\" i]"
+  ],
+  "moreButton": [
+   "div[role=\"button\"][aria-label*=\"See more options\" i]",
+   "div[role=\"button\"][aria-label*=\"More\" i]"
+  ],
+  "reactButton": [
+   "div[role=\"button\"][aria-label*=\"React\" i]:not([aria-label*=\"reaction\" i]):not([aria-label*=\"reacted\" i])",
+   "div[role=\"button\"][aria-label*=\"emoji\" i]"
+  ],
+  "replyButton": [
+   "div[role=\"button\"][aria-label*=\"Reply\" i]"
+  ],
+  "emojiSearch": [
+   "input[placeholder*=\"Search emoji\" i]",
+   "input[aria-label*=\"emoji\" i]",
+   "input[type=\"search\"]"
+  ],
+  "emojiOption": [
+   "[role=\"option\"]",
+   "[role=\"button\"][aria-label]"
+  ],
+  "reactionShown": [
+   "div[role=\"button\"][aria-label*=\"reaction\" i]",
+   "div[aria-label*=\"Reactions\" i]"
+  ],
+  "quoted": [
+   "div[aria-label*=\"Replied to\" i]",
+   "div[role=\"blockquote\"]"
+  ],
+  "requestsLink": [
+   "a[href^=\"/direct/requests/\"]",
+   "a[href*=\"/direct/requests\"]"
+  ],
+  "requestAccept": [
+   "div[role=\"button\"]",
+   "button"
+  ],
+  "warning": [
+   "div[role=\"alert\"]",
+   "[data-visualcompletion=\"ignore-dynamic\"] div[role=\"alert\"]"
+  ],
+  "calling": [
+   "div[aria-label*=\"calling\" i]",
+   "div[aria-label*=\"Incoming\" i]",
+   "div[role=\"button\"][aria-label*=\"Join\" i]"
+  ],
+  "storyRing": [
+   "div[role=\"button\"]:has(canvas)",
+   "div[role=\"menuitem\"]:has(canvas)"
+  ],
+  "storyNext": [
+   "div[role=\"button\"][aria-label=\"Next\" i]",
+   "button[aria-label=\"Next\" i]"
+  ],
+  "storyPause": [
+   "div[role=\"button\"][aria-label*=\"Pause\" i]"
+  ],
+  "storyReply": [
+   "textarea[placeholder*=\"Reply\" i]",
+   "div[role=\"textbox\"][aria-label*=\"Reply\" i]",
+   "input[placeholder*=\"Reply\" i]"
+  ],
+  "storyLike": [
+   "div[role=\"button\"][aria-label*=\"Like\" i]",
+   "svg[aria-label=\"Like\" i]"
+  ],
+  "storySeen": [
+   "a[href*=\"/seen_by/\"]",
+   "div[role=\"button\"][aria-label*=\"Seen by\" i]"
+  ],
+  "reelItem": [
+   "div:has(> video)",
+   "article:has(video)"
+  ],
+  "postLink": [
+   "a[href^=\"/p/\"]",
+   "a[href^=\"/reel/\"]",
+   "a[href*=\"/p/\"]",
+   "a[href*=\"/reel/\"]"
+  ],
+  "postLike": [
+   "div[role=\"button\"]:has(svg[aria-label=\"Like\" i])",
+   "span:has(svg[aria-label=\"Like\" i])"
+  ],
+  "postUnlike": [
+   "div[role=\"button\"]:has(svg[aria-label=\"Unlike\" i])",
+   "span:has(svg[aria-label=\"Unlike\" i])"
+  ],
+  "postSave": [
+   "div[role=\"button\"]:has(svg[aria-label=\"Save\" i])"
+  ],
+  "postCaption": [
+   "h1",
+   "div[role=\"button\"] + div span[dir=\"auto\"]"
+  ],
+  "comment": [
+   "ul ul[role=\"menu\"] li",
+   "ul > div > li",
+   "article ul li"
+  ],
+  "commentBox": [
+   "textarea[aria-label*=\"comment\" i]",
+   "form textarea",
+   "div[role=\"textbox\"][aria-label*=\"comment\" i]"
+  ],
+  "commentPost": [
+   "div[role=\"button\"]:has(> div)",
+   "button[type=\"submit\"]"
+  ],
+  "profileLink": [
+   "a[href^=\"/\"][role=\"link\"]:has(img[alt*=\"profile picture\" i])",
+   "a[href*=\"/?next=\" i]"
+  ],
+  "noteButton": [
+   "div[role=\"button\"][aria-label*=\"note\" i]",
+   "div[role=\"button\"][aria-label*=\"Your note\" i]"
+  ],
+  "noteBox": [
+   "div[role=\"dialog\"] textarea",
+   "div[role=\"dialog\"] div[role=\"textbox\"]",
+   "textarea[placeholder*=\"note\" i]",
+   "textarea[placeholder*=\"thought\" i]",
+   "div[role=\"textbox\"][aria-label*=\"note\" i]"
+  ],
+  "activityStatus": [
+   "input[type=\"checkbox\"]",
+   "[role=\"switch\"]"
+  ],
+  "createButton": [
+   "div[role=\"button\"][aria-label*=\"New post\" i]",
+   "a[href=\"/create/style/\"]",
+   "svg[aria-label*=\"New post\" i]"
+  ],
+  "createInput": [
+   "input[type=\"file\"][accept*=\"video\"]",
+   "input[type=\"file\"]"
+  ],
+  "createCaption": [
+   "div[role=\"textbox\"][aria-label*=\"caption\" i]",
+   "textarea[aria-label*=\"caption\" i]"
+  ],
+  "createNext": [
+   "div[role=\"button\"]",
+   "button"
+  ],
+  "captcha": [
+   "iframe[src*=\"recaptcha\"]",
+   "iframe[title*=\"challenge\" i]",
+   "#recaptcha",
+   "[id*=\"captcha\" i]",
+   "form[action*=\"challenge\"]"
+  ],
+  "suspended": [
+   "[id*=\"suspended\" i]",
+   "[data-bloks-name*=\"suspend\" i]"
+  ]
+ },
+ "say": {
+  "cookies": [
+   "^(allow all cookies|allow essential and optional cookies|accept all|only allow essential cookies|decline optional cookies)$",
+   "i"
+  ],
+  "saveLogin": [
+   "^(save info|save login info|save)$",
+   "i"
+  ],
+  "notNow": [
+   "^(not now|not now\\.|cancel|skip)$",
+   "i"
+  ],
+  "confirm": [
+   "^(confirm|submit|next|continue|send security code|send code|verify)$",
+   "i"
+  ],
+  "logIn": [
+   "^(log in|log into instagram|sign in)$",
+   "i"
+  ],
+  "emailOption": [
+   "email|e-mail",
+   "i"
+  ],
+  "send": [
+   "^send$",
+   "i"
+  ],
+  "addPhoto": [
+   "^(add photo or video|add photo|photo)$",
+   "i"
+  ],
+  "react": [
+   "^react$",
+   "i"
+  ],
+  "reply": [
+   "^reply$",
+   "i"
+  ],
+  "cancel": [
+   "^(cancel|close)$",
+   "i"
+  ],
+  "more": [
+   "^(more|see more options)$",
+   "i"
+  ],
+  "unsend": [
+   "^unsend$",
+   "i"
+  ],
+  "message": [
+   "^(message|send message)$",
+   "i"
+  ],
+  "accept": [
+   "^accept$",
+   "i"
+  ],
+  "remove": [
+   "^delete$",
+   "i"
+  ],
+  "follow": [
+   "^(follow|follow back)$",
+   "i"
+  ],
+  "followed": [
+   "^(following|requested)$",
+   "i"
+  ],
+  "letIn": [
+   "^confirm$",
+   "i"
+  ],
+  "seeStory": [
+   "^(view story|watch story|continue)$",
+   "i"
+  ],
+  "addStory": [
+   "^(add to story|your story|add story|create)$",
+   "i"
+  ],
+  "shareStory": [
+   "^(share|add to story|post|done)$",
+   "i"
+  ],
+  "moreComments": [
+   "^(load more comments|view more comments)$",
+   "i"
+  ],
+  "post": [
+   "^post$",
+   "i"
+  ],
+  "create": [
+   "^(new post|create)$",
+   "i"
+  ],
+  "createWhat": [
+   "^(post|reel)$",
+   "i"
+  ],
+  "fromComputer": [
+   "^(select from computer|select from device)$",
+   "i"
+  ],
+  "next": [
+   "^next$",
+   "i"
+  ],
+  "share": [
+   "^share$",
+   "i"
+  ],
+  "close": [
+   "^close$",
+   "i"
+  ],
+  "discard": [
+   "^discard$",
+   "i"
+  ],
+  "note": [
+   "(leave a note|your note|note\\.\\.\\.)",
+   "i"
+  ],
+  "noteDone": [
+   "^(share|post|done)$",
+   "i"
+  ]
+ },
+ "warnings": [
+  [
+   "try again later|please wait a few|slow down",
+   "i",
+   "Instagram asked it to wait a while before sending again"
+  ],
+  [
+   "action blocked|we restrict certain activity",
+   "i",
+   "Instagram has blocked this account's actions for a while"
+  ],
+  [
+   "couldn.?t send|could not be sent|not delivered|failed to send",
+   "i",
+   "Instagram did not send it"
+  ],
+  [
+   "can.?t message this account|cannot message|not accepting messages",
+   "i",
+   "Instagram does not let this account message them"
+  ],
+  [
+   "account is restricted|restricted your account|we restricted",
+   "i",
+   "Instagram has restricted this account"
+  ],
+  [
+   "suspended|disabled your account",
+   "i",
+   "Instagram has suspended this account"
+  ],
+  [
+   "message request",
+   "i",
+   "It is a message request until they accept it"
+  ],
+  [
+   "community guidelines",
+   "i",
+   "Instagram held it back for its guidelines"
+  ]
+ ]
+}

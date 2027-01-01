@@ -329,7 +329,7 @@ impl Social for Reddit {
     const BEGIN: &'static str = "r";
     const AT: &'static str = "u/";
     fn is_chat(id: &str) -> bool { is_chat(id) }
-    fn user_of(chat: &str) -> &str { user_of(chat) }
+    fn user_of(chat: &str) -> String { user_of(chat).into() }
     fn is_its(url: &str) -> bool { is_at(url, &["redditmedia.com", "redditstatic.com"]) || is_at(url, &["redd.it"]) && ["i", "preview", "external-preview", "a", "styles", "b"].iter().any(|h| url.starts_with(&format!("https://{h}.redd.it/"))) }
 
     async fn comes_home(&mut self) -> Got<bool> {

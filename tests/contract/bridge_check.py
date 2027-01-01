@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 from contract import environment  # noqa: E402
 from internet import Internet, alike  # noqa: E402
 import clips  # noqa: E402
+import insta_there  # noqa: E402
 import mac_there  # noqa: E402
 import mail_there  # noqa: E402
 import reddit_there  # noqa: E402
@@ -313,9 +314,6 @@ WATCHED = {
                              ask("insta_note", text="soup " * 30), ask("insta_code", code="12345678901234"), ask("insta_fetch", url="https://x.example/a"), ask("insta_follow", username="zoe.b"), ask("insta_comment_text", url=clips.POST), ask("insta_comment_text", url="https://www.instagram.com/zoe.b/"), ask("insta_visit", handle="t")]),
     "ig-shares": on_instagram([dm(1, "got any good reels? say:here", ZOE_G, "Zoé"), ["wait", "outgoing", 1], dm(2, "send me an insta say:another", ZOE_G, "Zoé"), ["wait", "outgoing", 2], dm(3, "send me a reel say:none left", ZOE_G, "Zoé")], instagram={"share": {"enabled": True}}),
     "ig-voice": on_instagram([dm(1, "send me a voice note say:hi", ZOE_G, "Zoé", voice=True), dm(2, "send me a voice note say:words", ZOE_G, "Zoé")]),
-    "ig-starts": on_instagram([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "INSTAGRAM_SPAWN_NODE": "true"}}, instagram={"poll_interval_ms": 20000, "proxy": "http://two.example:2", "accept_follow_requests": True, "watch": {"enabled": True, "their_posts": True, "voice_notes": False}, "stories": {"watch": True, "reply": True, "replies_per_day": 2, "post": True, "post_per_day": 1},
-                               "reels": {"enabled": True, "sessions_per_day": 2, "minutes": 5, "like_percent": 10}, "engage": {"like_sent": True, "comment_sent": True, "comments_per_day": 3}, "comments": {"enabled": True, "per_hour": 4, "posts": 2}, "notes": {"enabled": True, "every_hours": 9}, "posting": {"enabled": True, "per_day": 1}}, bot={"locale": "fr-FR", "timezone": "Europe/Paris"}),
-    "ig-careful": on_instagram([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "INSTAGRAM_SPAWN_NODE": "true"}, "luck": [0.2]}, instagram={"poll_interval_ms": 20000, "stories": {"watch": True, "reply": True, "post": True}, "reels": {"enabled": True}, "engage": {"like_sent": True}, "comments": {"enabled": True}, "notes": {"enabled": True}, "posting": {"enabled": True, "per_day": 1}, "follow_back": True}, bot={"conservative": {"enabled": True}}),
 }
 STORIES.update(WATCHED)
 
@@ -653,7 +651,7 @@ ALICE, BEA_R, LOU_R = "aliciamwwoff", "rd_bea_b", "rd_lou_l"
 
 def in_chrome(steps, how=None, on="reddit", at="u/", **settings):
     how = {**(how or {}), "env": {f"{on.upper()}_SPAWN_NODE": "true", f"{on.upper()}_USERNAME_1": f"{at}{ALICE}", **(how or {}).get("env", {})}}
-    return {on: {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop(on, {})}, **settings}, {"on": on, "site": {"reddit": reddit_there, "x": x_there}[on], **how}, [*steps, ["done", 0]]
+    return {on: {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop(on, {})}, **settings}, {"on": on, "site": {"reddit": reddit_there, "x": x_there, "instagram": insta_there}[on], **how}, [*steps, ["done", 0]]
 
 
 def on_x(steps, how=None, **settings):
@@ -675,11 +673,25 @@ def went(a, what, *of):
 RESTS = ["there", lambda a: time.sleep(1.5)]
 
 
-def presses_on(who, words, emoji):
+def presses_on(who, words, emoji, **more):
     def there(a):
         m = next(m for m in a.answer(a.leave("chat_history", {"user_id": who}))["messages"] if m["text"] == words)
-        a.answers.append(["react", a.answer(a.leave("react", {"user_id": who, "mid": m["mid"], "emoji": emoji}))])
+        a.answers.append(["react", a.answer(a.leave("react", {"user_id": who, "mid": m["mid"], "emoji": emoji, **more}))])
     return ["there", there]
+
+
+def quotes(who, words, text, **more):
+    def there(a):
+        m = next(m for m in a.answer(a.leave("chat_history", {"user_id": who}))["messages"] if m["text"] == words)
+        a.answers.append(["send_message", a.answer(a.leave("send_message", {"user_id": who, "text": text, "reply_to": m["mid"], **more}))])
+    return ["there", there]
+
+
+def says_under(a, n, *what):
+    with a.site.moved:
+        p = next(p for p in a.site.posts if p["id"] == insta_there.code(n))
+        p["comments"].extend({"id": f"d{i}", "by": by, "text": text} for i, (by, text) in enumerate(what))
+        a.site.changed()
 
 
 def all_it_was_asked(a):
@@ -758,7 +770,7 @@ def all_x_was_asked(a):
     at = lambda n: str(x_there.FIRST + n)
     right = [{"did": "send", "room": "500-601", "text": ""}, {"did": "send", "room": "500-601", "text": "me myself"}, {"did": "send", "room": "eve", "text": "hello eve"}, {"did": "react", "id": "e1", "emoji": "👍"}, {"did": "request", "room": "500-650", "yes": True}, {"did": "follow", "id": "max_m"},
              {"did": "like", "id": at(2)}, {"did": "repost", "id": at(2)}, {"did": "post", "texts": [f"look\n{x_there.link(2, 'max_m')}"], "files": 0}, {"did": "post", "texts": ["my day"], "files": 1}]
-    bad = {"did": [d for d in did if d not in right], "missing": [d for d in right if d not in did], "ok": [r.get("ok") for _, r in a["answers"]], "posts": [p["id"] for p in of("x_posts")[0]["posts"]], "thread": [p["text"] for p in of("x_thread")[0]["posts"]], "mentions": [m["id"] for m in of("x_mentions")[0]["mentions"]], "out": of("x_out")[0].get("used")}
+    bad = {"did": [d for d in did if did.count(d) > right.count(d)], "missing": [d for d in right if did.count(d) < right.count(d)], "ok": [r.get("ok") for _, r in a["answers"]], "posts": [p["id"] for p in of("x_posts")[0]["posts"]], "thread": [p["text"] for p in of("x_thread")[0]["posts"]], "mentions": [m["id"] for m in of("x_mentions")[0]["mentions"]], "out": of("x_out")[0].get("used")}
     fine = {"did": [], "missing": [], "ok": [True] * 17 + [False] * 3 + [True], "posts": [at(2), at(1)], "thread": ["yes", "and more"], "mentions": [at(5)], "out": {"likes": 1, "reposts": 1, "follows": 1, "replies": 0, "posts": 2}}
     if bad != fine:
         print("   ", bad)
@@ -818,6 +830,100 @@ ON_X = {
     "x-closed": (on_x([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
 }
 CHROME.update(ON_X)
+
+
+def on_insta(steps, how=None, **settings):
+    return in_chrome(steps, how, "instagram", "@", **settings)
+
+
+def whom(a, kind):
+    """Who it was handed something public of this kind about, as far as the answers say."""
+    return [d for d in a["did"] if d["did"] == kind]
+
+
+def all_insta_was_asked(a):
+    did = [{k: v for k, v in d.items() if k not in ("file", "quote")} for d in a["did"]]
+    of = lambda what: [r for w, r in a["answers"] if w == what]     # noqa: E731
+    at = insta_there.code
+    right = [{"did": "send", "room": "100770001", "text": ""}, {"did": "send", "room": "100770001", "text": "me myself"}, {"did": "send", "room": "eve.x", "text": "hello eve"}, {"did": "react", "id": "e1", "emoji": "🍜"}, {"did": "react", "id": "e1", "emoji": "🍜"}, {"did": "request", "room": "100770050", "yes": True}, {"did": "follow", "id": "max.m"},
+             {"did": "like", "id": at(2)}, {"did": "save", "id": at(2)}, {"did": "comment", "id": at(2), "text": "so good"}, {"did": "note", "text": "soup day"}, {"did": "story", "id": "31000001", "text": "nice one"}]
+    bad = {"did": [d for d in did if d not in right], "missing": [d for d in right if d not in did], "ok": [r.get("ok") for _, r in a["answers"]], "posts": [(p["id"], p["pinned"]) for p in of("insta_posts")[0]["posts"]], "stories": [of("insta_stories")[0]["story"], [s["id"] for s in of("insta_story")[0]["seen"]]],
+           "already": [r.get("already") for r in of("insta_follow") + of("insta_action")], "out": of("insta_out")[0].get("used"), "reactions": [r["reactions"] for r in of("react")], "facts": of("insta_fetch")[0]["facts"]}
+    fine = {"did": [], "missing": [], "ok": [True] * 20 + [False] * 4 + [True], "posts": [(at(1), True), (at(2), False), (at(4), False)], "stories": [True, ["31000001", "31000002"]], "already": [None, True, None, None, True, None, None, None, None], "out": {"likes": 1, "comments": 1, "reels": 0, "posts": 0, "stories": 0, "story_replies": 1},
+            "reactions": [[{"name": "🍜", "count": 1, "mine": True}], []], "facts": {"author": "max.m", "caption": "yes"}}
+    if bad != fine:
+        print("   ", bad)
+    return bad == fine and next(d for d in a["did"] if d.get("text") == "me myself")["quote"] == "See you then"
+
+
+def says_it_all(a):
+    """What it was shown and heard of what somebody sent, and what was only said in words."""
+    asked = json.dumps(a["asked"], ensure_ascii=False)
+    return shown(a) == 1 and all(w in asked for w in ("[shared a reel: https://www.instagram.com/reel/", "[tapped the heart]", "[answering your story] that one")) and "[sent a photo]" not in asked
+
+
+I_POSTS = [insta_there.post(1, "max.m", "Soup", pinned=True), insta_there.post(2, "max.m", "yes", comments=[("eve.x", "nice")]), insta_there.post(3, "eve.x", "and more", reel=True), insta_there.post(4, "max.m", "a reel", reel=True), insta_there.post(5, "bea_b", "soup in a pan", reel=True)]
+I_STORIES = {"max.m": [{"id": "31000001", "words": "my lunch"}, {"id": "31000002", "video": True}]}
+
+ON_INSTA = {
+    "ig-talk": (on_insta([chats("say:hi 😂 there"), there("send"), chats("say:one more\nwith two lines"), there("send", 2), chats("", image=f"{insta_there.CDN}/cat.jpg"), there("send", 3)]),
+                lambda a: went(a, "send", "text")[:2] == [("hi 😂 there",), ("one more\nwith two lines",)] and shown(a) == 1 and [e["text"] for e in tells(a, "msg") if e["uid"] == "ig_bea_b"][:2] == ["say:hi 😂 there", "say:one more\nwith two lines"] and len(tells(a, "sent")) == 3
+                and a["who"]["followers"] == 1200 and a["who"]["picture"] and {k: a["contacts"]["ig_bea_b"].get(k) for k in ("name", "bio", "verified", "followers")} == {"name": "Bea", "bio": "I am bea_b", "verified": True, "followers": 1200} and a["contacts"]["ig_bea_b"]["file"] and sorted(a["contacts"]) == ["ig_bea_b"]),
+    # A few at once, in a group too. Instagram's own is never answered, and what was there before it started neither.
+    "ig-many": (on_insta([["site", {"say": [{"by": "lou.l", "text": "first"}, {"by": "lou.l", "text": "say:for lou"}, {"by": "bea_b", "room": "100770002", "text": "Zoé say:for all"}, {"by": "meta ai", "text": "say:no"}]}], there("send", 2), chats("say:for bea"), there("send", 3)]),
+                lambda a: sorted(went(a, "send", "text")) == [("for all",), ("for bea",), ("for lou",)] and {r for r, in went(a, "send", "room")} >= {"100770002", "100770001"} and sorted(a["contacts"]) == ["ig_bea_b", "ig_lou-l", "igg_100770002"]),
+    # In a group only when its name is said, as a word of its own.
+    "ig-group": (on_insta([["site", {"say": [{"by": "bea_b", "room": "100770002", "text": "say:no alicias"}]}], RESTS, ["site", {"say": [{"by": "lou.l", "room": "100770002", "text": "Alicia? say:yes"}]}], there("send")], instagram={"trigger": ""}, bot={"trigger": "alicia, ali"}), lambda a: [t for t, in went(a, "send", "text")][0].endswith("yes") and len(went(a, "send")) == 1),
+    # What can be in a message besides words.
+    "ig-sees": (on_insta([["site", {"say": [{"by": "bea_b", "text": "❤️"}, {"by": "bea_b", "link": insta_there.link(4, "reel"), "title": "a reel"}, {"by": "bea_b", "text": "say:seen", "image": f"{insta_there.CDN}/cat.jpg"}]}], there("send")]), lambda a: went(a, "send", "text") == [("seen",)] and shown(a) == 1 and "[shared a reel: https://www.instagram.com/reel/" in json.dumps(a["asked"]) and "[tapped the heart]" in json.dumps(a["asked"])),
+    "ig-hears": (on_insta([chats("", voice=f"{insta_there.CDN}/a.m4a"), RESTS, RESTS]), lambda a: any("transcriptions" in x["ask"] for x in a["asked"])),
+    # An older build of its page, where the rows are marked and the whole chat is one article.
+    "ig-rows": (on_insta([chats("say:hi"), there("send"), quotes("ig_bea_b", "say:hi", "me"), presses_on("ig_bea_b", "say:hi", "🍜")], {"before": lambda s: s.tell(odd="rows")}), lambda a: went(a, "send", "text", "quote") == [("hi", ""), ("me", "say:hi")] and went(a, "react", "emoji") == [("🍜",)]),
+    # More was said than is on the page at once.
+    "ig-far": (on_insta([ask("chat_history", user_id="ig_lou-l", limit=100)], {"before": lambda s: s.rooms["100770001"].update(messages=[s.message("lou.l" if i % 3 else ALICE, f"line {i}", time.time() - 9000 + i * 60) for i in range(40)])}), far_up),
+    # Signed out, with a password for that: by itself, with the six digits of its key, or with a code out of its mail.
+    "ig-sign-in": (on_insta([chats("say:back"), there("send")], {"before": lambda s: s.tell(signed_in=False), "env": {"INSTAGRAM_PASSWORD_1": insta_there.PASSWORD}}), lambda a: went(a, "login", "step", "right") == [("password", True)] and went(a, "send", "text") == [("back",)] and says_so(a, "Signed itself back in.")),
+    "ig-digits": (on_insta([], {"before": lambda s: s.tell(signed_in=False, asks_digits=True), "env": {"INSTAGRAM_PASSWORD_1": insta_there.PASSWORD, "INSTAGRAM_TOTP_1": "JBSW Y3DP EHPK 3PXP"}}), lambda a: [s for s, in went(a, "login", "step")] == ["password", "digits"] and len(went(a, "login", "says")[1][0]) == 6),
+    "ig-code": (on_insta([ask("insta_code", code="424242"), ["is", "ready"]], {"state": "needs-code", "before": lambda s: s.tell(signed_in=False, asks_digits=insta_there.DIGITS), "env": {"INSTAGRAM_PASSWORD_1": insta_there.PASSWORD}}), lambda a: went(a, "login", "step", "says")[1:] == [("digits", "424242")] and [e["what"] for e in tells(a, "attention")] == ["code"]),
+    "ig-wrong-password": (on_insta([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False), "env": {"INSTAGRAM_PASSWORD_1": "no"}}), lambda a: a["code"] == 4 and "your password was incorrect" in a["state"]["detail"] and len(went(a, "login")) == 1),
+    "ig-no-password": (on_insta([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False)}), lambda a: a["code"] == 4 and "no password was saved" in a["state"]["detail"]),
+    "ig-shut": (on_insta([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False, shut=True), "env": {"INSTAGRAM_PASSWORD_1": insta_there.PASSWORD}}), lambda a: a["code"] == 4 and "suspended" in a["state"]["detail"] and not went(a, "login")),
+    "ig-never-signed-in": (on_insta([["gone"]], {"state": "needs-you", "profile": False}), lambda a: a["code"] == 4 and "It has not been signed in yet" in a["state"]["detail"] and not a["site"].asked),
+    "ig-check": (on_insta([["site", {"captcha": True}], ["is", "needs-you"], ["site", {"captcha": False}], ["is", "ready"]]), lambda a: [e["what"] for e in tells(a, "attention")] == ["captcha"]),
+    "ig-slower": (on_insta([["site", {"says": [["send", "Try Again Later. We restrict certain activity to protect our community."]]}], chats("say:later"), there("refused"), there("send")]), lambda a: went(a, "send", "text") == [("later",)] and says_so(a, "minutes.") and not any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "ig-refused": (on_insta([["site", {"says": [["send", "This message goes against our Community Guidelines"]]}], chats("say:no"), there("refused"), RESTS, chats("say:yes", by="lou.l"), there("send")]), lambda a: went(a, "send", "text") == [("yes",)] and any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "ig-dry": (on_insta([chats("say:hi"), ["dried"], ask("send_message", user_id="ig_bea_b", text="me"), ask("insta_post", file="{here}/one.png", caption="x"), ask("insta_action", url=insta_there.link(2), action="like"), ask("insta_note", text="x")], {"env": {"INSTAGRAM_DRY_RUN": "true"}}),
+               lambda a: not [d for d in a["did"] if d["did"] != "open"] and says_so(a, "DRY RUN, not sent to Bea: hi") and [r["ok"] for _, r in a["answers"]] == [False, True, True, True]),
+    # What the page asks for.
+    "ig-page": (on_insta([ask("chat_history", user_id="ig_lou-l"), quotes("ig_lou-l", "See you then", "me myself", files=[{"name": "d.png", "data": B64}]), ask("send_message", user_id="ig_eve-x", text="hello eve"), presses_on("ig_lou-l", "See you then", "🍜"), presses_on("ig_lou-l", "See you then", "🍜", remove=True),
+                          ask("friends_pending"), ask("friend_accept", user_id="ida"), ask("insta_follow", username="@Max.M"), ask("insta_follow", username="bea_b"), ask("insta_posts", user_id="ig_max-m"), ask("insta_stories", user_id="ig_max-m"), ask("insta_story", user_id="ig_max-m"), ask("insta_story", user_id="ig_max-m", action="reply", text="nice one"),
+                          ask("insta_action", url=insta_there.link(2), action="like"), ask("insta_action", url=insta_there.link(2), action="like"), ask("insta_action", url=insta_there.link(2), action="save"), ask("insta_action", url=insta_there.link(2), action="comment", text="so good"), ask("insta_note", text="soup day"), ask("insta_fetch", url=insta_there.link(2)), ask("chat_history", user_id="igg_100770002"),
+                          ask("insta_action", url="https://evil.example/p/DMsoup0002/", action="like"), ask("insta_follow", username="shut_one"), ask("insta_story", user_id="ig_lou-l"), ask("insta_action", url=insta_there.link(77), action="like"), ask("insta_out")],
+                         {"before": lambda s: (s.rooms.update({"100770050": s.room(["ida"], "can we talk?", time.time(), invite=True)}), s.tell(posts=I_POSTS, stories=I_STORIES, follows=["bea_b"]))}), all_insta_was_asked),
+    # Its own posts and its story, and what a window for a new post does when Instagram doesn't take it.
+    "ig-posts": (on_insta([ask("insta_post", file="{here}/one.png", caption="my day"), ask("insta_post", file="{here}/two.png", **{"as": "story"}), ask("insta_post", file="{here}/gone.png", caption="no"), ask("insta_post", file="{here}/two.png", caption="two"), ask("insta_post", file="{here}/two.png", caption="three"), ask("insta_out"), chats("say:still here"), there("send")],
+                          {"before": lambda s: s.tell(posts=[insta_there.post(9, ALICE, "pinned", pinned=True)])}, instagram={"posting": {"per_day": 2}}),
+                 lambda a: [(d["text"], d["file"]) for d in whom(a, "post")] == [("my day", "one.png"), ("two", "two.png")] and [d["file"] for d in whom(a, "put up")] == ["two.png"] and [r["ok"] for _, r in a["answers"]] == [True, True, False, True, False, True] and a["answers"][0][1]["url"].startswith("https://www.instagram.com/p/") and a["answers"][5][1]["used"]["posts"] == 2 and went(a, "send", "text") == [("still here",)]),
+    # What people say under its posts: what was there already is only noted, and each answer goes under the one it answers.
+    "ig-comments": (on_insta([then(lambda a: a.until(lambda: a.config("../cache/instagram_people/comments_1.json"), "that it noted them"), "looks"), then(lambda a: says_under(a, 20, ("max.m", "say:thanks max"), (ALICE, "say:no")), "says"), there("comment"), RESTS],
+                             {"before": lambda s: s.tell(posts=[insta_there.post(20, ALICE, "My soup", comments=[("old_one", "say:no")])])}, instagram={"comments": {"enabled": True, "per_hour": 9}}), lambda a: went(a, "comment", "id", "text") == [(insta_there.code(20), "@max.m thanks max")] and a["state"]["state"] == "ready"),
+    # What it does by itself once it is switched on.
+    "ig-by-itself": (on_insta([there("request"), there("like"), there("comment"), there("story"), there("note"), there("follow"), there("let in")],
+                              {"luck": [0.1], "before": lambda s: (s.rooms.update({"100770050": s.room(["ida"], "hi", time.time() - 99, invite=True)}), s.tell(followers=["new_one", "eve.x"], follows=["eve.x"], asks=["shy_one"], posts=I_POSTS, stories={"bea_b": [{"id": "31000009", "words": "my lunch"}]}), s.tell(say=[{"by": "bea_b", "text": "look", "link": insta_there.link(2)}]))},
+                              instagram={"accept_message_requests": True, "accept_follow_requests": True, "follow_back": True, "stories": {"watch": True, "reply": True}, "notes": {"enabled": True}, "engage": {"like_sent": True, "comment_sent": True}}),
+                     lambda a: went(a, "request", "room", "yes") == [("100770050", True)] and {i for i, in went(a, "follow", "id")} <= {"new_one", "shy_one"} and ("new_one",) in went(a, "follow", "id") and went(a, "let in", "id") == [("shy_one",)] and insta_there.code(2) in [i for i, in went(a, "like", "id")] and went(a, "comment", "id") == [(insta_there.code(2),)] and went(a, "story", "id")[0] == ("31000009",) and a["contacts"]["ig_bea_b"]["story_seen"] == "story_bea_b_31000009"),
+    # Reels: some watched, and its chats go first.
+    "ig-reels": (on_insta([ask("insta_reels"), chats("say:in between"), there("send"), then(lambda a: a.until(lambda: a.config("../cache/instagram_people/seen_1.json"), "what it watched", 60), "looks")], {"slow": 0.02, "luck": [0.05], "before": lambda s: s.tell(posts=I_POSTS)}, instagram={"reels": {"minutes": 3, "like_percent": 100}}),
+                 lambda a: went(a, "send", "text") == [("in between",)] and {i for i, in went(a, "like", "id")} <= {insta_there.code(n) for n in (3, 4, 5)} and len(went(a, "like")) >= 1 and says_so(a, "Reels: ")),
+    # They ring, which Instagram's website can't pick up; and nobody sees that it is there at night.
+    "ig-rings": (on_insta([["site", {"calling": ["lou.l"]}], chats("say:hi", by="lou.l"), there("send"), ["there-is", "call"], then(lambda a: (a.site.calling.clear(), a.site.tell()), "stops ringing"), then(lambda a: a.until(lambda: any(e["t"] == "call" and not e["call"] for e in a.events), "that it stopped"), "looks")]), lambda a: went(a, "send", "text") == [("hi",)] and [bool(e["call"]) for e in tells(a, "call") if e["uid"] == "ig_lou-l"] == [True, False]),
+    # Careful: nothing public. An answer to a story is only seen by whose it is.
+    "ig-careful": (on_insta([chats("say:hi", link=insta_there.link(2)), there("send"), there("story"), RESTS, ask("insta_out")], {"luck": [0.1], "before": lambda s: s.tell(followers=["new_one"], posts=I_POSTS, stories={"bea_b": [{"id": "31000009"}]})},
+                            instagram={"accept_message_requests": True, "follow_back": True, "stories": {"reply": True}, "reels": {"enabled": True}, "notes": {"enabled": True}, "comments": {"enabled": True}, "engage": {"like_sent": True, "comment_sent": True, "like_theirs": True}}, bot={"conservative": {"enabled": True}}), lambda a: {d["did"] for d in a["did"]} == {"send", "story"} and says_so(a, "Careful mode is on")),
+    "ig-moved": (on_insta([["site", {"odd": "chats"}], then(lambda a: a.until(lambda: (a.file("insta_state.json") or {}).get("site"), "what is missing", 60), "looks"), ["site", {"odd": ""}], then(lambda a: a.until(lambda: not (a.file("insta_state.json") or {}).get("site"), "that it is back", 60), "looks")], {"slow": 0.003}, instagram={"reload_interval_ms": 0}), lambda a: a["state"] == {**a["state"], "state": "ready"}),
+    "ig-closed": (on_insta([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
+}
+CHROME.update(ON_INSTA)
 ALONE.update(CHROME)
 STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
 

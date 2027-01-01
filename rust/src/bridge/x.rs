@@ -41,7 +41,7 @@ impl Bridge {
         let cfg = self.cfg().await.1;
         let (start, w) = self.aside(move |b| {
             let set = b.web_set(&cfg);
-            let (want, pace) = desk::Want::of(&set, 20.0);
+            let (want, pace) = desk::Want::of(&set, 20.0, 8.0, (30.0, 90.0, 12.0));
             let limit = |k: &str, or: f64| set.n(k, or) as i64;
             let limits = vec![("likes", limit("LIKES_PER_DAY", 10.0)), ("reposts", limit("REPOSTS_PER_DAY", 2.0)), ("follows", limit("FOLLOWS_PER_DAY", 3.0)), ("replies", limit("REPLIES_PER_DAY", 10.0)), ("posts", limit("POSTS_PER_DAY", 2.0))];
             let (me, w) = (x::user(&set.own("USERNAME").unwrap_or_default()), Want::of(&set));
@@ -74,13 +74,13 @@ impl Place for OnX {
     }
 
     /// The posts among them, which it likes or passes on when it was told to.
-    async fn was_sent(d: &mut Here, links: Vec<String>) {
+    async fn was_sent(d: &mut Here, _: &str, links: Vec<String>) {
         let mut seen = HashSet::new();
         for url in links.iter().filter(|l| seen.insert(post_in(l)) && !post_in(l).is_empty()) { d.takes_to(url, d.p.w.likes_sent, d.p.w.reposts_sent).await }
     }
 
     fn may(d: &mut Here, kind: &str) -> bool { if kind == "comment" { d.may_answer() } else { d.p.w.posts && d.budget.allows("posts") && clock::now() - d.posted >= d.p.w.gap } }
-    async fn answers(d: &mut Here, _: &str, url: &str, text: &str) -> Result<(), String> { let most = d.p.w.chars; d.r.replies(url, py::cut(text, most)).await }
+    async fn answers(d: &mut Here, _: &str, url: &str, text: &str, _: &Value) -> Result<(), String> { let most = d.p.w.chars; d.r.replies(url, py::cut(text, most)).await }
     async fn answered(d: &mut Here, _: &str, _: &str, why: Option<&str>) { if why.is_none() { d.budget.spends("replies"); d.answered.push(clock::now()) } }
 
     async fn posts(d: &mut Here, one: &Value) {

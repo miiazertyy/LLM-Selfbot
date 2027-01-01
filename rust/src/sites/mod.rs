@@ -12,6 +12,7 @@ macro_rules! soon {
 /// Patterns, each made once.
 macro_rules! re { ($($name:ident = $re:literal;)*) => { $(static $name: LazyLock<Regex> = LazyLock::new(|| Regex::new($re).expect("a pattern"));)* } }
 
+pub mod instagram;
 pub mod reddit;
 pub mod seat;
 pub mod when;
@@ -181,6 +182,16 @@ impl Hand {
         self.rest(120.0, 320.0).await;
         // What was left in it isn't sent along.
         if e.eval("(e) => (e.value ?? e.innerText ?? '').trim()", &[]).await.is_ok_and(|v| v != "") { e.empties().await? }
+        self.types(t, text).await
+    }
+    /// After what the site has put in the box.
+    pub async fn adds(&self, t: &Tab, e: &Element, text: &str) -> Got<()> {
+        self.clicks(e).await?;
+        self.rest(120.0, 320.0).await;
+        t.press("End").await?;
+        self.types(t, text).await
+    }
+    async fn types(&self, t: &Tab, text: &str) -> Got<()> {
         let sign = |c: char| c > '\u{ffff}' || matches!(c, '\u{2190}'..='\u{2bff}' | '\u{fe0f}' | '\u{200d}');
         let mut rest = text;
         while let Some(c) = rest.chars().next() {
@@ -224,6 +235,7 @@ impl Budget {
 pub struct Known(IndexMap<String, IndexMap<String, ()>>);
 
 impl Known {
+    pub fn has(&self, chat: &str, key: &str) -> bool { self.0.get(chat).is_some_and(|all| all.contains_key(key)) }
     /// Whether it is new. From now on it isn't.
     pub fn is_new(&mut self, chat: &str, key: &str) -> bool {
         if self.0.len() >= 200 && !self.0.contains_key(chat) { self.0.shift_remove_index(0); }

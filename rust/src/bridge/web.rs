@@ -51,8 +51,8 @@ pub(super) enum Then { Waits, Never, Again }
 pub(super) fn then(why: &str) -> Then {
     let w = why.to_lowercase();
     let says = |all: &[&str]| all.iter().any(|x| w.contains(x));
-    if says(&["wait", "rate limit", "ratelimit", "too much", "too fast", "try again", "may today", "as automated"]) { Then::Waits }
-    else if says(&["banned", "suspended", "not allowed", "locked", "archived", "removed", "no more comments", "more karma", "a new account", "verified first", "can't be answered", "not a chat id", "no such chat", "is not on ", "not on x any more", "does not let"]) { Then::Never }
+    if says(&["wait", "rate limit", "ratelimit", "too much", "too fast", "try again", "may today", "as automated", "for a while", "restricted"]) { Then::Waits }
+    else if says(&["banned", "suspended", "not allowed", "locked", "archived", "removed", "no more comments", "more karma", "a new account", "verified first", "can't be answered", "not a chat id", "no such chat", "is not on ", "not on x any more", "does not let", "guidelines"]) { Then::Never }
     else { Then::Again }
 }
 

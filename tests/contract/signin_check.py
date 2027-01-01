@@ -41,7 +41,7 @@ class There(Site):
         more.append(self.lets())
         return {}
 
-    def file(self, path, mine):
+    def file(self, path, mine, query):
         who = self.me if mine and self.tells and (self.inside or not self.visitors) else None
         return {"/api/me.json": {"data": {"name": who}}, "/api/v1/accounts/edit/web_form_data/": {"form_data": {"username": who}},
                 "/passport/web/account/info/": {"data": {"username": who}}}.get(path)

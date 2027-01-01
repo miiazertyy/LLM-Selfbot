@@ -173,7 +173,8 @@ def googles(h):
     yield "what Google found", first == [["Tea, all of it", "https://shop.web.example/", "What they say about tea \u00e9"], ["The app", "https://app.web.example/", "An app"]] or first
     yield "and its own answer", hot[0] == ["Google's answer", "https://www.google.com/search?q=how%20hot", "About 98 degrees"] or hot
     yield "whether it is a robot", robot == {"robot": True} or robot
-    yield "asked about cookies once", sum(a.startswith("consent.google.com/m") for a in h.web.asked) == 1 or h.web.asked
+    # Google's own Chrome asks it for things by itself, and is sent there too.
+    yield "answered about cookies once", sum(a == "consent.google.com/save" for a in h.web.asked) == 1 or h.web.asked
 
 
 def together(h):

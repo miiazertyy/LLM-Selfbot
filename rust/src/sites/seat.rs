@@ -63,7 +63,7 @@ pub trait Social: DerefMut<Target = Seat> + Send + Sync + 'static {
     const AT: &'static str;
     fn is_chat(id: &str) -> bool;
     /// Who a chat is with. "" for a group.
-    fn user_of(chat: &str) -> &str;
+    fn user_of(chat: &str) -> String;
     /// A picture from where the site keeps its own.
     fn is_its(url: &str) -> bool;
 
@@ -82,6 +82,15 @@ pub trait Social: DerefMut<Target = Seat> + Send + Sync + 'static {
     fn sends_picture(&mut self, chat: &str, file: &Path) -> impl Future<Output = Got<()>> + Send;
     /// `n`: which one of those on the page.
     fn reacts(&mut self, chat: &str, n: i64, emoji: &str) -> impl Future<Output = Got<()>> + Send;
+    /// Whether the same reaction once more takes it back.
+    const TAKES_BACK: bool = false;
+    /// What not every site has: a voice message, an answer to one message (what is written next is one), and taking one back.
+    fn sends_voice(&mut self, _: &str, _: &Path) -> impl Future<Output = Got<()>> + Send { async { Err("no voice messages there".into()) } }
+    fn quotes(&mut self, _: &str, _: i64) -> impl Future<Output = Got<()>> + Send { async { Err("no answers to one message there".into()) } }
+    fn unquotes(&mut self) -> impl Future<Output = ()> + Send { async {} }
+    fn unsends(&mut self, _: &str, _: i64) -> impl Future<Output = Got<()>> + Send { async { Err("that has to be done on the site".into()) } }
+    /// Whose a row of its list is, where only the open chat says so. It is opened for that.
+    fn whose(&mut self, row: &Value) -> impl Future<Output = Got<Value>> + Send { let row = row.clone(); async { Ok(row) } }
     /// The address of the newest thing somebody posted. "" when there is none.
     fn newest_of(&mut self, who: &str) -> impl Future<Output = Got<String>> + Send;
     /// What should be on the page that is open, by name: what isn't there any more has been changed by the site.
@@ -149,8 +158,10 @@ impl Seat {
         self.hand.rest(200.0, 500.0).await;
         // A box that is gone was sent from as well: some chats draw a new one.
         t.press("Enter").await?;
-        let mut gone = soon!(1500, is_empty(&at).await);
-        if !gone && let Some(b) = self.site.beside(&at, send).await { let _ = self.hand.clicks(&b).await; gone = soon!(2000, is_empty(&at).await) }
+        // Refused, it stays in the box: once more would send it after all.
+        let mut gone;
+        soon!(1500, { gone = is_empty(&at).await; gone || self.minds(t, &before, own).await.is_err() });
+        if !gone && self.minds(t, &before, own).await.is_ok() && let Some(b) = self.site.beside(&at, send).await { let _ = self.hand.clicks(&b).await; gone = soon!(2000, is_empty(&at).await) }
         self.hand.rest(300.0, 500.0).await;
         if let Err(why) = self.minds(t, &before, own).await { if !gone { let _ = at.empties().await; } return Err(why) }
         if gone { return Ok(()) }

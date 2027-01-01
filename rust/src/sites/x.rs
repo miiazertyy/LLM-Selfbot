@@ -340,7 +340,7 @@ impl X {
 async fn is_through(at: &Element) -> bool { at.eval(r#"(e) => !e.isConnected || !(e.innerText || "").trim()"#, &[]).await.ok().is_none_or(|v| v == true) }
 
 /// What was read further up, put before what there is: the end of the one is the beginning of the other. Whether there was more.
-fn joins(above: Vec<Value>, all: &mut Vec<Value>) -> bool {
+pub(super) fn joins(above: Vec<Value>, all: &mut Vec<Value>) -> bool {
     let same = |a: &Value, b: &Value| ["mine", "text", "kind"].iter().all(|k| a[k] == b[k]);
     let n = (1..=above.len().min(all.len())).rev().find(|k| above[above.len() - k..].iter().zip(&all[..*k]).all(|(a, b)| same(a, b))).unwrap_or(0);
     let more = above.len() - n;
@@ -354,7 +354,7 @@ impl Social for X {
     const BEGIN: &'static str = "x";
     const AT: &'static str = "@";
     fn is_chat(id: &str) -> bool { is_chat(id) }
-    fn user_of(chat: &str) -> &str { user_of(chat) }
+    fn user_of(chat: &str) -> String { user_of(chat).into() }
     fn is_its(url: &str) -> bool { is_at(url, &["twimg.com"]) }
 
     async fn comes_home(&mut self) -> Got<bool> {

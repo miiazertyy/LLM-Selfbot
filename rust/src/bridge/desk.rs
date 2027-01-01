@@ -1,6 +1,6 @@
 //! What every account that is a website does alike (app/platforms/snapchat/runner_core.js and the loop of each runner): it looks at
 //! its chats over and over, has what is new answered, sends what is to go when it may, and does what the page asks. What only
-//! one of them has is in that one's `Place` (bridge/reddit.rs, bridge/x.rs).
+//! one of them has is in that one's `Place` (bridge/reddit.rs, bridge/x.rs, bridge/instagram.rs).
 use super::{Bridge, STOPPED, web::{Ask, Set, Then, Turns, Web, no, then}};
 use crate::{clock, gallery::lock, pace::Pace, paths::write_whole, py, sites::{Budget, Known, Site, Watch, seat::{Login, Seat, Social}, when::keyed}};
 use futures_util::future::BoxFuture;
@@ -17,6 +17,8 @@ pub(super) trait Place: Sized + Send + Sync + 'static {
     /// The answers that don't go in a chat. `OWN`: what is a post of its own.
     const PUBLIC: &'static [&'static str];
     const OWN: &'static [&'static str];
+    /// What it fetches is in a post, which has to be opened for that.
+    const OPENS: bool = false;
 
     /// What is wrong with the account, when something is that isn't on the screen.
     fn trouble(&self) -> Option<String> { None }
@@ -27,10 +29,20 @@ pub(super) trait Place: Sized + Send + Sync + 'static {
     /// Besides its chats. Each of these has its own time: nobody looks at their inbox every 25 seconds.
     fn goes_out(d: &mut Desk<Self>) -> impl Future<Output = ()> + Send;
     /// Links that somebody it talks to sent it.
-    fn was_sent(_: &mut Desk<Self>, _: Vec<String>) -> impl Future<Output = ()> + Send { async {} }
+    fn was_sent(_: &mut Desk<Self>, _chat: &str, _: Vec<String>) -> impl Future<Output = ()> + Send { async {} }
+    /// The list of its chats, each time it is looked at.
+    fn sees(_: &mut Desk<Self>, _: &[Value]) -> impl Future<Output = ()> + Send { async {} }
+    /// Somebody wrote, before that is answered.
+    fn meets(_: &mut Desk<Self>, _chat: &str) -> impl Future<Output = ()> + Send { async {} }
+    /// What may go in the chat that is open besides words.
+    fn offers(_: &Desk<Self>) -> Value { json!({ "photo": true }) }
+    /// Whether it is meant by what was said in a group.
+    fn is_for_it(_: &Desk<Self>, _said: &str) -> bool { true }
+    /// A message in words. "" for one that says nothing.
+    fn in_words(m: &Value) -> String { described(m) }
     /// Whether one of those may go now.
     fn may(d: &mut Desk<Self>, kind: &str) -> bool;
-    fn answers(d: &mut Desk<Self>, kind: &str, url: &str, text: &str) -> impl Future<Output = Result<(), String>> + Send;
+    fn answers(d: &mut Desk<Self>, kind: &str, url: &str, text: &str, one: &Value) -> impl Future<Output = Result<(), String>> + Send;
     /// How that went: `why` it didn't, when it won't be tried again.
     fn answered(d: &mut Desk<Self>, kind: &str, url: &str, why: Option<&str>) -> impl Future<Output = ()> + Send;
     fn posts(d: &mut Desk<Self>, one: &Value) -> impl Future<Output = ()> + Send;
@@ -42,11 +54,13 @@ pub(super) trait Place: Sized + Send + Sync + 'static {
 pub(super) struct Want { pub dry: bool, pub hidden: bool, most: usize, poll: f64, reload: f64, about: String, month_first: bool }
 
 impl Want {
-    pub(super) fn of(s: &Set, poll: f64) -> (Self, Pace) {
-        let (pace, about) = s.pace(30.0, 90.0, 12.0);
+    /// `poll`: how often it looks, in seconds. `most`: how many chats each time. `pace`: how long it waits between two messages, from
+    /// and to, and how many in an hour. All of it as long as nothing else is set.
+    pub(super) fn of(s: &Set, poll: f64, most: f64, pace: (f64, f64, f64)) -> (Self, Pace) {
+        let (pace, about) = s.pace(pace.0, pace.1, pace.2);
         let locale = s.said("LOCALE").unwrap_or_default().to_lowercase();
         (Want {
-            dry: s.on("DRY_RUN", false), hidden: s.on("HEADLESS", false), most: s.count("MAX_RECIPIENTS", 8.0).max(1), poll: s.n("POLL_INTERVAL_MS", poll * 1000.0).max(3000.0) / 1000.0, reload: s.n("RELOAD_INTERVAL_MS", 2_700_000.0).max(0.0) / 1000.0, about,
+            dry: s.on("DRY_RUN", false), hidden: s.on("HEADLESS", false), most: s.count("MAX_RECIPIENTS", most).max(1), poll: s.n("POLL_INTERVAL_MS", poll * 1000.0).max(3000.0) / 1000.0, reload: s.n("RELOAD_INTERVAL_MS", 2_700_000.0).max(0.0) / 1000.0, about,
             month_first: !["en-gb", "fr", "de", "es", "it", "pt", "nl", "pl", "ru"].iter().any(|l| locale.starts_with(l)),
         }, pace)
     }
@@ -67,6 +81,8 @@ pub(super) struct Desk<P: Place> {
     since: f64,
     /// A check is on the screen that only a person can pass.
     asked: bool,
+    /// Something came up while it was busy with itself: it looks again at once.
+    hurries: bool,
     /// When it last posted, and when it answered in public in the last hour.
     pub posted: f64, pub answered: Vec<f64>,
     failed: u32,
@@ -95,7 +111,7 @@ impl Bridge {
         let own = |k: &str| s.set.own(k).unwrap_or_default();
         let mut d = Desk {
             web, r, p, asks, w: s.want, login: Login { password: own("PASSWORD"), key: own("TOTP"), email: own("EMAIL") }, pace: s.pace, budget: Budget::new(self.known_in("budget"), s.limits), known: Known::default(), watch: Watch::default(), turns: Turns::new(self.pace),
-            waiting: HashMap::new(), since: clock::now(), asked: false, posted: 0.0, answered: vec![], failed: 0, b: self,
+            waiting: HashMap::new(), since: clock::now(), asked: false, hurries: false, posted: 0.0, answered: vec![], failed: 0, b: self,
         };
         let why = d.lives().await;
         d.web.is_ready(false);
@@ -195,14 +211,14 @@ impl<P: Place> Desk<P> {
             }
         };
         self.remembers(&rows).await;
+        P::sees(self, &rows).await;
         for r in rows.iter().filter(|r| r["typing"] == true) { self.b.tell(json!({ "t": "typing", "uid": r["chat"] })) }
         let new: Vec<&Value> = rows.iter().filter(|r| py::truthy(&r["unread"]) && !self.b.kind.system.contains(&&*py::text_or_empty(&r["name"]).trim().to_lowercase())).take(self.w.most).collect();
         if !new.is_empty() { self.r.hand.rest(500.0, 3000.0).await }
         // One that is open on the page isn't marked as unread.
         if let Some(chat) = self.r.in_front().map(String::from) && !new.iter().any(|r| r["chat"] == *chat) { let _ = self.reads(&chat, rows.iter().find(|r| r["chat"] == *chat), false, 0).await; }
         for row in new {
-            let chat = py::text_or_empty(&row["chat"]);
-            if let Err(why) = self.reads(&chat, Some(row), true, 2).await { self.b.warn(&format!("{} can't be read: {why}", py::text_or_empty(&row["name"]))) }
+            if let Err(why) = self.reads_new(row).await { self.b.warn(&format!("{} can't be read: {why}", py::text_or_empty(&row["name"]))) }
             self.answers_the_page().await;
             self.r.hand.rest(700.0, 1900.0).await;
         }
@@ -210,8 +226,24 @@ impl<P: Place> Desk<P> {
         Ok(())
     }
 
+    async fn reads_new(&mut self, row: &Value) -> Result<(), String> {
+        let mut row = row.clone();
+        if row["chat"] == "" { row = self.r.whose(&row).await?; self.remembers(std::slice::from_ref(&row)).await }
+        self.reads(&py::text_or_empty(&row["chat"]), Some(&row), true, 2).await.map(drop)
+    }
+
+    /// Busy with itself for so many seconds. Whether nothing came up that goes first: somebody who wrote, or the page that asks.
+    pub(super) async fn is_undisturbed(&mut self, secs: f64) -> bool {
+        let end = Instant::now() + Duration::from_secs_f64((secs * self.b.pace).max(0.0));
+        let (b, gone, changes) = (self.b.clone(), self.r.ended(), self.r.changes());
+        let asked = async { while self.asks.is_empty() { tokio::time::sleep(Duration::from_millis(400)).await } };
+        self.hurries = tokio::select! { _ = b.go.notified() => true, _ = changes => true, _ = gone => true, _ = asked => true, _ = sleep_until(end) => false };
+        !self.hurries
+    }
+
     /// Until the next look, or until something happens before that.
     async fn waits(&mut self) {
+        if std::mem::take(&mut self.hurries) { return self.answers_the_page().await }
         let (begun, pace) = (Instant::now(), self.b.pace);
         let after = |secs: f64| begun + Duration::from_secs_f64((secs * pace).max(0.0));
         let mut end = after(self.w.poll * self.between(0.7, 1.3));
@@ -236,7 +268,7 @@ impl<P: Place> Desk<P> {
     // ── Who it knows ───────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// A person: no group, and nothing of the site's own.
-    pub(super) fn is_somebody(&self, chat: &str) -> bool { let who = P::Site::user_of(chat); !who.is_empty() && !self.b.kind.system.contains(&who) }
+    pub(super) fn is_somebody(&self, chat: &str) -> bool { let who = P::Site::user_of(chat); !who.is_empty() && !self.b.kind.system.contains(&&*who) }
     pub(super) fn contacts(&self) -> Map<String, Value> { crate::people::written(&self.b.known_in("contacts")).as_object().cloned().unwrap_or_default() }
 
     /// Everybody on the list, written down when something about them is new.
@@ -244,7 +276,7 @@ impl<P: Place> Desk<P> {
         let rows: Vec<Value> = rows.to_vec();
         self.b.aside(move |b| b.contacts(|all| {
             let mut new = false;
-            for r in &rows {
+            for r in rows.iter().filter(|r| r["chat"] != "") {
                 let (chat, text) = (py::text_or_empty(&r["chat"]), |k: &str, most: usize| py::cut(&py::text_or_empty(&r[k]), most).to_string());
                 let (name, face, room) = (text("name", 80), text("avatar", 500), text("room", 200));
                 let is = |k: &str, v: &str| v.is_empty() || all.get(&chat).is_some_and(|c| c[k] == v);
@@ -295,7 +327,7 @@ impl<P: Place> Desk<P> {
         let all = self.contacts();
         let some: Vec<&String> = all.iter().filter(|(id, c)| self.is_somebody(id) && clock::now() - py::float(&c["posts_at"]).unwrap_or(0.0) > 6.0 * 3600.0).map(|c| c.0).take(20).collect();
         let Some(who) = lock(&self.b.dice).one(&some).map(|w| w.to_string()) else { return Ok(None) };
-        let url = self.r.newest_of(P::Site::user_of(&who)).await?;
+        let url = self.r.newest_of(&P::Site::user_of(&who)).await?;
         let (chat, new) = (who.clone(), url.clone());
         self.b.aside(move |b| b.contacts(|all| { let c = all.get_mut(&chat)?; c["posts_at"] = clock::secs().into(); if !new.is_empty() { c["newest"] = new.into() } Some(()) })).await;
         if url.is_empty() || all[&who]["newest"] == url { return Ok(None) }
@@ -311,33 +343,47 @@ impl<P: Place> Desk<P> {
         let name = match row { Some(r) => py::text_or_empty(&r["name"]), None => String::new() };
         let of = chat.to_string();
         let name = if name.is_empty() { self.b.aside(move |b| b.name(&of)).await } else { name };
-        // A picture that only this page has is no use to another.
-        let kept = all[all.len().saturating_sub(120)..].iter().map(|m| { let mut m = m.clone(); if m["media"].as_array().is_some_and(|a| a.iter().any(|x| x["url"].as_str().is_some_and(|u| u.starts_with("blob:")))) { m["media"] = json!([]) } m }).collect();
-        self.b.transcript(chat, &name, kept).await;
         // What they said after it last said something itself, and it hasn't dealt with.
         let from = all.iter().rposition(|m| m["mine"] == true).map_or(0, |i| i + 1);
         let at = |m: &Value| py::float(&m["at"]).unwrap_or(0.0) / 1000.0;
+        let mark = |m: &Value| format!("{}|{}", py::text_or_empty(&m["key"]), m["at"]);
+        // Where the page doesn't say when: what is further down than anything that was there before.
+        let old = all.iter().rposition(|m| self.known.has(chat, &mark(m)));
         let mut new: Vec<&Value> = Vec::new();
-        for m in &all[from..] { if self.known.is_new(chat, &format!("{}|{}", py::text_or_empty(&m["key"]), m["at"])) && (unread || at(m) > self.since - 60.0) { new.push(m) } }
+        for (i, m) in all.iter().enumerate().skip(from) { if self.known.is_new(chat, &mark(m)) && (unread || at(m) > self.since - 60.0 || at(m) == 0.0 && old.is_some_and(|o| i > o)) { new.push(m) } }
+        if let Some(m) = all.last() { self.known.is_new(chat, &mark(m)); }
+        let of = |m: &Value| { let mut one = m.clone(); if new.iter().any(|n| std::ptr::eq(*n, m)) { one["new"] = true.into() } one };
+        // A picture that only this page has is no use to another.
+        let kept = all[all.len().saturating_sub(120)..].iter().map(|m| { let mut m = of(m); if m["media"].as_array().is_some_and(|a| a.iter().any(|x| x["url"].as_str().is_some_and(|u| u.starts_with("blob:")))) { m["media"] = json!([]) } m }).collect();
+        self.b.transcript(chat, &name, kept).await;
+        // One that was taken back says nothing any more.
+        new.retain(|m| !P::in_words(m).is_empty());
         let new = &new[new.len().saturating_sub(6)..];
-        if let Some(last) = new.last() {
-            let group = P::Site::user_of(chat).is_empty();
+        let said = new.iter().map(|m| P::in_words(m)).collect::<Vec<_>>().join("\n");
+        let group = P::Site::user_of(chat).is_empty();
+        if let Some(last) = new.last() && (!group || P::is_for_it(self, &said)) {
+            if !group { P::meets(self, chat).await }
             let name = if !name.is_empty() { name } else if group { chat.to_string() } else { Self::at(chat) };
             let id = format!("{chat}:{}", (clock::now() * 1000.0) as i64);
-            let mut one = json!({ "id": id, "user_id": chat, "user_name": name, "channel_id": chat, "content": new.iter().map(|m| described(m)).collect::<Vec<_>>().join("\n"), "photo": true, "ts": Some(at(last)).filter(|t| *t > 0.0).unwrap_or_else(clock::now) });
+            let mut one = json!({ "id": id, "user_id": chat, "user_name": name, "channel_id": chat, "content": said, "ts": Some(at(last)).filter(|t| *t > 0.0).unwrap_or_else(clock::now) });
+            if let (Some(one), Value::Object(may)) = (one.as_object_mut(), P::offers(self)) { one.extend(may) }
             if group || row.is_some_and(|r| py::truthy(&r["group"])) { one["group"] = true.into() }
-            // The last picture of them, to look at.
-            let picture = new.iter().rev().find_map(|m| m["media"].as_array()?.iter().find(|x| x["kind"] == "photo")?["url"].as_str());
-            if let Some(url) = picture && let Ok((data, kind)) = self.r.fetches(url).await && let Ok(file) = self.b.keeps_file(data, &kind).await {
-                one["image_url"] = format!("file://{}", file.display()).into();
-                // It sees it: nobody has to say that there is one.
-                one["content"] = new.iter().filter(|m| m["kind"] != "photo" || py::truthy(&m["text"]) && m["text"] != "[photo]").map(|m| described(m)).collect::<Vec<_>>().join("\n").into();
+            // The last picture of them to look at, and the last they said or filmed. What a link looks like only where there is no picture.
+            let mut got: Vec<&str> = Vec::new();
+            for (kind, to) in [("photo", "image_url"), ("voice", "audio_url"), ("clip", "video_url"), ("cover", "image_url")] {
+                let url = new.iter().rev().find_map(|m| m["media"].as_array()?.iter().find(|x| x["kind"] == kind)?["url"].as_str());
+                if let Some(url) = url && one.get(to).is_none() && let Ok((data, of)) = self.r.fetches(url).await && let Ok(file) = self.b.keeps_file(data, &of).await {
+                    one[to] = format!("file://{}", file.display()).into();
+                    if kind == "cover" { one["cover"] = true.into() } else { got.push(kind) }
+                }
             }
+            // It sees it or hears it: nobody has to say that there is one.
+            if !got.is_empty() { one["content"] = new.iter().filter(|m| !got.iter().any(|k| m["kind"] == *k) || py::truthy(&m["text"]) && m["text"] != "[photo]").map(|m| P::in_words(m)).collect::<Vec<_>>().join("\n").into() }
             self.waiting.insert(id, (Instant::now(), chat.into()));
             self.b.takes(one).await;
             if let Some(r) = row { self.face(chat, &py::text_or_empty(&r["avatar"])).await }
-            let sent: Vec<String> = new.iter().flat_map(|m| m["links"].as_array().into_iter().flatten()).filter_map(Value::as_str).map(String::from).collect();
-            if !sent.is_empty() && !self.w.dry { P::was_sent(self, sent).await }
+            let sent: Vec<String> = new.iter().flat_map(|m| m["links"].as_array().into_iter().flatten()).filter_map(|l| l.as_str().or(l["url"].as_str())).map(String::from).collect();
+            if !sent.is_empty() && !self.w.dry { P::was_sent(self, chat, sent).await }
         }
         Ok(all)
     }
@@ -373,7 +419,7 @@ impl<P: Place> Desk<P> {
     /// An answer: in a chat or in public, or a post.
     async fn sends(&mut self, id: String, mut one: Value) {
         let text = |k: &str| py::text_or_empty(if one.is_object() { &one[k] } else if k == "text" { &one } else { &Value::Null });
-        let (kind, words, url) = (text("kind"), text("text"), Some(text("video")).filter(|u| !u.is_empty()).unwrap_or_else(|| text("url")));
+        let (kind, words, url) = (text("kind"), text("text"), ["video", "url", "story"].map(text).into_iter().find(|u| !u.is_empty()).unwrap_or_default());
         let of = self.waiting.remove(&id).map(|w| w.1).unwrap_or_default();
         let chat = Some(text("chat")).filter(|c| !c.is_empty()).unwrap_or(of);
         if P::OWN.contains(&&*kind) { return P::posts(self, &one).await }
@@ -381,7 +427,7 @@ impl<P: Place> Desk<P> {
         if words.trim().is_empty() || !public && !P::Site::is_chat(&chat) { return }
         let name = Some(text("name")).filter(|n| !n.is_empty()).unwrap_or(chat.clone());
         if self.w.dry { self.b.no_state(&chat); return self.say(&format!("DRY RUN, not sent to {name}: {}", py::cut(&words, 80))) }
-        let got = if public { P::answers(self, &kind, &url, &words).await } else {
+        let got = if public { P::answers(self, &kind, &url, &words, &one).await } else {
             // It reads it again before it answers.
             self.r.hand.rest(800.0, 3000.0).await;
             self.r.sends(&chat, &words).await
@@ -425,18 +471,21 @@ impl<P: Place> Desk<P> {
         self.b.no_state(chat);
     }
 
-    /// Something it sends by itself: what a person wrote on the page, a nudge, a picture.
+    /// Something it sends by itself: what a person wrote on the page, a nudge, a picture, a voice message.
     async fn writes_first(&mut self, one: &Value) {
         let text = |k: &str| py::text_or_empty(&one[k]);
-        let (chat, words, image) = (text("chat"), text("message"), text("image"));
-        if !P::Site::is_chat(&chat) || words.is_empty() && image.is_empty() { return }
-        if self.w.dry { return self.say(&format!("DRY RUN, not sent to {chat}: {}", if words.is_empty() { "a picture" } else { py::cut(&words, 80) })) }
+        let (chat, words, image, voice) = (text("chat"), text("message"), text("image"), text("voice"));
+        if !P::Site::is_chat(&chat) || [&words, &image, &voice].iter().all(|s| s.is_empty()) { return }
+        if self.w.dry { return self.say(&format!("DRY RUN, not sent to {chat}: {}", if !words.is_empty() { py::cut(&words, 80) } else if image.is_empty() { "a voice message" } else { "a picture" })) }
         let got = async {
             if !image.is_empty() { self.r.sends_picture(&chat, Path::new(&image)).await? }
+            if !voice.is_empty() { self.r.sends_voice(&chat, Path::new(&voice)).await? }
             if words.is_empty() { return Ok(()) }
             self.b.rest((words.chars().count() as f64 / self.b.between(3.5, 7.0)).max(1.2) * 0.25).await;
             self.r.sends(&chat, &words).await
         }.await;
+        // It was only made for this.
+        if !voice.is_empty() { let _ = tokio::fs::remove_file(&voice).await; }
         match got {
             Ok(()) => { self.went(); self.shows(&chat, &words).await }
             Err(why) => { self.b.warn(&format!("Not sent to {chat}: {why}")); self.b.state(&chat, "failed", None, &why); if then(&why) == Then::Waits { self.holds(false, &why).await } }
@@ -456,39 +505,67 @@ impl<P: Place> Desk<P> {
     async fn does(&mut self, op: &str, with: &Value) -> Result<Value, String> {
         let text = |k: &str| py::text_or_empty(&with[k]);
         let chat = text("chat");
-        if matches!(op, "history" | "send" | "react") && !P::Site::is_chat(&chat) { return Err("not a chat id".into()) }
+        if matches!(op, "history" | "send" | "react" | "unsend") && !P::Site::is_chat(&chat) { return Err("not a chat id".into()) }
         Ok(match op {
-            "history" => json!({ "ok": true, "messages": self.reads(&chat, None, false, 3).await? }),
+            "history" => {
+                // Once it is open nothing says any more that something in it is new.
+                let row = if P::OPENS { self.r.lists().await.ok().and_then(|all| all.into_iter().find(|r| r["chat"] == *chat)) } else { None };
+                let unread = row.as_ref().is_some_and(|r| py::truthy(&r["unread"]));
+                json!({ "ok": true, "messages": self.reads(&chat, row.as_ref(), unread, 3).await? })
+            }
             "send" => {
                 if self.w.dry { return Err("it is on a dry run, so nothing is sent".into()) }
-                for f in with["images"].as_array().into_iter().flatten().take(4) { self.r.sends_picture(&chat, Path::new(&py::text(f))).await? }
-                let new = text("text");
-                if !new.is_empty() { self.r.sends(&chat, &new).await? }
+                let to = text("reply_to");
+                let (new, mut quoted) = (text("text"), false);
+                let got = async {
+                    for f in with["images"].as_array().into_iter().flatten().take(4) {
+                        if new.is_empty() && !quoted { quoted = self.quotes(&chat, &to).await }
+                        self.r.sends_picture(&chat, Path::new(&py::text(f))).await?;
+                    }
+                    if new.is_empty() { return Ok(()) }
+                    // The words are the answer, and not a picture that comes with them.
+                    quoted = self.quotes(&chat, &to).await;
+                    self.r.sends(&chat, &new).await
+                }.await;
+                if let Err(why) = got { if quoted { self.r.unquotes().await } return Err(why) }
                 self.went();
                 self.r.hand.rest(300.0, 500.0).await;
                 let all = self.reads(&chat, None, false, 0).await?;
-                json!({ "ok": true, "sent": all.iter().rfind(|m| m["mine"] == true).map(|m| m["key"].clone()).unwrap_or("".into()), "messages": all })
+                let mut out = json!({ "ok": true, "sent": all.iter().rfind(|m| m["mine"] == true).map(|m| m["key"].clone()).unwrap_or("".into()), "messages": all });
+                if !to.is_empty() { out["replied"] = quoted.into() }
+                out
             }
             "react" => {
-                if py::truthy(&with["remove"]) { return Err(format!("taking a reaction back has to be done on {}", self.b.on.name)) }
-                let n = self.reads(&chat, None, false, 0).await?.iter().find(|m| m["key"] == with["key"]).and_then(|m| m["idx"].as_i64()).ok_or("that message is not on the page")?;
-                let emoji = text("emoji");
+                let (emoji, off) = (text("emoji"), py::truthy(&with["remove"]));
+                if off && !P::Site::TAKES_BACK { return Err(format!("taking a reaction back has to be done on {}", self.b.on.name)) }
+                let n = self.place_of(&chat, &text("key")).await?;
                 self.r.reacts(&chat, n, &emoji).await?;
                 // Until the page has it: one that only shows up later would be taken for somebody else's.
-                let mut now = json!([{ "name": emoji, "count": 1, "mine": true }]);
+                let (mut now, mut there) = (vec![], false);
                 for _ in 0..8 {
                     let all = keyed(&chat, &self.r.reads(&chat, 0).await?, P::Site::BEGIN, self.w.month_first);
-                    let on = all.iter().find(|m| m["key"] == with["key"]).map(|m| m["reactions"].clone()).unwrap_or_default();
-                    if on.as_array().is_some_and(|a| a.iter().any(|r| r["name"] == *emoji)) { now = on; break }
+                    now = all.iter().find(|m| m["key"] == with["key"]).and_then(|m| m["reactions"].as_array().cloned()).unwrap_or_default();
+                    there = now.iter().any(|r| r["name"] == *emoji);
+                    if there != off { break }
                     tokio::time::sleep(Duration::from_millis(300)).await;
                 }
-                for r in now.as_array_mut().into_iter().flatten().filter(|r| r["name"] == *emoji) { r["mine"] = true.into() }
+                if !there && !off { now.push(json!({ "name": emoji, "count": 1 })) }
+                for r in now.iter_mut().filter(|r| r["name"] == *emoji) { r["mine"] = (!off).into() }
                 json!({ "ok": true, "reactions": now })
             }
-            "fetch" => { let (data, kind) = self.r.fetches(&text("url")).await?; let file = self.b.keeps_file(data, &kind).await?; json!({ "ok": true, "file": file.to_string_lossy() }) }
+            "unsend" => { let n = self.place_of(&chat, &text("key")).await?; self.r.unsends(&chat, n).await?; json!({ "ok": true }) }
+            "fetch" if !P::OPENS || P::Site::is_its(&text("url")) => { let (data, kind) = self.r.fetches(&text("url")).await?; let file = self.b.keeps_file(data, &kind).await?; json!({ "ok": true, "file": file.to_string_lossy() }) }
             _ => return P::does(self, op, with).await,
         })
     }
+    /// What is sent next answers this message.
+    async fn quotes(&mut self, chat: &str, to: &str) -> bool {
+        if to.is_empty() { return false }
+        match self.place_of(chat, to).await { Ok(n) => self.r.quotes(chat, n).await.is_ok(), Err(_) => false }
+    }
+    /// Which one of those on the page a message is.
+    async fn place_of(&mut self, chat: &str, key: &str) -> Result<i64, String> { self.reads(chat, None, false, 0).await?.iter().find(|m| m["key"] == *key).and_then(|m| m["idx"].as_i64()).ok_or_else(|| "that message is not on the page".into()) }
+
     /// What is left of today, and what was done of it.
     pub(super) fn out(&self) -> Value { json!({ "ok": true, "left": self.budget.table(Budget::left), "used": self.budget.table(Budget::used) }) }
 }
@@ -496,7 +573,7 @@ impl<P: Place> Desk<P> {
 fn check(b: &Bridge) -> String { format!("{} put up a check only a person can pass.", b.on.name) }
 
 /// What a message is where there is only room for words.
-fn described(m: &Value) -> String {
+pub(super) fn described(m: &Value) -> String {
     let text = py::text_or_empty(&m["text"]);
     if !text.is_empty() { return text }
     match m["kind"].as_str().unwrap_or("") { "photo" => "[photo]".into(), "video" => "[video]".into(), "link" => format!("[link: {}]", py::text_or_empty(&m["links"][0])), _ => "[message]".into() }

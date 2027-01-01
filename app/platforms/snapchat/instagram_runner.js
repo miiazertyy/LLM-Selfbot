@@ -570,13 +570,14 @@ async function panelRequest(req) {
     if (!username) return { ok: false, reason: "which chat?" };
     const action = String(req.action || "watch");
     return await outNow(`${action === "watch" ? "watching" : "answering"} @${username}'s story`, async () => {
-      const seen = await bot.watchStories(username, { dryRun: DRY_RUN });
+      const answers = action !== "watch" && !!(req.text || req.emoji);
+      if (answers && !budget.allowed("story_replies")) {
+        return { ok: false, reason: `Already ${budget.used("story_replies")} story replies today, the most Settings allows` };
+      }
+      const seen = await bot.watchStories(username, { dryRun: DRY_RUN, stay: answers });
       if (!seen.ok) return seen;
       noteStorySeen(chatId, seen.seen);
-      if (action !== "watch" && (req.text || req.emoji)) {
-        if (!budget.allowed("story_replies")) {
-          return { ok: false, reason: `Already ${budget.used("story_replies")} story replies today, the most Settings allows` };
-        }
+      if (answers) {
         const r = await bot.replyToStory(String(req.text || ""), { emoji: String(req.emoji || ""), dryRun: DRY_RUN });
         if (r.ok && !r.dry) budget.spend("story_replies");
         return { ...r, seen: seen.seen };
@@ -981,7 +982,7 @@ async function drainStoryReplies() {
   const username = usernameOf(String(val.chat || ""));
   if (!username) return;
   outJob(`answering @${username}'s story`, async () => {
-    const opened = await bot.watchStories(username, { max: 1, dryRun: DRY_RUN });
+    const opened = await bot.watchStories(username, { max: 1, dryRun: DRY_RUN, stay: val.story || true });
     if (!opened.ok) return;
     const r = await bot.replyToStory(String(val.text).slice(0, 300), { dryRun: DRY_RUN });
     if (r.ok && !r.dry) budget.spend("story_replies");
@@ -1055,18 +1056,20 @@ async function reelsSession() {
   console.log(`${TAG} Scrolling Reels for about ${REELS_MINUTES} min${DRY_RUN ? " (dry run)" : ""}.`);
   while (Date.now() < until && !outStop) {
     const v = await bot.reelNow();
-    if (v && v.id && !ids.has(v.id)) {
-      ids.add(v.id);
+    // One without an address is known by whose it is and its words.
+    const key = v ? v.id || `${v.handle}|${v.caption}` : "";
+    if (v && key !== "|" && !ids.has(key)) {
+      ids.add(key);
       watched++;
       await delay((Math.random() < 0.25 ? 15 + Math.random() * 20 : 4 + Math.random() * 9) * 1000);
       let likedIt = false;
       if (!v.liked && Math.random() * 100 < REELS_LIKE_PERCENT && budget.allowed("likes")) {
-        const r = await bot.reelLike(v.id, { dryRun: DRY_RUN });
+        const r = await bot.reelLike(v.index, { dryRun: DRY_RUN });
         likedIt = r.ok;
         if (r.ok && !r.dry) budget.spend("likes");
         if (r.ok) liked++;
       }
-      pool.push({ id: v.id, url: v.url, handle: v.handle, caption: v.caption, liked: likedIt, at: Date.now() / 1000 });
+      pool.push({ id: key, url: v.url, handle: v.handle, caption: v.caption, liked: likedIt, at: Date.now() / 1000 });
       // Two a session watched properly by Python, to have things to talk about: the liked ones first.
       if (told < 2 && v.url && (likedIt || Math.random() < 0.15)) {
         core.tellPython({ kind: "seen_video", url: v.url, liked: likedIt });

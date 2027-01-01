@@ -85,7 +85,7 @@ export const SEL = {
   likeButton: ['div[role="button"][aria-label="Like" i]', 'svg[aria-label="Like" i]'],
   // On a message as the pointer passes: more (unsend, edit), react, reply.
   moreButton: ['div[role="button"][aria-label*="See more options" i]', 'div[role="button"][aria-label*="More" i]'],
-  reactButton: ['div[role="button"][aria-label*="React" i]', 'div[role="button"][aria-label*="emoji" i]'],
+  reactButton: ['div[role="button"][aria-label*="React" i]:not([aria-label*="reaction" i]):not([aria-label*="reacted" i])', 'div[role="button"][aria-label*="emoji" i]'],
   replyButton: ['div[role="button"][aria-label*="Reply" i]'],
   // The emoji picker a reaction opens: its search box takes any emoji by name.
   emojiSearch: ['input[placeholder*="Search emoji" i]', 'input[aria-label*="emoji" i]', 'input[type="search"]'],
@@ -152,13 +152,43 @@ export const SEL = {
 };
 
 // What the buttons Instagram puts in the way say, in the English it is kept in.
-const SAY = {
+export const SAY = {
   cookies: /^(allow all cookies|allow essential and optional cookies|accept all|only allow essential cookies|decline optional cookies)$/i,
   saveLogin: /^(save info|save login info|save)$/i,
   notNow: /^(not now|not now\.|cancel|skip)$/i,
   confirm: /^(confirm|submit|next|continue|send security code|send code|verify)$/i,
   logIn: /^(log in|log into instagram|sign in)$/i,
   emailOption: /email|e-mail/i,
+  // ── In a conversation ──
+  send: /^send$/i,
+  addPhoto: /^(add photo or video|add photo|photo)$/i,
+  react: /^react$/i,
+  reply: /^reply$/i,
+  cancel: /^(cancel|close)$/i,
+  more: /^(more|see more options)$/i,
+  unsend: /^unsend$/i,
+  message: /^(message|send message)$/i,
+  accept: /^accept$/i,
+  remove: /^delete$/i,
+  // ── People ──
+  follow: /^(follow|follow back)$/i,
+  followed: /^(following|requested)$/i,
+  letIn: /^confirm$/i,
+  // ── Stories, posts, its Note ──
+  seeStory: /^(view story|watch story|continue)$/i,
+  addStory: /^(add to story|your story|add story|create)$/i,
+  shareStory: /^(share|add to story|post|done)$/i,
+  moreComments: /^(load more comments|view more comments)$/i,
+  post: /^post$/i,
+  create: /^(new post|create)$/i,
+  createWhat: /^(post|reel)$/i,
+  fromComputer: /^(select from computer|select from device)$/i,
+  next: /^next$/i,
+  share: /^share$/i,
+  close: /^close$/i,
+  discard: /^discard$/i,
+  note: /(leave a note|your note|note\.\.\.)/i,
+  noteDone: /^(share|post|done)$/i,
 };
 
 // ── 2FA: the six digits an authenticator app would show, made from the account's key (RFC 6238) ───────────────────
@@ -277,14 +307,26 @@ function pickIn(sels) {
   return "";
 }
 
-/** Click the first button on the page whose words match, in any of Instagram's many button shapes. */
-function clickSaidInPage(source, flags) {
+/** The first button on the page whose words match, in any of Instagram's many button shapes. `within`: only in one of these. */
+export function saidInPage(source, flags, within) {
   const re = new RegExp(source, flags || "i");
-  const buttons = [...document.querySelectorAll('div[role="button"], button, [role="menuitem"], a[role="link"]')];
-  for (const b of buttons) {
+  for (const b of document.querySelectorAll('div[role="button"], button, [role="menuitem"], a[role="link"]')) {
     if (!b.getClientRects().length || b.getAttribute("aria-disabled") === "true" || b.disabled) continue;
+    if (within && !b.closest(within)) continue;
     const words = (b.innerText || b.getAttribute("aria-label") || "").trim();
     // A button holding other buttons is the container, not the one to press.
+    if (re.test(words) && !b.querySelector('div[role="button"], button')) return b;
+  }
+  return null;
+}
+
+/** The same one, pressed: what it said, or "". */
+export function clickSaidInPage(source, flags, within) {
+  const re = new RegExp(source, flags || "i");
+  for (const b of document.querySelectorAll('div[role="button"], button, [role="menuitem"], a[role="link"]')) {
+    if (!b.getClientRects().length || b.getAttribute("aria-disabled") === "true" || b.disabled) continue;
+    if (within && !b.closest(within)) continue;
+    const words = (b.innerText || b.getAttribute("aria-label") || "").trim();
     if (re.test(words) && !b.querySelector('div[role="button"], button')) {
       b.click();
       return words.slice(0, 60) || true;
@@ -302,8 +344,11 @@ function clickSaidInPage(source, flags) {
  * picture, a name, what was last said and when.
  *
  * Where a build does give its rows links (/direct/t/<id>/), those are used instead, and each row carries its id.
+ *
+ * `want`: the row itself instead, to be pressed. { name, index }: whose it is first, where it sat second, so that a list
+ * that moved meanwhile still opens the right one.
  */
-function readListInPage(sel) {
+export function readListInPage(sel, want) {
   const pick = (root, sels) => { for (const s of sels) { try { const e = root.querySelector(s); if (e) return e; } catch { /* bad */ } } return null; };
   const visible = (el) => !!el && el.getClientRects().length > 0;
   const weight = (el) => parseInt(getComputedStyle(el).fontWeight, 10) || 400;
@@ -325,7 +370,7 @@ function readListInPage(sel) {
     }
     box = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
   }
-  if (!box) return [];
+  if (!box) return want ? null : [];
 
   // ── Its rows ──
   let items = [];
@@ -335,6 +380,10 @@ function readListInPage(sel) {
   }
   // A row inside a row is the same row: only the outermost of each.
   items = items.filter((e, i, all) => !all.some((o, j) => j !== i && o !== e && o.contains(e)));
+  if (want) {
+    const named = want.name ? items.filter((e) => (e.innerText || "").split("\n").map((t) => t.trim()).find(Boolean) === want.name) : [];
+    return named.find((e) => e === items[want.index]) || named[0] || (want.name ? null : items[want.index]) || null;
+  }
 
   const out = [];
   for (const row of items) {
@@ -387,8 +436,16 @@ function readListInPage(sel) {
 /**
  * The open conversation: whose it is, its messages, and what the chat offers. Instagram's own messages sit to the
  * right of the middle and other people's to the left, which is how "mine" is told where nothing says it in words.
+ *
+ * `nth`: that one of them itself instead, as its `idx` counts them, for what is done on a message. Counted any other way
+ * it was another message's, as soon as there was a day's name above it. "box": what scrolls.
+ *
+ * None of SEL.message matches the build this was last read off (no role="row", no role="listitem", no messages_table):
+ * looked for by those alone there was nothing every time, and with it went reactions, replies, unsending and editing. What
+ * Instagram does give every message is a bubble marked role="article", and the row that holds one is its own parent: one
+ * bubble and that message's own React, Reply and See-more buttons, which is exactly what the callers reach into.
  */
-function readChatInPage(sel, ownName) {
+export function readChatInPage(sel, ownName, nth) {
   const pick = (root, sels) => { for (const s of sels) { try { const e = root.querySelector(s); if (e) return e; } catch { /* bad */ } } return null; };
   const pickAll = (root, sels) => { for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
   const visible = (el) => !!el && el.getClientRects().length > 0;
@@ -396,15 +453,16 @@ function readChatInPage(sel, ownName) {
   const thread = (location.pathname.match(/\/direct\/t\/(\d{5,40})/) || [])[1] || "";
   // The pane the conversation is drawn in, and inside it whatever scrolls: that is where the messages are.
   let box = pick(document, sel.messageList);
+  const long = (e) => e.scrollHeight > e.clientHeight + 20;
+  const rolls = (e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY);
+  const longest = (root) => [...root.querySelectorAll("div")].filter((e) => long(e) && rolls(e)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
   if (!box) {
-    const pane = pick(document, sel.pane);
-    if (pane) {
-      const inside = [...pane.querySelectorAll("div")].filter((e) => {
-        const style = getComputedStyle(e);
-        return /(auto|scroll)/.test(style.overflowY) && e.scrollHeight > e.clientHeight + 20;
-      }).sort((a, b) => b.scrollHeight - a.scrollHeight);
-      box = inside[0] || pane;
-    }
+    // Either the whole pane is marked as an article or every message in it is: then what scrolls is round them.
+    const marked = pickAll(document, sel.pane).filter(visible);
+    const pane = marked.find((p) => longest(p) || p.querySelector('div[role="article"]')
+                                    || p.getBoundingClientRect().height > window.innerHeight * 0.4);
+    if (pane) box = longest(pane) || pane;
+    else for (let p = marked[0] && marked[0].parentElement; p && p !== document.body && !box; p = p.parentElement) if (rolls(p)) box = p;
   }
   if (!box && composer) {
     box = composer;
@@ -413,7 +471,7 @@ function readChatInPage(sel, ownName) {
       if (box.getBoundingClientRect().height > window.innerHeight * 0.5) break;
     }
   }
-  if (!box && !thread) return null;
+  if (!box && (!thread || nth != null)) return null;
   if (!box) box = document.body;
   // Who the conversation is with: the profile link in its header, which is not one of Instagram's own pages.
   const own = String(ownName || "").toLowerCase();
@@ -441,6 +499,8 @@ function readChatInPage(sel, ownName) {
   const mid = B.left + B.width / 2;
 
   // Its rows, in the page's order: messages, and the day labels between them.
+  const bubbles = [...box.querySelectorAll('div[role="article"]')].filter((e) => visible(e) && !e.querySelector('div[role="article"]'));
+  const isRow = (e) => bubbles.some((one) => (one.parentElement || one) === e || one === e);
   let items = pickAll(box, sel.message).filter(visible);
   if (!items.length) {
     // No markers on this build: the rows of whatever scrolls. `box` may already be that, in which case its own
@@ -451,7 +511,7 @@ function readChatInPage(sel, ownName) {
     }).sort((a, b) => b.scrollHeight - a.scrollHeight);
     let list = lists[0] || box;
     items = [...list.children];
-    while (items.length === 1 && items[0].children.length > 1) items = [...items[0].children];
+    while (items.length === 1 && items[0].children.length > 1 && !isRow(items[0])) items = [...items[0].children];
     items = items.filter(visible);
     // Instagram wraps every message in a few more layers: the row is whatever first has words of its own, so a
     // wrapper holding the whole conversation is stepped through rather than read as one message.
@@ -460,11 +520,19 @@ function readChatInPage(sel, ownName) {
       const wordy = items.filter((e) => (e.innerText || "").trim());
       if (wordy.length > 1 || !wordy.length) break;
       const only = wordy[0];
+      if (isRow(only)) break;
       const kids = [...only.children].filter(visible);
       if (kids.length < 2 || !kids.some((k) => !sameWords(k, only))) break;
       items = kids;
     }
   }
+  if (nth === "box") return [box, longest(box)].find((e) => e && long(e) && rolls(e)) || null;
+  if (nth != null) {
+    const one = items[nth] && bubbles.find((b) => items[nth].contains(b));
+    const row = one ? one.parentElement || one : null;
+    return row && items[nth].contains(row) ? row : items[nth] || null;
+  }
+  const srcOf = (e) => (e ? e.currentSrc || e.src || e.querySelector("source")?.src || "" : "");
   const out = [];
   let day = "";
   items.forEach((el, idx) => {
@@ -475,7 +543,9 @@ function readChatInPage(sel, ownName) {
       + " " + [...el.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ");
     // A short line on its own across the middle naming a day or a time is a label, not a message.
     const leafs = [...el.querySelectorAll("*")].filter((e) => !e.children.length && (e.innerText || "").trim());
-    const content = leafs.length ? leafs : [el];
+    // Where a picture without words sits is where that picture is, and not the whole row it has for itself.
+    const seen = [...el.querySelectorAll("img, video")].filter((e) => e.getBoundingClientRect().width > 24);
+    const content = leafs.length ? leafs : seen.length ? seen : [el];
     const xs = content.map((e) => e.getBoundingClientRect()).filter((x) => x.width > 0);
     if (!xs.length) return;
     const left = Math.min(...xs.map((x) => x.left));
@@ -507,7 +577,15 @@ function readChatInPage(sel, ownName) {
     const media = {};
     let kind = "";
     let title = "";
-    let words = text;
+    // What is on it and what it answers are no words of its own: with them it would be another message once somebody reacts.
+    const shown = pick(el, sel.reactionShown);
+    const quoteEl = pick(el, sel.quoted);
+    const less = (t, e, last) => {
+      const x = ((e && e.innerText) || "").trim();
+      const i = !x ? -1 : last ? t.lastIndexOf(x) : t.indexOf(x);
+      return i < 0 ? t : `${t.slice(0, i)}${t.slice(i + x.length)}`.trim();
+    };
+    let words = less(less(text, shown, true), quoteEl, false);
     const shared = links.find((l) => /instagram\.com\/(p|reel|reels|tv|stories)\//.test(l.url));
     if (shared) {
       kind = /\/stories\//.test(shared.url) ? "story" : /\/(reel|reels)\//.test(shared.url) ? "reel" : "post";
@@ -519,15 +597,18 @@ function readChatInPage(sel, ownName) {
     } else if (audio) {
       kind = "voice";
       media.audio = true;
+      media.src = srcOf(el.querySelector("audio"));
     } else if (video) {
       kind = "clip";
       media.video = true;
+      media.src = srcOf(video);
     } else if (/\bphoto\b/i.test(label) && /view once|viewed once|disappear/i.test(label + text)) {
       kind = "viewonce";
     } else if (big) {
       kind = /giphy|gif/i.test(big.currentSrc || big.src || "") ? "gif" : "photo";
       media.img = true;
-      if (kind === "gif") media.cover = big.currentSrc || big.src || "";
+      media.src = srcOf(big);
+      if (kind === "gif") media.cover = media.src;
     } else if (small && !words) {
       kind = "sticker";
     }
@@ -544,7 +625,6 @@ function readChatInPage(sel, ownName) {
       words = "";
     }
     if (!words && !kind) return;
-    const shown = pick(el, sel.reactionShown);
     const reactions = [];
     if (shown) {
       const t = (shown.getAttribute("aria-label") || shown.innerText || "").trim();
@@ -552,7 +632,6 @@ function readChatInPage(sel, ownName) {
         reactions.push({ name: e, count: parseInt((t.match(/\d+/) || [1])[0], 10) || 1, mine: /you reacted/i.test(t) });
       }
     }
-    const quoteEl = pick(el, sel.quoted);
     out.push({
       idx, mine, author: mine ? "" : author, text: words.replace(/\n{2,}/g, "\n"), kind, day, title,
       links: links.slice(0, 3), reactions,
@@ -568,22 +647,34 @@ function readChatInPage(sel, ownName) {
   };
 }
 
-/** The reels a feed has drawn: each one's code, whose it is, its caption, whether it is liked, and if it plays. */
-function reelsInPage(sel) {
+/**
+ * The reels a feed has drawn: each one's code, whose it is, its caption, whether it is liked, and if it plays. The feed has no
+ * links to them, but the address is the one's in view. `likeOf`: the button to like that one of them instead.
+ */
+export function reelsInPage(sel, likeOf) {
   const out = [];
   const videos = [...document.querySelectorAll("video")];
+  const middle = (v) => { const r = v.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+  const inView = videos.slice().sort((a, b) => middle(a) - middle(b))[0];
+  const here = (location.pathname.match(/^\/reels?\/([A-Za-z0-9_-]{5,24})\/?$/) || [])[1] || "";
   for (const v of videos) {
+    // All that is this one's: as far out as no other video is in it.
     let box = v;
-    for (let i = 0; i < 8 && box.parentElement; i++) {
+    for (let i = 0; i < 12 && box.parentElement && box.parentElement !== document.body; i++) {
+      if (box.parentElement.querySelectorAll("video").length > 1) break;
       box = box.parentElement;
-      if (box.querySelector('a[href*="/reel/"], a[href*="/p/"]')) break;
+    }
+    if (likeOf != null) {
+      if (out.push(0) <= likeOf) continue;
+      const svg = box.querySelector('svg[aria-label="Like"]');
+      return svg ? svg.closest('div[role="button"], button') || svg.parentElement : null;
     }
     // A reel's permalink, not the Reels page's own /reels/ or /reels/audio/<code>/: the closing slash keeps those
     // out, and "audio" is not a code even where one slips through. The Reels feed has no permalinks, so a reel
     // there has no id and no url, which is honest: it can still be watched, liked and said something about.
     const link = box.querySelector('a[href*="/reel/"], a[href*="/p/"]');
     const said = link ? (link.getAttribute("href").match(/\/(?:p|reel)\/([A-Za-z0-9_-]{5,24})/) || [])[1] || "" : "";
-    const code = /^(audio|explore|direct|stories|accounts)$/i.test(said) ? "" : said;
+    const code = /^(audio|explore|direct|stories|accounts)$/i.test(said) ? "" : said || (v === inView ? here : "");
     const who = [...box.querySelectorAll('a[href^="/"]')]
       .map((a) => (a.getAttribute("href").match(/^\/([A-Za-z0-9._]{1,30})\/?$/) || [])[1] || "")
       .find((u) => u && !/^(p|reel|reels|explore|direct|stories|accounts)$/.test(u)) || "";
@@ -600,11 +691,11 @@ function reelsInPage(sel) {
     });
     if (out.length >= 8) break;
   }
-  return out;
+  return likeOf != null ? null : out;
 }
 
 /** Someone's posts as their profile shows them: [{ id, kind, url, cover, caption, pinned }]. */
-function postsInPage(sel, n) {
+export function postsInPage(sel, n) {
   const out = [];
   const seen = new Set();
   for (const a of document.querySelectorAll('a[href*="/p/"], a[href*="/reel/"]')) {
@@ -627,13 +718,15 @@ function postsInPage(sel, n) {
   return out;
 }
 
-/** The comments under the post on the page: [{ index, username, text }], its own caption left out. */
-function commentsInPage(sel, ownName) {
+/** The comments under the post on the page: [{ index, username, text }], its own caption left out. `replyTo`: the button to answer
+ *  this one instead, { username, text }. */
+export function commentsInPage(sel, ownName, replyTo) {
   const own = String(ownName || "").toLowerCase();
   const rows = [];
   const lists = [...document.querySelectorAll("ul")].sort((a, b) => b.querySelectorAll("li").length - a.querySelectorAll("li").length);
   const list = lists[0];
-  if (!list) return rows;
+  if (!list) return replyTo ? null : rows;
+  let button = null;
   const items = [...list.querySelectorAll("li")].filter((li) => !li.querySelector("li"));
   items.forEach((li) => {
     const link = li.querySelector('a[href^="/"]');
@@ -644,13 +737,45 @@ function commentsInPage(sel, ownName) {
     const text = spans.map((e) => (e.innerText || "").trim()).filter((t) => t && t.toLowerCase() !== who).join(" ")
       .replace(/\s+/g, " ").trim();
     if (!text) return;
+    if (replyTo && !button && who.toLowerCase() === replyTo.username && text.slice(0, 400) === replyTo.text) {
+      button = [...li.querySelectorAll('div[role="button"], button, span')].find((x) => /^reply$/i.test((x.innerText || "").trim()));
+    }
     rows.push({ index: rows.length, username: who.toLowerCase(), text: text.slice(0, 400), mine: who.toLowerCase() === own });
   });
-  return rows.slice(0, 40);
+  return replyTo ? button || null : rows.slice(0, 40);
+}
+
+/**
+ * Who follows it, in the window that comes up over its page: [{ handle, follows }], `follows` being whether it follows them too.
+ * Under them Instagram lists people it suggests, with the same buttons, who don't follow it at all.
+ */
+export function followersInPage() {
+  const over = [...document.querySelectorAll('div[role="dialog"]')].pop();
+  if (!over) return [];
+  const suggested = [...over.querySelectorAll("span, h1, h2, h3, h4, div")]
+    .find((e) => !e.children.length && /^(suggested for you|suggestions for you)$/i.test((e.innerText || "").trim()));
+  const out = [];
+  const seen = new Set();
+  for (const a of over.querySelectorAll('a[href^="/"]')) {
+    if (suggested && suggested.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) break;
+    const who = ((a.getAttribute("href") || "").match(/^\/([A-Za-z0-9._]{1,30})\/?$/) || [])[1]?.toLowerCase() || "";
+    if (!who || seen.has(who)) continue;
+    seen.add(who);
+    let row = a;
+    for (let k = 0; k < 8 && row.parentElement && row.parentElement !== over; k++) {
+      const others = [...row.parentElement.querySelectorAll('a[href^="/"]')].some((x) => x.getAttribute("href") !== a.getAttribute("href"));
+      if (others) break;
+      row = row.parentElement;
+    }
+    const not = [...row.querySelectorAll('div[role="button"], button')].some((b) => /^(follow|follow back)$/i.test((b.innerText || "").trim()));
+    out.push({ handle: who, follows: !not });
+    if (out.length >= 30) break;
+  }
+  return out;
 }
 
 /** The story on the screen now: whose, which one, and whether its reply box is there. */
-function storyNowInPage(sel) {
+export function storyNowInPage(sel) {
   const m = location.pathname.match(/\/stories\/([A-Za-z0-9._]{1,30})\/(\d{6,25})/);
   const v = document.querySelector("video");
   const img = [...document.querySelectorAll("img")].sort((a, b) =>
@@ -668,6 +793,123 @@ function storyNowInPage(sel) {
     words: words.slice(0, 6).join(" · ").slice(0, 300),
     reply,
     ended: /story (has )?ended|no (more )?stories/i.test(document.body?.innerText || "").valueOf(),
+  };
+}
+
+/** Someone's profile, by the request Instagram's own page makes for it. */
+export async function profileInPage(name, appId) {
+  try {
+    const r = await fetch(`/api/v1/users/web_profile_info/?username=${encodeURIComponent(name)}`,
+                          { credentials: "include", headers: { "x-ig-app-id": appId } });
+    if (!r.ok) return null;
+    const user = (await r.json())?.data?.user;
+    if (!user || !user.username) return null;
+    const n = (v) => Number(v) || 0;
+    return {
+      username: String(user.username).toLowerCase(),
+      name: user.full_name || "",
+      bio: user.biography || "",
+      avatar: user.profile_pic_url_hd || user.profile_pic_url || "",
+      verified: !!user.is_verified,
+      private: !!user.is_private,
+      followers: n(user.edge_followed_by?.count),
+      following: n(user.edge_follow?.count),
+      posts: n(user.edge_owner_to_timeline_media?.count),
+      follows_me: !!user.follows_viewer,
+      i_follow: !!user.followed_by_viewer,
+      requested: !!user.requested_by_viewer,
+      // Whether they have a story up now, so it can be watched without opening their profile first.
+      has_story: !!user.has_story || !!user.reel,
+      id: String(user.id || ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Someone's profile, read off their page's own HTML. */
+export async function profileFromInPage(name) {
+  const num = (v) => {
+    const t = String(v || "").trim().toUpperCase().replace(/,/g, "");
+    const m = t.match(/^([\d.]+)\s*([KMB])?$/);
+    if (!m) return 0;
+    return Math.round(parseFloat(m[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2]] || 1));
+  };
+  try {
+    const r = await fetch(`/${name}/`, { credentials: "include" });
+    if (!r.ok) return null;
+    const html = await r.text();
+    // A page's own words come escaped (&#x627; and the rest): the browser itself is what unescapes them.
+    const unescape = (t) => {
+      const box = document.createElement("textarea");
+      box.innerHTML = String(t || "");
+      return box.value;
+    };
+    const meta = (prop) => {
+      const m = html.match(new RegExp(`<meta[^>]+property="og:${prop}"[^>]+content="([^"]*)"`))
+        || html.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+property="og:${prop}"`));
+      return m ? unescape(m[1]) : "";
+    };
+    const about = meta("description");
+    if (!about && !/"username":"/.test(html)) return null;
+    const counts = about.match(/([\d.,KMB]+)\s+Followers?,\s*([\d.,KMB]+)\s+Following,\s*([\d.,KMB]+)\s+Posts?/i);
+    const who = about.match(/from\s+(.+?)\s*\(@/i);
+    const flag = (key) => new RegExp(`"${key}":true`).test(html);
+    const id = (html.match(/"profile_id":"(\d+)"/) || html.match(/"id":"(\d+)"/) || [])[1] || "";
+    const bio = (html.match(/"biography":"((?:[^"\\]|\\.)*)"/) || [])[1] || "";
+    return {
+      username: name,
+      name: who ? who[1] : (meta("title").split("(")[0] || "").trim(),
+      bio: bio ? JSON.parse(`"${bio}"`) : "",
+      avatar: meta("image"),
+      verified: flag("is_verified") || /"is_verified":true/.test(html),
+      private: flag("is_private"),
+      followers: counts ? num(counts[1]) : 0,
+      following: counts ? num(counts[2]) : 0,
+      posts: counts ? num(counts[3]) : 0,
+      follows_me: false,
+      i_follow: flag("followed_by_viewer"),
+      requested: flag("requested_by_viewer"),
+      has_story: flag("has_story") || flag("show_story_unseen_state"),
+      id,
+      // Read off the page rather than the endpoint: the same things, one of them (who follows whom) left out.
+      frompage: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Instagram's Like (or Save) of the post on the page: { on } once it is pressed, and the button itself with `button`. */
+export function markInPage(which, button) {
+  const [off, on] = which === "save" ? ["Save", "Remove"] : ["Like", "Unlike"];
+  const big = [...document.querySelectorAll(`svg[aria-label="${off}"], svg[aria-label="${on}"]`)]
+    .filter((e) => e.getClientRects().length)
+    // The post's own are bigger than those beside each comment.
+    .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+  if (button) return big && big.getAttribute("aria-label") === off ? big.closest('div[role="button"], button') || big.parentElement : null;
+  return big ? { on: big.getAttribute("aria-label") === on } : null;
+}
+
+/** What a post or a story on the page is: where its picture or video comes from, whose it is, and its words. */
+export function mediaInPage(ownName) {
+  const nameOf = (href) => (String(href || "").match(/^\/([A-Za-z0-9._]{1,30})\/?$/) || [])[1] || "";
+  // The menu beside it has a link to this account's own page.
+  const own = String(ownName || "").toLowerCase();
+  const root = document.querySelector("article") || document.querySelector("main");
+  const all = [...(root || document).querySelectorAll('a[href^="/"]')].filter((a) => !a.closest('nav, [role="navigation"]'))
+    .map((a) => nameOf(a.getAttribute("href")).toLowerCase())
+    .filter((u) => u && !/^(p|reel|reels|explore|direct|stories|accounts|about|legal)$/.test(u));
+  const who = (root ? all[0] : all.find((u) => u !== own) || all[0]) || "";
+  const cap = document.querySelector("h1") || [...(root || document).querySelectorAll('span[dir="auto"]')]
+    .find((e) => (e.innerText || "").trim().length > 8);
+  const v = [...document.querySelectorAll("video")].find((x) => x.currentSrc || x.src);
+  const img = [...document.querySelectorAll("article img, main img, img")]
+    .filter((x) => x.getBoundingClientRect().width > 200)
+    .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+  return {
+    src: v ? v.currentSrc || v.src : img ? img.currentSrc || img.src : "", video: !!v, author: who,
+    caption: (cap ? cap.innerText : "").replace(/\s+/g, " ").trim().slice(0, 400),
   };
 }
 
@@ -903,35 +1145,7 @@ export default class InstagramBot {
   async profileInfo(username) {
     const u = cleanUsername(username);
     if (!u) return null;
-    const api = await this.page.evaluate(async (name, appId) => {
-      try {
-        const r = await fetch(`/api/v1/users/web_profile_info/?username=${encodeURIComponent(name)}`,
-                              { credentials: "include", headers: { "x-ig-app-id": appId } });
-        if (!r.ok) return null;
-        const user = (await r.json())?.data?.user;
-        if (!user || !user.username) return null;
-        const n = (v) => Number(v) || 0;
-        return {
-          username: String(user.username).toLowerCase(),
-          name: user.full_name || "",
-          bio: user.biography || "",
-          avatar: user.profile_pic_url_hd || user.profile_pic_url || "",
-          verified: !!user.is_verified,
-          private: !!user.is_private,
-          followers: n(user.edge_followed_by?.count),
-          following: n(user.edge_follow?.count),
-          posts: n(user.edge_owner_to_timeline_media?.count),
-          follows_me: !!user.follows_viewer,
-          i_follow: !!user.followed_by_viewer,
-          requested: !!user.requested_by_viewer,
-          // Whether they have a story up now, so it can be watched without opening their profile first.
-          has_story: !!user.has_story || !!user.reel,
-          id: String(user.id || ""),
-        };
-      } catch {
-        return null;
-      }
-    }, u, WEB_APP_ID).catch(() => null);
+    const api = await this.page.evaluate(profileInPage, u, WEB_APP_ID).catch(() => null);
     return api || await this.profileFromPage(u);
   }
 
@@ -943,57 +1157,7 @@ export default class InstagramBot {
   async profileFromPage(username) {
     const u = cleanUsername(username);
     if (!u) return null;
-    return await this.page.evaluate(async (name) => {
-      const num = (v) => {
-        const t = String(v || "").trim().toUpperCase().replace(/,/g, "");
-        const m = t.match(/^([\d.]+)\s*([KMB])?$/);
-        if (!m) return 0;
-        return Math.round(parseFloat(m[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2]] || 1));
-      };
-      try {
-        const r = await fetch(`/${name}/`, { credentials: "include" });
-        if (!r.ok) return null;
-        const html = await r.text();
-        // A page's own words come escaped (&#x627; and the rest): the browser itself is what unescapes them.
-        const unescape = (t) => {
-          const box = document.createElement("textarea");
-          box.innerHTML = String(t || "");
-          return box.value;
-        };
-        const meta = (prop) => {
-          const m = html.match(new RegExp(`<meta[^>]+property="og:${prop}"[^>]+content="([^"]*)"`))
-            || html.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+property="og:${prop}"`));
-          return m ? unescape(m[1]) : "";
-        };
-        const about = meta("description");
-        if (!about && !/"username":"/.test(html)) return null;
-        const counts = about.match(/([\d.,KMB]+)\s+Followers?,\s*([\d.,KMB]+)\s+Following,\s*([\d.,KMB]+)\s+Posts?/i);
-        const who = about.match(/from\s+(.+?)\s*\(@/i);
-        const flag = (key) => new RegExp(`"${key}":true`).test(html);
-        const id = (html.match(/"profile_id":"(\d+)"/) || html.match(/"id":"(\d+)"/) || [])[1] || "";
-        const bio = (html.match(/"biography":"((?:[^"\\]|\\.)*)"/) || [])[1] || "";
-        return {
-          username: name,
-          name: who ? who[1] : (meta("title").split("(")[0] || "").trim(),
-          bio: bio ? JSON.parse(`"${bio}"`) : "",
-          avatar: meta("image"),
-          verified: flag("is_verified") || /"is_verified":true/.test(html),
-          private: flag("is_private"),
-          followers: counts ? num(counts[1]) : 0,
-          following: counts ? num(counts[2]) : 0,
-          posts: counts ? num(counts[3]) : 0,
-          follows_me: false,
-          i_follow: flag("followed_by_viewer"),
-          requested: flag("requested_by_viewer"),
-          has_story: flag("has_story") || flag("show_story_unseen_state"),
-          id,
-          // Read off the page rather than the endpoint: the same things, one of them (who follows whom) left out.
-          frompage: true,
-        };
-      } catch {
-        return null;
-      }
-    }, u).catch(() => null);
+    return await this.page.evaluate(profileFromInPage, u).catch(() => null);
   }
 
   /** A check Instagram put up that only a person can answer: a captcha, a "was this you?". One on the screen, not
@@ -1539,28 +1703,9 @@ export default class InstagramBot {
     return why ? { ok: false, reason: why } : { ok: true };
   }
 
-  /**
-   * The row of one message on the page, by its place in what was read.
-   *
-   * None of SEL.message matches this build at all (no role="row", no role="listitem", no messages_table), so this
-   * returned nothing every time, and with it went reactions, replies, unsending and editing. What Instagram does
-   * give every message is a bubble marked role="article", and the row that holds one is its own parent: one bubble
-   * and that message's own React, Reply and See-more buttons, which is exactly what the callers reach into.
-   *
-   * The count lines up with what readChat read: readChatInPage leaves the day labels out of what it returns, and
-   * every message it does return has a bubble, so the nth bubble is the nth message either way.
-   */
+  /** The row of one message on the page, by its `idx` in what was read: found by the same function, so that it is never another one. */
   async messageAt(idx) {
-    for (const s of SEL.message) {
-      const items = await this.page.$$(s).catch(() => []);
-      if (items.length) return items[idx] || null;
-    }
-    const handle = await this.page.evaluateHandle((n) => {
-      const bubbles = [...document.querySelectorAll('div[role="article"]')]
-        .filter((e) => e.getClientRects().length);
-      const one = bubbles[n];
-      return one ? one.parentElement || one : null;
-    }, idx).catch(() => null);
+    const handle = await this.page.evaluateHandle(readChatInPage, SEL, this.username, idx).catch(() => null);
     return handle && handle.asElement ? handle.asElement() : null;
   }
 
@@ -1612,7 +1757,7 @@ export default class InstagramBot {
     if (!want) return { ok: false, reason: "which emoji?" };
     let picked = await this.page.evaluate((e) => {
       const hit = [...document.querySelectorAll('[role="button"], [role="option"], button')]
-        .find((b) => b.getClientRects().length && (b.innerText || "").trim() === e);
+        .find((b) => b.getClientRects().length && !/reaction|reacted/i.test(b.getAttribute("aria-label") || "") && (b.innerText || "").trim() === e);
       if (hit) { hit.click(); return true; }
       return false;
     }, want).catch(() => false);
@@ -1623,7 +1768,7 @@ export default class InstagramBot {
         await delay(1200);
         picked = await this.page.evaluate((e) => {
           const hit = [...document.querySelectorAll('[role="option"], [role="button"], button')]
-            .find((b) => b.getClientRects().length && ((b.innerText || "").trim() === e
+            .find((b) => b.getClientRects().length && !/reaction|reacted/i.test(b.getAttribute("aria-label") || "") && ((b.innerText || "").trim() === e
                                                         || (b.getAttribute("aria-label") || "").includes(e)));
           if (hit) { hit.click(); return true; }
           return false;
@@ -1756,13 +1901,12 @@ export default class InstagramBot {
     const gone = await page.evaluate(() => /sorry, this page isn.t available|page not found/i
       .test(document.body?.innerText || "")).catch(() => false);
     if (gone) return { ok: false, reason: "Nobody on Instagram has that username" };
-    const already = await page.evaluate(clickSaidInPage, "^(following|requested|message)$", "i").catch(() => "");
-    if (already) {
-      // Pressing Following would unfollow: Escape closes whatever that opened and nothing changes.
-      await page.keyboard.press("Escape").catch(() => {});
-      return { ok: false, reason: /requested/i.test(already) ? "Already asked to follow them" : "Already following them" };
-    }
-    const clicked = await page.evaluate(clickSaidInPage, "^(follow|follow back)$", "i").catch(() => "");
+    // Only what is at the top of their page: further down Instagram suggests other people, with the same buttons. And only
+    // looked at: pressing Following would unfollow. (A Message button says nothing: many accounts take messages from anyone.)
+    const top = (await page.$("header").catch(() => null)) ? "header" : "";
+    const already = await page.evaluate(`(${saidInPage})(${JSON.stringify(SAY.followed.source)}, "i", ${JSON.stringify(top)})?.innerText || ""`).catch(() => "");
+    if (already) return { ok: false, reason: /requested/i.test(already) ? "Already asked to follow them" : "Already following them" };
+    const clicked = await page.evaluate(clickSaidInPage, SAY.follow.source, "i", top).catch(() => "");
     if (!clicked) return { ok: false, reason: "Instagram showed no Follow button" };
     await delay(1800);
     return { ok: true, requested: /private/i.test(await page.evaluate(() => document.body?.innerText?.slice(0, 500) || "").catch(() => "")) };
@@ -1775,27 +1919,10 @@ export default class InstagramBot {
     if (!(await this.goto(`${HOME}${this.username}/followers/`, page))) return [];
     await delay(3000);
     const done = [];
-    for (let i = 0; i < max; i++) {
-      const who = await page.evaluate(() => {
-        const dlg = document.querySelector('div[role="dialog"]') || document;
-        const rows = [...dlg.querySelectorAll('div[role="button"], button')]
-          .filter((b) => b.getClientRects().length && /^(follow|follow back)$/i.test((b.innerText || "").trim()));
-        const b = rows[0];
-        if (!b) return "";
-        let row = b;
-        for (let k = 0; k < 6 && row.parentElement; k++) {
-          row = row.parentElement;
-          if (row.querySelector('a[href^="/"]')) break;
-        }
-        const a = row.querySelector('a[href^="/"]');
-        b.click();
-        return a ? (a.getAttribute("href") || "") : "?";
-      }).catch(() => "");
-      if (!who) break;
-      done.push(usernameFromHref(who) || "someone");
+    for (const one of (await page.evaluate(followersInPage).catch(() => [])).filter((p) => !p.follows).slice(0, max)) {
+      if ((await this.follow(one.handle)).ok) done.push(one.handle);
       await delay(5000 + Math.random() * 7000);
     }
-    await page.keyboard.press("Escape").catch(() => {});
     return done;
   }
 
@@ -1837,8 +1964,9 @@ export default class InstagramBot {
   /**
    * Watch someone's stories: their viewer is opened, each one looked at for a few seconds (they see it as seen), and
    * what was on screen is reported. { ok, seen: [{ id, url, video, words }], reason }
+   * `stay`: only one of them, the one at that address where it is an address, which stays open to be answered.
    */
-  async watchStories(username, { max = 5, dryRun = false } = {}) {
+  async watchStories(username, { max = 5, dryRun = false, stay = "" } = {}) {
     const u = cleanUsername(username);
     if (!u) return { ok: false, reason: "That is not an Instagram username" };
     const page = await this.outPage();
@@ -1846,7 +1974,8 @@ export default class InstagramBot {
       console.log(`${this.tag} (dry run) would have watched @${u}'s story`);
       return { ok: true, dry: true, seen: [] };
     }
-    if (!(await this.goto(`${HOME}stories/${u}/`, page))) return { ok: false, reason: "Instagram did not open their story" };
+    const theirs = `${HOME}stories/${u}/`;
+    if (!(await this.goto(String(stay).startsWith(theirs) ? stay : theirs, page))) return { ok: false, reason: "Instagram did not open their story" };
     await delay(2500);
     // Instagram asks once before it plays, so that it is a person's choice to be seen.
     await page.evaluate(clickSaidInPage, "^(view story|watch story|continue)$", "i").catch(() => {});
@@ -1859,6 +1988,7 @@ export default class InstagramBot {
       }
       // Watched the way a person watches: a few seconds, longer on a video.
       await delay((now.video ? 6 + Math.random() * 6 : 3 + Math.random() * 3) * 1000);
+      if (stay) break;
       const moved = await page.evaluate((sels) => {
         for (const s of sels) {
           const b = document.querySelector(s);
@@ -1870,7 +2000,7 @@ export default class InstagramBot {
       await delay(1200);
       if (!/\/stories\//.test(page.url())) break;
     }
-    await this.goto("about:blank", page).catch(() => {});
+    if (!stay || !seen.length) await this.goto("about:blank", page).catch(() => {});
     return { ok: seen.length > 0, seen, reason: seen.length ? "" : "They have no story up" };
   }
 
@@ -1964,9 +2094,9 @@ export default class InstagramBot {
   async reelNow() {
     const page = await this.outPage();
     const items = await page.evaluate(reelsInPage, SEL).catch(() => []);
-    const now = items.find((x) => x.playing)
-      || items.filter((x) => x.top > -x.height / 2).sort((a, b) => Math.abs(a.top) - Math.abs(b.top))[0];
-    return now && now.id ? now : null;
+    items.forEach((x, i) => { x.index = i; });
+    return items.find((x) => x.playing)
+      || items.filter((x) => x.top > -x.height / 2).sort((a, b) => Math.abs(a.top) - Math.abs(b.top))[0] || null;
   }
 
   /** On to the next reel, as a thumb would. */
@@ -1983,31 +2113,15 @@ export default class InstagramBot {
   }
 
   /** Like the reel in view. */
-  async reelLike(id, { dryRun = false } = {}) {
+  async reelLike(index, { dryRun = false } = {}) {
     const page = await this.outPage();
     if (dryRun) {
       console.log(`${this.tag} (dry run) would have liked a reel`);
       return { ok: true, dry: true };
     }
-    const pressed = await page.evaluate((code) => {
-      const videos = [...document.querySelectorAll("video")];
-      for (const v of videos) {
-        let box = v;
-        for (let i = 0; i < 8 && box.parentElement; i++) {
-          box = box.parentElement;
-          if (box.querySelector('svg[aria-label="Like"], svg[aria-label="Unlike"]')) break;
-        }
-        const here = box.querySelector(`a[href*="/${code}/"]`);
-        if (code && !here) continue;
-        const like = box.querySelector('svg[aria-label="Like"]');
-        if (!like) return "already";
-        (like.closest('div[role="button"], button, span') || like).click();
-        return "clicked";
-      }
-      return "";
-    }, String(id || "")).catch(() => "");
-    if (pressed === "already") return { ok: true, already: true };
-    if (pressed !== "clicked") return { ok: false, reason: "Instagram's Like was not there" };
+    const button = (await page.evaluateHandle(reelsInPage, SEL, index).catch(() => null))?.asElement?.();
+    if (!button) return { ok: false, reason: "Instagram's Like was not there" };
+    await button.evaluate((b) => b.click()).catch(() => {});
     await delay(1300);
     return { ok: true };
   }
@@ -2066,23 +2180,14 @@ export default class InstagramBot {
       console.log(`${this.tag} (dry run) would have pressed ${word} on ${url}`);
       return { ok: true, dry: true };
     }
-    const state = await open.page.evaluate((what) => {
-      const want = what === "save" ? ["Save", "Remove"] : ["Like", "Unlike"];
-      const on = document.querySelector(`svg[aria-label="${want[1]}"]`);
-      if (on) return "already";
-      const off = document.querySelector(`svg[aria-label="${want[0]}"]`);
-      if (!off) return "nobutton";
-      (off.closest('div[role="button"], button, span') || off).click();
-      return "clicked";
-    }, which).catch(() => "nobutton");
-    if (state === "already") return { ok: true, already: true };
-    if (state !== "clicked") return { ok: false, reason: `Instagram's ${word} was not there` };
+    const now = () => open.page.evaluate(markInPage, which).catch(() => null);
+    const state = await now();
+    if (state?.on) return { ok: true, already: true };
+    const button = state ? (await open.page.evaluateHandle(markInPage, which, true).catch(() => null))?.asElement?.() : null;
+    if (!button) return { ok: false, reason: `Instagram's ${word} was not there` };
+    await button.evaluate((b) => b.click()).catch(() => {});
     await delay(1500);
-    const took = await open.page.evaluate((what) => {
-      const want = what === "save" ? "Remove" : "Unlike";
-      return !!document.querySelector(`svg[aria-label="${want}"]`);
-    }, which).catch(() => false);
-    return took ? { ok: true } : { ok: false, reason: `Instagram did not take the ${word.toLowerCase()}` };
+    return (await now())?.on ? { ok: true } : { ok: false, reason: `Instagram did not take the ${word.toLowerCase()}` };
   }
 
   likePost(url, opts = {}) {
@@ -2300,23 +2405,17 @@ export default class InstagramBot {
     return dir;
   }
 
-  /** A picture shown in the open conversation, saved as a file (its newest, a photo they sent). */
+  /** Where the newest of these that somebody sent in the open conversation comes from; "" when there is none. */
+  async sentSrc(kind) {
+    const chat = await this.readChat().catch(() => null);
+    return (chat?.messages || []).filter((m) => !m.mine && m.kind === kind && m.media?.src).pop()?.media.src || "";
+  }
+
+  /** The newest picture they sent, saved as a file to be looked at. */
   async capturePhoto(stem) {
-    const handle = await this.page.evaluateHandle((sel) => {
-      const pickAll = (sels) => { for (const s of sels) { try { const a = [...document.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
-      const imgs = pickAll(sel.message).flatMap((m) => [...m.querySelectorAll("img")])
-        .filter((i) => i.getBoundingClientRect().width > 90);
-      return imgs.pop() || null;
-    }, SEL).catch(() => null);
-    const el = handle && handle.asElement ? handle.asElement() : null;
-    if (!el) return "";
-    const file = path.join(this._tempDir(), `${stem}_${Date.now()}.png`);
-    try {
-      await el.screenshot({ path: file });
-      return file;
-    } catch {
-      return "";
-    }
+    const src = await this.sentSrc("photo");
+    const data = src ? await this.fetchInPage(this.page, src, 12000000) : null;
+    return data && data.b64 ? this._write(data, stem, [[/png/, ".png"], [/webp/, ".webp"], [/./, ".jpg"]]) : "";
   }
 
   /** Whatever is behind a link, fetched from inside the page (where its session signs the request). */
@@ -2348,10 +2447,7 @@ export default class InstagramBot {
 
   /** A video in the open conversation (one they sent), its newest, saved as a file to be watched. */
   async captureVideo(stem) {
-    const src = await this.page.evaluate(() => {
-      const v = [...document.querySelectorAll("video")].pop();
-      return v ? (v.currentSrc || v.src || "") : "";
-    }).catch(() => "");
+    const src = await this.sentSrc("clip");
     if (!src) return "";
     const data = await this.fetchInPage(this.page, src);
     return data && data.b64
@@ -2361,10 +2457,7 @@ export default class InstagramBot {
 
   /** A voice note in the open conversation, its newest, saved as a file to be transcribed. */
   async captureVoice(stem) {
-    const src = await this.page.evaluate(() => {
-      const a = [...document.querySelectorAll("audio")].pop();
-      return a ? (a.currentSrc || a.src || "") : "";
-    }).catch(() => "");
+    const src = await this.sentSrc("voice");
     if (!src) return "";
     const data = await this.fetchInPage(this.page, src, 12000000);
     return data && data.b64
@@ -2383,26 +2476,13 @@ export default class InstagramBot {
     await delay(2800);
     if (story) await page.evaluate(clickSaidInPage, "^(view story|watch story|continue)$", "i").catch(() => {});
     let found = null;
+    let facts = null;
     for (let i = 0; i < 8 && !found; i++) {
-      found = await page.evaluate(() => {
-        const v = [...document.querySelectorAll("video")].find((x) => x.currentSrc || x.src);
-        if (v) return { src: v.currentSrc || v.src, video: true };
-        const img = [...document.querySelectorAll("article img, main img, img")]
-          .filter((x) => x.getBoundingClientRect().width > 200)
-          .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
-        return img ? { src: img.currentSrc || img.src, video: false } : null;
-      }).catch(() => null);
-      if (!found) await delay(1200);
+      found = await page.evaluate(mediaInPage, this.username).catch(() => null);
+      if (!found || !found.src) { facts = found; found = null; await delay(1200); }
     }
-    const facts = await page.evaluate(() => {
-      const nameOf = (href) => (String(href || "").match(/^\/([A-Za-z0-9._]{1,30})\/?$/) || [])[1] || "";
-      const who = [...document.querySelectorAll('a[href^="/"]')]
-        .map((a) => nameOf(a.getAttribute("href")))
-        .find((u) => u && !/^(p|reel|reels|explore|direct|stories|accounts|about|legal)$/.test(u)) || "";
-      const cap = document.querySelector("h1") || [...document.querySelectorAll('span[dir="auto"]')]
-        .find((e) => (e.innerText || "").trim().length > 8);
-      return { author: who.toLowerCase(), caption: (cap ? cap.innerText : "").replace(/\s+/g, " ").trim().slice(0, 400) };
-    }).catch(() => ({}));
+    facts = found || facts || {};
+    facts = { author: facts.author || "", caption: facts.caption || "" };
     if (!found || !found.src) {
       await this.goto("about:blank", page).catch(() => {});
       return { facts };
