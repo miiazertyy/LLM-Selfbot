@@ -191,8 +191,8 @@ refused, and expects the same answers.
 
 A Snapchat, X, Reddit, WhatsApp, iMessage or Telegram account is no program of its own any more there, but a task
 (`rust/src/bridge/`): what comes in, who gets an answer and when, the commands of the panel and of the control bot, nudges, moods and
-what the pages hear. The part that speaks to WhatsApp, and the ones that have Snapchat's, X's or Reddit's page open, are still the Node
-runners, started by it and talked to the same way as before, until the libraries below take over. Linux, one WhatsApp account, a pretended runner, the model's own time left out:
+what the pages hear. The ones that have Snapchat's, X's or Reddit's page open are still the Node
+runners, started by it and talked to the same way as before, until the libraries below take over. Linux, one account, a pretended runner, the model's own time left out:
 
 | | Python | Rust |
 | --- | --- | --- |
@@ -202,7 +202,7 @@ runners, started by it and talked to the same way as before, until the libraries
 | Processor, nothing going on | 0.03% of one core | 0.00% |
 | Processor for one message, with what is remembered of it | 22 ms | 9 ms |
 
-A Snapchat, an X and a Reddit account cost the same as a WhatsApp one. That is without the browser the page is open in, which stays
+That is the same for Snapchat, X and Reddit, and without the browser the page is open in, which stays
 the biggest part of it until its runner is Rust too.
 
 On X and Reddit there is more than chats (`src/feeds.rs`, `src/bridge/feeds.rs`): the posts of people it writes with are looked at before
@@ -236,9 +236,32 @@ signs in with what the Python app kept, so nobody has to sign in again. One acco
 
 It makes the program 2.7 MB bigger.
 
-`tests/contract/bridge_check.py` plays 133 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
+A WhatsApp account is all Rust too (`rust/src/whatsapp/`, `src/bridge/whatsapp.rs`, on `whatsapp-rust`): no Node, no baileys. It is
+linked from the Accounts page as before, with a code or the phone's camera, and its keys are one file, `config/whatsapp-<number>-auth/keys.db`.
+Whoever has that file is that device, as it was with the folder of files before it; a backup has it. A number that was linked with the
+Node runner goes on as the same device: its keys are read into the new file, and the old ones stay where they are. The other way
+round it has to be linked again. One account, a made-up WhatsApp on the same computer:
+
+| | Python and Node | Rust |
+| --- | --- | --- |
+| Memory, nothing going on | 73 MB and baileys | 20 MB, the whole program; 4 MB without its own code |
+| Memory after 20 messages | 112 MB and baileys | 26 MB |
+| Processor, nothing going on | 0.10% of one core | 0.00% |
+| Processor for one message, with what is remembered of it | 22 ms and Node's | 16 ms |
+
+It makes the program 10.5 MB bigger, 73 MB on Linux with the voices in it (26 MB packed). What it does that the Node runner didn't:
+the persona sees pictures and hears voice notes, a message that is deleted or changed before the answer isn't answered as it was, and
+what came while it was away is answered. Every message goes through the account's proxy, and with one that is wrong or gone it does
+not connect at all.
+
+**Not tried: the real WhatsApp.** The made-up one (`rust/examples/whatsapp_there.rs`) speaks the real protocol with the library's own
+code: the handshake, the linking, the encryption of every message, files, groups, calls and being unlinked, with a number of its
+own for each link. What it can't tell is whether the real one minds something. Its certificate is checked, and only a test that
+names a made-up one leaves that out.
+
+`tests/contract/bridge_check.py` plays 131 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
 voice notes, pictures and videos, calls that aren't taken, what a runner is started with, groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
-and one with the real runner and its stand-in for WhatsApp. For Telegram both talk to the same made-up one
+what WhatsApp's own runner would say among them. For Telegram both talk to the same made-up one
 (`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
 real Node runner. What is sent, kept in the database, asked of the models, shown on the
 pages and written in the log has to be the same. `LLMSELFBOT_OURS` says which platforms run in there (all but Discord and Minecraft
@@ -250,7 +273,7 @@ same lock around it (`held()` in `app/utils/atomic.py`, `hold()` in `src/ipc.rs`
 The Node runners now try again when Windows won't replace a file something is reading (`putInPlace()` in `runner_core.js`): an account
 whose "ready" was lost that way stayed "starting" on the page.
 
-Another 13 are about what only the Rust one does. On Telegram several messages in a row get one answer, a connection that breaks
+Another 31 are about what only the Rust one does, on WhatsApp's own connection most of all. On Telegram several messages in a row get one answer, a connection that breaks
 is made again without losing what came meanwhile, and with a proxy everything goes through it. If the proxy is wrong or gone, it
 does not connect at all, rather than showing Telegram the computer's own address. On iMessage a line the Mac refused is tried
 again without sending the ones before it twice, and an account without a server or a password waits for one, where the runner
@@ -430,7 +453,7 @@ See the choices above. 11,027 lines today.
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | telegram | `grammers-client` | `platforms/telegram/__init__.py`, `platforms/telegram/client.py`, `platforms/telegram/people.py`, `platforms/telegram/signin.py` | same answers |
-| whatsapp | the bridge (below) with the Node runner for now, then `whatsapp-rust` | `platforms/whatsapp/__init__.py`, `platforms/whatsapp/link.py`, `platforms/snapchat/whatsapp_link.js`, `platforms/snapchat/whatsapp_runner.js`, `platforms/snapchat/whatsappbot.js`, `web/routes/whatsapp_routes.py` | its accounts, and its pages (`src/socials.rs`): same answers. The connection itself: not started |
+| whatsapp | `whatsapp-rust` | `platforms/whatsapp/__init__.py`, `platforms/whatsapp/link.py`, `platforms/snapchat/whatsapp_link.js`, `platforms/snapchat/whatsapp_runner.js`, `platforms/snapchat/whatsappbot.js`, `web/routes/whatsapp_routes.py` | its accounts, its pages (`src/socials.rs`), linking and the connection: there, not tried with the real one |
 
 Reading WhatsApp's protocol for this showed that in the released app an account could not be linked at all, and never came back after its
 connection dropped. A code was asked for before the connection was open, with a name for the computer that WhatsApp refuses, and after

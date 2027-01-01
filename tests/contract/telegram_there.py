@@ -485,13 +485,18 @@ class Way:
             threading.Thread(target=self._one, args=(c,), daemon=True).start()
 
     def _one(self, c):
-        r = c.makefile("rb")
+        r, first = c.makefile("rb"), b""
         try:
             if self.kind == "http":
-                head = iter(lambda: r.readline().decode().strip(), "")
-                to = next(head).split()[1]
-                known = "Proxy-Authorization: Basic " + base64.b64encode(b"me:s:cret").decode() in list(head)
-                c.sendall(b"HTTP/1.1 200 Yes\r\n\r\n" if known else b"HTTP/1.1 407 Who?\r\n\r\n")
+                head = list(iter(lambda: r.readline().decode().strip(), ""))
+                to = head[0].split()[1]
+                known = "proxy-authorization: basic " + base64.b64encode(b"me:s:cret").decode().lower() in [line.lower() for line in head[1:]]
+                # What isn't HTTPS is handed on, not tunnelled.
+                plain = to.startswith("http://")
+                if not (plain and known):
+                    c.sendall(b"HTTP/1.1 200 Yes\r\n\r\n" if known else b"HTTP/1.1 407 Who?\r\n\r\n")
+                if plain:
+                    to, first = to.split("/")[2], "\r\n".join([*head, "", ""]).encode()
             else:
                 r.read(r.read(2)[1])
                 c.sendall(b"\x05\x02")
@@ -506,6 +511,7 @@ class Way:
                 return c.close()
             self.went.append(to)
             there = socket.create_connection((to.rsplit(":", 1)[0], int(to.rsplit(":", 1)[1])))
+            there.sendall(first)
             threading.Thread(target=self._copy, args=(there.makefile("rb"), c), daemon=True).start()
             self._copy(r, there)
         except (OSError, IndexError, StopIteration):

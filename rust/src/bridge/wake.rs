@@ -46,7 +46,7 @@ impl Bridge {
         lock(&self.links).retain(|(i, _)| *i != n);
     }
 
-    pub(super) fn connected(&self) -> bool { !lock(&self.links).is_empty() || self.there().is_some() || self.mac.get().is_some_and(|m| m.ready()) }
+    pub(super) fn connected(&self) -> bool { !lock(&self.links).is_empty() || self.there().is_some() || self.mac.get().is_some_and(|m| m.ready()) || self.wa.get().is_some_and(|w| w.live()) }
     /// Said to the runner, if it is there.
     fn send(&self, v: &Value) { let line = format!("{v}\n"); lock(&self.links).retain(|(_, to)| to.send(line.clone()).is_ok()) }
     pub(super) fn poke(&self, kind: &str) { self.send(&json!({ "kind": kind })); self.go.notify_one() }
@@ -55,7 +55,7 @@ impl Bridge {
     pub(super) async fn panel(self: &Arc<Self>, op: &str, with: Value, secs: f64) -> Value {
         let no = |why: String| json!({ "ok": false, "reason": why });
         if self.phone.is_some() { return no("Through your iPhone it can only answer: sending from here needs a Mac".into()) }
-        match self.on.id { "telegram" => return self.on_telegram(op, with).await, "imessage" => return self.on_imessage(op, with).await, _ => {} }
+        match self.on.id { "telegram" => return self.on_telegram(op, with).await, "imessage" => return self.on_imessage(op, with).await, "whatsapp" if self.by_itself() => return self.on_whatsapp(op, with).await, _ => {} }
         if !self.connected() { return no(format!("{} is not ready yet; try again in a moment", self.on.name)) }
         let (id, (to, answer)) = (format!("{:016x}{:016x}", getrandom::u64().unwrap_or(0), getrandom::u64().unwrap_or(0)), oneshot::channel());
         lock(&self.asked).insert(id.clone(), to);

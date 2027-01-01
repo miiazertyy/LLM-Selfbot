@@ -12,6 +12,7 @@ mod runner;
 mod said;
 mod telegram;
 mod wake;
+mod whatsapp;
 
 use crate::{accounts::{self, Platform}, chats::{keep, log}, clock, config, db, dice::Dice, engine::Engine, gallery::lock, hours, ipc, logs::Logs, online::Online, paths::{Paths, write_whole}, people, personas, py};
 use indexmap::IndexMap;
@@ -57,6 +58,9 @@ pub fn ours(id: &str) -> Option<&'static Kind> { KINDS.iter().find(|k| k.id == i
 /// The same of one that is no platform: "control", the bot that controls the app (control/).
 pub fn here(id: &str) -> bool { std::env::var("LLMSELFBOT_OURS").map_or(true, |set| set.split(',').any(|s| s.trim() == id)) }
 
+/// Whether that platform still goes through Node: a browser is driven by it, and so is what isn't in here yet.
+pub fn on_node(id: &str) -> bool { ours(id).is_none_or(|k| k.browser) }
+
 /// How it ends: its login was refused (started again it would only log in again and again, which gets accounts locked), its
 /// runner stopped, or it was asked to start again.
 pub const SIGN_IN: i32 = 4;
@@ -91,6 +95,8 @@ pub struct Bridge {
     paths: Paths, logs: Arc<Logs>, engine: Arc<Engine>, tell: Tell,
     /// iMessage's iPhone, or its Mac once that is known.
     phone: Option<phone::Phone>, mac: OnceLock<Arc<imessage::There>>,
+    /// WhatsApp's line.
+    wa: OnceLock<Arc<whatsapp::There>>,
     /// Held while something said goes into the chat log.
     keeps: Mutex<()>,
     /// The waits in a test are shorter.
@@ -109,10 +115,10 @@ impl Bridge {
     pub fn new(kind: &'static Kind, n: u32, online: Arc<Online>, logs: Arc<Logs>, tell: Tell) -> Arc<Self> {
         let on = accounts::platform(kind.id).expect("a platform");
         let (id, (leave, left)) = (format!("{}_{n}", on.id), mpsc::unbounded_channel());
-        let pace = std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0);
+        let pace = crate::clock::waits();
         let phone = (on.id == "imessage" && crate::env::read(&online.ai.paths).get(&format!("IMESSAGE_SERVER_{n}")).cloned().or_else(|| std::env::var(format!("IMESSAGE_SERVER_{n}")).ok()).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))).then(phone::Phone::default);
         Arc::new(Bridge {
-            phone, mac: OnceLock::new(), keeps: Mutex::default(), on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
+            phone, mac: OnceLock::new(), wa: OnceLock::new(), keeps: Mutex::default(), on, kind, n, log: log::account(on, n), paths: online.ai.paths.clone(), logs, engine: Arc::new(Engine::new(online, &id)), tell, pace, id,
             now: Mutex::default(), dice: Mutex::default(), live: Mutex::default(), visit: Mutex::default(), doors: Mutex::default(), slots: Semaphore::new(3), came: Notify::new(), go: Notify::new(), line: Mutex::default(), links: Mutex::default(), asked: Mutex::default(),
             files: Mutex::default(), jobs: Mutex::default(), leave, left: Mutex::new(Some(left)),
         })
@@ -141,11 +147,13 @@ impl Bridge {
             parts.spawn(self.clone().telegram());
         } else if self.on.id == "imessage" {
             parts.spawn(self.clone().imessage());
+        } else if self.by_itself() {
+            parts.spawn(self.clone().whatsapp());
         } else {
             parts.spawn(self.clone().wake());
             runner = self.clone().start_runner().await;
         }
-        self.say(&format!("Bridge ready, waiting for messages from {}", if self.kind.runner.is_empty() { self.on.name.into() } else { format!("the {} runner", self.on.name) }));
+        self.say(&format!("Bridge ready, waiting for messages from {}", if self.kind.runner.is_empty() || self.by_itself() { self.on.name.into() } else { format!("the {} runner", self.on.name) }));
         let cfg = self.cfg().await.1;
         if config::get(&cfg, "bot.mood.enabled").is_none_or(py::truthy) {
             self.shift_mood(&cfg);
@@ -171,6 +179,7 @@ impl Bridge {
         if let Some(r) = &mut runner { r.stop().await }
         self.leaves();
         lock(&self.jobs).abort_all();
+        if let Some(wa) = self.wa.get() { wa.ends().await }
         let _ = fs::remove_file(self.file("port"));
         // What it was still writing down about someone.
         let _ = timeout(Duration::from_secs(2), self.engine.settle()).await;

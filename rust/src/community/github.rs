@@ -105,7 +105,7 @@ fn whole(v: &Value) -> i64 { py::int(v).unwrap_or(0) }
 impl GitHub {
     pub fn new(paths: Paths) -> Self {
         let now = Now { state: "idle", code: String::new(), uri: String::new(), until: 0.0, why: String::new(), asking: None };
-        GitHub { paths, now: Mutex::new(now), turn: Turn::default(), pace: std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0) }
+        GitHub { paths, now: Mutex::new(now), turn: Turn::default(), pace: crate::clock::waits() }
     }
 
     fn kept(&self) -> Value { table(&self.paths.config("github_auth.json")) }

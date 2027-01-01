@@ -242,9 +242,9 @@ mod tests {
 
     #[test]
     fn what_is_worth_keeping() {
-        let p = data("kept", &[("config/config.yaml", "a"), ("config/.env", "b"), ("config/github_auth.json", ""), ("config/bot_data.db-wal", ""), ("config/x.LOG", ""), ("logs/app.jsonl", ""), ("cache/a/b", ""), ("snapchat/chrome/v/chrome", ""),
+        let p = data("kept", &[("config/config.yaml", "a"), ("config/.env", "b"), ("config/github_auth.json", ""), ("config/bot_data.db-wal", ""), ("config/x.LOG", ""), ("config/whatsapp-1-auth/keys.db", ""), ("config/whatsapp-1-auth/keys.db-shm", ""), ("logs/app.jsonl", ""), ("cache/a/b", ""), ("snapchat/chrome/v/chrome", ""),
             ("snapchat/a/chrome/b", "c"), ("snapchat/node_modules/x/index.js", ""), ("config/ipc/x", ""), ("webview/x", ""), ("voice/cache/x", "dd"), ("restore-pending/config/config.yaml", "")]);
-        assert_eq!(all(&p).iter().map(|o| (&*o.name, o.size)).collect::<Vec<_>>(), [("config/.env", 1), ("config/config.yaml", 1), ("snapchat/a/chrome/b", 1), ("voice/cache/x", 2)]);
+        assert_eq!(all(&p).iter().map(|o| (&*o.name, o.size)).collect::<Vec<_>>(), [("config/.env", 1), ("config/config.yaml", 1), ("config/whatsapp-1-auth/keys.db", 0), ("snapchat/a/chrome/b", 1), ("voice/cache/x", 2)]);
         fs::remove_dir_all(&p.data).unwrap();
     }
     #[test]

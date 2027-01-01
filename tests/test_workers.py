@@ -355,38 +355,50 @@ def story(rust: str):
         a.end()
 
 
-# What the runner does at its start, when it is told to end: an account that was unlinked, one that crashes.
-ENDS = """import fs from "fs"; fs.appendFileSync("{data}/play/nodes.txt", process.pid + "\\n");
-let how = ""; try { how = fs.readFileSync("{data}/play/runner.txt", "utf8").trim() } catch {}
-if (how) setTimeout(() => process.exit(Number(how)), 300);"""
+# In the place of Reddit's runner, which needs a browser: it talks to the app as that does, and ends when it is told to, as of an
+# account whose login was refused, or one that crashes.
+ENDS = """import fs from "fs"; import net from "net";
+if ((process.argv[1] || "").endsWith("reddit_runner.js")) {
+  fs.appendFileSync("{data}/play/nodes.txt", process.pid + "\\n");
+  let how = ""; try { how = fs.readFileSync("{data}/play/runner.txt", "utf8").trim() } catch {}
+  if (how) setTimeout(() => process.exit(Number(how)), 300);
+  const s = net.connect(Number(fs.readFileSync("{data}/ipc/reddit_port", "utf8")), "127.0.0.1", () => console.log("[Reddit] Ready as u/made_up"));
+  const say = (what) => s.write(JSON.stringify(what) + "\\n");
+  let had = "";
+  s.on("data", (d) => {
+    const all = (had + d).split("\\n"); had = all.pop();
+    for (const m of all.map((l) => JSON.parse(l))) if (m.kind === "panel") say({ kind: "panel_result", id: m.id, ok: true, post: { title: "made up", author: "zoe" }, comments: [] });
+  });
+  s.on("error", () => process.exit(1)); s.on("close", () => process.exit(1));
+  await new Promise(() => {});      // the real one is never begun
+}"""
 
 
 def in_here(rust: str):
-    """An account that runs in the Rust half itself, with the real runner and its stand-in for WhatsApp."""
+    """An account that runs in the Rust half itself, with a runner of its own beside it."""
     if not shutil.which("node"):
         print("  SKIP  needs Node")
         return
-    a = App(rust, "WHATSAPP_NUMBER_1=447711111111\n", {"LLMSELFBOT_OURS": "whatsapp", "WHATSAPP_FAKE": "1", "WHATSAPP_POLL_INTERVAL_MS": "300", "WHATSAPP_FAKE_SENT": "{data}/play/sent.jsonl", "WHATSAPP_QUIET_HOURS": "0-0",
-                                                             "NODE_OPTIONS": "--import=file:///{data}/play/ends.mjs".replace("file:////", "file:///")})
+    a = App(rust, "REDDIT_USERNAME_1=made_up\nREDDIT_PASSWORD_1=made-up-pass\n", {"LLMSELFBOT_OURS": "reddit", "PUPPETEER_EXECUTABLE_PATH": "{data}/config/.env", "NODE_OPTIONS": "--import=file:///{data}/play/ends.mjs".replace("file:////", "file:///")})
     try:
         (a.data / "play" / "ends.mjs").write_text(ENDS.replace("{data}", a.data.as_posix()), encoding="utf-8")
         (a.data / "snapchat" / "node_modules").mkdir(parents=True)
         nodes = lambda: [int(n) for n in (a.data / "play" / "nodes.txt").read_text().split()] if (a.data / "play" / "nodes.txt").exists() else []  # noqa: E731
-        who = "whatsapp_1"
+        who = "reddit_1"
         up = until(lambda: a.child("telegram").get("state") in ("starting", "running") and a.ask("GET", "/api/_nothing")[0] == 404, 40)
-        a.ask("POST", "/api/config/field", {"key": "whatsapp.enabled", "value": True})
-        check("one that is switched on starts in here", up and until(lambda: a.child(who).get("state") == "running" and a.said("Ready as +447711111111", who)), (a.child(who), a.lines(who)))
+        a.ask("POST", "/api/config/field", {"key": "reddit.enabled", "value": True})
+        check("one that is switched on starts in here", up and until(lambda: a.child(who).get("state") == "running" and a.said("Ready as u/made_up", who)), (a.child(who), a.lines(who)))
         c = a.child(who)
-        check("it has no process of its own, and its runner has", c["pid"] is None and c["uptime"] >= 1 and len(nodes()) == 1 and alive(nodes()[0]) and a.said("WhatsApp #1 started"), (c, nodes()))
+        check("it has no process of its own, and its runner has", c["pid"] is None and c["uptime"] >= 1 and len(nodes()) == 1 and alive(nodes()[0]) and a.said("Reddit #1 started"), (c, nodes()))
         began = time.monotonic()
         got = a.act(who, "pause")
         check("it answers at once", got.get("paused") is True and time.monotonic() - began < 1, (got, time.monotonic() - began))
-        got = a.ask("GET", f"/api/whatsapp/state?target={who}")[1]
-        check("and so does its runner, over a page that is Python's", got.get("live") is True and got.get("number") == "447711111111" and time.monotonic() - began < 2, (got, time.monotonic() - began))
+        got = a.ask("GET", f"/api/reddit/thread?target={who}&url=https://www.reddit.com/r/cooking/comments/1abcde/soup/")[1]
+        check("and so does its runner", got.get("post", {}).get("title") == "made up" and time.monotonic() - began < 2, (got, time.monotonic() - began))
         a.act(who, "pause")
 
         print("  -- stopping and starting")
-        check("asked to stop, it logs out, and its runner is gone", a.act(who, "stop") == {"ok": True, "clean": True} and until(lambda: not alive(nodes()[0])) and a.said("WhatsApp #1 stopped (logged out cleanly)"), a.lines("supervisor")[-3:])
+        check("asked to stop, it logs out, and its runner is gone", a.act(who, "stop") == {"ok": True, "clean": True} and until(lambda: not alive(nodes()[0])) and a.said("Reddit #1 stopped (logged out cleanly)"), a.lines("supervisor")[-3:])
         time.sleep(0.6)
         check("it stays stopped", a.child(who)["state"] == "stopped" and len(nodes()) == 1)
         check("started again", a.act(who, "start") == {"ok": True, "state": "starting"} and until(lambda: len(nodes()) == 2 and a.child(who)["state"] == "running"), a.child(who))
@@ -395,10 +407,10 @@ def in_here(rust: str):
 
         print("  -- its runner ending")
         kill(nodes()[2])
-        check("killed from outside, both start again by themselves", until(lambda: len(nodes()) == 4 and a.child(who)["state"] == "running") and len(a.said("WhatsApp #1 exited (code 3), restart #1/10")) == 1, [e["text"] for e in a.said("WhatsApp")])
+        check("killed from outside, both start again by themselves", until(lambda: len(nodes()) == 4 and a.child(who)["state"] == "running") and len(a.said("Reddit #1 exited (code 3), restart #1/10")) == 1, [e["text"] for e in a.said("Reddit")])
         (a.data / "play" / "runner.txt").write_text("4")
         a.act(who, "restart")
-        check("unlinked by the phone, it is not tried again", until(lambda: a.child(who)["state"] == "stopped" and a.said("WhatsApp #1 needs you to sign it in again.")) and who in json.loads((a.data / "needs_sign_in.json").read_text()), a.child(who))
+        check("its login refused, it is not tried again", until(lambda: a.child(who)["state"] == "stopped" and a.said("Reddit #1 needs you to sign it in again.")) and who in json.loads((a.data / "needs_sign_in.json").read_text()), a.child(who))
         time.sleep(0.6)
         check("really not", len(nodes()) == 5 and not alive(nodes()[4]), nodes())
         (a.data / "play" / "runner.txt").write_text("")
@@ -411,6 +423,65 @@ def in_here(rust: str):
         check("the app killed, its runner goes too", until(lambda: not alive(nodes()[5]), 15))
     finally:
         a.end()
+
+
+def whatsapp_in_here(rust: str):
+    """A WhatsApp account from the first link to the last, with a made-up WhatsApp that speaks the real one's protocol."""
+    from whatsapp_there import There
+    there = There(Path(rust).parent / "examples" / ("whatsapp_there" + Path(rust).suffix), [("447711111111", "Zoe", "9000"), ("447700900123", "Theo", "9001")])
+    a = App(rust, "", {"LLMSELFBOT_OURS": "whatsapp", "LLMSELFBOT_WHATSAPP": there.at, "WHATSAPP_ACCEPT_UNKNOWN": "1", "WHATSAPP_QUIET_HOURS": "0-0", "WHATSAPP_BURST_MS": "0"})
+    who, link = "whatsapp_1", "/api/accounts/whatsapp/link/"
+    folders = lambda: sorted(p.name for p in (a.data / "config").glob("whatsapp-*"))  # noqa: E731
+
+    def comes(*states):
+        """What the page is shown once it is one of these."""
+        last = {}
+
+        def there_yet():
+            last.update(now := a.ask("GET", link + "status")[1])
+            return now if now.get("state") in states else None
+        return until(there_yet) or last
+
+    def links():
+        a.ask("POST", link + "start", {"way": "qr"})
+        qr = comes("qr")
+        there.tell(agree=qr.get("qr", ""))
+        got = comes("linked", "failed")
+        return qr, {**got, "slots": [x for x in got.get("slots", []) if x["platform"] == "whatsapp"]}
+
+    try:
+        up = until(lambda: a.child("telegram").get("state") in ("starting", "running") and a.ask("GET", "/api/_nothing")[0] == 404, 40)
+        got = a.ask("POST", link + "start", {"way": "code", "number": "12"})[1]
+        check("a number that is none is refused", up and got.get("state") == "failed" and "country code" in got.get("reason", ""), got)
+        a.ask("POST", link + "start", {"way": "qr", "proxy": "127.0.0.1:1"})
+        got = comes("qr", "linked", "failed")
+        check("with no way to WhatsApp it says so", got.get("state") == "failed" and "can't be reached" in got.get("reason", ""), got)
+        a.ask("POST", link + "start", {"way": "code", "number": "+44 7711 111111"})
+        got = comes("code", "failed")
+        check("WhatsApp gives a code for the phone", got.get("state") == "code" and len(got["code"].replace("-", "")) == 8 and there.wait(did="asked for a code"), (got, there.said))
+        got = a.ask("POST", link + "cancel")[1]
+        check("given up on, nothing is left of it", got.get("state") == "idle" and until(lambda: not folders()), (got, folders()))
+        qr, got = links()
+        check("linked with the phone's camera", "<svg" in qr.get("qr_svg", "") and got.get("state") == "linked" and got.get("number") == "447711111111" and len(got.get("slots", [])) == 1 and folders() == ["whatsapp-447711111111-auth"], (got, folders()))
+        check("and only its number is in .env", "447711111111" in (env := (a.data / "config" / ".env").read_text(encoding="utf-8")) and env.count("WHATSAPP_") == 1, env.splitlines()[-3:])
+        a.act(who, "start")     # as the page does after a link
+        check("it goes online, with no process of its own", until(lambda: a.child(who).get("state") == "running" and a.said("Ready as +447711111111", who)) and a.child(who)["pid"] is None, (a.child(who), a.lines(who)))
+        there.tell(say={"key": {"remoteJid": "447700900123@s.whatsapp.net", "id": "A1"}, "message": {"conversation": "hey you"}})
+        check("what is written to it is on the Chats page", until(lambda: [(c["id"], c["text"]) for c in a.ask("GET", f"/api/chats?target={who}")[1].get("users", [])] == [("wa_447700900123", "hey you")]), (a.ask("GET", f"/api/chats?target={who}"), a.lines(who)[-4:]))
+        was = len(there.wait(did="came in"))
+        qr, got = links()
+        check("linked again while it runs, it goes on with the new link", got.get("state") == "linked" and len(got.get("slots", [])) == 1 and until(lambda: a.child(who).get("state") == "running" and len(a.said("Ready as +447711111111", who)) == 2)
+              and len(there.wait(was + 2, did="came in")) >= was + 2 and folders() == ["whatsapp-447711111111-auth"] and a.child(who)["restarts"] == 0, (got, a.child(who), folders(), a.lines(who)[-4:]))
+        there.tell(unlink=True)
+        check("unlinked on the phone, it is not tried again", until(lambda: a.child(who)["state"] == "stopped" and a.said("WhatsApp #1 needs you to sign it in again.")), (a.child(who), a.lines("supervisor")[-3:]))
+        qr, got = links()
+        a.act(who, "start")
+        check("until it is linked again", got.get("state") == "linked" and until(lambda: a.child(who)["state"] == "running" and len(a.said("Ready as +447711111111", who)) == 3), (got, a.child(who)))
+        left = len(there.wait(0, 0, did="left"))
+        check("asked to stop, it says goodbye", a.act(who, "stop") == {"ok": True, "clean": True} and len(there.wait(left + 1, did="left")) == left + 1 and a.said("WhatsApp #1 stopped (logged out cleanly)"), (there.said[-3:], a.lines("supervisor")[-3:]))
+    finally:
+        a.end()
+        there.stop()
 
 
 def bot_in_here(rust: str):
@@ -483,6 +554,8 @@ if "rust" in which or "here" in which:
         if "here" in which:
             print("== an account that runs in the Rust half ==")
             in_here(exe)
+            print("== WhatsApp in it ==")
+            whatsapp_in_here(exe)
             print("== the control bot in it ==")
             bot_in_here(exe)
     elif os.environ.get("RUST_REQUIRED") == "1":

@@ -1,6 +1,6 @@
 //! Asking other computers for something, over HTTPS. The certificates and the proxy are the ones this computer has set.
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use reqwest::{Client, ClientBuilder, dns::{Addrs, Name, Resolve, Resolving}, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
+use reqwest::{Client, ClientBuilder, Proxy, dns::{Addrs, Name, Resolve, Resolving}, header::{HeaderMap, HeaderName, HeaderValue}, redirect::Policy};
 pub use reqwest::{Method, Response, Upgraded};
 use serde::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
@@ -126,12 +126,33 @@ pub async fn start(url: &str, headers: &[(String, String)], wait: Duration) -> R
 /// before it goes there.
 pub async fn once(how: Method, url: &str, headers: &[(String, String)], body: Option<Body>, wait: Duration) -> Result<Response, Trouble> { open(&HUB[1], how, url, headers, body, wait).await }
 
+/// A way out for one account: through its own proxy, or as this computer goes out. Nothing is followed to somewhere else.
+#[derive(Clone)]
+pub struct Way(Client);
+impl Way {
+    pub fn out(by: Option<&crate::address::Proxy>) -> Result<Self, Trouble> {
+        let Some(p) = by else { return Ok(Way(HUB[1].clone())) };
+        let host = if p.host.contains(':') { format!("[{}]", p.host) } else { p.host.clone() };
+        let mut proxy = Proxy::all(format!("{}://{host}:{}", p.scheme, p.port)).map_err(trouble)?;
+        if !p.user.is_empty() { proxy = proxy.basic_auth(&p.user, &p.password) }
+        client().redirect(Policy::none()).proxy(proxy).build().map(Way).map_err(trouble)
+    }
+    pub async fn ask(&self, how: Method, url: &str, headers: &[(String, String)], body: Option<Body>, most: usize, wait: Duration) -> Result<Got, Trouble> { whole(open(&self.0, how, url, headers, body, wait).await?, most, wait).await }
+    /// Its answer as it comes (`piece`).
+    pub async fn start(&self, url: &str, headers: &[(String, String)], wait: Duration) -> Result<Response, Trouble> { open(&self.0, Method::GET, url, headers, None, wait).await }
+    pub async fn socket(&self, url: &str, headers: &[(String, String)], wait: Duration) -> Result<Socket, Trouble> { shaken(&self.0, url, headers, wait).await }
+}
+
+pub type Socket = WebSocketStream<Upgraded>;
+
 /// A WebSocket, the certificates and the proxy as for anything else.
-pub async fn socket(url: &str, headers: &[(String, String)], wait: Duration) -> Result<WebSocketStream<Upgraded>, Trouble> {
+pub async fn socket(url: &str, headers: &[(String, String)], wait: Duration) -> Result<Socket, Trouble> { shaken(&CLIENT, url, headers, wait).await }
+
+async fn shaken(with: &Client, url: &str, headers: &[(String, String)], wait: Duration) -> Result<Socket, Trouble> {
     let key = STANDARD.encode(std::array::from_fn::<u8, 16, _>(|_| getrandom::u32().unwrap_or(1) as u8));
     let mut all = headers.to_vec();
     all.extend([("connection", "Upgrade"), ("upgrade", "websocket"), ("sec-websocket-version", "13"), ("sec-websocket-key", &*key)].map(|(k, v)| (k.into(), v.into())));
-    let a = open(&CLIENT, Method::GET, url, &all, None, wait).await?;
+    let a = open(with, Method::GET, url, &all, None, wait).await?;
     if a.status().as_u16() != 101 { return Err(Trouble::Broke(format!("it answered {}", a.status().as_u16()))) }
     let yes = STANDARD.encode(Sha1::digest(format!("{key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
     if a.headers().get("sec-websocket-accept").and_then(|v| v.to_str().ok()) != Some(&yes) { return Err(Trouble::Broke("it is no WebSocket".into())) }

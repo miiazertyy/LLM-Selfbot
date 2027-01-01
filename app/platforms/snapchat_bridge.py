@@ -2014,6 +2014,8 @@ async def _wa_op_cmd(cmd_id: str, op: str, payload: dict) -> None:
     kw: dict = {}
     if op in ("group", "status"):
         kw = {"chat": str(payload.get("chat") or payload.get("user_id") or "")}
+        if op == "group" and payload.get("leave"):
+            kw["leave"] = True
     elif op == "post_status":
         kw = {"text": str(payload.get("text") or "")[:700], "picture": str(payload.get("picture") or ""),
               "dry_run": bool(payload.get("dry_run"))}

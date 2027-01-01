@@ -1,6 +1,6 @@
 //! The System page: what is missing, where the panel can be reached, and new versions (app/web/routes/system_routes.py). Its
 //! backups are in kept.rs, and the programs it fetches in programs.rs.
-use crate::{accounts::{PLATFORMS, real}, careful::Careful, config::{self, get}, device::{Device, TABLES, TOLD, told}, env, health, http, local::{self, machine::which}, logs::Logs, online, paths::{Paths, write_whole}, personas, programs, providers::{Known, jobs}, py, reply::{Answer, no}, web::{App, Own}};
+use crate::{accounts::{PLATFORMS, real}, bridge, careful::Careful, config::{self, get}, device::{Device, TABLES, TOLD, told}, env, health, http, local::{self, machine::which}, logs::Logs, online, paths::{Paths, write_whole}, personas, programs, providers::{Known, jobs}, py, reply::{Answer, no}, web::{App, Own}};
 use qrcodegen::{QrCode, QrCodeEcc};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs, io, net::{IpAddr, Ipv4Addr, UdpSocket}, path::PathBuf, time::Duration};
@@ -153,8 +153,8 @@ fn programs_there(p: &Paths, cfg: &Value, rows: &mut Rows) {
     let (d, on) = (Device::here(), config::on(cfg));
     let named = |of: &[&str]| -> Vec<&str> { PLATFORMS.iter().filter(|x| of.contains(&x.id) && on.contains(&x.id)).map(|x| x.name).collect() };
     let sites = named(&["snapchat", "tiktok", "instagram", "x", "reddit"]);
-    let on_node = named(&["snapchat", "tiktok", "instagram", "x", "reddit", "whatsapp", "minecraft", "imessage"]);
-    let whatsapp = on.contains(&"whatsapp");
+    let on_node = named(&["snapchat", "tiktok", "instagram", "x", "reddit", "whatsapp", "minecraft", "imessage"].into_iter().filter(|id| bridge::on_node(id)).collect::<Vec<_>>());
+    let whatsapp = on.contains(&"whatsapp") && bridge::on_node("whatsapp");
     let get_node = json!({ "kind": "link", "label": "Get Node.js", "url": "https://nodejs.org/en/download" });
     if !on_node.is_empty() {
         let (ok, at) = there(which("node"));

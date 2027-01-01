@@ -96,6 +96,7 @@ pub fn colours(data: &[u8]) -> Option<Vec<u8>> {
 /// No longer than this on either side, in its own shape.
 pub fn within(p: &DynamicImage, side: u32) -> DynamicImage {
     let by = side as f64 / p.width().max(p.height()) as f64;
+    if by >= 1.0 { return p.clone() }
     shrink(p, (p.width() as f64 * by).round() as u32, (p.height() as f64 * by).round() as u32)
 }
 

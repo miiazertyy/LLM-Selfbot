@@ -15,6 +15,9 @@ pub fn now() -> f64 {
 
 pub fn secs() -> u64 { now() as u64 }
 
+/// How much of a wait is waited for: the tests have less time.
+pub fn waits() -> f64 { std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0) }
+
 /// How far ahead of UTC this computer's clock is at a moment, asked of the system. The tests say it on Windows, which has only
 /// the zone it is set to.
 fn asked(at: i64) -> Option<i32> {

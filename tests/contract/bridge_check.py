@@ -39,6 +39,7 @@ from internet import Internet, alike  # noqa: E402
 import clips  # noqa: E402
 import mac_there  # noqa: E402
 import mail_there  # noqa: E402
+import whatsapp_there  # noqa: E402
 from telegram_there import LOU as LOU_T, ME, NEWS, SAM as SAM_T, SMALL, STRANGER, US as US_T, Telegram, Way  # noqa: E402
 from telethon.tl import types as t  # noqa: E402
 
@@ -113,7 +114,7 @@ STORIES = {
                        ask("send_message", user_id=LOU, text="no"), ask("react", user_id=SAM, mid="a3", emoji="👍"), ask("react", user_id=SAM, mid="a3", emoji=""), ask("react", user_id=LOU, mid="a3", emoji="🦀"), ask("react", user_id=SAM, mid="zz", emoji="🦀", remove=True)]),
     "friends": ({}, {}, [ask("friends_pending"), ask("friend_accept", user_id="Kim"), ask("friends_pending"), ask("friend_decline", user_id="Ash"), ask("friend_accept"), ask("friend_add", username=" @kim.b ", text="yo"), ask("friend_add", username="@"),
                          ask("friend_add", username="no")]),
-    "whatsapp": ({}, {}, [ask("wa_state"), ask("wa_groups"), ask("wa_group", chat=US), ask("wa_group", user_id=US), ask("wa_status", user_id=SAM), ask("wa_post_status", text="hello " * 200), ask("wa_post_status", text="x", dry_run=True), ask("wa_presence", online=1),
+    "whatsapp": ({}, {}, [ask("wa_state"), ask("wa_groups"), ask("wa_group", chat=US), ask("wa_group", user_id=US), ask("wa_group", chat=US, leave=True), ask("wa_status", user_id=SAM), ask("wa_post_status", text="hello " * 200), ask("wa_post_status", text="x", dry_run=True), ask("wa_presence", online=1),
                           ask("wa_fetch", url="https://x.example/a", key="k")]),
     "others": ({}, {}, [*(ask(c, user_id=SAM) for c in ("toggle_dm", "voice_join", "set_pfp", "add_friend", "mc_state", "mc_tell", "relay", "tiktok_action", "insta_fetch", "guilds", "reload", "instructions_update", "memory_changed", "config_update",
                                                        "nonsense", "x_post", "reddit_subs", "", "image_dance"))]),
@@ -144,13 +145,6 @@ STORIES = {
     "by-itself": ({}, {"told": False}, [ask("mood_get"), ask("persona_get", user_id=SAM)]),
     "restarts": ({}, {}, [come(1, "say:hi"), ["ask", "restart", {}], ["gone"]]),
     "shuts": ({}, {}, [["ask", "shutdown", {}], ["gone"]]),
-    # The real runner, with its stand-in for WhatsApp, started by the bridge itself.
-    "real": ({"whatsapp": {"quiet_hours": "0-0"}}, {"real": True, "env": {
-        "NODE_OPTIONS": "--import=data:text/javascript,Math.random=()=>0.5",     # it drifts off for minutes now and then
-        "WHATSAPP_SPAWN_NODE": "true", "WHATSAPP_NUMBER_1": "447711111111", "WHATSAPP_FAKE": "1", "WHATSAPP_FAKE_EVENTS": str(ROOT / "tests" / "fixtures" / "whatsapp_events.json"), "WHATSAPP_FAKE_SENT": "{here}/sent.jsonl",
-        "WHATSAPP_TRIGGER": "Alicia, Ali", "WHATSAPP_BURST_MS": "400", "WHATSAPP_POLL_INTERVAL_MS": "300", "WHATSAPP_TYPING": "0", "WHATSAPP_MIN_SEND_GAP_MS": "0", "WHATSAPP_MAX_SEND_GAP_MS": "0", "WHATSAPP_MAX_SENDS_PER_HOUR": "50"}},
-        [["wait", "processed", 3], ["sent", 4], ask("chat_history", user_id="wa_447700900123"), ask("send_message", user_id="wa_447700900123", text="me myself"), ask("react", user_id="wa_447700900123", mid=WA("WA1"), emoji="👍"), ask("react", user_id="wa_447700900123", mid=WA("WA1"), emoji="👍", remove=True), ask("react", user_id="wa_447700900123", mid="gone", emoji="👍"),
-         ask("send_message", user_id="wa_447700900123", text="and this", reply_to=WA("WA2"), files=[{"name": "d.png", "data": B64}]), ask("chat_history", user_id="wa_447700900123"), ask("wa_state"), ask("wa_groups")]),
 }
 
 
@@ -167,7 +161,7 @@ def on_snapchat(steps, how=None, **settings):
 
 
 #: Starts its runner, which only says what it was started with.
-STARTS = {"env": {"SNAP_SPAWN_NODE": "true", "WHATSAPP_SPAWN_NODE": "true", "NODE_OPTIONS": f"--import={(HERE / 'shows_env.mjs').as_uri()}", "SHOWS_ENV": "{here}/shown.json"}, "shows": True}
+STARTS = {"env": {"SNAP_SPAWN_NODE": "true", "NODE_OPTIONS": f"--import={(HERE / 'shows_env.mjs').as_uri()}", "SHOWS_ENV": "{here}/shown.json"}, "shows": True}
 BROWSER = {"PUPPETEER_EXECUTABLE_PATH": "{here}/one.png"}
 FRAMES = ["file://{here}/one.png", "file://{here}/two.png"]
 EYES = {"groq_image_model": "talk-eyes"}
@@ -192,7 +186,6 @@ SNAPCHAT = {
     "ig-links": on_snapchat([snap(1, f"say:post {clips.POST}"), snap(2, f"say:reel {clips.REEL}?igsh=1"), snap(3, f"say:looks {clips.LOOKS}"), snap(4, f"say:hidden {clips.HIDDEN}"), snap(5, f"say:story {clips.STORY}"), snap(6, f"say:again {clips.POST} {clips.STORY}")], {"clips": True}, bot=EYES),
     "spot-links": on_snapchat([snap(1, f"say:cat {clips.SPOT}?a=1"), snap(2, f"say:silent {clips.SILENT}."), snap(3, f"say:both {clips.SPOT} {clips.POST} https://soup.web.example/"), snap(4, "say:gone https://t.snapchat.com/none")], {"clips": True}, bot=EYES),
     "links-unwatched": on_snapchat([snap(1, f"say:cat {clips.A_LOST}"), snap(2, f"say:post {clips.POST}"), snap(3, f"say:spot {clips.SPOT}"), snap(4, f"say:drawn {clips.A_LOST}", image_url="file://{here}/one.png")], {"clips": True}, bot={**EYES, "videos": {"enabled": False}}, tiktok={"watch": {"enabled": False}}, instagram={"watch": {"enabled": False}}),
-    "wa-starts": ({"whatsapp": {"poll_interval_ms": 4000, "status": {"post": True, "watch": False}, "calls": {"text": "busy"}, "groups": {"enabled": True}}, "bot": {"locale": "fr-FR", "night_invisible": {"hours": "1-7"}}}, STARTS, [["shown"]]),
 }
 if os.name != "nt":     # a computer that has Node and no browser: on Windows it is looked for in more places
     SNAPCHAT["snap-no-browser"] = on_snapchat([ask("get_status")], {**STARTS, "path": ["node"]})
@@ -354,7 +347,7 @@ def out(n):
 
 PNG, WAV = picture(), b"RIFF made up"
 #: What sends a message, on Telegram and on a Mac.
-SENDS = ("SendMessageRequest", "SendMediaRequest", "message/text", "message/attachment", "chat/new")
+SENDS = ("SendMessageRequest", "SendMediaRequest", "message/text", "message/attachment", "chat/new", "sent")
 NOTE = t.DocumentAttributeAudio(duration=3, voice=True)
 S, L, G, G2, N = "tg_5001", "tg_5002", "tgg_1200", "tgg_300", "tgg_1300"
 FAST = {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "burst_ms": 0}
@@ -549,6 +542,103 @@ ALONE = {
     "im-no-password": (on_a_mac([["is", "needs-you"], ask("guilds")], how={"env": {"IMESSAGE_PASSWORD_1": ""}, "state": "needs-you"}), lambda a: a["code"] == 0 and not a["did"] and "password is not saved" in a["state"]["detail"]),
     "tg-no-proxy": (on_telegram([["is", "starting"], ["because", "could not be reached"]], how={"env": {"TELEGRAM_PROXY_1": "socks5://127.0.0.1:9"}, "state": "starting"}), lambda a: a["tg"].came == 0),
 }
+
+
+# ── WhatsApp, which the Rust app speaks to by itself ──────────────────────────
+# The one in the tests is made up, but what goes through the air is not: whatsapp_there.py.
+ZOE, THEO, FAR, ANA = "447711111111", "447700900123", "447733333333", "447700900555"
+W_THEO, W_ANA, FIVE, W_FIVE = f"wa_{THEO}", f"wa_{ANA}", "120363045@g.us", "wag_120363045"
+#: Who there is, and by what WhatsApp hides their number.
+PEOPLE = [(ZOE, "Zoe", "9000"), (THEO, "Theo", "9001"), (FAR, "Who knows", "9002"), (ANA, "Ana", "9003")]
+GROUPS = [{"id": FIVE, "subject": "Five a side", "people": [ZOE, THEO, ANA], "admins": [ANA]}]
+
+
+def on_whatsapp(steps, how=None, **settings):
+    how = {**(how or {}), "env": {"WHATSAPP_SPAWN_NODE": "true", "WHATSAPP_NUMBER_1": ZOE, **(how or {}).get("env", {})}}
+    return {"whatsapp": {"burst_ms": 300, "min_send_gap_ms": 0, "max_send_gap_ms": 0, "quiet_hours": "0-0", **settings.pop("whatsapp", {})}, **settings}, {"wa": True, "files": {"cache/whatsapp_people/contacts_1.json": json.dumps({W_THEO: {"name": "Theo", "seen": 1}})}, **how}, steps
+
+
+def writes(n, what, who=THEO, group=None, to=THEO, ago=1, **more):
+    """A message on WhatsApp: words, or what there is in it. Written by `ZOE`, it is one of the account's own, from its phone."""
+    key = {"remoteJid": group or f"{to if who == ZOE else who}@s.whatsapp.net", "id": n, "fromMe": who == ZOE, **({"participant": f"{who}@s.whatsapp.net"} if group else {})}
+    return ["whats", {"say": {"key": key, "message": {"conversation": what} if isinstance(what, str) else what, "messageTimestamp": int(time.time()) - ago, **more}}]
+
+
+def saw(a, what):
+    """What WhatsApp saw the account do."""
+    return [d for d in a["did"] if d.get("did") == what]
+
+
+def wrote(a):
+    return [(d["to"].split("@")[0], d["text"]) for d in saw(a, "sent") if d.get("text")]
+
+
+def tells(a, what):
+    return [e for e in a["events"] if e["t"] == what]
+
+
+def says_so(a, words):
+    return any(words in line for line in a["log"])
+
+
+def shown(a):
+    """How many pictures the model was given."""
+    return sum("image_url" in json.dumps(b["sent"]) or "input_image" in json.dumps(b["sent"]) for b in a["asked"] if b.get("sent"))
+
+
+def kinds(a, mine):
+    """What was kept besides words, by who sent it."""
+    return [b.get("kind", "") for _, _, by, _, b in a["chats"] if by == mine]
+
+
+def heard_it(a):
+    return any("audio/transcriptions" in b["ask"] for b in a["asked"])
+
+
+def by_its_proxy(a):
+    """The line, and every file that came or went."""
+    return wrote(a) == [(THEO, "hi")] and a["way"].went and set(a["way"].went) == {a["wa"].at} and len(saw(a, "at the door")) == len(a["way"].went)
+
+
+def on_the_page(a):
+    got = [r for _, r in a["answers"]]
+    wrote_ = [(THEO, "hi"), (THEO, "me myself"), (THEO, "and this"), ("120363045", "all of you")]
+    ok = [True, True, True, True, False, True, True, True, True, True, False, True, True]
+    return (wrote(a) == wrote_ and [r["ok"] for r in got] == ok and [d["reacts"] for d in saw(a, "reacted")] == [["P1", "👍"], ["P1", ""]] and [d["quotes"] for d in saw(a, "sent") if d.get("text") == "and this"] == ["P1"]
+            and [d["to"].split("@")[0] for d in saw(a, "sent") if d.get("picture")] == [THEO, "status"] and got[8]["group"]["people"] == 3 and len(saw(a, "group")) == 1)
+
+
+WHATS = {
+    # Two in a row are one thought, and a file beside them is looked at or heard.
+    "wa-talk": (on_whatsapp([writes("T1", "hey"), writes("T2", "say:one\n\ntwo"), out(1), writes("T3", "say:lol\n[[REACT:👍]]"), out(2)], {"env": {"WHATSAPP_READ_RECEIPTS": "true"}}), lambda a: wrote(a) == [(THEO, "one\n\ntwo"), (THEO, "lol")] and [d["ids"] for d in saw(a, "read")] == [["T1", "T2"], ["T3"]] and len(saw(a, "composing")) == 2 and [e["text"] for e in tells(a, "msg")] == ["hey", "say:one\n\ntwo", "say:lol\n[[REACT:👍]]"] and len(tells(a, "sent")) == 2),
+    "wa-files": (on_whatsapp([writes("F1", {"imageMessage": {"file": "{here}/one.png", "mimetype": "image/png", "caption": "say:nice one"}}), out(1), writes("F2", {"audioMessage": {"file": "{here}/voice.ogg", "mimetype": "audio/ogg; codecs=opus", "ptt": True, "seconds": 3}}), out(2), writes("F3", {"stickerMessage": {"file": "{here}/two.png", "mimetype": "image/webp"}}), out(3),
+                             writes("F4", {"ephemeralMessage": {"message": {"viewOnceMessage": {"message": {"imageMessage": {"file": "{here}/two.png", "mimetype": "image/png"}}}}}}), out(4)]), lambda a: [w for _, w in wrote(a)][:1] == ["nice one"] and len(saw(a, "sent")) == 4 and shown(a) >= 3 and heard_it(a) and sorted(kinds(a, 0)) == ["photo", "photo", "sticker", "voice"]),
+    "wa-changed": (on_whatsapp([writes("C1", "say:the old one"), writes("C2", {"protocolMessage": {"key": {"id": "C1"}, "editedMessage": {"conversation": "say:the new one"}}}), out(1), writes("C3", "say:never"), writes("C4", {"protocolMessage": {"key": {"id": "C3"}}}), writes("C5", "say:this"), out(2), writes("C6", {"protocolMessage": {"key": {"id": "C5"}}}), ["there-is", "deleted"]]), lambda a: wrote(a) == [(THEO, "the new one"), (THEO, "this")] and [e["mid"] for e in tells(a, "deleted")][-1:] == [WA("C5", W_THEO)]),
+    "wa-hidden": (on_whatsapp([["whats", {"say": {"key": {"remoteJid": "9001@lid", "id": "H1"}, "message": {"conversation": "say:with my number"}}}], out(1), ["whats", {"say": {"key": {"remoteJid": "9001@lid", "id": "H2"}, "message": {"conversation": "say:without it"}, "quiet": True}}], out(2), ["whats", {"say": {"key": {"remoteJid": "9002@lid", "id": "H3"}, "message": {"conversation": "say:no"}, "quiet": True}}],
+                              ["whats", {"say": {"key": {"remoteJid": FIVE, "id": "H4", "participant": "9003@lid"}, "message": {"extendedTextMessage": {"text": "@9000 say:me?", "contextInfo": {"mentionedJid": ["9000@lid"]}}}}}], out(3)]), lambda a: wrote(a) == [(THEO, "with my number"), (THEO, "without it"), ("120363045", "me?")] and not any("say:no" in json.dumps(c) for c in a["chats"])),
+    "wa-own": (on_whatsapp([writes("O1", "my own words", ZOE, to=ANA), ["there-is", "sent"], writes("O2", "say:hi ana here", ANA), out(1), ask("chat_history", user_id=W_ANA)]), lambda a: wrote(a) == [(ANA, "hi ana here")] and [e["text"] for e in tells(a, "sent")][0] == "my own words" and [m["mine"] for m in a["answers"][0][1]["messages"]] == [True, False, True]),
+    "wa-dropped": (on_whatsapp([writes("D1", "say:before"), out(1), ["whats", {"keep": True}], ["whats", {"drop": True}], ["is", "logged-out"], writes("D2", "say:while it was gone"), ["whats", {"keep": False}], ["is", "ready"], out(2)]), lambda a: wrote(a) == [(THEO, "before"), (THEO, "while it was gone")] and len(saw(a, "came in")) == 2 and says_so(a, "Connected again.")),
+    "wa-unlinked": (on_whatsapp([["whats", {"unlink": True}], ["gone"]]), lambda a: a["code"] == 4 and a["state"]["state"] == "needs-you" and "Link it again on the Accounts page" in a["state"]["detail"] and not saw(a, "sent")),
+    "wa-replaced": (on_whatsapp([["whats", {"replace": True}], ["is", "logged-out"]]), lambda a: a["state"]["detail"] == "The same link is being used somewhere else." and len(saw(a, "came in")) == 1),
+    "wa-page": (on_whatsapp([writes("P1", "say:hi"), out(1), ask("chat_history", user_id=W_THEO), ask("send_message", user_id=W_THEO, text="me myself"), ask("react", user_id=W_THEO, mid=WA("P1", W_THEO), emoji="👍"), ask("react", user_id=W_THEO, mid=WA("P1", W_THEO), emoji="👍", remove=True), ask("react", user_id=W_THEO, mid="gone", emoji="👍"),
+                            ask("send_message", user_id=W_THEO, text="and this", reply_to=WA("P1", W_THEO), files=[{"name": "d.png", "data": B64}]), ask("wa_state"), ask("wa_groups"), ask("wa_group", chat=W_FIVE), ask("wa_post_status", text="out today", picture="{here}/one.png"), ask("wa_post_status", text="again"), ask("send_message", user_id=W_FIVE, text="all of you"), ask("wa_group", chat=W_FIVE, leave=True)],
+                           {"env": {"WHATSAPP_STATUS_POST": "true", "WHATSAPP_LEAVE_ON_REQUEST": "true"}}), on_the_page),
+    "wa-call": (on_whatsapp([["whats", {"call": {"id": "CALL1", "from": THEO}}], out(1), ["whats", {"call": {"id": "CALL1", "from": THEO}}]]), lambda a: len(saw(a, "reject")) == 1 and [to for to, _ in wrote(a)] == [THEO] and len(tells(a, "call")) == 1),
+    "wa-not-linked": (on_whatsapp([["gone"]], {"link": False, "state": "needs-you"}), lambda a: a["state"] == {**a["state"], "state": "needs-you", "detail": "It has not been linked to a phone yet. Link it on the Accounts page."} and not a["did"]),
+    # Linked by the version before this one: the same device goes on, with the keys others were given for it.
+    "wa-from-before": (on_whatsapp([writes("B1", "say:still you"), out(1)], {"before_rust": True}), lambda a: wrote(a) == [(THEO, "still you")] and len(saw(a, "came in")) == 1 and not saw(a, "linked")),
+    "wa-socks": (on_whatsapp([writes("S1", {"imageMessage": {"file": "{here}/one.png", "mimetype": "image/png", "caption": "say:hi"}}), out(1), ask("send_message", user_id=W_THEO, files=[{"name": "d.png", "data": B64}])], {"way": "socks5"}), by_its_proxy),
+    "wa-http-proxy": (on_whatsapp([writes("S1", "say:hi"), out(1)], {"way": "http"}), by_its_proxy),
+    # What is set on the page, each as it isn't by itself.
+    "wa-settings": (on_whatsapp([writes("N1", "say:who are you", FAR), out(1), writes("N2", "say:unasked", ANA, FIVE), out(2), ["whats", {"call": {"id": "CALL2", "from": THEO}}], out(3), ask("wa_post_status", text="x"), ask("wa_group", chat=W_FIVE, leave=True)],
+                                whatsapp={"accept_unknown": True, "presence": {"online": True, "typing": False, "read_receipts": True}, "groups": {"only_when_named": False}, "calls": {"text": "busy"}}),
+                    lambda a: wrote(a) == [(FAR, "who are you"), ("120363045", "unasked"), (THEO, "busy")] and saw(a, "available") and not saw(a, "composing") and len(saw(a, "read")) == 2 and len(saw(a, "reject")) == 1 and [r["reason"] for _, r in a["answers"]] == ["putting up statuses is switched off", "leaving groups is switched off"]),
+    "wa-dry": (on_whatsapp([writes("Y1", "say:hi"), ["dried"], ask("send_message", user_id=W_THEO, text="me")], {"env": {"WHATSAPP_DRY_RUN": "true"}}), lambda a: not saw(a, "sent") and not saw(a, "composing") and not saw(a, "read") and says_so(a, "DRY RUN, not sent to Theo: hi") and a["answers"][0][1]["ok"] is False),
+    "wa-voice": (on_whatsapp([writes("V1", "send me a voice note say:hi"), out(1)]), lambda a: [(d["voice"]["ptt"], d["voice"]["file"]["begins"]) for d in saw(a, "sent")] == [(True, "4f676753")] and kinds(a, 1) == ["voice"]),
+    "wa-day": (on_whatsapp([["whats", {"say": {**m, "messageTimestamp": None}}] for m in json.loads((ROOT / "tests" / "fixtures" / "whatsapp_events.json").read_text(encoding="utf-8"))["messages"]] + [out(2)], {"env": {"WHATSAPP_TRIGGER": "Alicia, Ali"}}), lambda a: [to for to, _ in wrote(a)] == [THEO, "120363045"] and [b["text"] for *_, b in a["chats"]] == ["hey", "one of its own", "are you around?", "[voice note]", "parrot says hi", "Alicia what do you think", "parrot says hi"]
+               and a["chats"][0][4]["reactions"] == [{"name": "👍", "count": 1, "mine": False}] and says_so(a, "Not answering 447733333333")),
+}
+ALONE.update(WHATS)
 STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
 
 
@@ -584,6 +674,7 @@ def runs(op, a):
 class Account:
     def __init__(self, folder: Path, cmd: list, settings: dict, how: dict):
         self.web, self.folder, self.ipc, self.heard, self.how, self.knew, self.mac = Internet(sites=clips.there(picture(), picture((200, 9, 9))) if how.get("clips") else None), folder, folder / "ipc", [], how, {}, None
+        self.wa = None
         self.on = how.get("on", "whatsapp")
         self.key, self.log_at, self.tg = {"whatsapp": ("wa", 9001, None), "imessage": ("imsg", 5001, None), "snapchat": ("snap", 1001, None), "x": ("x", 7001, None), "reddit": ("reddit", 8001, None), "tiktok": ("tiktok", 2001, None), "instagram": ("insta", 3001, None), "telegram": ("tg", 6001, Telegram(NOW, {61: PNG}) if self.on == "telegram" else None)}[self.on]
         env = {**environment(folder, self.web.at), "LLMSELFBOT_OURS": self.on, "LLMSELFBOT_WAITS": str(how.get("slow", 0.01)), "LLMSELFBOT_SINCE": str(self.tg.began if self.tg else time.time())}
@@ -596,18 +687,19 @@ class Account:
             self.way = Way(how["way"]) if "way" in how else None
             if self.way:
                 env["TELEGRAM_PROXY_1"] = self.way.url
+        elif "way" in how:
+            self.way = Way(how["way"])
+            env["WHATSAPP_PROXY_1"] = self.way.url
         if how.get("mac"):
             self.mac = mac_there.Mac(how["at"], PNG)
             env["NODE_OPTIONS"] = f"--import={(HERE / 'quick.mjs').as_uri()}"
             self.mac.people = folder / "cache" / "imessage_people"
             how.get("before", lambda _: None)(self.mac)
-        if how.get("real") or self.mac:     # Node has the real time
+        if how.get("wa"):
+            self.wa = whatsapp_there.There(Path(EXE).with_name("whatsapp_there" + Path(EXE).suffix), PEOPLE, GROUPS)
+            env["LLMSELFBOT_WHATSAPP"] = self.wa.at
+        if self.mac or self.wa:     # Node has the real time, and so has WhatsApp
             env["LLMSELFBOT_NOW"] = env["LLMSELFBOT_SINCE"] = str(how["at"])
-        if how.get("real"):
-            people = folder / "cache" / "whatsapp_people"
-            people.mkdir(parents=True)
-            (folder / "snapchat" / "node_modules").mkdir(parents=True)      # the stand-in needs none of them
-            (people / "contacts_1.json").write_text('{"wa_447700900123": {"name": "Theo", "seen": 1}}')
         if how.get("shows"):
             (folder / "snapchat" / "node_modules").mkdir(parents=True)
         if how.get("path"):
@@ -636,6 +728,15 @@ class Account:
             with open(folder / "config" / ".env", "a", encoding="utf-8") as f:
                 f.writelines(f"MAIL_{n}={address}\nMAIL_PASSWORD_{n}={word}\nMAIL_SERVER_{n}={server}\n" for n, (address, word, server) in boxes.items())
         self.err = open(folder.parent / f"{folder.name}.log", "w+b")
+        if self.wa and how.get("link", True):
+            p = subprocess.Popen([*cmd, "link"], env={**env, **more}, cwd=ROOT, stdout=subprocess.PIPE, stderr=self.err)
+            self.wa.tell(agree=p.stdout.readline().decode().strip())
+            if p.wait(20):
+                self.err.seek(0)
+                raise RuntimeError(f"not linked: {self.err.read().decode(errors='replace')}")
+            self.wa.said.clear()
+            if how.get("before_rust"):
+                whatsapp_there.as_before(folder / "config" / f"whatsapp-{ZOE}-auth")
         self.p = subprocess.Popen([*cmd, self.on, "1", json.dumps(how.get("luck", [0.5]))], env={**env, **more}, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err)
         self.lines, self.events, self.answers, self.moved = [], [], [], threading.Condition()
         self.reads = threading.Thread(target=self._read, daemon=True)
@@ -655,9 +756,12 @@ class Account:
             if "state" not in how:
                 self.step("hears")
             return
+        if self.wa:
+            self.step("is", how.get("state", "ready"))
+            return
         port = self.ipc / f"{self.key}_port"
         self.until(lambda: port.exists() and port.read_text().strip(), "its port")
-        if how.get("real") or how.get("shows"):
+        if how.get("shows"):
             return
         self.s = socket.create_connection(("127.0.0.1", int(port.read_text())))
         threading.Thread(target=self._runner, daemon=True).start()
@@ -758,14 +862,14 @@ class Account:
         return next(guid for guid, m in reversed(self.mac.kept.items()) if m["isFromMe"])
 
     def did(self, *what):
-        return [d for d in (self.tg or self.mac).did() if d["_"] in what]
+        return [d for d in self.wa.said if d["did"] in what] if self.wa else [d for d in (self.tg or self.mac).did() if d["_"] in what]
 
     def queued(self):
         return any(self.file(f"{self.key}_{f}.json") for f in ("incoming", "responses", "outgoing"))
 
     def leave(self, cmd, with_):
         self.n = getattr(self, "n", 0) + 1
-        self.write(f"tg_commands_{self.key}.json", [*(self.file(f"tg_commands_{self.key}.json") or []), {"id": f"c{self.n}", "cmd": cmd, "payload": with_, "ts": NOW}])
+        self.write(f"tg_commands_{self.key}.json", [*(self.file(f"tg_commands_{self.key}.json") or []), {"id": f"c{self.n}", "cmd": cmd, "payload": json.loads(json.dumps(with_).replace("{here}", self.folder.as_posix())), "ts": NOW}])
         if self.how.get("told", True):
             try:
                 self.p.stdin.write(b"look\n")
@@ -819,7 +923,11 @@ class Account:
             self.until(lambda: a[0] in (self.file(f"{self.key}_state.json") or {}).get("detail", ""), a[0])
         elif what == "settled":     # nothing is on its way any more
             self.until(lambda: next((not e["state"] for e in reversed(self.events) if e["t"] == "state"), False) and not self.queued(), "end of it")
-        elif what == "done" and (self.tg or self.mac):
+        elif what == "whats":       # something happens on WhatsApp
+            self.wa.tell(**json.loads(json.dumps(a[0]).replace("{here}", self.folder.as_posix())))
+        elif what == "seen":        # so many times, by WhatsApp
+            self.until(lambda: len([1 for s in self.wa.said if all(s.get(k) == v for k, v in a[1].items())]) >= a[0], lambda: f"{a[0]} of {a[1]}, only {self.wa.said}")
+        elif what == "done" and (self.tg or self.mac or self.wa):
             self.until(lambda: not self.queued(), "end")
         elif what == "done":
             self.done(a[0])
@@ -884,14 +992,14 @@ class Account:
         code = self.p.wait(20)
         self.reads.join(5)
         self.web.stop()
-        for far in (self.tg, self.mac):
+        for far in (self.tg, self.mac, self.wa):
             if far:
                 far.stop()
         people = "cache/imessage_people"
-        more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {}
+        more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {"did": self.wa.said, "state": self.file("wa_state.json"), "who": self.config("identity_whatsapp_1.json"), "contacts": self.config("../cache/whatsapp_people/contacts_1.json")} if self.wa else {}
         if self.on in KNOWN:
             more = {"mail": self.mail and [json.loads(a) for a in dict.fromkeys(json.dumps(a) for a in self.mail.asked)], "gave": self.config("../cache/mail_codes.json")} | {n: self.config(f"../cache/{self.on}_people/{n}.json") for n in ("watched", "told_1")} | {"left": (self.folder / "saved.png").exists(), "started with": self.config("../shown.json")}
-        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None)}
+        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa}
         if self.how.get("clips"):
             more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
             more["aloud"] = sorted([re.sub(r"[0-9a-f]{32}", "ID", p.name), p.stat().st_size] for p in self.folder.glob("cache/live_audio/*"))
@@ -993,14 +1101,14 @@ def facts_sorted(v):
 
 
 def alike_all(got: dict, folder: Path, how: dict):
-    if how.get("real") or how.get("mac"):       # a minute can be over in between the two
+    if how.get("mac"):       # a minute can be over in between the two
         got["asked"] = json.loads(re.sub(r"It is currently [^\"]{5,60}? in France", "It is NOW in France", json.dumps(got["asked"])))
     got = tidy(got, folder)
     if how.get("on") == "telegram":
         got["answers"], got["chats"] = by_number(got["answers"]), sorted(got["chats"], key=lambda m: m[:2])
     # What is known of somebody is in the order it was last heard in, and two models can be listening at once.
     got["asked"] = sorted((facts_sorted(a) for a in got["asked"]), key=lambda a: json.dumps(a, sort_keys=True))
-    if any(how.get(k) for k in ("real", "mac", "at_once", "mixed")):     # what the runner says, or somebody else, comes in between
+    if any(how.get(k) for k in ("mac", "at_once", "mixed")):     # what the runner says, or somebody else, comes in between
         got["log"].sort()
     # The Rust app has no runner, nor files to talk to it through that begin empty.
     got["log"] = [line.replace("the iMessage runner", "iMessage") for line in got["log"]]
@@ -1010,8 +1118,6 @@ def alike_all(got: dict, folder: Path, how: dict):
         got["events"] = [e for e in got["events"] if e["t"] != "state" or e["state"]]
     if how.get("excused"):      # to a call Python answers as to a message, which the Rust app does by itself
         got["log"], got["processed"] = list(dict.fromkeys(got["log"])), None
-    if how.get("real"):         # two chats at a time, and a call in one of them: each in its own order
-        got["events"].sort(key=lambda e: (str(e.get("uid") or ""), e["t"]))
     if how.get("at_once"):
         got["events"].sort(key=json.dumps)
         got["processed"].sort()
@@ -1062,7 +1168,7 @@ def play(name):
             except (RuntimeError, subprocess.TimeoutExpired, OSError) as e:
                 return name, [str(e)], 0, True
             fine = right(got)
-            return name, [] if fine else [f"  {k}: {json.dumps(got[k], ensure_ascii=False)[:1500]}" for k in ("log", "did", "state")], len(got["log"]) + len(got["did"]), not fine
+            return name, [] if fine and not show else [f"  {k}: {json.dumps(got.get(k), ensure_ascii=False)[:2500]}" for k in ("log", "did", "state", "answers", *(("code", "events", "chats", "who", "contacts", "asked") if show else ()))], len(got["log"]) + len(got["did"]), not fine
         with ThreadPoolExecutor(2) as both:
             theirs, ours = both.submit(one, "python", [sys.executable, str(HERE / "bridge_python.py")]), both.submit(one, "rust", [EXE])
             try:

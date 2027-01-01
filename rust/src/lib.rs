@@ -84,6 +84,7 @@ pub mod videos;
 pub mod voice;
 pub mod watching;
 pub mod web;
+pub mod whatsapp;
 pub mod workers;
 pub mod yaml;
 

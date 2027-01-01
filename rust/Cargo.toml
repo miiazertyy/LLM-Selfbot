@@ -12,6 +12,9 @@ path = "src/lib.rs"
 name = "llmselfbot"
 path = "src/main.rs"
 
+[dev-dependencies]
+rand = "0.10" # the made-up WhatsApp's keys (examples/whatsapp_there.rs)
+
 [features]
 # Off only to check the code for a system there is no C compiler for here.
 default = ["sqlite", "tls", "webp"]
@@ -26,10 +29,11 @@ ab_glyph_rasterizer = "0.1.10" # letters on a picture: their outlines to dots
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 base64 = "0.22"
 brotli = { version = "9.1", default-features = false, features = ["std"] }
+bytes = "1"
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 encoding_rs = "0.8" # the pages that are not UTF-8
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
-futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+futures-util = { version = "0.3", default-features = false, features = ["io", "sink"] }
 getrandom = "0.3"
 grammers-client = { version = "0.12", default-features = false, features = ["fs"] } # Telegram
 grammers-mtproto = { version = "0.12", default-features = false }
@@ -64,6 +68,7 @@ tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "proce
 tokio-tungstenite = { version = "0.29", default-features = false } # what axum's WebSockets are made of
 tokio-util = { version = "0.7", features = ["io"] }
 ttf-parser = "0.25.1" # and where the outlines are
+whatsapp-rust = { version = "=0.9.0", default-features = false, features = ["tokio-runtime"] } # WhatsApp, as a linked device
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 
 [target.'cfg(unix)'.dependencies]
@@ -81,6 +86,18 @@ lto = "fat"
 codegen-units = 1
 strip = true
 panic = "unwind" # one account that breaks must not take the others down
+
+# WhatsApp's messages are thousands of types, of which a few are used: made small, they are 2.8 MB less and as quick to a person.
+[profile.release.package.whatsapp-rust]
+opt-level = "s"
+[profile.release.package.wacore]
+opt-level = "s"
+[profile.release.package.wacore-appstate]
+opt-level = "s"
+[profile.release.package.wacore-binary]
+opt-level = "s"
+[profile.release.package.waproto]
+opt-level = "s"
 
 # The compressing in build.rs, fast in a debug build too
 [profile.dev.build-override]

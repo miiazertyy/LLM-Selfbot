@@ -208,6 +208,9 @@ pub fn stored(p: &Paths, platform: &str, i: i64) -> Result<Map<String, Value>, N
     Ok(k.fields().map(|(field, _)| (field.to_string(), k.get(&v, field, n).into())).collect())
 }
 
+/// Which account has this in that field.
+pub fn whose(p: &Paths, platform: &str, field: &str, is: &str) -> Option<usize> { let (k, v) = (Kind::named(platform).ok()?, read(p)); (1..=k.count(&v)).find(|n| k.get(&v, field, *n) == is) }
+
 /// An account that just signed in, and the proxy it did that through: the next one, or the same one again, which is told by `by`.
 pub fn signed_in(p: &Paths, platform: &str, by: &str, all: &[(&str, String)], proxy: &str) -> Result<(usize, Value), No> {
     let k = Kind::named(platform)?;

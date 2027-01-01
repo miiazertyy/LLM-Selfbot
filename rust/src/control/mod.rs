@@ -19,7 +19,7 @@ static GROUPS: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_s
 const OPEN: u64 = 50;
 
 /// A fraction of the waits, in the tests.
-static PACE: LazyLock<f64> = LazyLock::new(|| std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0));
+static PACE: LazyLock<f64> = LazyLock::new(crate::clock::waits);
 async fn rest(secs: f64) { sleep(Duration::from_secs_f64(secs * *PACE)).await }
 
 /// What the socials are called here: the mark in front of an answer, what /account and /start take for them, and how one is added.

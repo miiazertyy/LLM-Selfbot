@@ -1,5 +1,5 @@
 //! The panel's web server: the interface and the routes that are here, and Python behind it for the rest.
-use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, calls, cards, cast, chats::page::Page, clock, community::{self, Community}, config, control::page as control, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, ui, usage, workers::Workers};
+use crate::{apple, accounts::{PLATFORMS, account}, adding::{self, Adding}, ai::Ai, appearance, apptools, ask::{self, Asked}, bridge, calls, cards, cast, chats::page::Page, clock, community::{self, Community}, config, control::page as control, device::{self, Device}, env, from_chats::FromChats, gallery::{self, Shown}, health, ipc, kept, keys, left, local::{self, Here, machine}, logs::Logs, looks, mailboxes, memory, models, onboard, online::Online, paths::Paths, people, practice::{self, Practice}, prefs, programs, py, proxy::{self, Backend}, reply::{self, Answer, Done, No, Part, no, not_a_flag, not_a_float, not_a_number, takes}, settings_io, slots, socials, speech, stats, summary, system, touches, telegram::signin::SigningIn, whatsapp::link::Linking, ui, usage, workers::Workers};
 use axum::{Router, body::{HttpBody, to_bytes}, extract::{ConnectInfo, FromRequestParts, Request, State, ws::{Message, WebSocket, WebSocketUpgrade}}, http::{Method, StatusCode}, response::{IntoResponse, Response}, serve::ListenerExt};
 use serde_json::{Value, json};
 use std::{io, net::{IpAddr, SocketAddr}, sync::Arc, time::{Duration, Instant}};
@@ -7,7 +7,7 @@ use tokio::{net::TcpListener, sync::broadcast::error::RecvError, task::{JoinErro
 
 pub struct App { pub paths: Paths, pub backend: Arc<Backend>, pub port: u16, pub began: f64, pub own: Option<Own> }
 /// The accounts and the log, when they are this program's to look after (link.rs).
-pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub health: health::Last, pub practice: Arc<Practice>, pub community: Arc<Community>, pub control: Arc<control::Whose> }
+pub struct Own { pub logs: Arc<Logs>, pub workers: Arc<Workers>, pub chats: Arc<Page>, pub ai: Arc<Ai>, pub adding: Arc<Adding>, pub from_chats: Arc<FromChats>, pub asked: Arc<Asked>, pub local: Arc<Here>, pub online: Arc<Online>, pub telegram: Arc<SigningIn>, pub whatsapp: Arc<Linking>, pub health: health::Last, pub practice: Arc<Practice>, pub community: Arc<Community>, pub control: Arc<control::Whose> }
 
 /// The biggest body a route here reads: settings, never a file.
 const BODY: usize = 8 << 20;
@@ -169,6 +169,9 @@ async fn accounts(app: &Arc<App>, own: &Own, ask: Ask, from: IpAddr, r: Request,
             // Its own task: a page that goes away in between leaves nothing half done.
             ask.finish(tokio::spawn(async move { match &*step { "start" => t.start(&app.paths, &b).await, "code" => Ok(t.code(&b).await.into()), _ => Ok(t.password(&b).await.into()) } }).await).await
         }
+        ["accounts", "whatsapp", "link", "status"] if get && app.backend.can_tell() && bridge::ours("whatsapp").is_some() => { let l = own.whatsapp.clone(); ask.run(move |a| l.how(&a.paths)).await }
+        ["accounts", "whatsapp", "link", "cancel"] if post && bridge::ours("whatsapp").is_some() => ask.done(own.whatsapp.cancel(&app.paths).await),
+        ["accounts", "whatsapp", "link", "start"] if post && app.backend.can_tell() && bridge::ours("whatsapp").is_some() => match sent(r).await { Ok(b) => ask.finish(Ok(own.whatsapp.start(&app.paths, &own.workers, &b).await)).await, Err(e) => reply::answer(Err(e), false) },
         ["accounts", id, kind @ ("picture" | "banner")] if get && account(id).is_some() => {
             let (app, id, kind) = (app.clone(), id.to_string(), kind.to_string());
             spawn_blocking(move || cards::file(&app.paths, &id, &kind)).await.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())

@@ -190,7 +190,7 @@ impl Bridge {
         let kept = Kept { done: seen["guids"].as_array().into_iter().flatten().map(py::text).collect(), upto: py::float(&seen["at"]).unwrap_or(0.0), chats: match read("contacts") { Value::Object(all) => all, _ => Map::new() }, ..Kept::default() };
         Ok(There { mac, set, live: false.into(), ready: false.into(), info: Mutex::default(), kept: kept.into(), pace: Pace::new(least, most.max(least), hourly.max(1.0) as usize, quiet).into() })
     }
-    fn known_in(&self, what: &str) -> PathBuf { self.paths.data.join("cache").join(self.on.people).join(format!("{what}_{}.json", self.n)) }
+    pub(super) fn known_in(&self, what: &str) -> PathBuf { self.paths.data.join("cache").join(self.on.people).join(format!("{what}_{}.json", self.n)) }
 
     fn iwarn(&self, why: &str) { self.logs.add(&self.id, &format!("⚠ [iMessage] {why}"), None) }
     /// The same trouble is said once, however long it lasts.

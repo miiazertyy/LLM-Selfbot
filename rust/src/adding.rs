@@ -73,7 +73,7 @@ impl From<String> for Why { fn from(said: String) -> Self { Why { said, limited:
 impl Adding {
     pub fn new(p: Paths, logs: Arc<Logs>, ai: Arc<Ai>) -> Self {
         let now = Now { waiting: VecDeque::new(), new: HashSet::new(), running: false, total: 0, done: 0, failed: 0, reason: String::new(), workers: 1, looks: (false, 0, 0), film: None };
-        Adding { p, logs, ai, pace: std::env::var("LLMSELFBOT_WAITS").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0), now: Mutex::new(now), film: Semaphore::new(1) }
+        Adding { p, logs, ai, pace: crate::clock::waits(), now: Mutex::new(now), film: Semaphore::new(1) }
     }
 
     fn now(&self) -> MutexGuard<'_, Now> { lock(&self.now) }

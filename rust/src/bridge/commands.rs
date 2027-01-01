@@ -156,6 +156,7 @@ impl Bridge {
                 if self.on.id != "whatsapp" { return json!({ "ok": false, "unsupported": true, "reason": format!("Not supported on {name}.") }) }
                 let op = &cmd[3..];
                 let say = match op {
+                    "group" if py::truthy(&with["leave"]) => json!({ "chat": Some(text("chat")).filter(|c| !c.is_empty()).unwrap_or(who), "leave": true }),
                     "group" | "status" => json!({ "chat": Some(text("chat")).filter(|c| !c.is_empty()).unwrap_or(who) }),
                     "post_status" => json!({ "text": py::cut(&text("text"), 700), "picture": text("picture"), "dry_run": py::truthy(&with["dry_run"]) }),
                     "presence" => json!({ "online": py::truthy(&with["online"]) }),

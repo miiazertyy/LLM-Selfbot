@@ -1,7 +1,7 @@
 //! What is stopping the bot from working (app/web/routes/health_routes.py), and remembering when a provider says no
 //! (app/utils/apihealth.py). A limit is the likeliest reason for the bot to go quiet, so each refusal is said in words, in the
 //! log and on the page. In memory only: one from yesterday means nothing today.
-use crate::{accounts::{self, real}, ai::Fail, clock, config, env, http, local::{self, Here, machine::{self, which}}, logs::Logs, models::{self, Listed}, paths::Paths, programs, providers::{Entry, Known, can, jobs}, py, web::{App, Own}, workers::Workers};
+use crate::{accounts::{self, real}, ai::Fail, bridge, clock, config, env, http, local::{self, Here, machine::{self, which}}, logs::Logs, models::{self, Listed}, paths::Paths, programs, providers::{Entry, Known, can, jobs}, py, web::{App, Own}, workers::Workers};
 use regex_lite::Regex;
 use serde_json::{Value, json};
 use std::{collections::{HashMap, VecDeque}, env::current_dir, path::PathBuf, sync::{Arc, LazyLock, Mutex}, time::{Duration, Instant}};
@@ -127,7 +127,7 @@ fn seen(p: &Paths, w: &Workers, logs: &Logs) -> Result<Seen, String> {
     let source = current_dir().unwrap_or_default().join("app").join("platforms").join("snapchat");
     let mc = p.data.join("mindcraft");
     Ok(Seen {
-        by_mac: (1..=count.get("imessage").copied().unwrap_or(0)).any(|i| !v.get(&format!("IMESSAGE_SERVER_{i}")).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))),
+        by_mac: bridge::on_node("imessage") && (1..=count.get("imessage").copied().unwrap_or(0)).any(|i| !v.get(&format!("IMESSAGE_SERVER_{i}")).is_some_and(|s| s.trim().eq_ignore_ascii_case("phone"))),
         children: w.status().as_array().cloned().unwrap_or_default(),
         nobody: py::read(&p.config("instructions.txt")).is_none_or(|t| t.trim().is_empty()),
         node: program(p, "node"), ffmpeg: program(p, "ffmpeg").is_some(), opus: p.data.join("bin").join("opus.dll").is_file(),
