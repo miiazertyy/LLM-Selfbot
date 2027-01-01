@@ -1,0 +1,377 @@
+{
+ "run": {
+  "clickDeep": "function clickDeepInPage(hostSelector, id, selectors) {\nconst hosts = Array.from(document.querySelectorAll(hostSelector));\nconst host = hosts.find((h) => (h.getAttribute(\"id\") || h.getAttribute(\"thingid\") || \"\") === id)\n|| hosts.find((h) => (h.getAttribute(\"permalink\") || \"\").includes(id));\nif (!host) return { ok: false, reason: \"gone from the page\" };\nconst roots = [host.shadowRoot || host];\nfor (let i = 0; i < roots.length && roots.length < 500; i++) {\nconst root = roots[i];\nfor (const sel of selectors) {\nlet found = null;\ntry { found = root.querySelector(sel); } catch { found = null; }\nif (found) {\nfound.scrollIntoView({ block: \"center\" });\nfound.click();\nreturn { ok: true, pressed: sel };\n}\n}\nlet all = [];\ntry { all = Array.from(root.querySelectorAll(\"*\")); } catch { all = []; }\nfor (const el of all) if (el.shadowRoot) roots.push(el.shadowRoot);\nif (root === host && host.shadowRoot) roots.push(host);\n}\nreturn { ok: false, reason: \"nothing to press\" };\n}",
+  "clickSaid": "function clickSaidInPage(source, flags, scope) {\nconst re = new RegExp(source, flags);\nconst roots = [document];\nconst out = [];\nfor (let i = 0; i < roots.length && roots.length < 4000; i++) {\nconst root = roots[i];\nlet here = [];\ntry {\nhere = Array.from(root.querySelectorAll(scope || \"button, a, faceplate-button, [role='button']\"));\n} catch { continue; }\nfor (const el of here) out.push(el);\nlet all = [];\ntry { all = Array.from(root.querySelectorAll(\"*\")); } catch { all = []; }\nfor (const el of all) if (el.shadowRoot) roots.push(el.shadowRoot);\n}\nfor (const el of out) {\nconst words = (el.getAttribute(\"aria-label\") || el.textContent || \"\").trim();\nif (words && words.length < 40 && re.test(words)) {\nel.click();\nreturn words;\n}\n}\nreturn \"\";\n}",
+  "profile": "function profileInPage(sel, name) {\nconst pick = (list) => {\nfor (const q of list) {\nconst f = document.querySelector(q);\nif (f) return f;\n}\nreturn null;\n};\nconst number = (el) => {\nif (!el) return 0;\nconst raw = el.getAttribute(\"number\") || el.innerText || \"\";\nconst m = String(raw).replace(/,/g, \"\").match(/([\\d.]+)\\s*([km])?/i);\nif (!m) return 0;\nconst n = parseFloat(m[1]);\nconst mul = (m[2] || \"\").toLowerCase() === \"m\" ? 1e6 : (m[2] || \"\").toLowerCase() === \"k\" ? 1e3 : 1;\nreturn Math.round(n * mul);\n};\nconst bio = pick(sel.profileBio);\nconst age = pick(sel.profileAge);\nconst years = (() => {\nconst said = age ? (age.getAttribute(\"datetime\") || age.innerText || \"\") : \"\";\nconst when = Date.parse(said);\nif (!when) return 0;\nreturn Math.max(0, Math.round((Date.now() - when) / (365.25 * 86400000)));\n})();\nconst want = String(name || \"\").toLowerCase();\nlet avatar = \"\";\nfor (const img of document.querySelectorAll(sel.profileAvatar.join(\",\"))) {\nconst alt = (img.getAttribute(\"alt\") || \"\").toLowerCase();\nif (want && !alt.includes(`u/${want}`) && !alt.includes(` ${want}`)) continue;\nif (img.getBoundingClientRect().width >= 40) { avatar = img.currentSrc || img.src || \"\"; break; }\n}\nreturn {\nname: String(name || \"\").toLowerCase(),\navatar,\nkarma: number(pick(sel.profileKarma)),\nyears,\nbio: bio ? bio.innerText.trim().slice(0, 400) : \"\",\nexists: !/page not found|nobody on reddit goes by/i.test(document.body.innerText || \"\"),\nsuspended: /account (?:has been )?suspended/i.test(document.body.innerText || \"\"),\n};\n}",
+  "readChat": "function readChatInPage(sel, me) {\nconst deepAll = (q) => {\nconst out = [];\nconst roots = [document];\nfor (let i = 0; i < roots.length && roots.length < 3000; i++) {\ntry { out.push(...roots[i].querySelectorAll(q)); } catch { /* not a selector this page reads */ }\nfor (const el of roots[i].querySelectorAll(\"*\")) if (el.shadowRoot) roots.push(el.shadowRoot);\n}\nreturn out;\n};\nconst deepIn = (host, q) => {\nconst roots = [host];\nif (host.shadowRoot) roots.push(host.shadowRoot);\nfor (let i = 0; i < roots.length && roots.length < 300; i++) {\nlet found = null;\ntry { found = roots[i].querySelector(q); } catch { found = null; }\nif (found) return found;\nfor (const el of roots[i].querySelectorAll(\"*\")) if (el.shadowRoot) roots.push(el.shadowRoot);\n}\nreturn null;\n};\nconst textOf = (host) => ((host.innerText || \"\").trim() || (host.shadowRoot ? host.shadowRoot.textContent || \"\" : \"\"))\n.replace(/[ \\t]+/g, \" \").trim();\nconst rows = [];\nfor (const s of sel.chatMessage) {\nfor (const el of deepAll(s)) rows.push(el);\nif (rows.length) break;\n}\nlet pane = null;\nfor (const s of sel.chatTimeline) {\npane = deepAll(s)[0] || null;\nif (pane) break;\n}\nconst box = pane ? pane.getBoundingClientRect() : { left: 0, width: window.innerWidth };\nconst mid = box.left + box.width / 2;\nconst out = [];\nrows.forEach((el, idx) => {\nconst attrFrom = (el.getAttribute(\"sender\") || el.getAttribute(\"data-sender\") || \"\")\n.replace(/^@/, \"\").split(\":\")[0].toLowerCase();\nconst r = el.getBoundingClientRect();\nconst mine = attrFrom && me ? attrFrom === String(me).toLowerCase()\n: r.left + r.width / 2 > mid;\nconst time = deepIn(el, \"time[datetime]\");\nconst img = deepIn(el, \"img[src]:not([alt*='avatar'])\");\nconst video = deepIn(el, \"video[src], video source[src]\");\nconst link = deepIn(el, \"a[href^='http']\");\nlet text = textOf(el).replace(/\\s+/g, \" \").trim();\nconst clock = (time ? time.innerText || \"\" : \"\").replace(/\\s+/g, \" \").trim();\nif (clock && text.endsWith(clock)) text = text.slice(0, -clock.length).trim();\nif (attrFrom) {\nconst lead = new RegExp(`^(u/)?${attrFrom.replace(/[.*+?^${}()|[\\]\\\\-]/g, \"\\\\$&\")}\\\\b[:\\\\s]*`, \"i\");\ntext = text.replace(lead, \"\").trim();\n}\nconst linkWords = link ? (link.innerText || \"\").replace(/\\s+/g, \" \").trim() : \"\";\nout.push({\nidx,\nmine,\nauthor: attrFrom,\ntext,\nkind: video ? \"video\" : img ? \"photo\" : (link && (!text || text === linkWords)) ? \"link\" : \"\",\nat: time ? Date.parse(time.getAttribute(\"datetime\")) || 0 : 0,\nlinks: link ? [link.href] : [],\nmedia: video ? [{ kind: \"video\", url: video.getAttribute(\"src\") || \"\" }]\n: img ? [{ kind: \"photo\", url: img.src }] : [],\nday: \"\",\n});\n});\nreturn out;\n}",
+  "readComments": "function readCommentsInPage(sel, me) {\nconst out = [];\nconst seen = new Set();\nfor (const s of sel.comment) {\nfor (const el of document.querySelectorAll(s)) {\nconst attr = (n) => el.getAttribute(n) || \"\";\nconst id = (attr(\"thingid\") || attr(\"id\")).replace(/^t1_/, \"\");\nif (!id || seen.has(id)) continue;\nseen.add(id);\nlet body = null;\nfor (const q of sel.commentBody) {\nbody = el.querySelector(q);\nif (body) break;\n}\nconst author = attr(\"author\").replace(/^u\\//, \"\").toLowerCase();\nconst permalink = attr(\"permalink\");\nout.push({\nid,\nthing: `t1_${id}`,\nurl: permalink ? new URL(permalink, location.origin).href : \"\",\nauthor,\nmine: !!me && author === String(me).toLowerCase(),\ndepth: parseInt(attr(\"depth\"), 10) || 0,\nscore: parseInt(attr(\"score\"), 10) || 0,\ntext: body ? body.innerText.trim() : \"\",\nat: Date.parse(attr(\"created-timestamp\")) || 0,\npost: postIdOf(permalink),\n});\n}\nif (out.length) break;\n}\nreturn out;\nfunction postIdOf(href) {\nconst m = String(href || \"\").match(/\\/comments\\/([a-z0-9]{2,12})/i);\nreturn m ? m[1].toLowerCase() : \"\";\n}\n}",
+  "readInbox": "function readInboxInPage(sel) {\nconst out = [];\nconst rows = [];\nfor (const s of sel.notification) {\nfor (const el of document.querySelectorAll(s)) rows.push(el);\nif (rows.length) break;\n}\nif (!rows.length) {\nfor (const s of sel.messageRow) {\nfor (const el of document.querySelectorAll(s)) rows.push(el);\nif (rows.length) break;\n}\n}\nfor (const el of rows) {\nconst link = el.querySelector('a[href*=\"/comments/\"]') || el.querySelector(\"a[href]\");\nconst href = link ? new URL(link.getAttribute(\"href\"), location.origin).href : \"\";\nconst words = (el.innerText || \"\").trim();\nconst who = (el.getAttribute(\"author\") || \"\").replace(/^u\\//, \"\").toLowerCase()\n|| (words.match(/u\\/([A-Za-z0-9_-]{3,20})/) || [])[1] || \"\";\nconst m = href.match(/\\/comments\\/([a-z0-9]{2,12})/i);\nconst c = href.match(/\\/comments\\/[a-z0-9]{2,12}\\/[^/]*\\/([a-z0-9]{2,12})/i);\nconst id = (c && c[1]) || (el.getAttribute(\"id\") || \"\").replace(/^t1_/, \"\") || (m && m[1]) || \"\";\nif (!id) continue;\nconst kind = /username mention|u\\//i.test(el.getAttribute(\"type\") || \"\") ? \"mention\"\n: (el.getAttribute(\"type\") || (c ? \"reply\" : \"other\"));\nout.push({\nid,\nurl: href,\nauthor: who ? who.toLowerCase() : \"\",\nsubreddit: (href.match(/\\/r\\/([A-Za-z0-9_]{2,21})/) || [])[1] || \"\",\npost: (m && m[1].toLowerCase()) || \"\",\ntext: words.slice(0, 2000),\nkind,\nunread: el.hasAttribute(\"unread\") || el.getAttribute(\"data-read\") === \"false\"\n|| /\\bunread\\b/i.test(el.className || \"\"),\nat: Date.parse(el.getAttribute(\"created-timestamp\") || \"\") || 0,\n});\n}\nreturn out;\n}",
+  "readPosts": "function readPostsInPage(sel, me) {\nconst out = [];\nconst seen = new Set();\nfor (const s of sel.post) {\nfor (const el of document.querySelectorAll(s)) {\nconst id = (el.getAttribute(\"id\") || \"\").replace(/^t3_/, \"\");\nif (!id || seen.has(id)) continue;\nseen.add(id);\nconst attr = (n) => el.getAttribute(n) || \"\";\nconst num = (n) => {\nconst v = parseInt(attr(n), 10);\nreturn Number.isFinite(v) ? v : 0;\n};\nconst pick = (list) => {\nfor (const q of list) {\nconst f = el.querySelector(q);\nif (f) return f;\n}\nreturn null;\n};\nconst bodyEl = pick(sel.postBody);\nconst titleEl = pick(sel.postTitle);\nconst media = [];\nfor (const q of sel.postImage) {\nfor (const img of el.querySelectorAll(q)) {\nif (img.src) media.push({ kind: \"photo\", url: img.src });\n}\n}\nfor (const q of sel.postVideo) {\nfor (const v of el.querySelectorAll(q)) {\nconst src = v.getAttribute(\"src\") || v.getAttribute(\"packaged-media-json\") || \"\";\nif (src) media.push({ kind: \"video\", url: src });\n}\n}\nconst author = attr(\"author\").replace(/^u\\//, \"\").toLowerCase();\nconst permalink = attr(\"permalink\");\nconst at = Date.parse(attr(\"created-timestamp\")) || 0;\nout.push({\nid,\nthing: `t3_${id}`,\nurl: permalink ? new URL(permalink, location.origin).href : \"\",\nauthor,\nmine: !!me && author === String(me).toLowerCase(),\nsubreddit: attr(\"subreddit-prefixed-name\").replace(/^r\\//, \"\"),\ntitle: (attr(\"post-title\") || (titleEl ? titleEl.innerText : \"\")).trim(),\ntext: bodyEl ? bodyEl.innerText.trim() : \"\",\nscore: num(\"score\"),\ncomments: num(\"comment-count\"),\nat,\nmedia: media.slice(0, 4),\npromoted: attr(\"promoted\") === \"true\" || !!el.querySelector(\"shreddit-ad-post\"),\nlocked: attr(\"locked\") === \"true\",\nnsfw: attr(\"nsfw\") === \"true\",\n});\n}\nif (out.length) break;\n}\nreturn out;\n}",
+  "readRooms": "function readRoomsInPage(sel) {\nconst deepAll = (q) => {\nconst out = [];\nconst roots = [document];\nfor (let i = 0; i < roots.length && roots.length < 3000; i++) {\ntry { out.push(...roots[i].querySelectorAll(q)); } catch { /* not a selector this page reads */ }\nfor (const el of roots[i].querySelectorAll(\"*\")) if (el.shadowRoot) roots.push(el.shadowRoot);\n}\nreturn out;\n};\nconst deepIn = (host, q) => {\nconst roots = [host];\nif (host.shadowRoot) roots.push(host.shadowRoot);\nfor (let i = 0; i < roots.length && roots.length < 300; i++) {\nlet found = null;\ntry { found = roots[i].querySelector(q); } catch { found = null; }\nif (found) return found;\nfor (const el of roots[i].querySelectorAll(\"*\")) if (el.shadowRoot) roots.push(el.shadowRoot);\n}\nreturn null;\n};\nconst textOf = (host) => ((host.innerText || \"\").trim() || (host.shadowRoot ? host.shadowRoot.textContent || \"\" : \"\"))\n.replace(/[ \\t]+/g, \" \").trim();\nconst out = [];\nconst seen = new Set();\nfor (const s of sel.chatRoom) {\nfor (const el of deepAll(s)) {\nconst link = el.matches?.(\"a[href]\") ? el : deepIn(el, 'a[href*=\"/room/\"]') || deepIn(el, \"a[href]\");\nconst href = (link && link.getAttribute(\"href\")) || \"\";\nconst room = (String(href).match(/\\/room\\/([^/?#]+)/) || [])[1]\n|| el.getAttribute(\"room-id\") || el.getAttribute(\"data-room-id\") || el.getAttribute(\"room\") || \"\";\nif (!room || seen.has(room)) continue;\nseen.add(room);\nconst words = textOf(el).split(\"\\n\").map((w) => w.trim()).filter(Boolean);\nlet unread = false;\nfor (const q of sel.chatUnread) if (deepIn(el, q)) unread = true;\nif (el.hasAttribute(\"data-unread\") || el.hasAttribute(\"unread\") || /\\bunread\\b/i.test(el.className || \"\")) unread = true;\nconst people = [];\nconst named = [];\nconst roots = [el, ...(el.shadowRoot ? [el.shadowRoot] : [])];\nfor (const r of roots) named.push(...r.querySelectorAll('a[href*=\"/user/\"], a[href*=\"/u/\"]'));\nfor (const a of named) {\nconst m = (a.getAttribute(\"href\") || \"\").match(/\\/u(?:ser)?\\/([A-Za-z0-9_-]{3,20})/);\nif (m && !people.includes(m[1].toLowerCase())) people.push(m[1].toLowerCase());\n}\nconst img = deepIn(el, \"img[src]\");\nout.push({\nroom,\nname: words[0] || room,\npreview: words.slice(1).join(\" \").slice(0, 200),\npeople,\ngroup: people.length > 1 || /group/i.test(el.getAttribute(\"room-type\") || \"\"),\nunread,\navatar: img ? img.src : \"\",\n});\n}\nif (out.length) break;\n}\nreturn out;\n}",
+  "scrollState": "function scrollStateInPage() {\nconst el = document.scrollingElement || document.documentElement;\nreturn {\ny: el.scrollTop,\nheight: el.scrollHeight,\nview: el.clientHeight,\natBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 40,\n};\n}"
+ },
+ "sel": {
+  "loginUser": [
+   "input[name=\"username\"]",
+   "#login-username input",
+   "input[autocomplete=\"username\"]"
+  ],
+  "loginPassword": [
+   "input[name=\"password\"]",
+   "#login-password input",
+   "input[type=\"password\"]"
+  ],
+  "loginSubmit": [
+   "button[type=\"submit\"]",
+   "faceplate-button[type=\"submit\"]"
+  ],
+  "loginError": [
+   "[data-testid=\"login-error\"]",
+   "faceplate-form [slot=\"error\"]",
+   "div[role=\"alert\"]"
+  ],
+  "otpInput": [
+   "input[name=\"otp\"]",
+   "input[autocomplete=\"one-time-code\"]",
+   "input[inputmode=\"numeric\"]"
+  ],
+  "loggedOut": [
+   "a[href*=\"/login\"]",
+   "faceplate-tracker[noun=\"login\"]"
+  ],
+  "loggedIn": [
+   "#expand-user-drawer-button",
+   "shreddit-app[user-logged-in=\"true\"]",
+   "faceplate-tracker[noun=\"user\"]"
+  ],
+  "appShell": [
+   "shreddit-app",
+   "#main-content",
+   "main"
+  ],
+  "feed": [
+   "shreddit-feed",
+   "main [data-testid=\"posts-list\"]"
+  ],
+  "toast": [
+   "faceplate-toast",
+   "[data-testid=\"toast\"]"
+  ],
+  "dialog": [
+   "faceplate-dialog[open]",
+   "dialog[open]",
+   "div[role=\"dialog\"]"
+  ],
+  "post": [
+   "shreddit-post",
+   "article"
+  ],
+  "postBody": [
+   "div[slot=\"text-body\"]",
+   "div[slot=\"post-media-container\"]",
+   "[data-post-click-location=text-body]"
+  ],
+  "postTitle": [
+   "[slot=\"title\"]",
+   "h1",
+   "h2"
+  ],
+  "postImage": [
+   "div[slot=\"post-media-container\"] img",
+   "shreddit-aspect-ratio img",
+   "img[src*=\"redd.it\"]",
+   "figure img"
+  ],
+  "postVideo": [
+   "shreddit-player",
+   "shreddit-player-2",
+   "video"
+  ],
+  "postLink": [
+   "a[slot=\"full-post-link\"]",
+   "a[data-click-id=\"body\"]"
+  ],
+  "upvote": [
+   "button[upvote]",
+   "button[aria-label*=\"pvote\"]",
+   "[data-post-click-location=\"vote\"] button:first-of-type"
+  ],
+  "downvote": [
+   "button[downvote]",
+   "button[aria-label*=\"ownvote\"]"
+  ],
+  "saveItem": [
+   "[data-post-click-location=\"save\"]",
+   "button[aria-label*=\"ave\"]"
+  ],
+  "commentButton": [
+   "a[data-post-click-location=\"comments-button\"]",
+   "a[href*=\"/comments/\"]"
+  ],
+  "shareButton": [
+   "[data-post-click-location=\"share\"]"
+  ],
+  "comment": [
+   "shreddit-comment",
+   "div[data-testid='comment']"
+  ],
+  "commentBody": [
+   "div[slot=\"comment\"]",
+   "[data-testid='comment-body']",
+   ".md"
+  ],
+  "commentReply": [
+   "button[slot=\"reply-button\"]",
+   "button[aria-label*=\"eply\"]"
+  ],
+  "composer": [
+   "div[contenteditable=\"true\"][role=\"textbox\"]",
+   "shreddit-composer div[contenteditable=\"true\"]",
+   "faceplate-textarea-input textarea"
+  ],
+  "composerSubmit": [
+   "button[slot=\"submit-button\"]",
+   "button[type=\"submit\"]",
+   "faceplate-button[type=\"submit\"]"
+  ],
+  "postTitleBox": [
+   "textarea[name=\"title\"]",
+   "faceplate-textarea-input[name=\"title\"] textarea",
+   "input[name=\"title\"]"
+  ],
+  "postBodyBox": [
+   "div[contenteditable=\"true\"][role=\"textbox\"]",
+   "shreddit-composer div[contenteditable=\"true\"]"
+  ],
+  "postLinkBox": [
+   "input[name=\"link\"]",
+   "input[name=\"url\"]",
+   "textarea[name=\"link\"]"
+  ],
+  "postFile": [
+   "input[type=\"file\"]"
+  ],
+  "postSubmit": [
+   "#submit-post-button",
+   "button[type=\"submit\"]",
+   "faceplate-button[type=\"submit\"]"
+  ],
+  "flairButton": [
+   "#post-submit-flair-button",
+   "button[aria-label*=\"lair\"]"
+  ],
+  "flairOption": [
+   "faceplate-tracker[noun=\"flair\"]",
+   "[role=\"option\"]",
+   "li[role='option']"
+  ],
+  "flairApply": [
+   "#post-flair-modal-apply-button",
+   "button[type=\"submit\"]"
+  ],
+  "postError": [
+   "[data-testid=\"post-error\"]",
+   "faceplate-form [slot=\"error\"]",
+   "div[role=\"alert\"]"
+  ],
+  "notification": [
+   "shreddit-notification",
+   "div[data-testid=\"notification\"]",
+   "li.notification"
+  ],
+  "inboxLink": [
+   "a[href*=\"/notifications\"]",
+   "a[href*=\"/message/inbox\"]"
+  ],
+  "messageRow": [
+   "div.message",
+   "shreddit-message"
+  ],
+  "chatRoomList": [
+   "rs-rooms-nav",
+   "rs-room-list",
+   "[data-testid=\"room-list\"]",
+   "nav[aria-label*='hat']"
+  ],
+  "chatRoom": [
+   "rs-rooms-nav-room",
+   "rs-room-list-item",
+   "[data-testid=\"room-list-item\"]"
+  ],
+  "chatUnread": [
+   "[data-unread]",
+   "[unread]",
+   "[data-testid=\"unread-badge\"]",
+   ".unread",
+   "rs-notifications-badge"
+  ],
+  "chatTimeline": [
+   "rs-timeline",
+   "rs-thread-timeline",
+   "[data-testid=\"timeline\"]",
+   "ol[role='list']"
+  ],
+  "chatMessage": [
+   "rs-timeline-event",
+   "rs-message",
+   "[data-testid=\"message\"]",
+   "li[data-event-id]"
+  ],
+  "chatComposer": [
+   "rs-message-composer div[contenteditable=\"true\"]",
+   "div[contenteditable=\"true\"][role=\"textbox\"]",
+   "rs-message-composer textarea",
+   "rs-composer textarea",
+   "textarea"
+  ],
+  "chatSend": [
+   "button[aria-label*=\"end\"]",
+   "rs-composer button[type='submit']"
+  ],
+  "chatFile": [
+   "input[type=\"file\"]"
+  ],
+  "chatInvites": [
+   "a[href*=\"/invites\"]",
+   "[data-testid=\"invites\"]"
+  ],
+  "chatAccept": [
+   "button[aria-label*=\"ccept\"]",
+   "rs-invite button"
+  ],
+  "chatReact": [
+   "button[aria-label*=\"eact\"]",
+   "[data-testid=\"react-button\"]"
+  ],
+  "profileKarma": [
+   "[data-testid=\"karma\"]",
+   "faceplate-number[number]",
+   "#profile--id-card--highlight-cell--karma"
+  ],
+  "profileAge": [
+   "[data-testid=\"cake-day\"]",
+   "#profile--id-card--highlight-cell--age"
+  ],
+  "profileBio": [
+   "[data-testid=\"profile-description\"]",
+   "div[slot=\"description\"]"
+  ],
+  "profileAvatar": [
+   "img[alt$=\"avatar\" i]",
+   "img[alt*=\"avatar for user\" i]"
+  ],
+  "followButton": [
+   "button[aria-label*=\"ollow\"]",
+   "faceplate-tracker[noun=\"follow\"] button"
+  ],
+  "joinButton": [
+   "button[aria-label*=\"oin\"]",
+   "shreddit-join-button button",
+   "shreddit-join-button"
+  ],
+  "captcha": [
+   "iframe[src*=\"recaptcha\"]",
+   "iframe[title*=\"challenge\"]",
+   "#px-captcha"
+  ],
+  "blocked": [
+   "[data-testid=\"banned\"]",
+   "#blocked-message"
+  ]
+ },
+ "say": {
+  "accept": [
+   "^(accept|join chat|accept invite)$",
+   "i"
+  ],
+  "ignore": [
+   "^(ignore|decline|ignore invite)$",
+   "i"
+  ],
+  "cookies": [
+   "^(accept all|accept|agree|got it|i agree)$",
+   "i"
+  ],
+  "notNow": [
+   "^(not now|maybe later|skip|no thanks|dismiss|close)$",
+   "i"
+  ],
+  "reply": [
+   "^(reply|add a comment|comment)$",
+   "i"
+  ],
+  "post": [
+   "^(post|submit|create post)$",
+   "i"
+  ],
+  "save": [
+   "^(save|unsave)$",
+   "i"
+  ],
+  "join": [
+   "^(join|joined|leave)$",
+   "i"
+  ],
+  "follow": [
+   "^(follow|following|unfollow)$",
+   "i"
+  ]
+ },
+ "warnings": [
+  [
+   "you(?:'| a)re doing that too much",
+   "i",
+   "Reddit says it is doing that too much. It waits."
+  ],
+  [
+   "try again in (\\d+) (second|minute|hour)",
+   "i",
+   "Reddit asked it to wait before trying again."
+  ],
+  [
+   "rate ?limit",
+   "i",
+   "Reddit is rate limiting it."
+  ],
+  [
+   "you don'?t have enough karma|requires? .{0,20}karma",
+   "i",
+   "That subreddit wants more karma than it has."
+  ],
+  [
+   "account (?:is too new|must be at least)",
+   "i",
+   "That subreddit will not take a new account."
+  ],
+  [
+   "you are not allowed to post|banned from",
+   "i",
+   "It is not allowed to post there."
+  ],
+  [
+   "this (?:post|comment|thread) (?:has been )?(?:locked|archived)",
+   "i",
+   "That thread takes no more comments."
+  ],
+  [
+   "removed by (?:the )?moderators",
+   "i",
+   "The moderators removed it."
+  ],
+  [
+   "suspended",
+   "i",
+   "Reddit has suspended the account. A person has to sort that out."
+  ],
+  [
+   "verify your email",
+   "i",
+   "Reddit wants the account's email verified first."
+  ],
+  [
+   "something went wrong",
+   "i",
+   "Reddit said something went wrong."
+  ]
+ ]
+}

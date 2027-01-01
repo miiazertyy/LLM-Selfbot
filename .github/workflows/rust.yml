@@ -12,6 +12,8 @@ on:
       - "tests/contract/**"
       - "tests/test_front.py"
       - "scripts/shared_tables.py"
+      - "scripts/page_tables.mjs"
+      - "app/platforms/snapchat/*bot.js"
       - ".github/workflows/rust.yml"
   workflow_dispatch:
 
@@ -55,6 +57,9 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
+
+      - name: What it reads the socials' pages with is what the Node runners have
+        run: node scripts/page_tables.mjs check
 
       - name: The page
         working-directory: webui

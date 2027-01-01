@@ -15,6 +15,7 @@ pub mod careful;
 pub mod cards;
 pub mod cast;
 pub mod chats;
+pub mod chrome;
 pub mod clips;
 pub mod clock;
 pub mod community;
@@ -84,6 +85,7 @@ pub mod videos;
 #[cfg(feature = "voice")]
 pub mod voice;
 pub mod watching;
+pub mod way;
 pub mod web;
 pub mod whatsapp;
 pub mod workers;

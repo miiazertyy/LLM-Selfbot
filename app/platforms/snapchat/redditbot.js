@@ -241,7 +241,7 @@ export function bareId(thing) {
 }
 
 /** The words Reddit puts on things, each in the wordings it has used. */
-const SAY = {
+export const SAY = {
   accept: /^(accept|join chat|accept invite)$/i,
   ignore: /^(ignore|decline|ignore invite)$/i,
   cookies: /^(accept all|accept|agree|got it|i agree)$/i,
@@ -1309,7 +1309,7 @@ export default class RedditBot {
         let code = "";
         if (totpKey) {
           onState("two-factor", "");
-          code = await totp(totpKey).catch(() => "");
+          code = totp(totpKey);
         } else if (getCode) {
           onState("needs-code", "Reddit sent a code to the account.");
           code = await getCode();
