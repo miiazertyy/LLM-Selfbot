@@ -591,6 +591,14 @@ def kinds(a, mine):
     return [b.get("kind", "") for _, _, by, _, b in a["chats"] if by == mine]
 
 
+def spoke(a):
+    """An Ogg file, sent as a voice note. Without ffmpeg (GitHub's Linux machines) there is none to send: in words, and why."""
+    sent = saw(a, "sent")
+    if not shutil.which("ffmpeg"):
+        return [d.get("text") for d in sent] == ["hi"] and "ffmpeg" in json.dumps(a["log"])
+    return [(d["voice"]["ptt"], d["voice"]["file"]["begins"]) for d in sent if d.get("voice")] == [(True, "4f676753")] and len(sent) == 1 and kinds(a, 1) == ["voice"]
+
+
 def heard_it(a):
     return any("audio/transcriptions" in b["ask"] for b in a["asked"])
 
@@ -634,8 +642,8 @@ WHATS = {
                                 whatsapp={"accept_unknown": True, "presence": {"online": True, "typing": False, "read_receipts": True}, "groups": {"only_when_named": False}, "calls": {"text": "busy"}}),
                     lambda a: wrote(a) == [(FAR, "who are you"), ("120363045", "unasked"), (THEO, "busy")] and saw(a, "available") and not saw(a, "composing") and len(saw(a, "read")) == 2 and len(saw(a, "reject")) == 1 and [r["reason"] for _, r in a["answers"]] == ["putting up statuses is switched off", "leaving groups is switched off"]),
     "wa-dry": (on_whatsapp([writes("Y1", "say:hi"), ["dried"], ask("send_message", user_id=W_THEO, text="me")], {"env": {"WHATSAPP_DRY_RUN": "true"}}), lambda a: not saw(a, "sent") and not saw(a, "composing") and not saw(a, "read") and says_so(a, "DRY RUN, not sent to Theo: hi") and a["answers"][0][1]["ok"] is False),
-    "wa-voice": (on_whatsapp([writes("V1", "send me a voice note say:hi"), out(1)]), lambda a: [(d["voice"]["ptt"], d["voice"]["file"]["begins"]) for d in saw(a, "sent")] == [(True, "4f676753")] and kinds(a, 1) == ["voice"]),
-    "wa-day": (on_whatsapp([["whats", {"say": {**m, "messageTimestamp": None}}] for m in json.loads((ROOT / "tests" / "fixtures" / "whatsapp_events.json").read_text(encoding="utf-8"))["messages"]] + [out(2)], {"env": {"WHATSAPP_TRIGGER": "Alicia, Ali"}}), lambda a: [to for to, _ in wrote(a)] == [THEO, "120363045"] and [b["text"] for *_, b in a["chats"]] == ["hey", "one of its own", "are you around?", "[voice note]", "parrot says hi", "Alicia what do you think", "parrot says hi"]
+    "wa-voice": (on_whatsapp([writes("V1", "send me a voice note say:hi"), out(1)]), spoke),
+    "wa-day": (on_whatsapp([["whats", {"say": {**m, "messageTimestamp": None}}] for m in json.loads((ROOT / "tests" / "fixtures" / "whatsapp_events.json").read_text(encoding="utf-8"))["messages"]] + [out(2)], {"env": {"WHATSAPP_TRIGGER": "Alicia, Ali"}}), lambda a: {to for to, _ in wrote(a)} == {THEO, "120363045"} and len(wrote(a)) == 2 and [b["text"] for *_, b in a["chats"]] == ["hey", "one of its own", "are you around?", "[voice note]", "parrot says hi", "Alicia what do you think", "parrot says hi"]
                and a["chats"][0][4]["reactions"] == [{"name": "👍", "count": 1, "mine": False}] and says_so(a, "Not answering 447733333333")),
 }
 ALONE.update(WHATS)
@@ -1167,7 +1175,10 @@ def play(name):
                 got = one("rust", [EXE])
             except (RuntimeError, subprocess.TimeoutExpired, OSError) as e:
                 return name, [str(e)], 0, True
-            fine = right(got)
+            try:
+                fine = right(got)
+            except (LookupError, TypeError, ValueError) as e:     # something it looks for isn't there at all
+                fine, got["log"] = False, [*got["log"], f"(looking at it: {e!r})"]
             return name, [] if fine and not show else [f"  {k}: {json.dumps(got.get(k), ensure_ascii=False)[:2500]}" for k in ("log", "did", "state", "answers", *(("code", "events", "chats", "who", "contacts", "asked") if show else ()))], len(got["log"]) + len(got["did"]), not fine
         with ThreadPoolExecutor(2) as both:
             theirs, ours = both.submit(one, "python", [sys.executable, str(HERE / "bridge_python.py")]), both.submit(one, "rust", [EXE])
