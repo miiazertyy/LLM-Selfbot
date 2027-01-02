@@ -1488,7 +1488,7 @@ async def memory_summary(request: Request, uid: str, force: bool = False, cached
 
         # A Discord id is a number; a Snapchat or TikTok chat id is not. Each account only knows its own platform's
         # conversations. (snappeople.platform_of_user's rule, said here: nothing on this loop calls into snappeople.)
-        want_platform = ("discord" if str(uid).isdigit() else "tiktok" if str(uid).startswith("tt_")
+        want_platform = ("discord" if str(uid).isdigit() else "tiktok" if str(uid).startswith(("tt_", "ttg_"))
                          else "instagram" if str(uid).startswith(("ig_", "igg_"))
                          else "minecraft" if str(uid).startswith(("mc_", "mcs_"))
                          else "imessage" if str(uid).startswith(("im_", "img_"))

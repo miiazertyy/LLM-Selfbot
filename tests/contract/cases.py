@@ -652,7 +652,7 @@ GROUPS = {
     "people": {"files": [], "cases": [
         get("/api/people/settings"), *[get(f"/api/people/{who}", changes=["fetched_at"]) for who in (
             "123456789012345008", "123456789012345008?persona=zoe", "123456789012345008?persona=max", "123456789012345008?persona=gone", "123456789012345003", "99999999999999999999999", "42",
-            "tt_two-x", "tt_two-x?persona=zoe", "tt_three", "tt_nobody-here", "made-up-5", "made-up-1", "nobody", "a%20b+c", "ig_a-b", "igg_1", "x_a", "xg_123", "rd_a-b", "rdg_1", "wa_33612345678", "wag_1", "mc_steve_99",
+            "tt_two-x", "tt_two-x?persona=zoe", "tt_three", "tt_nobody-here", "ttg_fb5f25ec03", "made-up-5", "made-up-1", "nobody", "a%20b+c", "ig_a-b", "igg_1", "x_a", "xg_123", "rd_a-b", "rdg_1", "wa_33612345678", "wag_1", "mc_steve_99",
             "mcs_play", "tg_1", "tgg_5", "im_p33612345678", "im_12345", "im_made_2e_up_40_example_2e_com", "im_h0123456789abcdef01234567", "img_5")],
         delete("/api/people/cache"), delete("/api/people/cache"), get("/api/people/settings"), get("/api/people/123456789012345008"),
         post("/api/config/field", {"key": "bot.profile_cache.enabled", "value": False}), get("/api/people/settings"), get("/api/people/123456789012345008"),

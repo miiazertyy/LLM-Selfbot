@@ -1,7 +1,7 @@
 //! What every account that is a website does alike (app/platforms/snapchat/runner_core.js and the loop of each runner): it looks at
 //! its chats over and over, has what is new answered, sends what is to go when it may, and does what the page asks. What only
 //! one of them has is in that one's `Place` (bridge/reddit.rs, bridge/x.rs, bridge/instagram.rs).
-use super::{Bridge, STOPPED, web::{Ask, Set, Then, Turns, Web, no, then}};
+use super::{Bridge, STOPPED, habits::Habits, web::{Ask, Set, Then, Turns, Web, no, then}};
 use crate::{clock, gallery::lock, pace::Pace, paths::write_whole, py, sites::{Budget, Known, Site, Watch, seat::{Login, Seat, Social}, when::keyed}};
 use futures_util::future::BoxFuture;
 use serde_json::{Map, Value, json};
@@ -17,6 +17,8 @@ pub(super) trait Place: Sized + Send + Sync + 'static {
     /// The answers that don't go in a chat. `OWN`: what is a post of its own.
     const PUBLIC: &'static [&'static str];
     const OWN: &'static [&'static str];
+    /// Those that others of its parts say, and not in a chat.
+    const ELSEWHERE: &'static [&'static str] = &[];
     /// What it fetches is in a post, which has to be opened for that.
     const OPENS: bool = false;
 
@@ -32,6 +34,8 @@ pub(super) trait Place: Sized + Send + Sync + 'static {
     fn was_sent(_: &mut Desk<Self>, _chat: &str, _: Vec<String>) -> impl Future<Output = ()> + Send { async {} }
     /// The list of its chats, each time it is looked at.
     fn sees(_: &mut Desk<Self>, _: &[Value]) -> impl Future<Output = ()> + Send { async {} }
+    /// What they said just now, before anything is done with it: which ones of all there is. Something can only be found out by opening it.
+    fn looks_into(_: &mut Desk<Self>, _: &mut [Value], _new: &[usize]) -> impl Future<Output = ()> + Send { async {} }
     /// Somebody wrote, before that is answered.
     fn meets(_: &mut Desk<Self>, _chat: &str) -> impl Future<Output = ()> + Send { async {} }
     /// What may go in the chat that is open besides words.
@@ -83,13 +87,15 @@ pub(super) struct Desk<P: Place> {
     asked: bool,
     /// Something came up while it was busy with itself: it looks again at once.
     hurries: bool,
+    /// What it does by itself, where there are posts to scroll.
+    pub h: Habits,
     /// When it last posted, and when it answered in public in the last hour.
     pub posted: f64, pub answered: Vec<f64>,
     failed: u32,
 }
 
 /// What an account is begun with.
-pub(super) struct Start { pub set: Set, pub want: Want, pub pace: Pace, pub me: String, pub limits: Vec<(&'static str, i64)> }
+pub(super) struct Start { pub set: Set, pub want: Want, pub pace: Pace, pub me: String, pub limits: Vec<(&'static str, i64)>, pub habits: Habits }
 
 impl Bridge {
     /// For as long as the account runs: in the profile that is its login, as somebody made it by signing in, in a window.
@@ -106,12 +112,12 @@ impl Bridge {
             Err((false, why)) => { self.wrong(name, &why); let _ = self.leave.send(STOPPED); return }
         };
         let site = Site::of(self.on.id, table, &self.paths, |l| self.say(&format!("[{name}] {l}")));
-        let r = match Seat::at(chrome, site, &s.me).await { Ok(at) => P::Site::sits(at), Err(why) => { self.wrong(name, &why); let _ = self.leave.send(STOPPED); return } };
+        let r = match Seat::at(chrome, site, &s.me, &s.set.said("LOCALE").unwrap_or_default(), s.want.month_first).await { Ok(at) => P::Site::sits(at), Err(why) => { self.wrong(name, &why); let _ = self.leave.send(STOPPED); return } };
         self.at("starting", "opening its chats").await;
         let own = |k: &str| s.set.own(k).unwrap_or_default();
         let mut d = Desk {
             web, r, p, asks, w: s.want, login: Login { password: own("PASSWORD"), key: own("TOTP"), email: own("EMAIL") }, pace: s.pace, budget: Budget::new(self.known_in("budget"), s.limits), known: Known::default(), watch: Watch::default(), turns: Turns::new(self.pace),
-            waiting: HashMap::new(), since: clock::now(), asked: false, hurries: false, posted: 0.0, answered: vec![], failed: 0, b: self,
+            waiting: HashMap::new(), since: clock::now(), asked: false, hurries: false, h: s.habits, posted: 0.0, answered: vec![], failed: 0, b: self,
         };
         let why = d.lives().await;
         d.web.is_ready(false);
@@ -339,7 +345,7 @@ impl<P: Place> Desk<P> {
 
     /// Reads it, keeps it, and has what is new answered. `unread`: the site says that something is. All there is, with their keys.
     async fn reads(&mut self, chat: &str, row: Option<&Value>, unread: bool, up: usize) -> Result<Vec<Value>, String> {
-        let all = keyed(chat, &self.r.reads(chat, up).await?, P::Site::BEGIN, self.w.month_first);
+        let mut all = keyed(chat, &self.r.reads(chat, up).await?, P::Site::BEGIN, self.w.month_first);
         let name = match row { Some(r) => py::text_or_empty(&r["name"]), None => String::new() };
         let of = chat.to_string();
         let name = if name.is_empty() { self.b.aside(move |b| b.name(&of)).await } else { name };
@@ -349,15 +355,21 @@ impl<P: Place> Desk<P> {
         let mark = |m: &Value| format!("{}|{}", py::text_or_empty(&m["key"]), m["at"]);
         // Where the page doesn't say when: what is further down than anything that was there before.
         let old = all.iter().rposition(|m| self.known.has(chat, &mark(m)));
-        let mut new: Vec<&Value> = Vec::new();
-        for (i, m) in all.iter().enumerate().skip(from) { if self.known.is_new(chat, &mark(m)) && (unread || at(m) > self.since - 60.0 || at(m) == 0.0 && old.is_some_and(|o| i > o)) { new.push(m) } }
+        let mut new: Vec<usize> = Vec::new();
+        for (i, m) in all.iter().enumerate().skip(from) { if self.known.is_new(chat, &mark(m)) && (unread || P::Site::TIMED && at(m) > self.since - 60.0 || (!P::Site::TIMED || at(m) == 0.0) && old.is_some_and(|o| i > o)) { new.push(i) } }
         if let Some(m) = all.last() { self.known.is_new(chat, &mark(m)); }
-        let of = |m: &Value| { let mut one = m.clone(); if new.iter().any(|n| std::ptr::eq(*n, m)) { one["new"] = true.into() } one };
+        if !new.is_empty() { P::looks_into(self, &mut all, &new).await }
         // A picture that only this page has is no use to another.
-        let kept = all[all.len().saturating_sub(120)..].iter().map(|m| { let mut m = of(m); if m["media"].as_array().is_some_and(|a| a.iter().any(|x| x["url"].as_str().is_some_and(|u| u.starts_with("blob:")))) { m["media"] = json!([]) } m }).collect();
+        let kept = all.iter().enumerate().skip(all.len().saturating_sub(120)).map(|(i, m)| {
+            let mut m = m.clone();
+            if new.contains(&i) { m["new"] = true.into() }
+            let only_here = m["media"].as_array().is_some_and(|a| a.iter().any(|x| x["url"].as_str().is_some_and(|u| u.starts_with("blob:"))));
+            if only_here { m["media"] = json!([]) }
+            m
+        }).collect();
         self.b.transcript(chat, &name, kept).await;
         // One that was taken back says nothing any more.
-        new.retain(|m| !P::in_words(m).is_empty());
+        let new: Vec<&Value> = new.iter().map(|i| &all[*i]).filter(|m| !P::in_words(m).is_empty()).collect();
         let new = &new[new.len().saturating_sub(6)..];
         let said = new.iter().map(|m| P::in_words(m)).collect::<Vec<_>>().join("\n");
         let group = P::Site::user_of(chat).is_empty();
@@ -365,7 +377,7 @@ impl<P: Place> Desk<P> {
             if !group { P::meets(self, chat).await }
             let name = if !name.is_empty() { name } else if group { chat.to_string() } else { Self::at(chat) };
             let id = format!("{chat}:{}", (clock::now() * 1000.0) as i64);
-            let mut one = json!({ "id": id, "user_id": chat, "user_name": name, "channel_id": chat, "content": said, "ts": Some(at(last)).filter(|t| *t > 0.0).unwrap_or_else(clock::now) });
+            let mut one = json!({ "id": id, "user_id": chat, "user_name": name, "channel_id": chat, "content": said, "ts": Some(at(last)).filter(|t| *t > 0.0 && P::Site::TIMED).unwrap_or_else(clock::now) });
             if let (Some(one), Value::Object(may)) = (one.as_object_mut(), P::offers(self)) { one.extend(may) }
             if group || row.is_some_and(|r| py::truthy(&r["group"])) { one["group"] = true.into() }
             // The last picture of them to look at, and the last they said or filmed. What a link looks like only where there is no picture.
@@ -406,7 +418,7 @@ impl<P: Place> Desk<P> {
             let wait = self.pace.wait(clock::now());
             let all = || P::PUBLIC.iter().chain(P::OWN).copied();
             let may: Vec<&str> = all().filter(|k| P::may(self, k)).collect();
-            let next = self.b.aside(move |b| b.next_answer(|kind| if all().any(|k| k == kind) { may.contains(&kind) } else { wait <= 0.0 }).or_else(|| (wait <= 0.0).then(|| b.next_message().map(|one| (String::new(), one)))?)).await;
+            let next = self.b.aside(move |b| b.next_answer(|kind| if all().any(|k| k == kind) { may.contains(&kind) } else { wait <= 0.0 && !P::ELSEWHERE.contains(&kind) }).or_else(|| (wait <= 0.0).then(|| b.next_message().map(|one| (String::new(), one)))?)).await;
             match next {
                 Some((id, one)) if id.is_empty() => self.writes_first(&one).await,
                 Some((id, one)) => self.sends(id, one).await,

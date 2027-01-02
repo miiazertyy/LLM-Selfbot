@@ -34,7 +34,7 @@ impl Platform {
 pub fn of_person(id: &str) -> &'static Platform {
     let on = match id.split_once('_').map_or("", |(start, _)| start) {
         _ if !id.is_empty() && id.bytes().all(|c| c.is_ascii_digit()) => "discord",
-        "tt" => "tiktok", "ig" | "igg" => "instagram", "x" | "xg" => "x", "rd" | "rdg" => "reddit", "wa" | "wag" => "whatsapp",
+        "tt" | "ttg" => "tiktok", "ig" | "igg" => "instagram", "x" | "xg" => "x", "rd" | "rdg" => "reddit", "wa" | "wag" => "whatsapp",
         "mc" | "mcs" => "minecraft", "im" | "img" => "imessage", "tg" | "tgg" => "telegram", _ => "snapchat",
     };
     platform(on).unwrap()

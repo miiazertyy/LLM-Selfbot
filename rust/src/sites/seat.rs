@@ -40,6 +40,13 @@ pub const NTH: &str = r#"(all, n) => {
 }"#;
 const OFF: &str = r#"(e) => !!e.disabled || e.getAttribute("aria-disabled") === "true""#;
 pub const WORDS: &str = r#"(e) => (e.innerText || e.value || e.textContent || "").trim()"#;
+/// What is open of a chat, scrolled: `by` so many screens of it, and to the end of it for 0. Whether it didn't move, and nothing when
+/// all of it can be seen.
+const SCROLLS: &str = r#"(pane, by) => {
+  const was = pane.scrollTop;
+  if (by) pane.scrollBy(0, pane.clientHeight * by); else pane.scrollTop = pane.scrollHeight;
+  return pane.scrollTop === was;
+}"#;
 const GONE: &str = "(all) => { for (const q of all) for (const e of document.querySelectorAll(q)) e.remove(); }";
 
 /// What an account signs itself back in with, where that was saved.
@@ -89,6 +96,8 @@ pub trait Social: DerefMut<Target = Seat> + Send + Sync + 'static {
     fn quotes(&mut self, _: &str, _: i64) -> impl Future<Output = Got<()>> + Send { async { Err("no answers to one message there".into()) } }
     fn unquotes(&mut self) -> impl Future<Output = ()> + Send { async {} }
     fn unsends(&mut self, _: &str, _: i64) -> impl Future<Output = Got<()>> + Send { async { Err("that has to be done on the site".into()) } }
+    /// Whether its page has a time for each message. Some only have one over a few of them.
+    const TIMED: bool = true;
     /// Whose a row of its list is, where only the open chat says so. It is opened for that.
     fn whose(&mut self, row: &Value) -> impl Future<Output = Got<Value>> + Send { let row = row.clone(); async { Ok(row) } }
     /// The address of the newest thing somebody posted. "" when there is none.
@@ -97,15 +106,58 @@ pub trait Social: DerefMut<Target = Seat> + Send + Sync + 'static {
     fn is_as_ever(&self) -> impl Future<Output = Vec<(&'static str, bool)>> + Send;
 }
 
+/// What those have that are made of posts, one after the other: what somebody put up and what is said under it, a feed to scroll
+/// through, and a place for people it doesn't know who wrote to it.
+pub trait Feed: Social {
+    /// What its feed is called: in the day's count, and by people.
+    const FEED: (&'static str, &'static str);
+    /// What the app calls its words under somebody's post, and that place.
+    const UNDER: (&'static str, &'static str);
+    /// What the comments it has seen are kept under, and by what one says whose it is.
+    const KEPT: (&'static str, &'static str);
+    fn chat_with(name: &str) -> String;
+    /// The name of a post in its address.
+    fn post_in(url: &str) -> String;
+    /// What the newest of somebody's posts is remembered by.
+    fn known_by(post: &Value) -> String { py::text_or_empty(&post["url"]) }
+    /// The newest: what they pinned is before it.
+    fn newest(all: &[Value]) -> Option<&Value> { all.iter().find(|p| !py::truthy(&p["pinned"])).or(all.first()) }
+
+    /// What somebody posted, as their page shows it: what is pinned first, then the newest.
+    fn posts_of(&mut self, who: &str, n: usize) -> impl Future<Output = Got<Vec<Value>>> + Send;
+    /// like or save. Whether that is new. `looks`: for how long it looks at the post first.
+    fn presses(&mut self, url: &str, which: &str, looks: (f64, f64)) -> impl Future<Output = Got<bool>> + Send;
+    /// What people say under a post.
+    fn comments(&mut self, url: &str) -> impl Future<Output = Got<Vec<Value>>> + Send;
+    /// The one of its feed that plays, or the nearest to being seen; on to the next; and liked.
+    fn in_view(&mut self) -> impl Future<Output = Got<Option<Value>>> + Send;
+    fn goes_on(&mut self) -> impl Future<Output = Got<()>> + Send;
+    fn likes_it(&mut self, one: &Value) -> impl Future<Output = Got<()>> + Send;
+    /// Who would like to write to it, and an answer to one of them, by what `requests` has them as.
+    fn requests(&mut self) -> impl Future<Output = Got<Vec<Value>>> + Send;
+    fn answers_request(&mut self, who: &str, yes: bool) -> impl Future<Output = Got<()>> + Send;
+    /// The username of one of those, as far as it is there.
+    fn asker(row: &Value) -> String;
+    /// Whether others see when it is there. None: this account has no such switch.
+    fn shows_when(&mut self, on: bool) -> impl Future<Output = Got<Option<()>>> + Send;
+}
+
 pub struct Seat {
-    pub site: Site, pub hand: Hand, pub me: String,
+    pub site: Arc<Site>, pub hand: Hand, pub me: String,
+    /// What language its pages are to be in, and whether a date there has the month first.
+    pub(super) lang: String, pub(super) month_first: bool,
     chrome: Arc<Chrome>, pub(super) front: Tab, second: Option<Tab>,
+    /// Something else is open behind the chats.
+    behind: bool,
     /// Which of its chats is on the page, and where that is.
     pub(super) open: Option<(String, String)>,
 }
 
 impl Seat {
-    pub async fn at(chrome: Arc<Chrome>, site: Site, me: &str) -> Got<Self> { Ok(Seat { front: chrome.tab().await?, chrome, site, hand: Hand::default(), me: me.into(), second: None, open: None }) }
+    pub async fn at(chrome: Arc<Chrome>, site: Site, me: &str, locale: &str, month_first: bool) -> Got<Self> {
+        let lang = locale.split('-').next().filter(|l| !l.is_empty()).unwrap_or("en").to_lowercase();
+        Ok(Seat { front: chrome.tab().await?, chrome, site: Arc::new(site), hand: Hand::default(), me: me.into(), lang, month_first, second: None, behind: false, open: None })
+    }
 
     pub fn gone(&self) -> bool { self.chrome.gone() }
     pub fn ended(&self) -> impl Future<Output = ()> + use<> { let c = self.chrome.clone(); async move { c.ended().await } }
@@ -122,8 +174,20 @@ impl Seat {
     /// The chats. The other one is closed first, so that they are in front.
     pub(super) async fn chats(&mut self) -> Got<Tab> {
         self.rests().await;
-        if self.front.closed() { (self.front, self.open) = (self.chrome.new_tab().await?, None) }
+        if self.front.closed() { (self.front, self.open) = (self.chrome.new_tab().await?, None); if self.behind { self.front.stays_awake().await? } }
         Ok(self.front.clone())
+    }
+    /// One that stays open for a while, behind the chats. Chrome may take it for the one in front when another is closed, so the chats
+    /// go on as well when they aren't.
+    pub(super) async fn another(&mut self) -> Got<Tab> {
+        if !self.behind { self.front.stays_awake().await?; self.behind = true }
+        self.chrome.tab_behind().await
+    }
+    /// What its pages opened by themselves, with this in its address: closed again, and where that was.
+    pub(super) async fn strays(&self, has: &str) -> Option<String> {
+        let (id, url) = self.chrome.strays().await.ok()?.into_iter().find(|(_, url)| url.contains(has))?;
+        self.chrome.shuts(&id).await;
+        Some(url)
     }
     pub(super) async fn other(&mut self) -> Got<Tab> {
         if let Some(t) = self.second.as_ref().filter(|t| !t.closed()) { return Ok(t.clone()) }
@@ -145,6 +209,8 @@ impl Seat {
     pub(super) fn me(&self) -> Value { self.me.as_str().into() }
     pub(super) async fn box_in(&self, t: &Tab, what: &str, wait: u64) -> Got<Element> { t.find(self.site.sel(what), secs(wait)).await.ok_or_else(|| "no box to write in".into()) }
     pub(super) async fn nth(&self, t: &Tab, what: &str, n: i64) -> Option<Element> { t.one(NTH, &[self.site.sel(what), &n.into()]).await }
+    /// The chat that is open, a screen further up or down: see SCROLLS. Where the function that reads it knows what it scrolls in.
+    pub(super) async fn scrolls(&self, t: &Tab, by: f64) -> Option<bool> { self.site.finds(t, "readChat", &[&self.site.sel, &self.me(), &"box".into()]).await?.eval(SCROLLS, &[&by.into()]).await.ok()?.as_bool() }
     /// Takes what the site pops up off the page.
     pub(super) async fn takes_off(&self, t: &Tab, what: &str) { let _ = t.eval(GONE, &[self.site.sel(what)]).await; }
     /// Whether the site minds what was just done.
@@ -196,7 +262,7 @@ impl Seat {
     }
 }
 
-async fn is_empty(at: &Element) -> bool { at.eval(WORDS, &[]).await.ok().is_none_or(|v| !py::truthy(&v)) }
+pub(super) async fn is_empty(at: &Element) -> bool { at.eval(WORDS, &[]).await.ok().is_none_or(|v| !py::truthy(&v)) }
 
 /// An address on one of these, and nowhere else: what it is asked to open comes from messages too.
 pub fn is_at(url: &str, hosts: &[&str]) -> bool { crate::address::split(url).is_some_and(|u| u.scheme == "https" && hosts.iter().any(|h| u.host == *h || u.host.strip_suffix(h).is_some_and(|sub| sub.ends_with('.')))) }

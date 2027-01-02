@@ -138,6 +138,11 @@ export const WARNINGS = [
   [/couldn.?t be sent|could not be sent|n.?a pas pu etre envoye|n.?a pas pu être envoyé/i, "TikTok did not send it"],
 ];
 
+// What its buttons say, where there is no marker to know one by.
+export const SAY = {
+  message: /^(message|messages|envoyer un message)$/i,
+};
+
 export function warningReason(text) {
   for (const [re, why] of WARNINGS) if (re.test(String(text || ""))) return why;
   return "";
@@ -173,8 +178,8 @@ function pickIn(sels) {
   return "";
 }
 
-/** The conversation list, as rows. */
-function readListInPage(sel) {
+/** The conversation list, as rows; or, asked for `one` ({ name, index }), that row itself. */
+export function readListInPage(sel, one) {
   const pick = (root, sels) => { for (const s of sels) { try { if (root.querySelector(s)) return root.querySelector(s); } catch { /* bad */ } } return null; };
   const pickAll = (root, sels) => { for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
   const visible = (el) => !!el && el.getClientRects().length > 0;
@@ -182,10 +187,13 @@ function readListInPage(sel) {
   const rows = pickAll(document, sel.conversation).filter(visible);
   // TikTok's own unread count on a row, where the page has its markers; the old guesses (a badge, bold) otherwise.
   const marked = !!document.querySelector(sel.conversation[0]);
+  const linesOf = (row) => (row.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const nameOf = (row) => (pick(row, sel.conversationName)?.innerText || linesOf(row)[0] || "").trim();
+  if (one) return (rows[one.index] && nameOf(rows[one.index]) === one.name ? rows[one.index] : rows.find((row) => nameOf(row) === one.name)) || null;
   return rows.slice(0, 60).map((row, index) => {
     const nameEl = pick(row, sel.conversationName);
-    const lines = (row.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
-    const name = (nameEl?.innerText || lines[0] || "").trim();
+    const lines = linesOf(row);
+    const name = nameOf(row);
     const previewEl = pick(row, sel.conversationPreview);
     const timeEl = pick(row, sel.conversationTime);
     const preview = (previewEl?.innerText || lines.find((l) => l !== name && !/^\d{1,2}[:h]\d{2}/.test(l)) || "").trim();
@@ -215,8 +223,11 @@ function readListInPage(sel) {
   });
 }
 
-/** The open conversation: whose it is, its messages, and whether there is a photo button. */
-function readChatInPage(sel, ownHandle) {
+/**
+ * The open conversation: whose it is, its messages, and whether there is a photo button. Or, asked for `one`: that
+ * message itself, by its `idx`, or "box", what its messages scroll in.
+ */
+export function readChatInPage(sel, ownHandle, one) {
   const pick = (root, sels) => { for (const s of sels) { try { const e = root.querySelector(s); if (e) return e; } catch { /* bad */ } } return null; };
   const pickAll = (root, sels) => { for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
   const visible = (el) => !!el && el.getClientRects().length > 0;
@@ -231,6 +242,8 @@ function readChatInPage(sel, ownHandle) {
     }
   }
   if (!box) return null;
+  const own = String(ownHandle || "").toLowerCase();
+  const handleIn = (href) => { const m = String(href || "").match(/\/@([A-Za-z0-9._]{2,24})/); return m ? m[1].toLowerCase() : ""; };
   const handleEl = pick(box, sel.chatHandle) || pick(document, sel.chatHandle);
   let handle = "";
   if (handleEl) {
@@ -239,15 +252,13 @@ function readChatInPage(sel, ownHandle) {
     handle = m ? m[1] : (handleEl.innerText || "").trim().replace(/^@/, "");
   }
   if (!handle) {
-    const a = [...box.querySelectorAll('a[href*="/@"]')].find((x) => x.getBoundingClientRect().top < box.getBoundingClientRect().top + 120);
-    const m = a ? (a.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})/) : null;
-    if (m) handle = m[1];
+    // Or the first link to somebody in it. In a chat where only the account has said something, that is its own.
+    handle = [...box.querySelectorAll('a[href*="/@"]')].filter((x) => x.getBoundingClientRect().top < box.getBoundingClientRect().top + 120)
+      .map((x) => handleIn(x.getAttribute("href"))).find((h) => h && h !== own) || "";
   }
   const nameEl = pick(box, sel.chatName);
   const header = (handleEl?.closest("[class]")?.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
   const name = (nameEl?.innerText || "").trim() || header.find((l) => !l.startsWith("@")) || handle;
-  const own = String(ownHandle || "").toLowerCase();
-  const handleIn = (href) => { const m = String(href || "").match(/\/@([A-Za-z0-9._]{2,24})/); return m ? m[1].toLowerCase() : ""; };
   const photoButton = !!pick(box, sel.mediaButton) || !!box.querySelector('input[type="file"][accept*="image"]');
   const request = !!pick(box, sel.requestBox);
   const blocked = !!pick(box, sel.blocked);
@@ -283,9 +294,15 @@ function readChatInPage(sel, ownHandle) {
 
   // TikTok's markers: its messages and the time labels over them, in the page's order.
   const list = pick(box, sel.messageList) || box;
+  if (one === "box") {
+    const scrolls = (e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 20;
+    for (let e = list; e && box.contains(e); e = e.parentElement) if (scrolls(e)) return e;
+    return [...list.querySelectorAll("*")].filter(scrolls).sort((a, b) => b.scrollHeight - a.scrollHeight)[0] || null;
+  }
   const msgSel = sel.message.find((s) => { try { return !!list.querySelector(s); } catch { return false; } });
   const sepSel = sel.timeSeparator.find((s) => { try { return !!list.querySelector(s); } catch { return false; } });
   if (msgSel && msgSel.includes("data-e2e")) {
+    if (typeof one === "number") return list.querySelectorAll(msgSel)[one] || null;
     const out = [];
     let label = "";
     let idx = -1;
@@ -336,6 +353,8 @@ function readChatInPage(sel, ownHandle) {
         else if (node.querySelector("video")) { kind = "clip"; media.video = true; }
         else if (img) { kind = "photo"; media.img = true; }
         else if (sticker && !text) kind = "sticker";
+        const file = kind === "photo" ? img : kind === "voice" || kind === "clip" ? node.querySelector("audio, video") : null;
+        if (file && (file.currentSrc || file.src)) media.src = file.currentSrc || file.src;
       }
       const links = [...node.querySelectorAll('a[href^="http"], a[href^="/"]')]
         .filter((a) => !a.closest('[data-e2e="chat-avatar"]') && !a.querySelector('[data-e2e="chat-avatar"]'))
@@ -370,6 +389,7 @@ function readChatInPage(sel, ownHandle) {
       items = items.filter(visible);
     }
   }
+  if (typeof one === "number") return items[one] || null;
   const B = box.getBoundingClientRect();
   const mid = B.left + B.width / 2;
   let day = "";
@@ -412,12 +432,11 @@ function readChatInPage(sel, ownHandle) {
   return { handle: (handle || "").toLowerCase(), name, messages: out.slice(-150), photoButton, request, blocked, own: ownHandle };
 }
 
-/** Whether "Message requests" is at the top of the list, and how many it says. */
 /**
  * The videos a feed has drawn (a video's own page, For You): each one's id, author, caption, whether it is liked and
  * saved, where it sits and whether it plays. The id is in its player's wrapper (xgwrapper-<n>-<id>) or its menu.
  */
-function feedInPage(sel) {
+export function feedInPage(sel) {
   const pickAll = (sels, root = document) => {
     for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } }
     return [];
@@ -453,23 +472,26 @@ function clickShownInPage(sels) {
   return false;
 }
 
-/** Press Like, Favorites or comments on the feed item of one video (the first item when none says which it is). */
-function pressInPage(sel, id, which) {
+/**
+ * Like, Favorites or comments of one video's feed item, pressed: whether it was there. Asked `only` for it, the button
+ * itself. Where no item says which video it is, as on a photo post's own page, that is the first.
+ */
+export function pressInPage(sel, id, which, only) {
   const pickAll = (sels, root = document) => {
     for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } }
     return [];
   };
   const items = pickAll(sel.feedItem);
   const it = items.find((x) => id && x.querySelector(`[id$="-${id}"], [data-more-menu-item-id="${id}"]`)) || items[0];
-  if (!it) return false;
-  const b = pickAll(sel[which], it)[0];
-  if (!b) return false;
-  (b.closest('button, [role="button"]') || b).click();
-  return true;
+  const found = it ? pickAll(sel[which], it)[0] : null;
+  const b = found ? found.closest('button, [role="button"]') || found : null;
+  if (only) return b;
+  if (b) b.click();
+  return !!b;
 }
 
 /** Someone's posts on their profile: [{ id, url, cover, caption, views, pinned }], as the grid shows them. */
-function postsInPage(sel, n) {
+export function postsInPage(sel, n) {
   const pickAll = (sels, root = document) => {
     for (const s of sels) { try { const a = [...root.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } }
     return [];
@@ -492,14 +514,334 @@ function postsInPage(sel, n) {
   return out;
 }
 
-function requestsInPage(sel) {
-  for (const s of sel.requestHeader) {
-    const h = document.querySelector(s);
-    if (h && h.getClientRects().length) return parseInt((h.innerText || "").replace(/\D+/g, ""), 10) || 1;
+/** How many "Message requests" says are waiting, at the top of the list; or, asked to `open` them, what to press. */
+export function requestsInPage(sel, open) {
+  let el = sel.requestHeader.map((s) => document.querySelector(s)).find((e) => e && e.getClientRects().length) || null;
+  const count = el ? parseInt((el.innerText || "").replace(/\D+/g, ""), 10) || 1 : 0;
+  if (!el) el = [...document.querySelectorAll("p, span, div")].find((e) => !e.children.length
+    && /^(message requests|demandes de message)/i.test((e.innerText || "").trim())) || null;
+  if (open) return el && (el.closest('[role="button"], button, a, [class*="Item"]') || el);
+  return count || (el ? 1 : 0);
+}
+
+/** An open request's own button: Delete is its box's first and Accept its last, in any language; words without a box. */
+export function requestButtonInPage(sel, accept) {
+  const box = sel.requestBox.map((s) => document.querySelector(s)).find(Boolean);
+  const buttons = box ? [...box.querySelectorAll('[role="button"], button')] : [];
+  if (buttons.length >= 2) return accept ? buttons[buttons.length - 1] : buttons[0];
+  const want = accept ? /^(accept|accepter)$/i : /^(delete|supprimer|decline|refuser)$/i;
+  return [...document.querySelectorAll('button, [role="button"]')].find((x) => want.test((x.innerText || "").trim())) || null;
+}
+
+/** TikTok asks "Delete this request?" once more: the button of its dialog that says so. */
+export function sureInPage() {
+  const dlg = [...document.querySelectorAll('[role="dialog"], [class*="Modal"]')].pop();
+  const bs = dlg ? [...dlg.querySelectorAll('button, [role="button"]')] : [];
+  return bs.reverse().find((x) => /^(delete|supprimer)$/i.test((x.innerText || "").trim())) || bs[0] || null;
+}
+
+/** Cookie banners, "keyboard shortcuts", "turn on notifications": closed, as a person would. */
+export function clearsInPage() {
+  const said = /^(decline optional cookies|refuser les cookies optionnels|accept all|tout accepter|not now|pas maintenant|got it|ok|close|fermer|later|plus tard|skip|ignorer)$/i;
+  for (const b of [...document.querySelectorAll('button, [role="button"]')]) {
+    const t = (b.innerText || b.getAttribute("aria-label") || "").trim();
+    if (said.test(t) && b.getClientRects().length && b.closest('[role="dialog"], [class*="Modal"], [class*="Banner"], tiktok-cookie-banner')) {
+      b.click();
+    }
   }
-  const el = [...document.querySelectorAll("p, span, div")].find((e) => !e.children.length
-    && /^(message requests|demandes de message)/i.test((e.innerText || "").trim()));
-  return el ? 1 : 0;
+  const close = document.querySelector('[data-e2e="modal-close-inner-button"]');
+  if (close && close.getClientRects().length) close.click();
+  // The cookie banner lives in a shadow root of its own.
+  const banner = document.querySelector("tiktok-cookie-banner");
+  const btn = banner?.shadowRoot?.querySelector("button");
+  if (btn) btn.click();
+}
+
+/** Whether words over the page ask for a check to be solved, where no marker of TikTok's says so. */
+export function askedInPage() {
+  return /drag the slider|faites glisser|verify to continue|select 2 objects|rotate the image|puzzle/i
+    .test((document.body?.innerText || "").slice(0, 4000)) && !!document.querySelector('[role="dialog"], [class*="captcha" i]');
+}
+
+/**
+ * Who is signed in: { handle, name, avatar }, as TikTok's account endpoint says (whose name and picture are the
+ * login's, a Google account's maybe), or only the handle, off the page's own profile link. null when neither says.
+ */
+export async function whoInPage(sel) {
+  try {
+    const r = await fetch("https://www.tiktok.com/passport/web/account/info/?aid=1459", { credentials: "include" });
+    const d = (await r.json())?.data;
+    if (d && d.username) return { handle: String(d.username).toLowerCase(), name: d.screen_name || "", avatar: d.avatar_url || "" };
+  } catch { /* the link, below */ }
+  let href = "";
+  for (const s of sel.profileLink) { const a = document.querySelector(s); if (a) { href = a.getAttribute("href") || a.closest("a")?.getAttribute("href") || ""; break; } }
+  if (!href) href = [...document.querySelectorAll('a[href^="/@"]')].find((x) => /profile/i.test(x.getAttribute("data-e2e") || ""))?.getAttribute("href") || "";
+  const m = href.match(/\/@([A-Za-z0-9._]{2,24})(?:[/?#]|$)/);
+  return m ? { handle: m[1].toLowerCase(), name: "", avatar: "" } : null;
+}
+
+/** Someone's public profile, as its own page carries it (its rehydration data); null when TikTok will not say. */
+export async function profileInPage(h) {
+  const r = await fetch(`https://www.tiktok.com/@${h}?lang=en`, { credentials: "include" });
+  if (!r.ok) return null;
+  const html = await r.text();
+  const m = html.match(/<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return null;
+  const info = JSON.parse(m[1])?.__DEFAULT_SCOPE__?.["webapp.user-detail"]?.userInfo;
+  const u = info?.user;
+  if (!u || !u.uniqueId) return null;
+  const s = info.stats || info.statsV2 || {};
+  const n = (v) => Number(v) || 0;
+  // A LIVE going on has its room's id here; none, or "0", when they are not live.
+  const room = String(u.roomId || "");
+  return {
+    handle: String(u.uniqueId).toLowerCase(), name: u.nickname || "", bio: u.signature || "",
+    avatar: u.avatarLarger || u.avatarMedium || u.avatarThumb || "",
+    verified: !!u.verified, private: !!u.privateAccount,
+    followers: n(s.followerCount), following: n(s.followingCount), likes: n(s.heartCount ?? s.heart),
+    videos: n(s.videoCount), friends: n(s.friendCount), live: /^[1-9]\d*$/.test(room),
+  };
+}
+
+/**
+ * The Follow of the profile that is open: "none" (nobody has that name), "nobutton", "already" or "follow"; or, asked
+ * `only` for it, the button. The profile's own is the topmost: suggested accounts further down carry the same marker.
+ */
+export function followInPage(sel, only) {
+  let b = null;
+  for (const s of sel.followButton) {
+    const all = [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length);
+    if (all.length) { b = all.sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0]; break; }
+  }
+  if (!b) b = [...document.querySelectorAll("button")].find((x) => /^(follow|follow back|suivre|suivre en retour)$/i.test((x.innerText || "").trim())) || null;
+  if (only) return b;
+  if (/couldn.?t find this account|ce compte est introuvable/i.test(document.body?.innerText || "")) return "none";
+  if (!b) return "nobutton";
+  const t = (b.innerText || "").trim();
+  return /following|friends|requested|abonn|amis|demand|message/i.test(t) && !/^follow( back)?$/i.test(t) ? "already" : "follow";
+}
+
+/**
+ * The first Follow back on the page whose person is not in `skip`, marked (data-llm-fb) to be pressed from outside the
+ * page, and the link to them ("?" when it has none, "" when there is no such button): in the activity panel, or in the
+ * profile's own list of followers (`list`).
+ */
+export function followBackInPage(sel, skip, list) {
+  for (const old of document.querySelectorAll("[data-llm-fb]")) old.removeAttribute("data-llm-fb");
+  const dlg = document.querySelector('[role="dialog"], [class*="Modal"]') || document;
+  const btns = list
+    ? [...dlg.querySelectorAll("button")].filter((x) => /^(follow back|suivre en retour)$/i.test((x.innerText || "").trim()))
+    : sel.followBackButton.flatMap((s) => [...document.querySelectorAll(s)])
+      .filter((x) => x.getClientRects().length && !/friends|amis|following|abonn/i.test(x.innerText || ""));
+  for (const b of btns) {
+    const row = list ? b.closest("li, [class*='Item'], div") : sel.activityItem.map((s) => b.closest(s)).find(Boolean) || b.parentElement;
+    const a = row ? row.querySelector('a[href*="/@"]') : null;
+    const href = a ? a.getAttribute("href") || "" : "";
+    const h = ((href.match(/\/@([^/?#]+)/) || [])[1] || "").toLowerCase();
+    if (h && skip.includes(h)) continue;
+    b.setAttribute("data-llm-fb", "1");
+    return href || "?";
+  }
+  return "";
+}
+
+/** Whether TikTok took the follow of the button marked above: it reads Friends or Following then, or its row is gone. */
+export function followedInPage() {
+  const b = document.querySelector('[data-llm-fb="1"]');
+  if (!b || !b.isConnected) return true;
+  b.removeAttribute("data-llm-fb");
+  return /friends|amis|following|abonn|message/i.test((b.innerText || "").trim());
+}
+
+/**
+ * The top-level comments of the video that is open: [{ index, handle, name, text }]. Asked for the one `to` reply to (its
+ * index, or whose it is and its words), that one's Reply. The words are comment-level-1; its author (comment-username-1)
+ * and Reply (comment-reply-1) sit beside it in the comment's own block, the nearest ancestor holding all three.
+ */
+export function commentsInPage(sel, to) {
+  const pickAll = (sels) => { for (const s of sels) { try { const a = [...document.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
+  const all = pickAll(sel.comment).slice(0, 40).map((c, index) => {
+    let block = c;
+    for (let i = 0; i < 6 && block.parentElement; i++) {
+      block = block.parentElement;
+      if (block.querySelector('[data-e2e="comment-username-1"]') && block.querySelector('[data-e2e="comment-reply-1"]')) break;
+    }
+    const who = block.querySelector('[data-e2e="comment-username-1"]');
+    const link = who ? (who.closest("a") || who.querySelector("a")) : block.querySelector('a[href*="/@"]');
+    const m = link ? (link.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})/) : null;
+    return { c, block, said: { index, handle: m ? m[1].toLowerCase() : "", name: (who?.innerText || "").trim(), text: (c.innerText || "").trim() } };
+  }).filter((x) => x.said.text);
+  if (to === undefined || to === null) return all.map((x) => x.said);
+  const one = all.find((x) => (typeof to === "number" ? x.said.index === to : x.said.handle === to.handle && x.said.text === to.text));
+  if (!one) return null;
+  one.c.scrollIntoView({ block: "center" });
+  return sel.commentReply.map((s) => one.block.querySelector(s)).find(Boolean)
+    || [...one.block.querySelectorAll('[role="button"], span, button')].find((x) => /^(reply|répondre|repondre)$/i.test((x.innerText || "").trim())) || null;
+}
+
+/** Whether a comment of this account beginning with these words is under the video now. */
+export function commentedInPage(sel, handle, start) {
+  for (const s of sel.commentAuthor) {
+    for (const who of document.querySelectorAll(s)) {
+      const link = who.closest("a") || who.querySelector("a");
+      if (!(link?.getAttribute("href") || "").toLowerCase().includes(`/@${handle}`)) continue;
+      let block = who;
+      for (let i = 0; i < 6 && block.parentElement; i++) {
+        block = block.parentElement;
+        if (block.querySelector('[data-e2e="comment-level-1"]')) break;
+      }
+      if ((block.innerText || "").includes(start)) return true;
+    }
+  }
+  return false;
+}
+
+/** The activity panel's mentions: [{ handle, name, text, video }]. A tag in a video has no words to answer. */
+export function mentionsInPage(sel) {
+  const lists = sel.activityList.flatMap((s) => [...document.querySelectorAll(s)]).filter((x) => x.getClientRects().length);
+  const out = [];
+  for (const row of (lists[0] ? [...lists[0].querySelectorAll(sel.activityItem.join(", "))] : []).slice(0, 15)) {
+    const content = (sel.activityContent.map((s) => row.querySelector(s)).find(Boolean)?.innerText || "").trim();
+    // "mentioned you in a comment: words"
+    const m = content.match(/^(?:mentioned you in a comment|vous a mentionné dans un commentaire|t'a mentionné dans un commentaire)\s*[:：]\s*([\s\S]+)$/i);
+    if (!m) continue;
+    const links = [...row.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") || "");
+    const who = links.map((h) => h.match(/^\/@([A-Za-z0-9._]{2,24})(?:[?/]|$)/)).find((x) => x && !/\/video\//.test(x.input));
+    const video = links.find((h) => /\/(video|photo)\/\d+/.test(h)) || "";
+    out.push({
+      handle: who ? who[1].toLowerCase() : "", name: (sel.activityTitle.map((s) => row.querySelector(s)).find(Boolean)?.innerText || "").trim(),
+      text: m[1].trim().slice(0, 300), video: video ? new URL(video, location.origin).href.split("?")[0] : "",
+    });
+  }
+  return out;
+}
+
+/** Whether the LIVE that is open is still on, and its host's name. */
+export function liveThereInPage(sel) {
+  const words = (document.body?.innerText || "").slice(0, 6000);
+  if (/live has ended|this live has ended|isn.?t live|is not live|n.?est pas en live|le live est terminé/i.test(words)) return { live: false };
+  const first = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
+  return { live: !!first(sel.liveChatList), name: (first(sel.liveHost)?.innerText || "").trim() };
+}
+
+/** A LIVE's chat as it is now: comments, gifts, follows and joins, oldest first. */
+export function liveInPage(sel) {
+  let list = null;
+  for (const s of sel.liveChatList) { list = document.querySelector(s); if (list) break; }
+  if (!list) return [];
+  // Its lines are marked *-message; a line inside a line is part of it, not one of its own.
+  let rows = [...list.querySelectorAll("[data-e2e]")].filter((e) => /-message$/.test(e.getAttribute("data-e2e"))
+    && !e.parentElement?.closest('[data-e2e$="-message"]'));
+  if (!rows.length) rows = [...list.children];
+  return rows.slice(-80).map((row) => {
+    const mark = row.getAttribute("data-e2e") || "";
+    const owner = row.querySelector('[data-e2e="message-owner-name"]');
+    const name = (owner?.innerText || "").trim();
+    const all = (row.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean).join(" ");
+    const text = name && all.startsWith(name) ? all.slice(name.length).replace(/^[\s:：]+/, "").trim() : all;
+    const a = row.querySelector('a[href*="/@"]');
+    const m = a ? (a.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})/) : null;
+    let kind = mark === "chat-message" ? "comment" : mark === "enter-message" ? "join" : "event";
+    if (kind === "event") {
+      if (/gift/.test(mark) || /\bsent\b|a envoyé|×\s?\d+/i.test(all)) kind = "gift";
+      else if (/followed|a suivi|s.est abonné/i.test(all)) kind = "follow";
+      else if (/\bjoined\b|a rejoint/i.test(all)) kind = "join";
+      else if (/shared|a partagé/i.test(all)) kind = "share";
+      else if (/liked|a aimé/i.test(all)) kind = "like";
+    }
+    return { kind, name, handle: m ? m[1].toLowerCase() : "", text };
+  });
+}
+
+/** The accounts it follows that are LIVE now, off the LIVE page's "Following" list: their @handles. */
+export function liveChannelsInPage(sel) {
+  const out = [];
+  for (const s of sel.liveChannel) {
+    for (const c of document.querySelectorAll(s)) {
+      let title = "";
+      for (const t of sel.liveChannelTitle) { title = c.querySelector(t)?.innerText || title; }
+      if (!/following|abonnements|suivis/i.test(title)) continue;
+      for (const a of c.querySelectorAll('a[href*="/live"]')) {
+        const m = (a.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})\/live/);
+        if (m) out.push(m[1].toLowerCase());
+      }
+    }
+  }
+  return [...new Set(out)];
+}
+
+/** TikTok's "Activity status" switch, set on or off; null when the page has no such switch. */
+export function activityInPage(on) {
+  const label = [...document.querySelectorAll("*")].find((e) => !e.children.length && /^(activity status|statut d.activité)$/i.test((e.innerText || "").trim()));
+  if (!label) return null;
+  let row = label;
+  for (let i = 0; i < 5 && row; i++) {
+    const sw = row.querySelector('[role="switch"], input[type="checkbox"]');
+    if (sw) {
+      const now = sw.getAttribute("aria-checked") === "true" || sw.checked === true;
+      if (now !== on) sw.click();
+      return on;
+    }
+    row = row.parentElement;
+  }
+  return null;
+}
+
+// TikTok Studio's upload page, in the order it is used.
+
+/** Its form, once TikTok has the file; Post works once the upload is done ("Uploaded (1.9MB)"). */
+export function uploadInPage(sel) {
+  const first = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
+  const post = first(sel.uploadPost);
+  const words = document.body?.innerText || "";
+  return { form: !!post, uploaded: /\buploaded\b|téléchargé|importé/i.test(words) && !/\buploading\b|en cours d/i.test(words),
+           disabled: !post || post.disabled || post.getAttribute("aria-disabled") === "true" };
+}
+
+/** TikTok's own prompts over the form: automatic checks declined (left as they were), tips closed. */
+export function uploadTipsInPage() {
+  for (const dlg of document.querySelectorAll('[role="dialog"], [class*="modal" i]')) {
+    if (!dlg.getClientRects().length || !/automatic content checks|vérifications automatiques/i.test(dlg.innerText || "")) continue;
+    const cancel = [...dlg.querySelectorAll("button")].find((b) => /^(cancel|annuler)$/i.test((b.innerText || "").trim()));
+    if (cancel) cancel.click();
+  }
+  const tip = [...document.querySelectorAll("button")].find((b) => /^(got it|compris)$/i.test((b.innerText || "").trim()) && b.getClientRects().length);
+  if (tip) tip.click();
+}
+
+/** Who can see it, of the choices its box has opened, by the first line of each: whether it was there. */
+export function uploadWhoInPage(privacy) {
+  const want = { friends: /^(friends|amis)$/i, only_me: /^(only you|only me|private|moi uniquement|vous uniquement|privé)$/i }[privacy];
+  const option = [...document.querySelectorAll('[role="option"]')].find((o) => want && want.test((o.innerText || "").split("\n")[0].trim()));
+  if (option) option.click();
+  return !!option;
+}
+
+/** TikTok's word that it went: Studio moves on to its posts, or says so. */
+export function uploadDoneInPage() {
+  return /\/tiktokstudio\/content/.test(location.pathname)
+    || /your video (has been|is being) (posted|uploaded)|video published|vidéo publiée|manage your posts/i.test(document.body?.innerText || "");
+}
+
+/** "Discard this post?", answered yes. */
+export function uploadDropInPage() {
+  for (const dlg of document.querySelectorAll('[role="dialog"], [class*="modal" i]')) {
+    if (!dlg.getClientRects().length) continue;
+    const b = [...dlg.querySelectorAll("button")].find((x) => /^(discard|supprimer|abandonner)$/i.test((x.innerText || "").trim()));
+    if (b) { b.click(); return; }
+  }
+}
+
+/** What one of the functions above finds, in a page or a frame, to be pressed from outside it; null when nothing. */
+async function found(where, f, ...args) {
+  const h = await where.evaluateHandle(f, ...args).catch(() => null);
+  return (h && h.asElement && h.asElement()) || null;
+}
+
+/** The same, pressed from inside the page, as one behind another can be: whether it was there. */
+async function pressed(where, f, ...args) {
+  const el = await found(where, f, ...args);
+  return !!el && (await el.evaluate((e) => { e.click(); return true; }).catch(() => false));
 }
 
 export default class TikTokBot {
@@ -631,21 +973,7 @@ export default class TikTokBot {
   async dismissDialogs(page = this.page) {
     for (const frame of page.frames()) {
       try {
-        await frame.evaluate(() => {
-          const said = /^(decline optional cookies|refuser les cookies optionnels|accept all|tout accepter|not now|pas maintenant|got it|ok|close|fermer|later|plus tard|skip|ignorer)$/i;
-          for (const b of [...document.querySelectorAll('button, [role="button"]')]) {
-            const t = (b.innerText || b.getAttribute("aria-label") || "").trim();
-            if (said.test(t) && b.getClientRects().length && b.closest('[role="dialog"], [class*="Modal"], [class*="Banner"], tiktok-cookie-banner')) {
-              b.click();
-            }
-          }
-          const close = document.querySelector('[data-e2e="modal-close-inner-button"]');
-          if (close && close.getClientRects().length) close.click();
-          // The cookie banner lives in a shadow root of its own.
-          const banner = document.querySelector("tiktok-cookie-banner");
-          const btn = banner?.shadowRoot?.querySelector("button");
-          if (btn) btn.click();
-        });
+        await frame.evaluate(clearsInPage);
       } catch { /* a frame that went away */ }
     }
   }
@@ -674,30 +1002,7 @@ export default class TikTokBot {
    * the login's (a Google account's, say), not the TikTok profile's: only a fallback.
    */
   async whoAmI() {
-    let me = null;
-    try {
-      const info = await this.page.evaluate(async () => {
-        try {
-          const r = await fetch("https://www.tiktok.com/passport/web/account/info/?aid=1459", { credentials: "include" });
-          const j = await r.json();
-          const d = j && j.data;
-          if (d && d.username) return { handle: d.username, name: d.screen_name || "", avatar: d.avatar_url || "" };
-        } catch { /* below */ }
-        return null;
-      });
-      if (info && info.handle) me = { handle: String(info.handle).toLowerCase(), name: info.name, avatar: info.avatar };
-    } catch { /* below */ }
-    if (!me) {
-      try {
-        const href = await this.page.evaluate((sels) => {
-          for (const s of sels) { const a = document.querySelector(s); if (a) return a.getAttribute("href") || a.closest("a")?.getAttribute("href") || ""; }
-          const a = [...document.querySelectorAll('a[href^="/@"]')].find((x) => /profile/i.test(x.getAttribute("data-e2e") || ""));
-          return a ? a.getAttribute("href") : "";
-        }, SEL.profileLink);
-        const handle = handleFromHref(href);
-        if (handle) me = { handle, name: "", avatar: "" };
-      } catch { /* unknown */ }
-    }
+    const me = await this.page.evaluate(whoInPage, SEL).catch(() => null);
     if (!me) return null;
     const p = await this.profileInfo(me.handle).catch(() => null);
     // `profiled`: read off its TikTok profile; without it the name and picture are the login's, which a caller keeps
@@ -712,41 +1017,14 @@ export default class TikTokBot {
   async profileInfo(handle) {
     const h = String(handle || "").trim().replace(/^@/, "").toLowerCase();
     if (!/^[a-z0-9._]{2,24}$/.test(h)) return null;
-    return await this.page.evaluate(async (h) => {
-      const r = await fetch(`https://www.tiktok.com/@${h}?lang=en`, { credentials: "include" });
-      if (!r.ok) return null;
-      const html = await r.text();
-      const m = html.match(/<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/);
-      if (!m) return null;
-      const info = JSON.parse(m[1])?.__DEFAULT_SCOPE__?.["webapp.user-detail"]?.userInfo;
-      const u = info?.user;
-      if (!u || !u.uniqueId) return null;
-      const s = info.stats || info.statsV2 || {};
-      const n = (v) => Number(v) || 0;
-      // A LIVE going on has its room's id here; none, or "0", when they are not live.
-      const room = String(u.roomId || "");
-      return {
-        handle: String(u.uniqueId).toLowerCase(), name: u.nickname || "", bio: u.signature || "",
-        avatar: u.avatarLarger || u.avatarMedium || u.avatarThumb || "",
-        verified: !!u.verified, private: !!u.privateAccount,
-        followers: n(s.followerCount), following: n(s.followingCount), likes: n(s.heartCount ?? s.heart),
-        videos: n(s.videoCount), friends: n(s.friendCount), live: /^[1-9]\d*$/.test(room),
-      };
-    }, h).catch(() => null);
+    return await this.page.evaluate(profileInPage, h).catch(() => null);
   }
 
   async captchaShown(page = this.page) {
     for (const frame of page.frames()) {
       try {
-        const hit = await frame.evaluate((sels) => {
-          for (const s of sels) {
-            const e = document.querySelector(s);
-            if (e && e.getClientRects().length) return true;
-          }
-          return /drag the slider|faites glisser|verify to continue|select 2 objects|rotate the image|puzzle/i
-            .test((document.body?.innerText || "").slice(0, 4000)) && !!document.querySelector('[role="dialog"], [class*="captcha" i]');
-        }, SEL.captcha);
-        if (hit) return true;
+        const hit = await frame.evaluate((sels) => sels.some((s) => !!document.querySelector(s)?.getClientRects().length), SEL.captcha);
+        if (hit || await frame.evaluate(askedInPage)) return true;
       } catch { /* gone */ }
     }
     return false;
@@ -1076,14 +1354,7 @@ export default class TikTokBot {
   /** "Message requests" at the top of the list, opened; false when there is none. */
   async openRequests() {
     const f = await this.openInbox();
-    return await f.evaluate((sels) => {
-      let el = null;
-      for (const s of sels) { el = document.querySelector(s); if (el && el.getClientRects().length) break; el = null; }
-      if (!el) el = [...document.querySelectorAll("p, span, div")].find((e) => !e.children.length && /^(message requests|demandes de message)/i.test((e.innerText || "").trim()));
-      if (!el) return false;
-      (el.closest('[role="button"], button, a, [class*="Item"]') || el).click();
-      return true;
-    }, SEL.requestHeader).catch(() => false);
+    return await pressed(f, requestsInPage, SEL, true);
   }
 
   /** The message requests waiting: [{ name, preview, avatar }]. */
@@ -1105,28 +1376,11 @@ export default class TikTokBot {
     const row = rows.find((r) => r.name === name);
     if (!row || !(await this.openRow(row))) return { ok: false, reason: "that request is not there any more" };
     // The request's own box: Delete first, Accept last, in any language; the words only where it is not there.
-    const done = await (await this.inbox()).evaluate((sels, accept) => {
-      let box = null;
-      for (const s of sels) { box = document.querySelector(s); if (box) break; }
-      const buttons = box ? [...box.querySelectorAll('[role="button"], button')] : [];
-      let b = buttons.length >= 2 ? (accept ? buttons[buttons.length - 1] : buttons[0]) : null;
-      if (!b) {
-        const want = accept ? /^(accept|accepter)$/i : /^(delete|supprimer|decline|refuser)$/i;
-        b = [...document.querySelectorAll('button, [role="button"]')].find((x) => want.test((x.innerText || "").trim()));
-      }
-      if (!b) return false;
-      b.click();
-      return true;
-    }, SEL.requestBox, accept).catch(() => false);
+    const done = await pressed(await this.inbox(), requestButtonInPage, SEL, accept);
     await delay(1500);
     if (!accept) {
       // TikTok asks "Delete this request?" once more: its dialog's last button.
-      await (await this.inbox()).evaluate(() => {
-        const dlg = [...document.querySelectorAll('[role="dialog"], [class*="Modal"]')].pop();
-        const bs = dlg ? [...dlg.querySelectorAll('button, [role="button"]')] : [];
-        const b = bs.reverse().find((x) => /^(delete|supprimer)$/i.test((x.innerText || "").trim())) || bs[0];
-        if (b) b.click();
-      }).catch(() => {});
+      await pressed(await this.inbox(), sureInPage);
     }
     await this.goto(`https://www.tiktok.com/messages?lang=${this.lang}`);
     return done ? { ok: true } : { ok: false, reason: accept ? "TikTok's Accept was not there" : "TikTok's Delete was not there" };
@@ -1137,26 +1391,19 @@ export default class TikTokBot {
     const h = String(handle || "").trim().replace(/^@/, "").toLowerCase();
     if (!/^[a-z0-9._]{2,24}$/.test(h)) return { ok: false, reason: "That is not a TikTok username" };
     if (!(await this.goto(`https://www.tiktok.com/@${h}?lang=${this.lang}`))) return { ok: false, reason: "TikTok did not open their profile" };
-    const state = await this.page.evaluate((sels) => {
-      if (/couldn.?t find this account|ce compte est introuvable/i.test(document.body?.innerText || "")) return "none";
-      // The profile's own button is the topmost; suggested accounts further down carry the same marker.
-      let b = null;
-      for (const s of sels) {
-        const all = [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length);
-        if (all.length) { b = all.sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0]; break; }
-      }
-      if (!b) b = [...document.querySelectorAll("button")].find((x) => /^(follow|follow back|suivre|suivre en retour)$/i.test((x.innerText || "").trim()));
-      if (!b) return "nobutton";
-      const t = (b.innerText || "").trim();
-      if (/following|friends|abonn|amis|message/i.test(t) && !/^follow/i.test(t)) return "already";
-      b.click();
-      return "clicked";
-    }, SEL.followButton).catch(() => "nobutton");
+    const look = () => this.page.evaluate(followInPage, SEL).catch(() => "nobutton");
+    const state = await look();
     if (state === "none") return { ok: false, reason: "Nobody on TikTok has that username" };
     if (state === "already") return { ok: false, reason: "Already following them" };
-    if (state !== "clicked") return { ok: false, reason: "TikTok showed no Follow button" };
-    await delay(1500);
-    return { ok: true };
+    // Pressed as a person presses it: a click made up inside the page does nothing for a follow.
+    const btn = state === "follow" ? await found(this.page, followInPage, SEL, true) : null;
+    if (!btn) return { ok: false, reason: "TikTok showed no Follow button" };
+    await btn.click().catch(() => {});
+    for (let i = 0; i < 4; i++) {
+      await delay(1200);
+      if ((await look()) !== "follow") return { ok: true };
+    }
+    return { ok: false, reason: "TikTok did not take the follow" };
   }
 
   /** Who it has tried to follow back in the last day, by handle: kept in a file, so a restart does not try them all
@@ -1186,21 +1433,16 @@ export default class TikTokBot {
    * (a click made up inside the page does nothing for a follow), then looked at again: it reads Friends or Following
    * once TikTok took it. { handle, took }, or null when there is none left to press.
    */
-  async pressFollowBack(find) {
+  async pressFollowBack(list) {
     const { tried } = this.followTried();
-    const href = await this.page.evaluate(find, SEL, Object.keys(tried)).catch(() => "");
+    const href = await this.page.evaluate(followBackInPage, SEL, Object.keys(tried), list).catch(() => "");
     if (!href) return null;
     const handle = handleFromHref(href) || "";
     const btn = await this.page.$('[data-llm-fb="1"]');
     if (!btn) return null;
     await btn.click().catch(() => {});
     await delay(1800 + Math.random() * 800);
-    const took = await this.page.evaluate(() => {
-      const b = document.querySelector('[data-llm-fb="1"]');
-      if (!b || !b.isConnected) return true;     // its row went: followed
-      b.removeAttribute("data-llm-fb");
-      return /friends|amis|following|abonn|message/i.test((b.innerText || "").trim());
-    }).catch(() => false);
+    const took = await this.page.evaluate(followedInPage).catch(() => false);
     this.noteFollowTried(handle);
     return { handle: handle || "someone", took };
   }
@@ -1213,41 +1455,9 @@ export default class TikTokBot {
   async followBack(max = 3) {
     const done = [], refused = [];
     if (!this.handle) return { done, refused };
-    // In the page: the first button not tried today, marked to be pressed from outside it.
-    const inPanel = (sel, skip) => {
-      for (const old of document.querySelectorAll("[data-llm-fb]")) old.removeAttribute("data-llm-fb");
-      const btns = sel.followBackButton.flatMap((s) => [...document.querySelectorAll(s)])
-        .filter((x) => x.getClientRects().length && !/friends|amis|following|abonn/i.test(x.innerText || ""));
-      for (const b of btns) {
-        let row = null;
-        for (const s of sel.activityItem) { row = b.closest(s); if (row) break; }
-        const a = (row || b.parentElement)?.querySelector('a[href*="/@"]');
-        const href = a ? a.getAttribute("href") || "" : "";
-        const h = ((href.match(/\/@([^/?#]+)/) || [])[1] || "").toLowerCase();
-        if (h && skip.includes(h)) continue;
-        b.setAttribute("data-llm-fb", "1");
-        return href || "?";
-      }
-      return "";
-    };
-    const inList = (sel, skip) => {
-      for (const old of document.querySelectorAll("[data-llm-fb]")) old.removeAttribute("data-llm-fb");
-      const dlg = document.querySelector('[role="dialog"], [class*="Modal"]') || document;
-      for (const b of dlg.querySelectorAll("button")) {
-        if (!/^(follow back|suivre en retour)$/i.test((b.innerText || "").trim())) continue;
-        const row = b.closest("li, [class*='Item'], div");
-        const a = row ? row.querySelector('a[href*="/@"]') : null;
-        const href = a ? a.getAttribute("href") || "" : "";
-        const h = ((href.match(/\/@([^/?#]+)/) || [])[1] || "").toLowerCase();
-        if (h && skip.includes(h)) continue;
-        b.setAttribute("data-llm-fb", "1");
-        return href || "?";
-      }
-      return "";
-    };
-    const pressSome = async (find) => {
+    const pressSome = async (list) => {
       for (let i = 0; i < max; i++) {
-        const r = await this.pressFollowBack(find);
+        const r = await this.pressFollowBack(list);
         if (!r) break;
         (r.took ? done : refused).push(r.handle);
         await delay(4000 + Math.random() * 6000);
@@ -1265,7 +1475,7 @@ export default class TikTokBot {
           for (const s of sels) { const t = document.querySelector(s); if (t) { t.click(); return; } }
         }, SEL.activityFollowers).catch(() => {});
         await delay(1800);
-        await pressSome(inPanel);
+        await pressSome(false);
         await this.page.keyboard.press("Escape").catch(() => {});
       }
     } catch { /* the profile's list, below */ }
@@ -1277,7 +1487,7 @@ export default class TikTokBot {
     }, SEL.followersCount).catch(() => false);
     if (!opened) return { done, refused };
     await delay(2500);
-    await pressSome(inList);
+    await pressSome(true);
     return { done, refused };
   }
 
@@ -1311,44 +1521,13 @@ export default class TikTokBot {
       if (b) (b.closest("button") || b).click();
     }).catch(() => {});
     await delay(2500);
-    return await page.evaluate((sel) => {
-      const pickAll = (sels) => { for (const s of sels) { try { const a = [...document.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
-      // The words are comment-level-1; its author (comment-username-1) and Reply (comment-reply-1) sit beside it in the
-      // comment's own block, the nearest ancestor holding all three.
-      return pickAll(sel.comment).slice(0, 40).map((c, index) => {
-        let block = c;
-        for (let i = 0; i < 6 && block.parentElement; i++) {
-          block = block.parentElement;
-          if (block.querySelector('[data-e2e="comment-username-1"]') && block.querySelector('[data-e2e="comment-reply-1"]')) break;
-        }
-        const who = block.querySelector('[data-e2e="comment-username-1"]');
-        const link = who ? (who.closest("a") || who.querySelector("a")) : block.querySelector('a[href*="/@"]');
-        const m = link ? (link.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})/) : null;
-        return { index, handle: m ? m[1].toLowerCase() : "", name: (who?.innerText || "").trim(), text: (c.innerText || "").trim() };
-      }).filter((c) => c.text);
-    }, SEL).catch(() => []);
+    return await page.evaluate(commentsInPage, SEL).catch(() => []);
   }
 
   /** A public reply to one comment of the video open in the side tab (or the tab given). */
   async replyToComment(index, text, { dryRun = false, page = null } = {}) {
     page = page || (await this.sidePage());
-    const opened = await page.evaluate((sel, index) => {
-      const pickAll = (sels) => { for (const s of sels) { try { const a = [...document.querySelectorAll(s)]; if (a.length) return a; } catch { /* bad */ } } return []; };
-      const c = pickAll(sel.comment)[index];
-      if (!c) return false;
-      c.scrollIntoView({ block: "center" });
-      let wrap = c;
-      for (let i = 0; i < 6 && wrap.parentElement; i++) {
-        wrap = wrap.parentElement;
-        if (wrap.querySelector('[data-e2e="comment-reply-1"]')) break;
-      }
-      let b = null;
-      for (const s of sel.commentReply) { b = wrap.querySelector(s); if (b) break; }
-      if (!b) b = [...wrap.querySelectorAll('[role="button"], span, button')].find((x) => /^(reply|répondre|repondre)$/i.test((x.innerText || "").trim()));
-      if (!b) return false;
-      b.click();
-      return true;
-    }, SEL, index).catch(() => false);
+    const opened = await pressed(page, commentsInPage, SEL, index);
     if (!opened) return { ok: false, reason: "TikTok's Reply was not there" };
     await delay(900);
     let input = null;
@@ -1489,21 +1668,7 @@ export default class TikTokBot {
     const posted = await v.page.evaluate(clickShownInPage, SEL.commentPost).catch(() => false);
     if (!posted) await v.page.keyboard.press("Enter");
     await delay(2500);
-    const seen = await v.page.evaluate((sel, handle, start) => {
-      for (const s of sel.commentAuthor) {
-        for (const who of document.querySelectorAll(s)) {
-          const link = who.closest("a") || who.querySelector("a");
-          if (!(link?.getAttribute("href") || "").toLowerCase().includes(`/@${handle}`)) continue;
-          let block = who;
-          for (let i = 0; i < 6 && block.parentElement; i++) {
-            block = block.parentElement;
-            if (block.querySelector('[data-e2e="comment-level-1"]')) break;
-          }
-          if ((block.innerText || "").includes(start)) return true;
-        }
-      }
-      return false;
-    }, SEL, this.handle, words.slice(0, 20)).catch(() => false);
+    const seen = await v.page.evaluate(commentedInPage, SEL, this.handle, words.slice(0, 20)).catch(() => false);
     return seen ? { ok: true } : { ok: true, unconfirmed: true };
   }
 
@@ -1565,12 +1730,7 @@ export default class TikTokBot {
   /** Whether the LIVE open in the out tab is still on, and its host's name. */
   async liveThere() {
     const page = await this.outPage();
-    return await page.evaluate((sel) => {
-      const words = (document.body?.innerText || "").slice(0, 6000);
-      if (/live has ended|this live has ended|isn.?t live|is not live|n.?est pas en live|le live est terminé/i.test(words)) return { live: false };
-      const first = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
-      return { live: !!first(sel.liveChatList), name: (first(sel.liveHost)?.innerText || "").trim() };
-    }, SEL).catch(() => ({ live: false }));
+    return await page.evaluate(liveThereInPage, SEL).catch(() => ({ live: false }));
   }
 
   /** A few hearts for the LIVE being watched, as viewers tap them. */
@@ -1605,21 +1765,7 @@ export default class TikTokBot {
     const page = await this.outPage();
     if (!(await this.goto(`https://www.tiktok.com/live?lang=${this.lang}`, page))) return [];
     await delay(2500);
-    return await page.evaluate((sel) => {
-      const out = [];
-      for (const s of sel.liveChannel) {
-        for (const c of document.querySelectorAll(s)) {
-          let title = "";
-          for (const t of sel.liveChannelTitle) { title = c.querySelector(t)?.innerText || title; }
-          if (!/following|abonnements|suivis/i.test(title)) continue;
-          for (const a of c.querySelectorAll('a[href*="/live"]')) {
-            const m = (a.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})\/live/);
-            if (m) out.push(m[1].toLowerCase());
-          }
-        }
-      }
-      return [...new Set(out)];
-    }, SEL).catch(() => []);
+    return await page.evaluate(liveChannelsInPage, SEL).catch(() => []);
   }
 
   // ── Mentions ────────────────────────────────────────────────────────────────
@@ -1634,24 +1780,7 @@ export default class TikTokBot {
     await delay(1800 + Math.random() * 800);
     await page.evaluate(clickShownInPage, SEL.activityTab.mentions).catch(() => false);
     await delay(2200);
-    const rows = await page.evaluate((sel) => {
-      const lists = sel.activityList.flatMap((s) => [...document.querySelectorAll(s)]).filter((x) => x.getClientRects().length);
-      const out = [];
-      for (const row of (lists[0] ? [...lists[0].querySelectorAll(sel.activityItem.join(", "))] : []).slice(0, 15)) {
-        const content = (sel.activityContent.map((s) => row.querySelector(s)).find(Boolean)?.innerText || "").trim();
-        // "mentioned you in a comment: words" (a tag in a video has no words to answer).
-        const m = content.match(/^(?:mentioned you in a comment|vous a mentionné dans un commentaire|t'a mentionné dans un commentaire)\s*[:：]\s*([\s\S]+)$/i);
-        if (!m) continue;
-        const links = [...row.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") || "");
-        const who = links.map((h) => h.match(/^\/@([A-Za-z0-9._]{2,24})(?:[?/]|$)/)).find((x) => x && !/\/video\//.test(x.input));
-        const video = links.find((h) => /\/(video|photo)\/\d+/.test(h)) || "";
-        out.push({
-          handle: who ? who[1].toLowerCase() : "", name: (sel.activityTitle.map((s) => row.querySelector(s)).find(Boolean)?.innerText || "").trim(),
-          text: m[1].trim().slice(0, 300), video: video ? new URL(video, location.origin).href.split("?")[0] : "",
-        });
-      }
-      return out;
-    }, SEL).catch(() => []);
+    const rows = await page.evaluate(mentionsInPage, SEL).catch(() => []);
     await page.keyboard.press("Escape").catch(() => {});
     return rows.filter((r) => r.handle && r.video && r.handle !== this.handle);
   }
@@ -1676,13 +1805,7 @@ export default class TikTokBot {
     if (!input) return { ok: false, reason: "TikTok Studio's upload box was not there" };
     await input.uploadFile(file);
     // The form, once TikTok has the file; Post works once the upload is done ("Uploaded (1.9MB)").
-    const ready = async () => await page.evaluate((sel) => {
-      const first = (sels) => { for (const s of sels) { const e = document.querySelector(s); if (e) return e; } return null; };
-      const post = first(sel.uploadPost);
-      const words = document.body?.innerText || "";
-      return { form: !!post, uploaded: /\buploaded\b|téléchargé|importé/i.test(words) && !/\buploading\b|en cours d/i.test(words),
-               disabled: !post || post.disabled || post.getAttribute("aria-disabled") === "true" };
-    }, SEL).catch(() => ({ form: false, uploaded: false, disabled: true }));
+    const ready = () => page.evaluate(uploadInPage, SEL).catch(() => ({ form: false, uploaded: false, disabled: true }));
     let state = await ready();
     for (let i = 0; i < 150 && (!state.form || state.disabled || !state.uploaded); i++) {
       await delay(2000);
@@ -1695,15 +1818,7 @@ export default class TikTokBot {
     };
     if (!state.form) return await fail("TikTok Studio did not take the video");
     // TikTok's own prompts over the form: automatic checks declined (left as they were), tips closed.
-    await page.evaluate(() => {
-      for (const dlg of document.querySelectorAll('[role="dialog"], [class*="modal" i]')) {
-        if (!dlg.getClientRects().length || !/automatic content checks|vérifications automatiques/i.test(dlg.innerText || "")) continue;
-        const cancel = [...dlg.querySelectorAll("button")].find((b) => /^(cancel|annuler)$/i.test((b.innerText || "").trim()));
-        if (cancel) cancel.click();
-      }
-      const tip = [...document.querySelectorAll("button")].find((b) => /^(got it|compris)$/i.test((b.innerText || "").trim()) && b.getClientRects().length);
-      if (tip) tip.click();
-    }).catch(() => {});
+    await page.evaluate(uploadTipsInPage).catch(() => {});
     await delay(800);
     // The caption: TikTok fills in the file's name; replaced with the persona's.
     let editor = null;
@@ -1719,12 +1834,7 @@ export default class TikTokBot {
       for (const s of SEL.uploadPrivacy) { combo = await page.$(s).catch(() => null); if (combo) break; }
       if (combo) await Promise.race([combo.click(), delay(4000)]).catch(() => {});
       await delay(900);
-      const picked = await page.evaluate((privacy) => {
-        const want = { friends: /^(friends|amis)$/i, only_me: /^(only you|only me|private|moi uniquement|vous uniquement|privé)$/i }[privacy];
-        const option = [...document.querySelectorAll('[role="option"]')].find((o) => want && want.test((o.innerText || "").split("\n")[0].trim()));
-        if (option) { option.click(); return true; }
-        return false;
-      }, privacy).catch(() => false);
+      const picked = await page.evaluate(uploadWhoInPage, privacy).catch(() => false);
       if (!picked) return await fail("TikTok Studio's who-can-see choice was not there; nothing was posted");
       await delay(700);
     }
@@ -1738,8 +1848,7 @@ export default class TikTokBot {
     // Its word that it went: Studio moves on to its posts, or says so.
     for (let i = 0; i < 60; i++) {
       await delay(2000);
-      const done = await page.evaluate(() => /\/tiktokstudio\/content/.test(location.pathname)
-        || /your video (has been|is being) (posted|uploaded)|video published|vidéo publiée|manage your posts/i.test(document.body?.innerText || "")).catch(() => false);
+      const done = await page.evaluate(uploadDoneInPage).catch(() => false);
       if (done) return { ok: true };
     }
     return { ok: false, reason: "TikTok Studio did not say the video was posted; look in TikTok Studio" };
@@ -1749,13 +1858,7 @@ export default class TikTokBot {
   async discardUpload(page) {
     await page.evaluate(clickShownInPage, SEL.uploadDiscard).catch(() => false);
     await delay(1500);
-    await page.evaluate(() => {
-      for (const dlg of document.querySelectorAll('[role="dialog"], [class*="modal" i]')) {
-        if (!dlg.getClientRects().length) continue;
-        const b = [...dlg.querySelectorAll("button")].find((x) => /^(discard|supprimer|abandonner)$/i.test((x.innerText || "").trim()));
-        if (b) { b.click(); return; }
-      }
-    }).catch(() => {});
+    await page.evaluate(uploadDropInPage).catch(() => {});
     await delay(1500);
     await this.goto("about:blank", page).catch(() => {});
   }
@@ -1791,44 +1894,14 @@ export default class TikTokBot {
     if (!page.url().toLowerCase().includes(`/@${this.handle}/live`)) {
       if (!(await this.goto(`https://www.tiktok.com/@${this.handle}/live?lang=${this.lang}`, page))) return false;
     }
-    return await page.evaluate((sels) => {
-      if (/live has ended|n.?est pas en live|isn.?t live|le live est terminé/i.test(document.body?.innerText || "")) return false;
-      for (const s of sels) if (document.querySelector(s)) return true;
-      return false;
-    }, SEL.liveChatList).catch(() => false);
+    return !!(await page.evaluate(liveThereInPage, SEL).catch(() => null))?.live;
   }
 
   /** The LIVE's chat as it is now: comments, gifts, follows and joins, oldest first. Its own (the side tab), or the
    * one it is visiting (the tab given). */
   async readLive(page = null) {
     page = page || (await this.sidePage());
-    return await page.evaluate((sels) => {
-      let list = null;
-      for (const s of sels) { list = document.querySelector(s); if (list) break; }
-      if (!list) return [];
-      // Its lines are marked *-message; a line inside a line is part of it, not one of its own.
-      let rows = [...list.querySelectorAll("[data-e2e]")].filter((e) => /-message$/.test(e.getAttribute("data-e2e"))
-        && !e.parentElement?.closest('[data-e2e$="-message"]'));
-      if (!rows.length) rows = [...list.children];
-      return rows.slice(-80).map((row) => {
-        const mark = row.getAttribute("data-e2e") || "";
-        const owner = row.querySelector('[data-e2e="message-owner-name"]');
-        const name = (owner?.innerText || "").trim();
-        const all = (row.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean).join(" ");
-        const text = name && all.startsWith(name) ? all.slice(name.length).replace(/^[\s:：]+/, "").trim() : all;
-        const a = row.querySelector('a[href*="/@"]');
-        const m = a ? (a.getAttribute("href") || "").match(/\/@([A-Za-z0-9._]{2,24})/) : null;
-        let kind = mark === "chat-message" ? "comment" : mark === "enter-message" ? "join" : "event";
-        if (kind === "event") {
-          if (/gift/.test(mark) || /\bsent\b|a envoyé|×\s?\d+/i.test(all)) kind = "gift";
-          else if (/followed|a suivi|s.est abonné/i.test(all)) kind = "follow";
-          else if (/\bjoined\b|a rejoint/i.test(all)) kind = "join";
-          else if (/shared|a partagé/i.test(all)) kind = "share";
-          else if (/liked|a aimé/i.test(all)) kind = "like";
-        }
-        return { kind, name, handle: m ? m[1].toLowerCase() : "", text };
-      });
-    }, SEL.liveChatList).catch(() => []);
+    return await page.evaluate(liveInPage, SEL).catch(() => []);
   }
 
   async sendLive(text, { dryRun = false, page = null } = {}) {
@@ -1864,21 +1937,7 @@ export default class TikTokBot {
   async setActivityStatus(on) {
     const page = await this.sidePage();
     if (!(await this.goto(`https://www.tiktok.com/setting?lang=${this.lang}`, page))) return null;
-    return await page.evaluate((on) => {
-      const label = [...document.querySelectorAll("*")].find((e) => !e.children.length && /^(activity status|statut d.activité)$/i.test((e.innerText || "").trim()));
-      if (!label) return null;
-      let row = label;
-      for (let i = 0; i < 5 && row; i++) {
-        const sw = row.querySelector('[role="switch"], input[type="checkbox"]');
-        if (sw) {
-          const now = sw.getAttribute("aria-checked") === "true" || sw.checked === true;
-          if (now !== on) sw.click();
-          return on;
-        }
-        row = row.parentElement;
-      }
-      return null;
-    }, !!on).catch(() => null);
+    return await page.evaluate(activityInPage, !!on).catch(() => null);
   }
 
   // ── Health ──────────────────────────────────────────────────────────────────

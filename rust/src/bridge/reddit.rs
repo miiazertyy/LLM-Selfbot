@@ -60,7 +60,7 @@ impl Bridge {
             let limit = |k: &str, or: f64| set.n(k, or) as i64;
             let limits = vec![("upvotes", limit("UPVOTES_PER_DAY", 15.0)), ("joins", limit("JOINS_PER_DAY", 2.0)), ("follows", limit("FOLLOWS_PER_DAY", 3.0)), ("replies", limit("REPLIES_PER_DAY", 10.0)), ("comments", limit("COMMENTS_PER_DAY", 6.0)), ("posts", limit("POSTS_PER_DAY", 1.0))];
             let (me, w) = (reddit::user(&set.own("USERNAME").unwrap_or_default()), Want::of(&set));
-            (Start { set, want, pace, me, limits }, w)
+            (Start { habits: Default::default(), set, want, pace, me, limits }, w)
         }).await;
         self.sits_at(start, &TABLE, OnReddit { w, hidden: None, invited: HashMap::new(), joined: HashSet::new() }).await
     }

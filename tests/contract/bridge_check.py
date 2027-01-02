@@ -38,6 +38,7 @@ from contract import environment  # noqa: E402
 from internet import Internet, alike  # noqa: E402
 import clips  # noqa: E402
 import insta_there  # noqa: E402
+import tiktok_there  # noqa: E402
 import mac_there  # noqa: E402
 import mail_there  # noqa: E402
 import reddit_there  # noqa: E402
@@ -302,9 +303,6 @@ WATCHED = {
     "tt-live-no-words": on_tiktok([ON, live("comment", text="say:hi"), ["logged", 1], tell("visit_state", on=True, host="kim.live"), there("arrive"), ["logged", 2]], {"mixed": True}, tiktok={"live": LIVE}, bot={"models": {"replies": [{**M, "model": "missing"}]}, "groq_models": ["missing"]}),
     "tt-visits": on_tiktok([there("comment", "Ash", "zoe say:not there yet"), ["logged", 1], tell("visit_state", on=True, host="kim.live", name="Kim", why="shared"), there("arrive"), ["said", 1], there("arrive"), there("comment", "Ash", "nice stream"), there("join", "Lou"), there("comment", "Ash", "zoe say:hi back"), ["said", 2], there("comment", "Lou", "@zoe.tt say:hello"), ["said", 3],
                             there("comment", "Lou", "zoe say:enough"), there("comment", "Lou", "zoe say:elsewhere", host="max.live"), ["logged", 1], tell("visit_said", host="kim.live", text="hi back"), tell("visit_state", on=False, host="kim.live"), dm(1, "say:hi", ZOE, "Zoé")], {"mixed": True}),
-    "tt-starts": on_tiktok([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "TIKTOK_SPAWN_NODE": "true", "TIKTOK_PROXY_1": "http://one.example:1"}}, tiktok={"poll_interval_ms": 20000, "headless": True, "accept_message_requests": True, "follow_back": True, "night_activity_status": "off", "comments": {"enabled": True, "per_hour": 4, "videos": 2},
-                             "live": {**LIVE, "chat": False}, "watch": {"enabled": True, "their_posts": True}, "engage": {"like_sent": True, "comment_theirs": True, "mentions": True, "likes_per_day": 9}, "visits": {"enabled": True, "chats": True, "shared": False, "following": True, "stay_minutes": "3-9", "lines_per_5min": 2, "per_day": 3, "follow_host": True}, "foryou": {"enabled": True, "sessions_per_day": 2, "minutes": 5, "like_percent": 10}, "posting": {"enabled": True, "per_day": 1}}),
-    "tt-careful": on_tiktok([["shown"]], {**STARTS, "env": {**STARTS["env"], **BROWSER, "TIKTOK_SPAWN_NODE": "true"}, "luck": [0.2]}, tiktok={"poll_interval_ms": 20000, "comments": {"enabled": True}, "live": LIVE, "engage": {"like_sent": True, "mentions": True}, "visits": {"enabled": True}, "foryou": {"enabled": True}, "posting": {"enabled": True, "per_day": 1}, "max_sends_per_hour": 20}, bot={"conservative": {"enabled": True}}),
     "ig-hello": on_instagram([dm(1, "say:hi", ZOE_G, "Zoé"), tell("posts", chat=ZOE_G, newest=clips.POST, fresh=True), ["watched", 1], tell("story", chat=ZOE_G, url=clips.STORY), ["watched", 2], tell("story", chat=ZOE_G), tell("seen_video", url=clips.LOOKS), ["watched", 3], dm(2, "say:again", ZOE_G, "Zoé"), dm(3, "say:and again", ZOE_G, "Zoé"), dm(4, "say:hey", KIM_G, "Kim"), dm(5, "hi", "ig_meta", "Meta AI"),
                               dm(6, "[they tried to call, and you could not pick up]", ZOE_G, "Zoé", call=True), ask("get_status"), ask("chat_history", user_id=ZOE_G), ask("send_message", user_id=ZOE_G, text="from me"), ask("react", user_id=ZOE_G, mid="a3", emoji="🦀"), tell("attention", what="code")], {"mixed": True}),
     "ig-public": on_instagram([under(1, "say:that is fair", ZOE_G, "@zoe.b", video=clips.POST, comment={"id": "77"}), ["wait", "responses", 1], under(2, "", ZOE_G, kind="post_comment", video=clips.POST, why="theirs"), ["wait", "responses", 2], under(3, "", ZOE_G, kind="post_comment", video=clips.LOOKS, why="mine"), ["wait", "responses", 3], under(4, "", ZOE_G, kind="post_comment", video="https://www.instagram.com/zoe.b/"), ["logged", 1],
@@ -651,7 +649,7 @@ ALICE, BEA_R, LOU_R = "aliciamwwoff", "rd_bea_b", "rd_lou_l"
 
 def in_chrome(steps, how=None, on="reddit", at="u/", **settings):
     how = {**(how or {}), "env": {f"{on.upper()}_SPAWN_NODE": "true", f"{on.upper()}_USERNAME_1": f"{at}{ALICE}", **(how or {}).get("env", {})}}
-    return {on: {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop(on, {})}, **settings}, {"on": on, "site": {"reddit": reddit_there, "x": x_there, "instagram": insta_there}[on], **how}, [*steps, ["done", 0]]
+    return {on: {"min_send_gap_ms": 0, "max_send_gap_ms": 0, "max_sends_per_hour": 1000, **settings.pop(on, {})}, **settings}, {"on": on, "site": {"reddit": reddit_there, "x": x_there, "instagram": insta_there, "tiktok": tiktok_there}[on], **how}, [*steps, ["done", 0]]
 
 
 def on_x(steps, how=None, **settings):
@@ -692,6 +690,20 @@ def says_under(a, n, *what):
         p = next(p for p in a.site.posts if p["id"] == insta_there.code(n))
         p["comments"].extend({"id": f"d{i}", "by": by, "text": text} for i, (by, text) in enumerate(what))
         a.site.changed()
+
+
+def says_on(a, n, *what):
+    with a.site.moved:
+        next(p for p in a.site.posts if p["id"] == tiktok_there.number(n))["comments"].extend({"by": by, "text": text} for by, text in what)
+        a.site.changed()
+
+
+def again(a, chat):
+    """As if it had last looked at what somebody posted yesterday."""
+    at = a.folder / "cache" / "tiktok_people" / "contacts_1.json"
+    all_ = json.loads(at.read_text(encoding="utf-8"))
+    all_[chat]["posts_at"] -= 90000
+    at.write_text(json.dumps(all_), encoding="utf-8")
 
 
 def all_it_was_asked(a):
@@ -924,6 +936,130 @@ ON_INSTA = {
     "ig-closed": (on_insta([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
 }
 CHROME.update(ON_INSTA)
+
+
+def on_tik(steps, how=None, **settings):
+    return in_chrome(steps, how, "tiktok", "@", **settings)
+
+
+def on_air(host, *lines):
+    """What comes in the chat of somebody's LIVE, or that it is over: (who, what, kind)."""
+    def there(a):
+        with a.site.moved:
+            if lines:
+                a.site.lives.setdefault(host, []).extend({"by": by, "text": text, "kind": kind} for by, text, kind in lines)
+            else:
+                a.site.lives.pop(host, None)
+            a.site.changed()
+    return ["there", there]
+
+
+def heads(a):
+    """The first line of all it sent: what it was told of a video it watched comes after that here."""
+    return [t.split("\n")[0] for t, in went(a, "send", "text")]
+
+
+def knows(what, has=lambda v: True, secs=20):
+    """Until there is something in one of its files about people, or something of that."""
+    return then(lambda a: a.until(lambda: (v := a.config(f"../cache/tiktok_people/{what}_1.json")) is not None and has(v), f"what it knows of {what}", secs), f"knows {what}")
+
+
+def is_told(what, n=1):
+    return then(lambda a: a.until(lambda: sum(e["t"] == what for e in a.events) >= n, f"{n} {what}"), f"hears of {what}")
+
+
+def all_tik_was_asked(a):
+    did = [{k: v for k, v in d.items() if k not in ("file", "quote", "host")} for d in a["did"]]
+    of = lambda what: [r for w, r in a["answers"] if w == what]     # noqa: E731
+    at = tiktok_there.number
+    right = [{"did": "writes to", "id": "lou.l"}, {"did": "send", "room": "r1", "text": ""}, {"did": "send", "room": "r1", "text": "me myself"}, {"did": "writes to", "id": "eve.x"}, {"did": "react", "id": "e1", "emoji": "👍"}, {"did": "react", "id": "e1", "emoji": "👍"}, {"did": "request", "room": "r50", "yes": True}, {"did": "follow", "id": "max.m"},
+             {"did": "like", "id": at(2)}, {"did": "save", "id": at(2)}, {"did": "comment", "id": at(2), "text": "so good", "to": ""}]
+    sent_ = [d for d in did if d not in right]
+    bad = {"did": [{k: v for k, v in d.items() if k != "room"} for d in sent_], "missing": [d for d in right if d not in did], "ok": [r.get("ok") for _, r in a["answers"]], "posts": [(p["id"], p["pinned"], p["views"]) for p in of("tiktok_posts")[0]["posts"]], "already": [r.get("already") for r in of("friend_add") + of("tiktok_action")],
+           "out": {k: of("tiktok_out")[0].get(k) for k in ("used", "busy", "visiting")}, "reactions": [r["reactions"] for r in of("react")], "asks": [r["id"] for r in of("friends_pending")[0]["requests"]]}
+    fine = {"did": [{"did": "send", "text": "hello eve"}], "missing": [], "ok": [True] * 14 + [False] * 5 + [True], "posts": [(at(1), True, "1.2M"), (at(2), False, "1.2M"), (at(4), False, "1.2M")], "already": [None] * 5 + [True] + [None] * 4,
+            "out": {"used": {"likes": 1, "comments": 1, "visits": 0, "foryou": 0, "posts": 0}, "busy": False, "visiting": ""}, "reactions": [[{"name": "👍", "count": 1, "mine": True}], []], "asks": ["Ida"]}
+    if bad != fine:
+        print("   ", bad)
+    return bad == fine and next(d for d in a["did"] if d.get("text") == "me myself")["quote"] == "See you then"
+
+
+CAT_POST = {**tiktok_there.post(1, "zoe.b", "my cat", comments=[("eve.x", "nice")]), "id": clips.CAT}
+T_POSTS = [tiktok_there.post(1, "max.m", "Soup", pinned=True), tiktok_there.post(2, "max.m", "yes", comments=[("eve.x", "nice")]), tiktok_there.post(3, "eve.x", "and more"), tiktok_there.post(4, "max.m", "a pan"), tiktok_there.post(5, "bea_b", "soup in a pan")]
+BEA_T, LOU_I = "tt_bea_b", "tt_lou-l"
+
+ON_TIK = {
+    "tt-talk": (on_tik([chats("say:hi 😂 there"), there("send"), chats("say:one more\nwith two lines"), there("send", 2), chats("", image=f"{tiktok_there.CDN}/cat.jpg"), there("send", 3)]),
+                lambda a: went(a, "send", "text")[:2] == [("hi 😂 there",), ("one more\nwith two lines",)] and shown(a) == 1 and [e["text"] for e in tells(a, "msg") if e["uid"] == BEA_T][:2] == ["say:hi 😂 there", "say:one more\nwith two lines"] and len(tells(a, "sent")) == 3
+                and {k: a["who"].get(k) for k in ("username", "display_name", "bio", "followers", "likes")} == {"username": ALICE, "display_name": "Alicia", "bio": f"I am {ALICE}", "followers": 1200, "likes": 3400} and a["who"]["picture"]
+                and {k: a["contacts"][BEA_T].get(k) for k in ("name", "bio", "verified", "followers")} == {"name": "Bea", "bio": "I am bea_b", "verified": True, "followers": 1200} and a["contacts"][BEA_T]["file"]),
+    # A few at once, in a group too. TikTok's own is never answered, and what was there before it started neither.
+    "tt-many": (on_tik([["site", {"say": [{"by": "lou.l", "text": "first"}, {"by": "lou.l", "text": "say:for lou"}, {"by": "bea_b", "room": "r2", "text": "Zoé say:for all"}, {"by": "tiktok", "text": "say:no"}]}], there("send", 2), chats("say:for bea"), there("send", 3)]),
+                lambda a: sorted(went(a, "send", "text")) == [("for all",), ("for bea",), ("for lou",)] and {r for r, in went(a, "send", "room")} >= {"r1", "r2"} and {*a["contacts"]} >= {BEA_T, LOU_I, "ttg_" + hashlib.sha1(b"Bea, Lou").hexdigest()[:10]}),
+    # In a group only when its name is said, as a word of its own.
+    "tt-group": (on_tik([["site", {"say": [{"by": "bea_b", "room": "r2", "text": "say:no zoés"}]}], RESTS, ["site", {"say": [{"by": "lou.l", "room": "r2", "text": "Zoé? say:yes"}]}], there("send")]), lambda a: [t for t, in went(a, "send", "text")][0].endswith("yes") and len(went(a, "send")) == 1),
+    # What can be in a message besides words: a video whose card says which one it is, a LIVE, an answer to what was said.
+    "tt-sees": (on_tik([["site", {"say": [{"by": "bea_b", "video": clips.A_CAT, "title": "a cat"}, {"by": "bea_b", "live": "kim.live"}, {"by": "bea_b", "text": "say:seen", "quote": "See you"}]}], there("send")], {"clips": True}),
+                lambda a: heads(a) == ["seen"] and all(w in json.dumps(a["asked"], ensure_ascii=False) for w in (f"[shared a TikTok: {clips.A_CAT} (a cat)]", "[shared a LIVE (kim.live is LIVE)]", '[replying to: \\"See you\\"] say:seen'))),
+    # One whose card doesn't say it is opened, wherever that shows: over the chat, in a tab of its own, or instead of the page.
+    **{f"tt-found{odd and '-' + odd}": (on_tik([["site", {"say": [{"by": "bea_b", "video": clips.A_CAT, "title": "a cat", "hidden": True}, {"by": "bea_b", "text": "say:seen"}]}], there("send"), chats("say:still here"), there("send", 2)], {"clips": True, "before": lambda s, odd=odd: s.tell(odd=odd)}),
+                                        lambda a: heads(a) == ["seen", "still here"] and f"/video/{clips.CAT} (a cat)]" in json.dumps(a["asked"])) for odd in ("", "tab", "goes")},
+    # Nothing but a name over the chat: whose it is then says who wrote in it.
+    "tt-names": (on_tik([chats("say:hi"), there("send"), ask("send_message", user_id=BEA_T, text="me"), ask("send_message", user_id="tt_eve-x", text="hello eve")], {"before": lambda s: s.tell(odd="names")}), lambda a: went(a, "send", "text") == [("hi",), ("me",), ("hello eve",)] and len({r for r, in went(a, "send", "room")}) == 2 and [r["ok"] for _, r in a["answers"]] == [True, True]),
+    # Its faces to choose from only come when the button is pressed, and a chat may take no pictures.
+    "tt-pressed": (on_tik([presses_on(LOU_I, "See you then", "❤️")], {"before": lambda s: s.tell(odd="pressed")}), lambda a: went(a, "react", "emoji") == [("❤️",)]),
+    "tt-words-only": (on_tik([ask("send_message", user_id=LOU_I, text="", files=[{"name": "d.png", "data": B64}]), ask("send_message", user_id=LOU_I, text="me")], {"before": lambda s: s.tell(odd="words only")}), lambda a: [r["ok"] for _, r in a["answers"]] == [False, True] and "does not let pictures" in a["answers"][0][1]["reason"] and went(a, "send", "text") == [("me",)]),
+    "tt-far": (on_tik([ask("chat_history", user_id=LOU_I, limit=100)], {"before": lambda s: s.rooms["r1"].update(messages=[s.message("lou.l" if i % 3 else ALICE, f"line {i}", time.time() - 9000 + i * 60) for i in range(40)])}), far_up),
+    # Signed out: TikTok is only signed in to by a person.
+    "tt-signed-out": (on_tik([["gone"]], {"state": "needs-you", "before": lambda s: s.tell(signed_in=False)}), lambda a: a["code"] == 4 and "TikTok has signed it out" in a["state"]["detail"]),
+    "tt-never-signed-in": (on_tik([["gone"]], {"state": "needs-you", "profile": False}), lambda a: a["code"] == 4 and "It has not been signed in yet" in a["state"]["detail"] and not a["site"].asked),
+    "tt-check": (on_tik([["site", {"captcha": True}], ["is", "needs-you"], ["site", {"captcha": False}], ["is", "ready"]]), lambda a: [e["what"] for e in tells(a, "attention")] == ["captcha"]),
+    "tt-slower": (on_tik([["site", {"says": [["send", "You are sending messages too fast. Take a rest."]]}], chats("say:later"), there("refused"), there("send")]), lambda a: went(a, "send", "text") == [("later",)] and len(whom(a, "refused")) == 1 and says_so(a, "minutes.") and not any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "tt-refused": (on_tik([["site", {"says": [["send", "This message violated our Community Guidelines"]]}], chats("say:no"), there("refused"), RESTS, chats("say:yes", by="lou.l"), there("send")]), lambda a: went(a, "send", "text") == [("yes",)] and len(whom(a, "refused")) == 1 and any((e["state"] or {}).get("state") == "failed" for e in tells(a, "state"))),
+    "tt-dry": (on_tik([chats("say:hi"), ["dried"], ask("send_message", user_id=BEA_T, text="me"), ask("tiktok_post", file="{here}/one.png", caption="x"), ask("tiktok_action", url=tiktok_there.link(2), action="like"), ask("friend_add", username="max.m")], {"env": {"TIKTOK_DRY_RUN": "true"}, "before": lambda s: s.tell(posts=T_POSTS)}),
+               lambda a: not [d for d in a["did"] if d["did"] not in ("open", "drop")] and len(whom(a, "drop")) == 1 and says_so(a, "DRY RUN, not sent to Bea: hi") and [r["ok"] for _, r in a["answers"]] == [False, True, True, True]),
+    # What the page asks for.
+    "tt-page": (on_tik([ask("chat_history", user_id=LOU_I), quotes(LOU_I, "See you then", "me myself", files=[{"name": "d.png", "data": B64}]), ask("send_message", user_id="tt_eve-x", text="hello eve"), presses_on(LOU_I, "See you then", "👍"), presses_on(LOU_I, "See you then", "👍", remove=True),
+                        ask("friends_pending"), ask("friend_accept", user_id="Ida"), ask("friend_add", username="@Max.M"), ask("friend_add", username="bea_b"), ask("tiktok_posts", user_id="tt_max-m"), ask("tiktok_action", url=tiktok_there.link(2), action="like"), ask("tiktok_action", url=tiktok_there.link(2), action="like"),
+                        ask("tiktok_action", url=tiktok_there.link(2), action="save"), ask("tiktok_action", url=tiktok_there.link(2), action="comment", text="so good"), ask("tiktok_action", url="https://evil.example/@max.m/video/7412345678901200002", action="like"), ask("tiktok_action", url=tiktok_there.link(77), action="like"), ask("friend_add", username="nobody_1"), ask("friend_add", username="shut_one"), ask("tiktok_leave"), ask("tiktok_out")],
+                       {"before": lambda s: (s.rooms.update({"r50": {**s.room(["ida"], "can we talk?", time.time()), "invite": True}}), s.tell(posts=T_POSTS, follows=["bea_b"], gone=["nobody_1"]))}), all_tik_was_asked),
+    # A video of its own, for those who may see it, and as many of them in a day as Settings has.
+    "tt-posts": (on_tik([ask("tiktok_post", file="{here}/one.png", caption="my day"), ask("tiktok_post", file="{here}/gone.png", caption="no"), ask("tiktok_post", file="{here}/two.png", caption="two", privacy="only_me"), ask("tiktok_post", file="{here}/two.png", caption="three"), ask("tiktok_out"), chats("say:still here"), there("send")], tiktok={"posting": {"per_day": 2}}),
+                 lambda a: [(d["text"], d["file"], d["who"]) for d in whom(a, "post")] == [("my day", "one.png", "Everyone"), ("two", "two.png", "Only you")] and not whom(a, "checks on") and [r["ok"] for _, r in a["answers"]] == [True, False, True, False, True] and a["answers"][4][1]["used"]["posts"] == 2 and went(a, "send", "text") == [("still here",)]),
+    # What people say under its videos: what was there already is only noted, and each answer goes to the one it answers.
+    "tt-comments": (on_tik([knows("comments", lambda v: v["videos"]), then(lambda a: says_on(a, 20, ("max.m", "say:thanks max"), (ALICE, "say:no")), "says"), there("comment"), RESTS], {"before": lambda s: s.tell(posts=[tiktok_there.post(20, ALICE, "My soup", comments=[("old_one", "say:no")])])}, tiktok={"comments": {"enabled": True, "per_hour": 9}}),
+                    lambda a: went(a, "comment", "id", "text", "to") == [(tiktok_there.number(20), "thanks max", "max.m|say:thanks max")] and a["state"]["state"] == "ready"),
+    # Somebody names it under a video of somebody else's.
+    "tt-mentions": (on_tik([knows("out", lambda v: v.get("mentions_started")), then(lambda a: (says_on(a, 3, ("max.m", "say:me too")), a.site.tell(mentions=[{"by": "max.m", "text": "say:me too", "of": "eve.x", "video": tiktok_there.number(3)}])), "names it"), there("comment"), RESTS],
+                           {"before": lambda s: s.tell(posts=T_POSTS, mentions=[{"by": "old_one", "text": "say:no", "of": "eve.x", "video": tiktok_there.number(3)}])}, tiktok={"engage": {"mentions": True}}), lambda a: went(a, "comment", "id", "text", "to") == [(tiktok_there.number(3), "me too", "max.m|say:me too")]),
+    # What it does by itself once it is switched on.
+    "tt-by-itself": (on_tik([there("request"), there("like"), there("comment"), there("follow"), there("active"), RESTS],
+                            {"clips": True, "luck": [0.1], "before": lambda s: (s.rooms.update({"r50": {**s.room(["ida"], "hi", time.time() - 99), "invite": True}}), s.tell(followers=["new_one", "eve.x", "shut_one"], follows=["eve.x"], posts=[CAT_POST, *T_POSTS]), s.tell(say=[{"by": "bea_b", "text": "look", "video": clips.A_CAT}]))},
+                            tiktok={"accept_message_requests": True, "follow_back": True, "night_activity_status": True, "engage": {"like_sent": True, "comment_sent": True}}, bot={"night_invisible": {"hours": "{0}-{1}".format(*((int(time.time() + tiktok_there.ZONE) // 3600 + k) % 24 for k in (0, 2)))}}),
+                     lambda a: went(a, "request", "room", "yes") == [("r50", True)] and went(a, "follow", "id") == [("new_one",)] and went(a, "like", "id") == [(clips.CAT,)] and went(a, "comment", "id", "to") == [(clips.CAT, "")] and went(a, "active", "on") == [(False,)] and sorted(a["tried"]) == ["new_one", "shut_one"]),
+    # Somebody it talks to puts up a new one.
+    "tt-theirs": (on_tik([chats("say:hi", by="zoe.b"), there("send"), knows("contacts", lambda v: v["tt_zoe-b"].get("posts_at")), then(lambda a: (a.site.posts.insert(0, CAT_POST), a.site.tell()), "puts one up"), then(lambda a: again(a, "tt_zoe-b"), "a day goes by"), there("like"), there("comment"), is_told("posts")], {"clips": True, "before": lambda s: s.tell(posts=[tiktok_there.post(7, "zoe.b", "old")])}, tiktok={"engage": {"like_theirs": True, "comment_theirs": True}}),
+                  lambda a: went(a, "like", "id") == [(clips.CAT,)] and went(a, "comment", "id") == [(clips.CAT,)] and a["contacts"]["tt_zoe-b"]["newest"] == clips.CAT),
+    # For You: some watched, and its chats go first.
+    "tt-foryou": (on_tik([ask("tiktok_foryou"), chats("say:in between"), there("send"), knows("seen", secs=60)], {"slow": 0.02, "luck": [0.05], "before": lambda s: s.tell(posts=T_POSTS)}, tiktok={"foryou": {"minutes": 3, "like_percent": 100}}),
+                  lambda a: went(a, "send", "text") == [("in between",)] and {i for i, in went(a, "like", "id")} <= {tiktok_there.number(n) for n in range(1, 6)} and len(went(a, "like")) >= 1 and says_so(a, "For You: ")),
+    # Its own LIVE: whoever speaks there is answered in its chat while it goes on, and somebody who writes to it as ever.
+    "tt-on-live": (on_tik([on_air(ALICE, ("old_one", "say:no", "chat")), is_told("live_state"), on_air(ALICE, ("max.m", "say:hi max", "chat"), ("eve.x", "joined", "join")), there("says"), chats("say:in between"), there("send"), on_air(ALICE, ("eve.x", "say:hi eve", "chat")), there("says", 2), on_air(ALICE), is_told("live_state", 2), on_air(ALICE, ("max.m", "say:late", "chat"))], tiktok={"live": LIVE}),
+                   lambda a: went(a, "says", "host", "text") == [(ALICE, "hi max"), (ALICE, "hi eve")] and went(a, "send", "text") == [("in between",)] and [e["live"] for e in tells(a, "live_state")][:2] == [True, False] and ("join", "Eve.X") in [(e["event"], e["name"]) for e in tells(a, "live")]),
+    # Somebody else's: it says hello, answers who means it, and goes when it is told to.
+    "tt-visits-one": (on_tik([ask("tiktok_visit", handle="eve.x"), ask("tiktok_visit", handle="@Kim.Live"), there("says"), on_air("kim.live", ("max.m", "hey Alicia say:what", "chat"), ("eve.x", "say:nobody", "chat")), there("says", 2), there("heart"), ask("tiktok_out"), ask("tiktok_visit", handle="kim.live"), chats("say:in between"), there("send"), ask("tiktok_leave"), is_told("visit_state", 2), ask("tiktok_out")],
+                             {"slow": 0.02, "before": lambda s: s.tell(lives={"kim.live": [{"by": "old_one", "text": "Alicia say:no", "kind": "chat"}]})}, tiktok={"live": LIVE, "visits": {"stay_minutes": 30}}),
+                      lambda a: [r["ok"] for _, r in a["answers"]] == [False, True, True, True, True, True] and went(a, "says", "host")[:2] == [("kim.live",)] * 2 and went(a, "says", "text")[1] == ("what",) and a["answers"][2][1]["visiting"] == "kim.live" and a["answers"][3][1]["already"] is True and a["answers"][5][1]["visiting"] == "" and went(a, "send", "text") == [("in between",)]),
+    # One it was sent, where it follows its host, and which then ends.
+    "tt-visits-shared": (on_tik([chats("say:hi", live="kim.live"), there("send"), there("follow"), is_told("visit_state"), on_air("kim.live"), is_told("visit_state", 2)], {"before": lambda s: s.tell(lives={"kim.live": []})}, tiktok={"live": LIVE, "visits": {"enabled": True, "follow_host": True, "stay_minutes": 600}}),
+                  lambda a: went(a, "follow", "id") == [("kim.live",)] and [(e["on"], e["why"]) for e in tells(a, "visit_state")] == [(True, "shared"), (False, "shared")] and says_so(a, "@kim.live's LIVE ended.")),
+    # Careful: nothing public, nor any LIVE.
+    "tt-careful": (on_tik([chats("say:hi", video=tiktok_there.link(2)), there("send"), RESTS, ask("tiktok_out")], {"luck": [0.1], "before": lambda s: s.tell(followers=["new_one"], posts=T_POSTS, lives={"bea_b": []})},
+                                tiktok={"follow_back": True, "foryou": {"enabled": True}, "visits": {"enabled": True}, "comments": {"enabled": True}, "engage": {"like_sent": True, "comment_sent": True, "like_theirs": True, "mentions": True}}, bot={"conservative": {"enabled": True}}), lambda a: {d["did"] for d in a["did"]} == {"send"} and says_so(a, "Careful mode is on")),
+    "tt-moved": (on_tik([["site", {"odd": "chats"}], then(lambda a: a.until(lambda: (a.file("tiktok_state.json") or {}).get("site"), "what is missing", 60), "looks"), ["site", {"odd": ""}], then(lambda a: a.until(lambda: not (a.file("tiktok_state.json") or {}).get("site"), "that it is back", 60), "looks")], {"slow": 0.003}, tiktok={"reload_interval_ms": 0}), lambda a: a["state"] == {**a["state"], "state": "ready"}),
+    "tt-closed": (on_tik([then(kills_its_chrome, "kills"), ["gone"]]), lambda a: a["code"] == 3 and a["state"]["state"] == "logged-out"),
+}
+CHROME.update(ON_TIK)
 ALONE.update(CHROME)
 STORIES.update({name: (*story, right) for name, (story, right) in ALONE.items()})
 
@@ -1299,7 +1435,7 @@ class Account:
         more = {"did": self.mac.did(), "state": self.file("imsg_state.json"), "who": self.config("identity_imessage_1.json"), "contacts": self.config(f"../{people}/contacts_1.json"), "faces": sorted(p.name for p in self.folder.glob(f"{people}/*.[pjw]*g"))} if self.mac else {"did": self.tg.did(), "state": self.file("tg_state.json"), "who": self.config("identity_telegram_1.json"), **self.knew} if self.tg else {"did": self.wa.said, "state": self.file("wa_state.json"), "who": self.config("identity_whatsapp_1.json"), "contacts": self.config("../cache/whatsapp_people/contacts_1.json")} if self.wa else {}
         if self.on in KNOWN:
             more = {"mail": self.mail and [json.loads(a) for a in dict.fromkeys(json.dumps(a) for a in self.mail.asked)], "gave": self.config("../cache/mail_codes.json")} | {n: self.config(f"../cache/{self.on}_people/{n}.json") for n in ("watched", "told_1")} | {"left": (self.folder / "saved.png").exists(), "started with": self.config("../shown.json")}
-        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa, "site": self.site, **({"did": self.site.did, "state": self.file(f"{self.key}_state.json"), "who": self.config(f"identity_{self.on}_1.json"), "contacts": self.config(f"../cache/{self.on}_people/contacts_1.json")} if self.site else {})}
+        self.there = {"tg": self.tg, "mac": self.mac, "way": getattr(self, "way", None), "wa": self.wa, "site": self.site, **({"did": self.site.did, "state": self.file(f"{self.key}_state.json"), "who": self.config(f"identity_{self.on}_1.json"), "contacts": self.config(f"../cache/{self.on}_people/contacts_1.json"), "tried": self.config(f"../cache/{self.on}_followback_1.json")} if self.site else {})}
         if self.how.get("clips"):
             more = {**more, "watched": {p.relative_to(self.folder).as_posix(): {k: "now" if k == "watched" else v for k, v in json.loads(p.read_text(encoding="utf-8")).items()} for p in sorted(self.folder.glob("cache/*_watched/*.json"))}}
             more["aloud"] = sorted([re.sub(r"[0-9a-f]{32}", "ID", p.name), p.stat().st_size] for p in self.folder.glob("cache/live_audio/*"))

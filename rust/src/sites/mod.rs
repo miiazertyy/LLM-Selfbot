@@ -15,6 +15,7 @@ macro_rules! re { ($($name:ident = $re:literal;)*) => { $(static $name: LazyLock
 pub mod instagram;
 pub mod reddit;
 pub mod seat;
+pub mod tiktok;
 pub mod when;
 pub mod x;
 
@@ -64,6 +65,8 @@ const NEAR: &str = r#"(e, all, out) => {
   return null;
 }"#;
 
+const SEEN: &str = r#"(all) => { for (const q of all) for (const e of document.querySelectorAll(q)) if (e.getClientRects().length && !e.disabled) return e.closest('div[role="button"], button') || e; return null; }"#;
+
 /// A file from the page's own site or from where it has its pictures. With its cookies only to itself: the others answer everybody, and
 /// a browser takes no such answer to a question that carries them.
 const FETCH: &str = r#"async (u) => {
@@ -98,9 +101,14 @@ impl Site {
     }
 
     pub fn sel(&self, what: &str) -> &Value { &self.sel[what] }
+    /// All of these places, and some more.
+    pub fn any(&self, what: &[&str], more: &[&str]) -> Value { what.iter().flat_map(|w| self.sel(w).as_array().into_iter().flatten().cloned()).chain(more.iter().map(|m| Value::from(*m))).collect() }
 
     /// What is on the page, by one of the functions for it.
     pub async fn reads(&self, t: &Tab, what: &str, me: &Value) -> Value { t.eval(self.all["run"][what].as_str().unwrap_or(""), &[&self.sel, me]).await.unwrap_or_default() }
+
+    /// The same, for one that has to be told something else.
+    pub async fn told(&self, t: &Tab, what: &str, with: &[&Value]) -> Value { t.eval(self.all["run"][what].as_str().unwrap_or(""), with).await.unwrap_or_default() }
 
     /// What one of them finds on the page.
     pub async fn finds(&self, t: &Tab, what: &str, with: &[&Value]) -> Option<Element> { t.one(self.all["run"][what].as_str().unwrap_or(""), with).await }
@@ -121,6 +129,10 @@ impl Site {
     /// Whether one of these is on the page itself.
     pub async fn has(&self, t: &Tab, what: &str) -> bool { t.eval("(all) => all.some((q) => !!document.querySelector(q))", &[self.sel(what)]).await == Ok(true.into()) }
 
+    /// What is there and can be seen, or the button around it.
+    pub async fn seen(&self, t: &Tab, what: &str) -> Option<Element> { self.seen_of(t, self.sel(what)).await }
+    pub async fn seen_of(&self, t: &Tab, all: &Value) -> Option<Element> { t.one(SEEN, &[all]).await }
+
     /// The first thing with these words on it. `within`: where to look for it.
     pub async fn presses(&self, t: &Tab, say: &str, within: &Value) -> bool {
         let words = &self.all["say"][say];
@@ -138,7 +150,10 @@ impl Site {
     pub async fn under(&self, e: &Element, what: &str) -> Option<Element> { e.one(NEAR, &[self.sel(what), &false.into()]).await }
 
     /// A check is on the screen now that only a person can pass. One that is loaded out of sight is on most pages.
-    pub async fn checks(&self, t: &Tab) -> bool { t.eval(SHARED["checkShown"].as_str().unwrap_or(""), &[self.sel("captcha")]).await == Ok(true.into()) }
+    pub async fn checks(&self, t: &Tab) -> bool {
+        // Some say so in words as well, where nothing marks it.
+        t.eval(SHARED["checkShown"].as_str().unwrap_or(""), &[self.sel("captcha")]).await == Ok(true.into()) || self.all["run"]["asked"].is_string() && self.told(t, "asked", &[]).await == true
+    }
 
     /// `own`: the places of its own where this site says what is wrong.
     pub async fn said(&self, t: &Tab, own: &[&str]) -> Said {

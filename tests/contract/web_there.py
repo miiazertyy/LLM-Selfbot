@@ -1,4 +1,4 @@
-"""What the made-up sites of bridge_check.py have in common (reddit_there.py, x_there.py). A real Chrome is sent here for every
+"""What the made-up sites of bridge_check.py have in common (reddit_there.py, x_there.py, insta_there.py, tiktok_there.py). A real Chrome is sent here for every
 address there is (--host-resolver-rules), and nowhere else.
 
 What is drawn is drawn by a script in the page out of `state`, and changes while it is open. What the account does there is kept in
@@ -108,6 +108,10 @@ class Site:
     def file(self, path, mine, query):
         """What isn't a page: what it is, its kind and its headers, or only what it is when that is JSON."""
 
+    def head(self, path):
+        """What is in a page before it is drawn."""
+        return ""
+
     def answers(self, door, body):
         u = urlsplit(door.path)
         mine = f"{self.cookie[0]}=" in (door.headers.get("Cookie") or "")
@@ -127,12 +131,14 @@ class Site:
         elif file := self.file(u.path, mine, parse_qs(u.query)):
             out, kind, more = file if isinstance(file, tuple) else (file, kind, more)
         else:
-            self.asked.append(u.path)
+            # Google's own Chrome asks Google for things by itself, and is sent here too.
+            if (door.headers.get("Host") or "").split(":")[0].endswith(self.cookie[1].lstrip(".")):
+                self.asked.append(u.path)
             with self.moved:
                 # Nobody who isn't the account comes in by the front door.
                 if self.lets_in(u.path) and self.signed_in and not mine:
                     mine, more = True, [self.lets()]
-                out, kind = f"<!doctype html><html lang=en><meta charset=utf-8><title>{self.title}</title><body><script>const first = {json.dumps(self.state(mine)).replace('<', chr(92) + 'u003c')};\n{self.app}</script>", "text/html; charset=utf-8"
+                out, kind = f"<!doctype html><html lang=en><meta charset=utf-8><title>{self.title}</title><body>{self.head(u.path)}<script>const first = {json.dumps(self.state(mine)).replace('<', chr(92) + 'u003c')};\n{self.app}</script>", "text/html; charset=utf-8"
         data = out if isinstance(out, bytes) else (out if isinstance(out, str) else json.dumps(out)).encode()
         door.send_response(200)
         for k, v in [("Content-Type", kind), ("Content-Length", str(len(data))), *more]:

@@ -45,6 +45,9 @@ def platform_of_user(uid) -> str:
         return "discord"
     if u.startswith("igg_"):
         return "instagram"
+    # TikTok doesn't say which group it is: its chat is "ttg_" and its name, shortened (rust/src/sites/tiktok.rs).
+    if u.startswith("ttg_"):
+        return "tiktok"
     if u.startswith("mcs_"):
         return "minecraft"
     # X: a person by their @handle ("x_"), a group message by its conversation's number ("xg_"). An underscore is

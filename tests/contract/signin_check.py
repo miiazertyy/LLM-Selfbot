@@ -3,6 +3,7 @@ behind it, a real Chrome, and made-up sites (web_there.py) where somebody signs 
 
     python tests/contract/signin_check.py <rust/target/debug/llmselfbot>
 """
+import contextlib
 import json
 import os
 import sys
@@ -129,7 +130,8 @@ def is_left(a: Panel, is_):
     port = (a.data / "config" / a.folders()[0] / "DevToolsActivePort").read_text(encoding="utf-8").split()[0]
     web = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for t in json.loads(web.open(f"http://127.0.0.1:{port}/json/list", timeout=10).read()):
-        web.open(f"http://127.0.0.1:{port}/json/close/{t['id']}", timeout=10).read()
+        with contextlib.suppress(OSError):      # Google's own Chrome has more in its list than its pages, and those go with the first
+            web.open(f"http://127.0.0.1:{port}/json/close/{t['id']}", timeout=10).read()
     now = a.until("failed")
     is_("the window was closed", now, {**IDLE, "state": "failed", "reason": "The browser was closed before the sign-in finished."})
     is_("nothing of that one either", a.until_folders([]), True)

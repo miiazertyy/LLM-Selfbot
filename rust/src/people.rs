@@ -225,7 +225,7 @@ mod tests {
     }
     #[test]
     fn whose_an_id_is() {
-        for (id, on) in [("42", "discord"), ("", "snapchat"), ("4-2", "snapchat"), ("tt_a", "tiktok"), ("igg_1", "instagram"), ("x_g_tom", "x"), ("xg_1", "x"), ("rd_g_tom", "reddit"), ("wag_1", "whatsapp"), ("mcs_a", "minecraft"), ("img_1", "imessage"), ("tgg_1", "telegram"), ("ttt_1", "snapchat")] { assert_eq!(of_person(id).id, on, "{id}") }
+        for (id, on) in [("42", "discord"), ("", "snapchat"), ("4-2", "snapchat"), ("tt_a", "tiktok"), ("ttg_1a", "tiktok"), ("igg_1", "instagram"), ("x_g_tom", "x"), ("xg_1", "x"), ("rd_g_tom", "reddit"), ("wag_1", "whatsapp"), ("mcs_a", "minecraft"), ("img_1", "imessage"), ("tgg_1", "telegram"), ("ttt_1", "snapchat")] { assert_eq!(of_person(id).id, on, "{id}") }
         let h = |id: &str| handle(of_person(id), id);
         assert_eq!([h("tt_theo-wav"), h("rd_theo-wav"), h("igg_9"), h("x_g_tom"), h("tg_1"), h("made-up")], [Some("theo.wav".into()), Some("theo-wav".into()), Some("".into()), Some("g_tom".into()), None, None]);
         assert_eq!([address("im_p33612345678"), address("im_12345"), address("im_made_2e_up_40_a_2e_b"), address("im_h0123456789abcdef01234567"), address("img_1"), address("im_a_d800_")], ["+33612345678", "12345", "made.up@a.b", "", "", ""]);

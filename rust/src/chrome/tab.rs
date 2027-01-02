@@ -53,6 +53,9 @@ impl Tab {
     /// The same for whoever can't wait for it.
     pub fn leave(&self) { if !self.closed() { self.w.tell("", "Target.closeTarget", json!({ "targetId": self.target })) } }
 
+    /// Goes on as if it were in front when it isn't.
+    pub async fn stays_awake(&self) -> Got<()> { self.ask("Emulation.setFocusEmulationEnabled", json!({ "enabled": true })).await.map(drop) }
+
     // ── What the page says ─────────────────────────────────────────────────────────────────────────────────────────────
 
     async fn runs(&self, js: &str, whole: bool) -> Got<Value> {
@@ -90,6 +93,17 @@ impl Tab {
     pub async fn still(&self, most: Duration) -> bool { self.comes(|l| l.still, most).await }
     /// Until it is somewhere else and that is read in, or `most`.
     pub async fn leaves(&self, was: &(String, u32), most: Duration) -> bool { self.comes(|l| l.read && (l.page != was.0 || l.within != was.1), most).await }
+    /// Which box it asked for files in.
+    async fn comes_to_ask(&self, most: Duration) -> Option<u64> {
+        timeout(most, async {
+            loop {
+                let more = self.seen.lives.notified();
+                if let Some(id) = lock(&self.seen.asks).take() { return Some(id) }
+                if self.closed() { return None }
+                more.await;
+            }
+        }).await.ok().flatten()
+    }
     async fn comes(&self, so: impl Fn(&Life) -> bool, most: Duration) -> bool {
         timeout(most, async {
             loop {
@@ -172,6 +186,12 @@ impl Tab {
     pub async fn empties(&self) -> Got<()> { self.down("Control").await?; self.press("a").await?; self.up("Control").await?; self.press("Backspace").await }
 }
 
+/// Where they are, in full. Chrome takes one that isn't there without a word, and nothing is picked.
+fn whole(files: &[&Path]) -> Got<Vec<String>> {
+    if files.iter().any(|f| !f.is_file()) { return Err("that file is not there any more".into()) }
+    Ok(files.iter().map(|f| std::path::absolute(f).unwrap_or_else(|_| f.to_path_buf()).to_string_lossy().into_owned()).collect())
+}
+
 impl Element {
     async fn call(&self, f: &str, with: &[&Value], whole: bool) -> Got<Value> {
         let with: Vec<Value> = with.iter().map(|v| json!({ "value": v })).collect();
@@ -202,11 +222,15 @@ impl Element {
     pub async fn click(&self, held: Duration) -> Got<()> { let at = self.place().await?; self.tab.click(at, held).await }
     pub async fn hover(&self) -> Got<()> { let at = self.place().await?; self.tab.mouse("mouseMoved", at, "none").await }
     /// The files a person picks where a page asks for some.
-    pub async fn picks(&self, files: &[&Path]) -> Got<()> {
-        // Chrome takes one that isn't there without a word, and nothing is picked.
-        if files.iter().any(|f| !f.is_file()) { return Err("that file is not there any more".into()) }
-        let files: Vec<_> = files.iter().map(|f| std::path::absolute(f).unwrap_or_else(|_| f.to_path_buf()).to_string_lossy().into_owned()).collect();
-        self.tab.ask("DOM.setFileInputFiles", json!({ "objectId": self.id, "files": files })).await.map(drop)
+    pub async fn picks(&self, files: &[&Path]) -> Got<()> { self.tab.ask("DOM.setFileInputFiles", json!({ "objectId": self.id, "files": whole(files)? })).await.map(drop) }
+    /// The same where the page has no box for them, and only a window opens once this button was clicked. That window never shows.
+    pub async fn picks_after(&self, held: Duration, files: &[&Path]) -> Got<()> {
+        let (files, t) = (whole(files)?, &self.tab);
+        lock(&t.seen.asks).take();
+        t.ask("Page.setInterceptFileChooserDialog", json!({ "enabled": true })).await?;
+        let got = async { self.click(held).await?; t.comes_to_ask(Duration::from_secs(6)).await.ok_or_else(|| String::from("nothing asked for a file")) }.await;
+        let _ = t.ask("Page.setInterceptFileChooserDialog", json!({ "enabled": false })).await;
+        t.ask("DOM.setFileInputFiles", json!({ "backendNodeId": got?, "files": files })).await.map(drop)
     }
 }
 

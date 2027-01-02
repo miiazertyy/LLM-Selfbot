@@ -146,12 +146,12 @@ export function platformOf(id: string | null | undefined): Platform {
 
 /**
  * The platform of a person by their id: Discord's are all digits, TikTok's start "tt_", Instagram's "ig_" (and a
- * group of theirs "igg_"), and anything else is a Snapchat chat id.
+ * group of theirs "igg_", as TikTok's is "ttg_"), and anything else is a Snapchat chat id.
  */
 export function platformOfUser(uid: string | number | null | undefined): Platform {
   const s = String(uid ?? "");
   if (/^\d+$/.test(s)) return PLATFORMS.discord;
-  if (s.startsWith("tt_")) return PLATFORMS.tiktok;
+  if (s.startsWith("tt_") || s.startsWith("ttg_")) return PLATFORMS.tiktok;
   if (s.startsWith("ig_") || s.startsWith("igg_")) return PLATFORMS.instagram;
   // A player is "mc_" and their name; the server's own events "mcs_". Before the fallthrough, which is Snapchat's.
   if (s.startsWith("mc_") || s.startsWith("mcs_")) return PLATFORMS.minecraft;

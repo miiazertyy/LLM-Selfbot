@@ -248,6 +248,25 @@
   }
  },
  {
+  "ask": "GET /api/people/ttg_fb5f25ec03",
+  "status": 200,
+  "type": "application/json",
+  "json": {
+   "enabled": true,
+   "user_id": "ttg_fb5f25ec03",
+   "cached": false,
+   "facts": {},
+   "persona": null,
+   "display_name": "@",
+   "avatar": "",
+   "platform": "tiktok",
+   "messages": 0,
+   "first_seen": 0,
+   "last_seen": 0,
+   "messages_7d": 0
+  }
+ },
+ {
   "ask": "GET /api/people/made-up-5",
   "status": 200,
   "type": "application/json",

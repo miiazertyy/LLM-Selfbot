@@ -45,7 +45,7 @@ impl Bridge {
             let limit = |k: &str, or: f64| set.n(k, or) as i64;
             let limits = vec![("likes", limit("LIKES_PER_DAY", 10.0)), ("reposts", limit("REPOSTS_PER_DAY", 2.0)), ("follows", limit("FOLLOWS_PER_DAY", 3.0)), ("replies", limit("REPLIES_PER_DAY", 10.0)), ("posts", limit("POSTS_PER_DAY", 2.0))];
             let (me, w) = (x::user(&set.own("USERNAME").unwrap_or_default()), Want::of(&set));
-            (Start { set, want, pace, me, limits }, w)
+            (Start { habits: Default::default(), set, want, pace, me, limits }, w)
         }).await;
         self.sits_at(start, &TABLE, OnX { w, asked: HashMap::new() }).await
     }

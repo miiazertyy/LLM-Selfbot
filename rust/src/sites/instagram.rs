@@ -1,6 +1,6 @@
 //! Instagram, as a person uses it in a browser (app/platforms/snapchat/instagrambot.js): its messages, the stories, Reels and posts of
 //! others, and its own. What to do and when is the bridge's (bridge/instagram.rs).
-use super::{part, seat::{Code, Login, Out, Says, Seat, Social, WORDS, is_at, secs}, six_digits, x::joins};
+use super::{part, seat::{Code, Feed, Login, Out, Says, Seat, Social, WORDS, is_at, secs}, six_digits, x::joins};
 use crate::{chrome::{Element, Got, Tab}, clock, py};
 use regex_lite::Regex;
 use serde_json::{Value, json};
@@ -68,21 +68,12 @@ fn room_in(url: &str) -> String { part(&ROOM_IN, url).unwrap_or_default() }
 
 // ── What is done on a page that no table has ────────────────────────────────────────────────────────────────────────────
 
-/// What is open of a chat, scrolled: `by` so many screens of it, and to the end of it for 0. Whether it didn't move, and nothing when
-/// all of it can be seen.
-const SCROLLS: &str = r#"(pane, by) => {
-  const was = pane.scrollTop;
-  if (by) pane.scrollBy(0, pane.clientHeight * by); else pane.scrollTop = pane.scrollHeight;
-  return pane.scrollTop === was;
-}"#;
 /// One of the emoji it offers: what came up last is on top.
 const EMOJI: &str = r#"(want, named) => [...document.querySelectorAll('[role="option"], [role="button"], button')].filter((b) => b.getClientRects().length && !b.querySelector('[role="button"], button') && !/reaction|reacted/i.test(b.getAttribute("aria-label") || "")
   && ((b.innerText || "").trim() === want || named && (b.getAttribute("aria-label") || "").includes(want))).pop() || null"#;
 /// The only box there is to write in: some of its windows name theirs nothing at all.
 const ONLY: &str = r#"(all) => { const some = [...document.querySelectorAll(all)].filter((e) => e.getClientRects().length && !e.disabled && !e.readOnly && ["", "text", "tel", "number", "textarea"].includes((e.type || "").toLowerCase())); return some.length === 1 ? some[0] : null; }"#;
 const LINK: &str = r#"(room) => [...document.querySelectorAll('a[href*="/direct/t/"]')].find((a) => a.getAttribute("href").includes(`/direct/t/${room}`) && a.getClientRects().length) || null"#;
-/// What is there and can be seen, of these.
-const SEEN: &str = r#"(all) => { for (const q of all) for (const e of document.querySelectorAll(q)) if (e.getClientRects().length) return e.closest('div[role="button"], button') || e; return null; }"#;
 const TRUSTS: &str = r#"(all) => { for (const q of all) { const b = [...document.querySelectorAll(q)].find((e) => e.getClientRects().length); if (b) { if (!b.checked) (b.closest("label") || b).click(); return true; } } return false; }"#;
 const BY_EMAIL: &str = r#"() => { const r = [...document.querySelectorAll('input[type="radio"], label')].find((e) => /email/i.test((e.closest("label") || e).innerText || "")); if (r) (r.closest("label") || r).click(); return !!r; }"#;
 /// Whose row a button is in.
@@ -115,7 +106,7 @@ impl Instagram {
 
     async fn goes(&self, t: &Tab, url: &str) -> Got<()> {
         t.goto(url, secs(45)).await?;
-        let all = self.any(&["threadList", "composer", "loginUser"], &["main", "article", "div[role='dialog']", "video", "header"]);
+        let all = self.site.any(&["threadList", "composer", "loginUser"], &["main", "article", "div[role='dialog']", "video", "header"]);
         t.there(&all, secs(15)).await;
         self.hand.rest(500.0, 1200.0).await;
         self.clears(t).await;
@@ -126,7 +117,6 @@ impl Instagram {
         self.site.presses(t, "cookies", &NONE).await;
         self.site.presses(t, "notNow", &OVER.into()).await;
     }
-    fn any(&self, what: &[&str], more: &[&str]) -> Value { what.iter().flat_map(|w| self.site.sel(w).as_array().into_iter().flatten().cloned()).chain(more.iter().map(|m| Value::from(*m))).collect() }
     async fn words(&self, t: &Tab) -> String { t.eval(TEXT, &[]).await.map(|v| py::text_or_empty(&v)).unwrap_or_default() }
 
     /// The button with these words on it.
@@ -139,7 +129,6 @@ impl Instagram {
             sleep(Duration::from_millis(200)).await;
         }
     }
-    async fn seen(&self, t: &Tab, what: &str) -> Option<Element> { t.one(SEEN, &[self.site.sel(what)]).await }
 
     // ── Who is signed in ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -159,7 +148,7 @@ impl Instagram {
         String::new()
     }
     async fn code_box(&self, t: &Tab) -> Option<Element> {
-        match t.find(&self.any(&["twoFactor", "challengeCode"], &[]), Duration::ZERO).await { Some(e) => Some(e), None => t.one(ONLY, &[&"input".into()]).await }
+        match t.find(&self.site.any(&["twoFactor", "challengeCode"], &[]), Duration::ZERO).await { Some(e) => Some(e), None => t.one(ONLY, &[&"input".into()]).await }
     }
     /// Writes a code it was asked for, and has this computer remembered so that it isn't asked every time.
     async fn gives(&self, t: &Tab, at: &Element, digits: &str) -> Got<()> {
@@ -299,7 +288,6 @@ impl Instagram {
     /// The top of somebody's page. Further down are people it suggests, with the same buttons.
     async fn head(&self, t: &Tab) -> Value { if t.there(&json!(["header"]), secs(4)).await { "header".into() } else { NONE } }
 
-    async fn scrolls(&self, t: &Tab, by: f64) -> Option<bool> { self.site.finds(t, "readChat", &[&self.site.sel, &self.me(), &"box".into()]).await?.eval(SCROLLS, &[&by.into()]).await.ok()?.as_bool() }
     async fn what_is_said(&mut self, t: &Tab) -> Option<Vec<Value>> {
         let now = self.chat_on(t).await;
         self.takes = (now["photoButton"] == true, self.site.has(t, "audioInput").await);
@@ -325,7 +313,7 @@ impl Instagram {
         let (before, was) = (self.site.said(t, SAYS).await, last(self.chat_on(t).await));
         at.picks(&[file]).await?;
         self.hand.rest(1200.0, 2200.0).await;
-        if let Some(b) = self.seen(t, "sendButton").await { self.hand.clicks(&b).await?; } else { self.clicks_on(t, "send", &NONE, 800).await; }
+        if let Some(b) = self.site.seen(t, "sendButton").await { self.hand.clicks(&b).await?; } else { self.clicks_on(t, "send", &NONE, 800).await; }
         self.hand.rest(1500.0, 2500.0).await;
         as_sent(self.minds(t, &before, SAYS).await)?;
         // A big one takes a while to go up, and what is done there meanwhile would be lost.
@@ -334,26 +322,6 @@ impl Instagram {
     }
 
     // ── People ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// Who would like to write to it.
-    pub async fn requests(&mut self) -> Got<Vec<Value>> {
-        let t = self.other().await?;
-        self.goes(&t, &format!("{HOME}direct/requests/")).await?;
-        soon!(4000, !self.rows(&t).await.is_empty());
-        Ok(self.rows(&t).await)
-    }
-    /// `who`: as `requests` has them.
-    pub async fn answers_request(&mut self, who: &str, yes: bool) -> Got<()> {
-        let all = self.requests().await?;
-        let row = all.iter().find(|r| !who.is_empty() && (r["name"] == *who || r["id"] == *who)).ok_or("that request is not there any more")?;
-        let t = self.other().await?;
-        if row["id"] == "" { self.opens_row(&t, row).await?; } else { self.goes_in(&t, &py::text_or_empty(&row["id"])).await? }
-        if !self.clicks_on(&t, if yes { "accept" } else { "remove" }, &NONE, 5000).await { return Err("Instagram offered no way to answer it".into()) }
-        self.hand.rest(800.0, 1400.0).await;
-        // To throw one away it asks once more.
-        if !yes { self.clicks_on(&t, "remove", &OVER.into(), 1500).await; self.hand.rest(600.0, 900.0).await }
-        Ok(())
-    }
 
     /// Whether it wasn't following them already.
     pub async fn follows(&mut self, who: &str) -> Got<bool> {
@@ -431,77 +399,24 @@ impl Instagram {
             let id = s["id"].clone();
             seen.push(s);
             if one.is_some() { self.answers_it(&t, text, emoji).await?; break }
-            match self.seen(&t, "storyNext").await { Some(b) => { let _ = self.hand.clicks(&b).await; } None => t.press("ArrowRight").await? }
+            match self.site.seen(&t, "storyNext").await { Some(b) => { let _ = self.hand.clicks(&b).await; } None => t.press("ArrowRight").await? }
             if !soon!(3000, now().await["id"] != id) { break }
         }
         if seen.is_empty() { Err("they have no story up".into()) } else { Ok(seen) }
     }
     async fn answers_it(&self, t: &Tab, text: &str, emoji: &str) -> Got<()> {
-        if text.is_empty() && !emoji.is_empty() && let Some(b) = self.seen(t, "storyLike").await { self.hand.clicks(&b).await?; self.hand.rest(700.0, 1100.0).await; return Ok(()) }
+        if text.is_empty() && !emoji.is_empty() && let Some(b) = self.site.seen(t, "storyLike").await { self.hand.clicks(&b).await?; self.hand.rest(700.0, 1100.0).await; return Ok(()) }
         self.says(t, if text.is_empty() { emoji } else { text }, "storyReply", "sendButton", SAYS).await
-    }
-
-    // ── Reels ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// The one that plays, or the nearest to being seen. Its place on the page is its `index`.
-    pub async fn reel(&mut self) -> Got<Option<Value>> {
-        let t = self.other().await?;
-        if !t.url().await.contains(".com/reel") { self.goes(&t, &format!("{HOME}reels/")).await?; t.there(&json!(["video"]), secs(8)).await; }
-        let mut all = self.site.reads(&t, "reels", &NONE).await.as_array().cloned().unwrap_or_default();
-        for (i, r) in all.iter_mut().enumerate() { r["index"] = i.into() }
-        let far = |r: &Value| r["top"].as_i64().unwrap_or(0).abs();
-        let best = all.iter().filter(|r| r["playing"] == true).min_by_key(|r| far(r)).or_else(|| all.iter().filter(|r| r["top"].as_i64() > r["height"].as_i64().map(|h| -h / 2)).min_by_key(|r| far(r))).cloned();
-        Ok(best)
-    }
-    pub async fn next_reel(&mut self) -> Got<()> { let t = self.other().await?; t.press("ArrowDown").await?; self.hand.rest(1400.0, 2300.0).await; Ok(()) }
-    pub async fn likes_reel(&mut self, index: &Value) -> Got<()> {
-        let t = self.other().await?;
-        let b = self.site.finds(&t, "reels", &[&self.site.sel, index]).await.ok_or("there is no way to like it")?;
-        self.hand.clicks(&b).await?;
-        self.hand.rest(900.0, 1500.0).await;
-        Ok(())
     }
 
     // ── Posts ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// What somebody posted, as their page shows it: what is pinned first, then the newest.
-    pub async fn posts_of(&mut self, who: &str, n: usize) -> Got<Vec<Value>> {
-        let who = Some(user(who)).filter(|w| !w.is_empty()).ok_or("not an Instagram username")?;
-        let t = self.other().await?;
-        self.goes(&t, &format!("{HOME}{who}/")).await?;
-        let n = Value::from(n);
-        soon!(7000, self.site.reads(&t, "posts", &n).await.as_array().is_some_and(|a| !a.is_empty()) || NOBODY.is_match(&self.words(&t).await));
-        Ok(self.site.reads(&t, "posts", &n).await.as_array().cloned().unwrap_or_default())
-    }
     async fn opens_post(&mut self, url: &str) -> Got<Tab> {
         let code = post_in(url);
         if !on_instagram(url) || code.is_empty() { return Err("that is not on Instagram".into()) }
         let t = self.other().await?;
         if !t.url().await.contains(&code) { self.goes(&t, url.split(['?', '#']).next().unwrap_or(url)).await? }
         if t.there(&json!(["article", "main img", "main video"]), secs(8)).await { Ok(t) } else { Err("that post is not on Instagram any more".into()) }
-    }
-    /// like or save. Whether that is new. `looks`: for how long it looks at the post first.
-    pub async fn presses(&mut self, url: &str, which: &str, looks: (f64, f64)) -> Got<bool> {
-        let t = self.opens_post(url).await?;
-        let (which, yes) = (Value::from(which), Value::from(true));
-        let run = self.site.all["run"]["mark"].as_str().unwrap_or("");
-        let is_on = || async { t.eval(run, &[&which]).await.unwrap_or_default()["on"] == true };
-        self.hand.rest(looks.0, looks.1).await;
-        if is_on().await { return Ok(false) }
-        let before = self.site.said(&t, SAYS).await;
-        let b = t.one(run, &[&which, &yes]).await.ok_or("there is no way to do that here")?;
-        self.hand.clicks(&b).await?;
-        let did = soon!(3000, is_on().await);
-        self.minds(&t, &before, SAYS).await?;
-        if did { Ok(true) } else { Err("Instagram did not take it".into()) }
-    }
-
-    /// What people say under a post.
-    pub async fn comments(&mut self, url: &str) -> Got<Vec<Value>> {
-        let t = self.opens_post(url).await?;
-        t.there(&json!(["ul li"]), secs(4)).await;
-        if self.clicks_on(&t, "moreComments", &NONE, 0).await { self.hand.rest(1200.0, 1900.0).await }
-        Ok(self.site.reads(&t, "comments", &self.me()).await.as_array().cloned().unwrap_or_default())
     }
     /// Under a post: to somebody's comment there, or to the post itself.
     pub async fn comments_on(&mut self, url: &str, to: Option<&Value>, text: &str) -> Got<()> {
@@ -534,7 +449,7 @@ impl Instagram {
         let t = self.other().await?;
         self.goes(&t, HOME).await?;
         let before = self.site.said(&t, SAYS).await;
-        if !self.clicks_on(&t, "create", &NONE, 5000).await && let Some(b) = self.seen(&t, "createButton").await { self.hand.clicks(&b).await? }
+        if !self.clicks_on(&t, "create", &NONE, 5000).await && let Some(b) = self.site.seen(&t, "createButton").await { self.hand.clicks(&b).await? }
         self.hand.rest(900.0, 1500.0).await;
         self.clicks_on(&t, "createWhat", &NONE, 800).await;
         let at = match t.find(self.site.sel("createInput"), secs(5)).await { Some(at) => at, None => { self.clicks_on(&t, "fromComputer", &NONE, 1000).await; t.find(self.site.sel("createInput"), secs(3)).await.ok_or("Instagram's window for a new post did not open")? } };
@@ -557,7 +472,7 @@ impl Instagram {
         if let Err(why) = got { self.clicks_on(&t, "close", &NONE, 0).await; self.clicks_on(&t, "discard", &NONE, 2000).await; return Err(why) }
         self.clicks_on(&t, "close", &NONE, 1000).await;
         let me = self.me.clone();
-        Ok(newest(&self.posts_of(&me, 6).await.unwrap_or_default()))
+        self.newest_of(&me).await.or(Ok(String::new()))
     }
     /// A story of its own. Only the phone's version of the website takes one.
     pub async fn puts_up_a_story(&mut self, file: &Path, caption: &str) -> Got<()> {
@@ -612,19 +527,7 @@ impl Instagram {
         self.minds(&t, &before, SAYS).await?;
         if gone { Ok(()) } else { Err("the window for its Note stayed open".into()) }
     }
-    /// Whether others see when it is there. None: this account has no such switch.
-    pub async fn shows_when(&mut self, on: bool) -> Got<Option<()>> {
-        let t = self.other().await?;
-        self.goes(&t, &format!("{HOME}accounts/activity_status/")).await?;
-        t.there(self.site.sel("activityStatus"), secs(4)).await;
-        let got = t.eval(ACTIVITY, &[&on.into()]).await?;
-        self.hand.rest(600.0, 1000.0).await;
-        Ok((got == true).then_some(()))
-    }
 }
-
-/// The newest of somebody's posts: what they pinned is before it.
-pub fn newest(all: &[Value]) -> String { all.iter().find(|p| !py::truthy(&p["pinned"])).or(all.first()).map(|p| py::text_or_empty(&p["url"])).unwrap_or_default() }
 
 /// Somebody who doesn't know it gets it as a request, which is no reason to send it again.
 fn as_sent(got: Got<()>) -> Got<()> { got.or_else(|why| if why.contains("message request") { Ok(()) } else { Err(why) }) }
@@ -781,7 +684,7 @@ impl Social for Instagram {
         Ok(())
     }
 
-    async fn newest_of(&mut self, who: &str) -> Got<String> { Ok(newest(&self.posts_of(who, 6).await?)) }
+    async fn newest_of(&mut self, who: &str) -> Got<String> { let all = self.posts_of(who, 6).await?; Ok(Self::newest(&all).map(Self::known_by).unwrap_or_default()) }
 
     async fn is_as_ever(&self) -> Vec<(&'static str, bool)> {
         let here = self.front.url().await;
@@ -789,6 +692,90 @@ impl Social for Instagram {
         let mut all = vec![("the list of chats", self.front.there(self.site.sel("threadList"), secs(2)).await)];
         if !room_in(&here).is_empty() { all.push(("the box to write in", self.front.there(self.site.sel("composer"), secs(2)).await)) }
         all
+    }
+}
+
+impl Feed for Instagram {
+    const FEED: (&'static str, &'static str) = ("reels", "Reels");
+    const UNDER: (&'static str, &'static str) = ("post_comment", "post_");
+    const KEPT: (&'static str, &'static str) = ("posts", "username");
+    fn chat_with(name: &str) -> String { chat_with(name) }
+    fn post_in(url: &str) -> String { post_in(url) }
+    /// It is often only the name on the list, which is theirs when it could be.
+    fn asker(row: &Value) -> String { user(&py::text_or_empty(&row["name"])) }
+
+    async fn posts_of(&mut self, who: &str, n: usize) -> Got<Vec<Value>> {
+        let who = Some(user(who)).filter(|w| !w.is_empty()).ok_or("not an Instagram username")?;
+        let t = self.other().await?;
+        self.goes(&t, &format!("{HOME}{who}/")).await?;
+        let n = Value::from(n);
+        soon!(7000, self.site.reads(&t, "posts", &n).await.as_array().is_some_and(|a| !a.is_empty()) || NOBODY.is_match(&self.words(&t).await));
+        Ok(self.site.reads(&t, "posts", &n).await.as_array().cloned().unwrap_or_default())
+    }
+    async fn presses(&mut self, url: &str, which: &str, looks: (f64, f64)) -> Got<bool> {
+        let t = self.opens_post(url).await?;
+        let (which, yes) = (Value::from(which), Value::from(true));
+        let run = self.site.all["run"]["mark"].as_str().unwrap_or("");
+        let is_on = || async { t.eval(run, &[&which]).await.unwrap_or_default()["on"] == true };
+        self.hand.rest(looks.0, looks.1).await;
+        if is_on().await { return Ok(false) }
+        let before = self.site.said(&t, SAYS).await;
+        let b = t.one(run, &[&which, &yes]).await.ok_or("there is no way to do that here")?;
+        self.hand.clicks(&b).await?;
+        let did = soon!(3000, is_on().await);
+        self.minds(&t, &before, SAYS).await?;
+        if did { Ok(true) } else { Err("Instagram did not take it".into()) }
+    }
+
+    async fn comments(&mut self, url: &str) -> Got<Vec<Value>> {
+        let t = self.opens_post(url).await?;
+        t.there(&json!(["ul li"]), secs(4)).await;
+        if self.clicks_on(&t, "moreComments", &NONE, 0).await { self.hand.rest(1200.0, 1900.0).await }
+        Ok(self.site.reads(&t, "comments", &self.me()).await.as_array().cloned().unwrap_or_default())
+    }
+    /// Its place on the page is its `index`.
+    async fn in_view(&mut self) -> Got<Option<Value>> {
+        let t = self.other().await?;
+        if !t.url().await.contains(".com/reel") { self.goes(&t, &format!("{HOME}reels/")).await?; t.there(&json!(["video"]), secs(8)).await; }
+        let mut all = self.site.reads(&t, "reels", &NONE).await.as_array().cloned().unwrap_or_default();
+        for (i, r) in all.iter_mut().enumerate() { r["index"] = i.into() }
+        let far = |r: &Value| r["top"].as_i64().unwrap_or(0).abs();
+        let best = all.iter().filter(|r| r["playing"] == true).min_by_key(|r| far(r)).or_else(|| all.iter().filter(|r| r["top"].as_i64() > r["height"].as_i64().map(|h| -h / 2)).min_by_key(|r| far(r))).cloned();
+        Ok(best)
+    }
+    async fn goes_on(&mut self) -> Got<()> { let t = self.other().await?; t.press("ArrowDown").await?; self.hand.rest(1400.0, 2300.0).await; Ok(()) }
+    async fn likes_it(&mut self, one: &Value) -> Got<()> {
+        let t = self.other().await?;
+        let b = self.site.finds(&t, "reels", &[&self.site.sel, &one["index"]]).await.ok_or("there is no way to like it")?;
+        self.hand.clicks(&b).await?;
+        self.hand.rest(900.0, 1500.0).await;
+        Ok(())
+    }
+    async fn requests(&mut self) -> Got<Vec<Value>> {
+        let t = self.other().await?;
+        self.goes(&t, &format!("{HOME}direct/requests/")).await?;
+        soon!(4000, !self.rows(&t).await.is_empty());
+        Ok(self.rows(&t).await)
+    }
+    async fn answers_request(&mut self, who: &str, yes: bool) -> Got<()> {
+        let all = self.requests().await?;
+        let row = all.iter().find(|r| !who.is_empty() && (r["name"] == *who || r["id"] == *who)).ok_or("that request is not there any more")?;
+        let t = self.other().await?;
+        if row["id"] == "" { self.opens_row(&t, row).await?; } else { self.goes_in(&t, &py::text_or_empty(&row["id"])).await? }
+        if !self.clicks_on(&t, if yes { "accept" } else { "remove" }, &NONE, 5000).await { return Err("Instagram offered no way to answer it".into()) }
+        self.hand.rest(800.0, 1400.0).await;
+        // To throw one away it asks once more.
+        if !yes { self.clicks_on(&t, "remove", &OVER.into(), 1500).await; self.hand.rest(600.0, 900.0).await }
+        Ok(())
+    }
+
+    async fn shows_when(&mut self, on: bool) -> Got<Option<()>> {
+        let t = self.other().await?;
+        self.goes(&t, &format!("{HOME}accounts/activity_status/")).await?;
+        t.there(self.site.sel("activityStatus"), secs(4)).await;
+        let got = t.eval(ACTIVITY, &[&on.into()]).await?;
+        self.hand.rest(600.0, 1000.0).await;
+        Ok((got == true).then_some(()))
     }
 }
 
@@ -817,7 +804,7 @@ mod tests {
         assert_eq!(of("photo", json!({ "img": true, "src": "https://a/b" }))["media"], json!([{ "kind": "photo", "url": "https://a/b" }]));
         assert_eq!(of("reel", json!({ "url": "https://www.instagram.com/reel/abcde/", "cover": "https://a/c" }))["media"], json!([{ "kind": "cover", "url": "https://a/c" }]));
         assert_eq!((of("voice", json!({ "audio": true }))["media"].clone(), of("", NONE)["author"].clone()), (json!([]), json!({ "name": "theo" })));
-        assert_eq!(newest(&[json!({ "url": "a", "pinned": true }), json!({ "url": "b" })]), "b");
+        assert_eq!(Instagram::newest(&[json!({ "url": "a", "pinned": true }), json!({ "url": "b" })]).map(Instagram::known_by).as_deref(), Some("b"));
         assert_eq!((as_sent(Err("It is a message request until they accept it".into())), as_sent(Err("no".into()))), (Ok(()), Err("no".into())));
     }
 }

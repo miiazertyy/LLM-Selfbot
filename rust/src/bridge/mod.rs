@@ -4,6 +4,7 @@
 mod commands;
 mod desk;
 mod feeds;
+mod habits;
 mod imessage;
 mod instagram;
 mod live;
@@ -14,6 +15,7 @@ mod replies;
 mod runner;
 mod said;
 mod telegram;
+mod tiktok;
 mod wake;
 mod web;
 mod whatsapp;
@@ -66,7 +68,7 @@ pub fn here(id: &str) -> bool { std::env::var("LLMSELFBOT_OURS").map_or(true, |s
 /// Whether that platform still goes through Node: a browser is driven by it, and so is what isn't in here yet.
 pub fn on_node(id: &str) -> bool { ours(id).is_none_or(|k| k.browser && !WITHOUT_NODE.contains(&id)) }
 /// These had a runner, and do without now.
-const WITHOUT_NODE: [&str; 4] = ["whatsapp", "reddit", "x", "instagram"];
+const WITHOUT_NODE: [&str; 5] = ["whatsapp", "reddit", "x", "instagram", "tiktok"];
 
 /// How it ends: its login was refused (started again it would only log in again and again, which gets accounts locked), its
 /// runner stopped, or it was asked to start again.
@@ -157,7 +159,7 @@ impl Bridge {
         } else if self.on.id == "imessage" {
             parts.spawn(self.clone().imessage());
         } else if self.by_itself() {
-            match self.on.id { "whatsapp" => { parts.spawn(self.clone().whatsapp()); } "x" => { parts.spawn(self.clone().x()); } "instagram" => { parts.spawn(self.clone().instagram()); } _ => { parts.spawn(self.clone().reddit()); } }
+            match self.on.id { "whatsapp" => { parts.spawn(self.clone().whatsapp()); } "x" => { parts.spawn(self.clone().x()); } "instagram" => { parts.spawn(self.clone().instagram()); } "tiktok" => { parts.spawn(self.clone().tiktok()); } _ => { parts.spawn(self.clone().reddit()); } }
         } else {
             parts.spawn(self.clone().wake());
             runner = self.clone().start_runner().await;

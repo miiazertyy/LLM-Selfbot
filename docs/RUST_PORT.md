@@ -212,7 +212,7 @@ only kept once it opened, and the contract group `mail` does it with a made-up m
 Making posts of its own (`x.posting`, `reddit.posting`) has never worked, in the Python app either: the settings are there, but nothing
 ever asks a runner to post. It is left as it is until the owner says what it should do.
 
-TikTok and Instagram accounts are answered for in the same way, TikTok's runner still Node's. What is up there is watched rather than
+TikTok and Instagram accounts are answered for in the same way. What is up there is watched rather than
 read (`src/clips/`): a TikTok, a post, a reel, a story or a Spotlight, whoever sends a link to it and on whichever platform. Around that
 (`src/clips/known.rs`, `src/bridge/feeds.rs`): who somebody is there and what they put up since, a comment under a post and an answer to
 one, a word about a story, a Note, and a TikTok or a reel for whoever asks for one. On a TikTok LIVE of its own it answers in the chat
@@ -349,6 +349,32 @@ taken for theirs and get an answer.
 **Not tried: the real instagram.com with an account.** The made-up one is `tests/contract/insta_there.py`, with 27 stories. Its chats are
 drawn in the two ways the real one is known to have had.
 
+A TikTok account is the fourth (`src/bridge/tiktok.rs`, `src/sites/tiktok.rs`). What it does as Instagram does, like answering under its
+own posts, watching what people it talks to put up, and scrolling a while, is written once for both (`src/bridge/habits.rs`). One account, a made-up
+TikTok on the same computer:
+
+| | Python and Node | Rust |
+| --- | --- | --- |
+| Memory of the account, nothing going on | 57 MB and Node's 75 MB | 18 MB |
+| Its Chrome, nothing going on | 177 MB | 153 MB |
+| Processor, nothing going on | 0.03% of one core, Node 0.20%, and Chrome 0.27% | 0.03%, and Chrome 0.23% |
+| Processor for one message | 540 ms and Node's 40 ms, Chrome 150 ms (the first one) | 23 ms, Chrome 143 ms |
+| Memory after that | 91 MB and Node's 70 MB, and Chrome 174 MB | 23 MB, and Chrome 163 MB, after three |
+| From a message to its answer, typed at a person's pace | 21 s, and never for the second one in a chat that is still open | 12 s |
+
+Its LIVEs, its own and the one it visits, each have a tab to themselves and go on beside the chats, so that nobody who writes to it waits for
+a LIVE. Different on purpose, besides what is said of the others above:
+
+- TikTok doesn't say which group a chat is. It has the id `ttg_` and the group's name, shortened. Node kept it under the id of whoever of
+  them stood first, together with what that person wrote to the account themselves. What was kept of a group before stays there.
+- Somebody's chat is only written in once the page says that it is theirs: by their username, or else by the name on their own page.
+- A video in a message whose card doesn't say which one it is is opened to find out, over the chat, in a tab or in place of the page, whichever TikTok does.
+
+What Node did wrong and does right now too: following somebody did nothing, as the button only takes a real click; somebody already followed was followed
+again; and a chat where only the account had written was taken for its own.
+
+**Not tried: the real tiktok.com with an account, nor a real LIVE.** The made-up one is `tests/contract/tiktok_there.py`, with 30 stories.
+
 The window to sign in, when an X, Reddit, Instagram or TikTok account is added, is Rust's too (`src/signin.rs`), so adding one needs no
 Node. It opens the computer's own Chrome at the site's own page, and a person signs in there; the app types nothing and sees no password. An account
 that is signed in to again while it runs is stopped first and starts over on the new sign-in. When a site doesn't say who signed in, nothing is added: the
@@ -370,7 +396,7 @@ Chrome and a made-up web. Not tried: the real Google, and real sites.
 | Until the first page is asked for | 3.3 s | 0.05 to 0.3 s |
 | Processor, nothing going on | 0.2% of one core | 0.0% |
 
-`tests/contract/bridge_check.py` plays 126 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
+`tests/contract/bridge_check.py` plays 124 stories to both, of WhatsApp, Snapchat, TikTok, Instagram, X, Reddit, Telegram and iMessage: messages,
 voice notes, pictures and videos, calls that aren't taken, what a runner is started with, groups, pausing, ignoring, every command, replies that are stopped half way, models that fail, limits, sign-ins that are gone,
 what WhatsApp's own runner would say among them. For Telegram both talk to the same made-up one
 (`telegram_there.py`), which speaks its real protocol, and for iMessage to the same made-up Mac (`mac_there.py`), Python with its
@@ -579,10 +605,10 @@ Snapchat, Instagram, TikTok, X, Reddit. The Node part goes; what runs inside the
 | Rust part | With | Replaces | State |
 | --- | --- | --- | --- |
 | bridge | a task for each account: `src/bridge/`, with what the Chrome ones share in `src/bridge/desk.rs` and `src/sites/seat.rs`. The files and the socket stay while the runners are Node | `platforms/snapchat_bridge.py`, `platforms/snapchat/runner_core.js`, `platforms/snapchat/log.js`, `platforms/snapchat/sitewatch.js`, `utils/snappeople.py` | same answers for all of them. |
-| chrome | `src/chrome/`, `src/way.rs`, `src/sites/mod.rs`, `src/bridge/web.rs` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | reading codes from the mailbox, and the mailboxes in Settings: same answers. Opening a Chrome, its pages, keys, mouse and files: done, for Reddit, X and Instagram. The window to sign in (`src/signin.rs`): done, for all but Snapchat, which has none. Reading a web page with it (`src/online/browser.rs`): done |
+| chrome | `src/chrome/`, `src/way.rs`, `src/sites/mod.rs`, `src/bridge/web.rs` | `platforms/snapchat/browser.js`, `platforms/snapchat/webbrowser.js`, `utils/browser_signin.py`, `utils/mailcodes.py`, `web/routes/mail_routes.py` | reading codes from the mailbox, and the mailboxes in Settings: same answers. Opening a Chrome, its pages, keys, mouse and files: done, for all but Snapchat. The window to sign in (`src/signin.rs`): done, for all but Snapchat, which has none. Reading a web page with it (`src/online/browser.rs`): done |
 | snapchat | chrome | `platforms/snapchat/snapbot.js`, `platforms/snapchat/snapchat_runner.js` | the runner is still Node's, behind the Rust bridge |
 | instagram | chrome | `platforms/snapchat/instagrambot.js`, `platforms/snapchat/instagram_runner.js`, `platforms/snapchat/instagram_login.js`, `platforms/snapchat/instagram_probe.js`, `utils/instagram_signin.py`, `utils/instagramlinks.py`, `utils/instagramsocial.py`, `utils/instagramwatch.py`, `web/routes/instagram_routes.py` | all of it in Rust, without Node: the account (`src/bridge/instagram.rs`), what it does on the site (`src/sites/instagram.rs`), watching what is there (`src/clips/instagram.rs`), the window to sign in (`src/signin.rs`), its pages (`src/socials.rs`) and the card of a link (`src/feeds.rs`) |
-| tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | its accounts, LIVEs included, watching what is there, its pages (`src/socials.rs`), the card of a link and the LIVE to practise on (`src/practice.rs`): same answers, the runner still Node's. A Groq voice picked under Models is used on the practice LIVE and in voice notes; Python only knows the one in Settings. The window to sign in (`src/signin.rs`) is done |
+| tiktok | chrome | `platforms/snapchat/tiktokbot.js`, `platforms/snapchat/tiktok_runner.js`, `platforms/snapchat/tiktok_login.js`, `platforms/snapchat/tiktok_probe.js`, `utils/tiktok_browser_login.py`, `utils/tiktoklinks.py`, `utils/tiktoksocial.py`, `utils/tiktokwatch.py`, `utils/livecohost.py`, `web/routes/tiktok_routes.py`, `web/routes/livedemo_routes.py` | all of it in Rust, without Node: the account (`src/bridge/tiktok.rs`), LIVEs included (`src/bridge/live.rs`), what it does on the site (`src/sites/tiktok.rs`), watching what is there (`src/clips/`), the window to sign in (`src/signin.rs`), its pages (`src/socials.rs`), the card of a link (`src/feeds.rs`) and the LIVE to practise on (`src/practice.rs`). A Groq voice picked under Models is used on the practice LIVE and in voice notes; Python only knows the one in Settings |
 | x | chrome | `platforms/snapchat/xbot.js`, `platforms/snapchat/x_runner.js`, `platforms/snapchat/x_login.js`, `platforms/snapchat/x_probe.js`, `utils/x_signin.py`, `utils/xsocial.py`, `utils/xwatch.py`, `web/routes/x_routes.py` | all of it in Rust, without Node: the account (`src/bridge/x.rs`), what it does on the site (`src/sites/x.rs`), the window to sign in (`src/signin.rs`), its pages (`src/socials.rs`) and the card of a link (`src/feeds.rs`) |
 | reddit | chrome | `platforms/snapchat/redditbot.js`, `platforms/snapchat/reddit_runner.js`, `platforms/snapchat/reddit_login.js`, `platforms/snapchat/reddit_probe.js`, `utils/reddit_signin.py`, `utils/redditsocial.py`, `utils/redditwatch.py`, `web/routes/reddit_routes.py` | all of it in Rust, without Node: the account (`src/bridge/reddit.rs`), what it does on the site (`src/sites/reddit.rs`), the window to sign in (`src/signin.rs`), its pages (`src/socials.rs`) and the card of a link (`src/feeds.rs`) |
 

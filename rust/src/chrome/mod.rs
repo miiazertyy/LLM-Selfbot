@@ -42,7 +42,7 @@ pub type May = Box<dyn Fn(String) -> BoxFuture<'static, bool> + Send + Sync>;
 
 /// What a tab said without being asked: that it is gone, and that something the program waits for happened in it.
 #[derive(Default)]
-pub(super) struct Seen { closed: AtomicBool, happened: Notify, target: String, life: Mutex<Life>, lives: Notify }
+pub(super) struct Seen { closed: AtomicBool, happened: Notify, target: String, life: Mutex<Life>, lives: Notify, asks: Mutex<Option<u64>> }
 
 /// Which page a tab is on, how often that one called itself another since, and how far it has come: read in, and with nothing more
 /// loaded for half a second.
@@ -89,6 +89,8 @@ impl Wire {
             "Page.javascriptDialogOpening" => self.tell(&whose, "Page.handleJavaScriptDialog", json!({ "accept": v["params"]["type"] == "beforeunload" })),
             "Runtime.bindingCalled" => if let Some(t) = lock(&self.tabs).get(&whose) { t.happened.notify_one() },
             "Page.lifecycleEvent" | "Page.navigatedWithinDocument" => if let Some(t) = lock(&self.tabs).get(&whose) { t.came(&v["params"]) },
+            // Which box of the page wants files: see `picks_after`.
+            "Page.fileChooserOpened" => if let Some(t) = lock(&self.tabs).get(&whose) { *lock(&t.asks) = v["params"]["backendNodeId"].as_u64(); t.lives.notify_waiters() },
             // Nothing is loaded before it was asked whether it may be: see `only`.
             "Fetch.requestPaused" => if let Some(may) = self.may.get() {
                 let (me, id, may) = (self.clone(), v["params"]["requestId"].take(), may(v["params"]["request"]["url"].as_str().unwrap_or("").into()));
@@ -259,6 +261,17 @@ impl Chrome {
         self.new_tab().await
     }
     pub async fn new_tab(&self) -> Got<Tab> { self.opens(json!({ "url": "about:blank" })).await }
+    /// One behind the others that stays as it is in front: drawn, playing, and there for the mouse. Chrome stops all that in a tab
+    /// that can't be seen.
+    pub async fn tab_behind(&self) -> Got<Tab> { let t = self.opens(json!({ "url": "about:blank", "background": true })).await?; t.stays_awake().await?; Ok(t) }
+    /// Those that its pages opened by themselves, each with its address.
+    pub async fn strays(&self) -> Got<Vec<(String, String)>> {
+        let mut all = self.w.ask("", "Target.getTargets", json!({})).await?;
+        let own: Vec<String> = lock(&self.w.tabs).values().map(|t| t.target.clone()).collect();
+        let text = |v: &Value| v.as_str().unwrap_or("").to_string();
+        Ok(all["targetInfos"].as_array_mut().into_iter().flatten().filter(|t| t["type"] == "page").map(|t| (text(&t["targetId"]), text(&t["url"]))).filter(|(id, _)| !own.contains(id)).collect())
+    }
+    pub async fn shuts(&self, stray: &str) { let _ = self.w.ask("", "Target.closeTarget", json!({ "targetId": stray })).await; }
     async fn opens(&self, with: Value) -> Got<Tab> { let t = self.w.ask("", "Target.createTarget", with).await?; Tab::on(&self.w, t["targetId"].as_str().unwrap_or(""), &self.dress).await }
 
     /// A window that is nobody's: none of this browser's cookies, and none of its own are left once it is let go of.
